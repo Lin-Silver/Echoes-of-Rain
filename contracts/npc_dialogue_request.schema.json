@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "npc_id",
+    "player_text",
+    "context"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "npc_id": {
+      "enum": [
+        "NPC_LING",
+        "NPC_QI",
+        "NPC_YAN",
+        "NPC_LI",
+        "NPC_GU",
+        "NPC_CHE"
+      ]
+    },
+    "player_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "story_revision",
+        "location_id",
+        "evidence_ids",
+        "memory_summaries"
+      ],
+      "properties": {
+        "story_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "location_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 20,
+          "items": {
+            "enum": [
+              "E_F",
+              "E_M",
+              "E_S",
+              "E_T"
+            ]
+          }
+        },
+        "memory_summaries": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "summary"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "maxLength": 96
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 360
+              }
+            }
+          }
+        },
+        "allowed_template_ids": {
+          "type": "array",
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "relationship_band": {
+          "enum": [
+            "unknown",
+            "distant",
+            "neutral",
+            "close",
+            "trusted"
+          ]
+        },
+        "world_event_ids": {
+          "type": "array",
+          "maxItems": 48,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 96
+          }
+        }
+      }
+    }
+  }
+}

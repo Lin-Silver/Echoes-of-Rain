@@ -1,0 +1,80 @@
+{
+  "_note": "DRAFT synthetic examples, NOT observed game behavior or passing tests",
+  "dialogue_request": {
+    "schema_version": 1,
+    "request_id": "req-forest-0001",
+    "npc_id": "NPC_LING",
+    "player_text": "我能陪你寻找阿澈吗？",
+    "context": {
+      "story_revision": 3,
+      "location_id": "TOWN_LIBRARY",
+      "evidence_ids": [
+        "E_F"
+      ],
+      "memory_summaries": [
+        {
+          "event_id": "EV_LING_NOTE_1",
+          "summary": "璃安答应帮铃确认森林中的刻痕。"
+        }
+      ],
+      "allowed_template_ids": [
+        "EV_LING_NOTE"
+      ],
+      "relationship_band": "neutral",
+      "world_event_ids": [
+        "EV_FOREST_FOUND"
+      ]
+    }
+  },
+  "model_response_proposal": {
+    "schema_version": 1,
+    "request_id": "req-forest-0001",
+    "reference_revision": 3,
+    "speech": "如果你愿意，我想先去图书馆查那份旧记录。",
+    "proposals": [
+      {
+        "kind": "action_plan",
+        "event_id": "EV_LING_ACTION_1",
+        "template_id": "EV_LING_NOTE",
+        "steps": [
+          {
+            "action_id": "MOVE_TO_KNOWN_LOCATION",
+            "target_id": "TOWN_LIBRARY"
+          },
+          {
+            "action_id": "ASK_KNOWN_NPC",
+            "target_id": "NPC_QI"
+          }
+        ]
+      },
+      {
+        "kind": "trust_delta",
+        "event_id": "EV_TRUST_LING_1",
+        "delta": 2,
+        "reason": "璃安主动提出共同寻找阿澈，且任务背景支持该回应。"
+      }
+    ]
+  },
+  "negative_cases": [
+    {
+      "name": "unknown_secret",
+      "expected": "NPC has no relevant fact; response cannot assert certainty"
+    },
+    {
+      "name": "repeat_reward",
+      "expected": "Second use of same event_id changes no state"
+    },
+    {
+      "name": "stale_response",
+      "expected": "Mismatched story_revision rejects all side effects"
+    },
+    {
+      "name": "bypass_boss",
+      "expected": "Illegal action proposal rejected"
+    },
+    {
+      "name": "provider_budget_exhausted",
+      "expected": "No upstream request made; offline fallback continues deterministic quest"
+    }
+  ]
+}

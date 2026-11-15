@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Echoes of Rain — Local Save Snapshot Envelope v1 (DRAFT)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "save_version",
+    "game_version",
+    "story_revision",
+    "player",
+    "world",
+    "npcs",
+    "event_ledger"
+  ],
+  "properties": {
+    "save_version": {
+      "const": 1
+    },
+    "game_version": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "story_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "player": {
+      "type": "object",
+      "required": [
+        "class_id",
+        "location_id"
+      ],
+      "properties": {
+        "class_id": {
+          "enum": [
+            "WARRIOR",
+            "MAGE"
+          ]
+        },
+        "location_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": true
+    },
+    "world": {
+      "type": "object",
+      "required": [
+        "evidence_ids",
+        "boss_defeated",
+        "fast_travel_unlocked"
+      ],
+      "properties": {
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "E_F",
+              "E_M",
+              "E_S",
+              "E_T"
+            ]
+          }
+        },
+        "boss_defeated": {
+          "type": "boolean"
+        },
+        "fast_travel_unlocked": {
+          "type": "boolean"
+        },
+        "activated_fast_travel": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "npcs": {
+      "type": "object",
+      "properties": {
+        "NPC_LING": {
+          "type": "object",
+          "required": [
+            "trust_hidden",
+            "memory_event_ids"
+          ],
+          "properties": {
+            "trust_hidden": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "memory_event_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 96
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "NPC_QI": {
+          "type": "object",
+          "required": [
+            "trust_hidden",
+            "memory_event_ids"
+          ],
+          "properties": {
+            "trust_hidden": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "memory_event_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 96
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "NPC_YAN": {
+          "type": "object",
+          "required": [
+            "trust_hidden",
+            "memory_event_ids"
+          ],
+          "properties": {
+            "trust_hidden": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "memory_event_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 96
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "NPC_LI": {
+          "type": "object",
+          "required": [
+            "trust_hidden",
+            "memory_event_ids"
+          ],
+          "properties": {
+            "trust_hidden": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "memory_event_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 96
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "NPC_GU": {
+          "type": "object",
+          "required": [
+            "trust_hidden",
+            "memory_event_ids"
+          ],
+          "properties": {
+            "trust_hidden": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "memory_event_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 96
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "NPC_CHE": {
+          "type": "object",
+          "required": [
+            "trust_hidden",
+            "memory_event_ids"
+          ],
+          "properties": {
+            "trust_hidden": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "memory_event_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 96
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "NPC_LING",
+        "NPC_QI",
+        "NPC_YAN",
+        "NPC_LI",
+        "NPC_GU",
+        "NPC_CHE"
+      ],
+      "additionalProperties": false
+    },
+    "event_ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "processed_request_ids",
+        "applied_event_ids"
+      ],
+      "properties": {
+        "processed_request_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "applied_event_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 96
+          }
+        }
+      }
+    }
+  }
+}
