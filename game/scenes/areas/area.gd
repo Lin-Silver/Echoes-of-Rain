@@ -401,9 +401,17 @@ func _build_rain() -> void:
 	_rain.z_index = 5
 	apply_rain_density()
 	add_child(_rain)
-	Settings.changed.connect(func(key: String) -> void:
-		if key == "rain_density":
-			apply_rain_density())
+	Settings.changed.connect(_on_setting_changed)
+
+
+func _on_setting_changed(key: String) -> void:
+	if key == "rain_density":
+		apply_rain_density()
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.disconnect(_on_setting_changed)
 
 
 func apply_rain_density() -> void:

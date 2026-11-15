@@ -87,12 +87,17 @@ static func content_hash(state: Dictionary) -> String:
 
 
 ## Returns { ok: bool, state: Dictionary, error: String, migrated_from: int }.
+## Never throws: every consumed field is type-checked before use, so a bad
+## file yields a clear error in debug AND release builds.
 static func decode(text: String) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(text)
-	if typeof(parsed) != TYPE_DICTIONARY:
+	var json := JSON.new()
+	if json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		return _fail("not_json")
-	var state: Dictionary = normalize(parsed)
-	var version := int(state.get("save_version", -1))
+	var state: Dictionary = normalize(json.data)
+	var version_v: Variant = state.get("save_version", -1)
+	if typeof(version_v) != TYPE_INT:
+		return _fail("bad_save_version")
+	var version: int = version_v
 	var migrated_from := -1
 	if version < SAVE_VERSION:
 		var m := migrate(state)
@@ -104,15 +109,31 @@ static func decode(text: String) -> Dictionary:
 		return _fail("save_from_newer_version")
 	else:
 		var meta: Variant = state.get("metadata")
-		if typeof(meta) != TYPE_DICTIONARY or String(meta.get("content_hash", "")) == "":
+		if typeof(meta) != TYPE_DICTIONARY or typeof(meta.get("content_hash")) != TYPE_STRING or String(meta["content_hash"]) == "":
 			return _fail("missing_hash")
 		if content_hash(state) != meta["content_hash"]:
 			return _fail("hash_mismatch")
+	var shape := _check_sections(state)
+	if shape != "":
+		return _fail(shape)
+	fill_defaults(state)
 	var err := validate_structure(state)
 	if err != "":
 		return _fail(err)
-	fill_defaults(state)
 	return {"ok": true, "state": state, "error": "", "migrated_from": migrated_from}
+
+
+## Top-level containers must have the right type before defaults are merged.
+static func _check_sections(s: Dictionary) -> String:
+	for key in ["player", "world", "npcs", "event_ledger"]:
+		if typeof(s.get(key)) != TYPE_DICTIONARY:
+			return "bad_" + key
+	if s.has("metadata") and typeof(s["metadata"]) != TYPE_DICTIONARY:
+		return "bad_metadata"
+	for npc_id in NPC_IDS:
+		if typeof(s["npcs"].get(npc_id)) != TYPE_DICTIONARY:
+			return "missing_npc_" + npc_id
+	return ""
 
 
 ## Same save_version, newer build: add any keys introduced since the save was
@@ -138,17 +159,20 @@ static func fill_defaults(state: Dictionary) -> void:
 
 
 ## Migration from the pre-release v0 layout (flat flags, no ledger split).
+## The container is shape-checked first; nothing is coerced silently.
 static func migrate(old: Dictionary) -> Dictionary:
-	var version := int(old.get("save_version", -1))
-	if version != 0:
+	if old.get("save_version") != 0:
 		return {"ok": false, "error": "unsupported_save_version"}
+	var err := _check_v0(old)
+	if err != "":
+		return {"ok": false, "error": err}
 	var s := fresh_state()
 	s["story_revision"] = int(old.get("revision", 0))
 	s["player"]["class_id"] = String(old.get("class", "UNCHOSEN"))
 	for f in old.get("flags", []):
 		s["world"]["flags"][String(f)] = true
 	for eid in old.get("evidence", []):
-		if ["E_F", "E_M", "E_S", "E_T"].has(eid):
+		if EVIDENCE.has(eid) and not s["world"]["evidence_ids"].has(eid):
 			s["world"]["evidence_ids"].append(eid)
 			s["world"]["evidence"][eid] = {"status": "verified", "source": "migrated_v0", "revision": 0}
 	s["event_ledger"]["applied_event_ids"] = old.get("events", []).duplicate()
@@ -159,36 +183,228 @@ static func migrate(old: Dictionary) -> Dictionary:
 	return {"ok": true, "state": s}
 
 
+static func _check_v0(o: Dictionary) -> String:
+	if o.has("revision") and (typeof(o["revision"]) != TYPE_INT or o["revision"] < 0):
+		return "bad_v0_revision"
+	if o.has("class") and not CLASSES.has(o["class"]):
+		return "bad_v0_class"
+	for key in ["flags", "evidence", "events"]:
+		if o.has(key) and not _is_str_array(o[key]):
+			return "bad_v0_" + key
+	if o.has("trust"):
+		if typeof(o["trust"]) != TYPE_DICTIONARY:
+			return "bad_v0_trust"
+		for k in o["trust"].keys():
+			if typeof(k) != TYPE_STRING or not (typeof(o["trust"][k]) in [TYPE_INT, TYPE_FLOAT]):
+				return "bad_v0_trust"
+	return ""
+
+
+const CLASSES := ["UNCHOSEN", "WARRIOR", "MAGE"]
+const EVIDENCE := ["E_F", "E_M", "E_S", "E_T"]
+const PLAN_STATES := ["planned", "in_progress", "completed", "failed"]
+const STEP_STATES := ["planned", "in_progress", "committed", "failed", "cancelled"]
+const CLAIM_TYPES := ["fact", "reported_claim", "inference", "false_belief"]
+
+
+## Validates every field the running game consumes. A valid hash does not
+## make a save runnable, so this runs for every decoded save.
 static func validate_structure(s: Dictionary) -> String:
 	for key in ["save_version", "game_version", "story_revision", "player", "world", "npcs", "event_ledger"]:
 		if not s.has(key):
 			return "missing_" + key
-	if typeof(s["story_revision"]) != TYPE_INT or s["story_revision"] < 0:
+	if typeof(s["game_version"]) != TYPE_STRING:
+		return "bad_game_version"
+	if not _is_nonneg_int(s["story_revision"]):
 		return "bad_story_revision"
-	var p: Variant = s["player"]
-	if typeof(p) != TYPE_DICTIONARY or not ["UNCHOSEN", "WARRIOR", "MAGE"].has(p.get("class_id")):
-		return "bad_player"
-	var w: Variant = s["world"]
-	if typeof(w) != TYPE_DICTIONARY:
-		return "bad_world"
-	for eid in w.get("evidence_ids", []):
-		if not ["E_F", "E_M", "E_S", "E_T"].has(eid):
+	var e := _check_player(s["player"])
+	if e != "":
+		return e
+	e = _check_world(s["world"])
+	if e != "":
+		return e
+	for npc_id in NPC_IDS:
+		e = _check_npc(npc_id, s["npcs"][npc_id])
+		if e != "":
+			return e
+	var l: Dictionary = s["event_ledger"]
+	if not _is_str_array(l.get("applied_event_ids")) or not _is_str_array(l.get("processed_request_ids")):
+		return "bad_ledger"
+	if typeof(l.get("event_log")) != TYPE_ARRAY:
+		return "bad_ledger"
+	for entry in l["event_log"]:
+		if typeof(entry) != TYPE_DICTIONARY or typeof(entry.get("event_id")) != TYPE_STRING:
+			return "bad_event_log"
+	return ""
+
+
+static func _check_player(p: Dictionary) -> String:
+	if not CLASSES.has(p.get("class_id")):
+		return "bad_player_class"
+	var area_v: Variant = p.get("area")
+	if typeof(area_v) != TYPE_STRING or not WorldRegistry.data()["areas"].has(area_v) or not WorldRegistry.area_implemented(area_v):
+		return "bad_player_area"
+	if typeof(p.get("location_id")) != TYPE_STRING or not WorldRegistry.data()["locations"].has(p["location_id"]):
+		return "bad_player_location"
+	var pos: Variant = p.get("position")
+	if typeof(pos) != TYPE_ARRAY or not (pos.size() == 0 or pos.size() == 2):
+		return "bad_player_position"
+	for v in pos:
+		if not (typeof(v) in [TYPE_INT, TYPE_FLOAT]) or not is_finite(float(v)) or float(v) < -1000.0 or float(v) > 100000.0:
+			return "bad_player_position"
+	if p.has("spawn_tag") and typeof(p["spawn_tag"]) != TYPE_STRING:
+		return "bad_player_spawn"
+	if not _is_nonneg_int(p.get("currency")):
+		return "bad_player_currency"
+	if not _is_count_dict(p.get("inventory")):
+		return "bad_player_inventory"
+	var items: Variant = p.get("items")
+	if typeof(items) != TYPE_ARRAY:
+		return "bad_player_items"
+	var uids := {}
+	var idata := ItemRules.data()
+	for it in items:
+		if typeof(it) != TYPE_DICTIONARY or typeof(it.get("uid")) != TYPE_STRING or String(it["uid"]) == "" or uids.has(it["uid"]):
+			return "bad_item"
+		uids[it["uid"]] = it
+		if not idata["bases"].has(it.get("base")) or not idata["qualities"].has(it.get("quality")):
+			return "bad_item"
+		if not _is_nonneg_int(it.get("level")) or int(it["level"]) > int(idata["upgrade"]["max_level"]):
+			return "bad_item"
+		if typeof(it.get("affixes")) != TYPE_ARRAY or it["affixes"].size() > 4:
+			return "bad_item"
+		for a in it["affixes"]:
+			if typeof(a) != TYPE_DICTIONARY or not idata["affix_ranges"].has(a.get("stat")) or not _is_nonneg_int(a.get("value")):
+				return "bad_item"
+	var eq: Variant = p.get("equipment")
+	if typeof(eq) != TYPE_DICTIONARY:
+		return "bad_equipment"
+	for slot in eq.keys():
+		if not idata["slots"].has(slot) or not uids.has(eq[slot]) or not ItemRules.slot_accepts(slot, uids[eq[slot]]["base"]):
+			return "bad_equipment"
+	var learned: Variant = p.get("learned_skills")
+	if not _is_str_array(learned):
+		return "bad_learned_skills"
+	for sid in learned:
+		var sk := SkillRules.skill(sid)
+		if sk.is_empty() or sk["class"] != p["class_id"]:
+			return "bad_learned_skills"
+	var lo: Variant = p.get("loadout")
+	if not _is_str_array(lo) or lo.size() > 3:
+		return "bad_loadout"
+	for sid in lo:
+		if not learned.has(sid) or SkillRules.skill(sid).get("slot", "") != "active":
+			return "bad_loadout"
+	return ""
+
+
+static func _check_world(w: Dictionary) -> String:
+	if not _is_str_array(w.get("evidence_ids")):
+		return "bad_evidence"
+	for eid in w["evidence_ids"]:
+		if not EVIDENCE.has(eid):
+			return "bad_evidence"
+	if typeof(w.get("evidence")) != TYPE_DICTIONARY:
+		return "bad_evidence"
+	for k in w["evidence"].keys():
+		if not EVIDENCE.has(k) or typeof(w["evidence"][k]) != TYPE_DICTIONARY:
 			return "bad_evidence"
 	if typeof(w.get("boss_defeated")) != TYPE_BOOL or typeof(w.get("fast_travel_unlocked")) != TYPE_BOOL:
 		return "bad_world_flags"
 	if w["fast_travel_unlocked"] and not w["boss_defeated"]:
 		return "fast_travel_without_boss"
-	for npc_id in NPC_IDS:
-		var n: Variant = s["npcs"].get(npc_id)
-		if typeof(n) != TYPE_DICTIONARY:
-			return "missing_npc_" + npc_id
-		var t: Variant = n.get("trust_hidden")
-		if typeof(t) != TYPE_INT or t < 0 or t > 100:
-			return "bad_trust_" + npc_id
-	var l: Variant = s["event_ledger"]
-	if typeof(l) != TYPE_DICTIONARY or typeof(l.get("applied_event_ids")) != TYPE_ARRAY or typeof(l.get("processed_request_ids")) != TYPE_ARRAY:
-		return "bad_ledger"
+	for key in ["activated_fast_travel", "activated_respawn", "milestones", "journal_hints"]:
+		if not _is_str_array(w.get(key)):
+			return "bad_" + key
+	if typeof(w.get("flags")) != TYPE_DICTIONARY:
+		return "bad_flags"
+	for k in w["flags"].keys():
+		if typeof(k) != TYPE_STRING or typeof(w["flags"][k]) != TYPE_BOOL:
+			return "bad_flags"
+	if typeof(w.get("notes")) != TYPE_ARRAY:
+		return "bad_notes"
+	for n in w["notes"]:
+		if typeof(n) != TYPE_DICTIONARY or typeof(n.get("id")) != TYPE_STRING or typeof(n.get("npc")) != TYPE_STRING or typeof(n.get("location")) != TYPE_STRING:
+			return "bad_notes"
+	if not _is_nonneg_int(w.get("story_beat")):
+		return "bad_story_beat"
+	var lr: Variant = w.get("last_respawn")
+	if typeof(lr) != TYPE_STRING or (lr != "" and not WorldRegistry.data().get("checkpoints", {}).has(lr)):
+		return "bad_last_respawn"
+	var dc: Variant = w.get("dropped_currency")
+	if dc != null:
+		if typeof(dc) != TYPE_DICTIONARY or typeof(dc.get("area")) != TYPE_STRING or not _is_nonneg_int(dc.get("amount")):
+			return "bad_dropped_currency"
+		if not (typeof(dc.get("x")) in [TYPE_INT, TYPE_FLOAT]) or not (typeof(dc.get("y")) in [TYPE_INT, TYPE_FLOAT]):
+			return "bad_dropped_currency"
+	if not _is_count_dict(w.get("kills")):
+		return "bad_kills"
 	return ""
+
+
+static func _check_npc(npc_id: String, n: Dictionary) -> String:
+	var t: Variant = n.get("trust_hidden")
+	if typeof(t) != TYPE_INT or t < 0 or t > 100:
+		return "bad_trust_" + npc_id
+	var bad := "bad_npc_" + npc_id
+	if typeof(n.get("met")) != TYPE_BOOL or not _is_str_array(n.get("memory_event_ids")) or not _is_count_dict(n.get("inventory")):
+		return bad
+	if typeof(n.get("location_id")) != TYPE_STRING or not WorldRegistry.data()["locations"].has(n["location_id"]):
+		return bad
+	if typeof(n.get("memories")) != TYPE_ARRAY:
+		return bad
+	for m in n["memories"]:
+		if typeof(m) != TYPE_DICTIONARY or typeof(m.get("event_id")) != TYPE_STRING or typeof(m.get("summary")) != TYPE_STRING:
+			return bad
+	if not _is_str_array(n.get("known_claims")):
+		return bad
+	for c in n["known_claims"]:
+		if WorldRegistry.claim(c).is_empty():
+			return bad
+	if typeof(n.get("received_claims")) != TYPE_ARRAY:
+		return bad
+	for rc in n["received_claims"]:
+		if typeof(rc) != TYPE_DICTIONARY or typeof(rc.get("claim")) != TYPE_STRING or WorldRegistry.claim(rc["claim"]).is_empty():
+			return bad
+		if not CLAIM_TYPES.has(rc.get("claim_type")) or typeof(rc.get("sender")) != TYPE_STRING:
+			return bad
+	var w: Variant = n.get("ai_trust_window")
+	if typeof(w) != TYPE_DICTIONARY or not _is_nonneg_int(w.get("beat")) or not _is_nonneg_int(w.get("gained")) or not _is_nonneg_int(w.get("lost")):
+		return bad
+	var plan: Variant = n.get("action_plan")
+	if plan != null:
+		if typeof(plan) != TYPE_DICTIONARY or typeof(plan.get("event_id")) != TYPE_STRING or not PLAN_STATES.has(plan.get("status")):
+			return bad
+		if typeof(plan.get("steps")) != TYPE_ARRAY or plan["steps"].is_empty() or plan["steps"].size() > 4:
+			return bad
+		for st in plan["steps"]:
+			if typeof(st) != TYPE_DICTIONARY or not WorldRegistry.data()["action_ids"].has(st.get("action_id")):
+				return bad
+			if typeof(st.get("target_id")) != TYPE_STRING or not STEP_STATES.has(st.get("status")):
+				return bad
+	return ""
+
+
+static func _is_nonneg_int(v: Variant) -> bool:
+	return typeof(v) == TYPE_INT and v >= 0
+
+
+static func _is_str_array(v: Variant) -> bool:
+	if typeof(v) != TYPE_ARRAY:
+		return false
+	for x in v:
+		if typeof(x) != TYPE_STRING:
+			return false
+	return true
+
+
+static func _is_count_dict(v: Variant) -> bool:
+	if typeof(v) != TYPE_DICTIONARY:
+		return false
+	for k in v.keys():
+		if typeof(k) != TYPE_STRING or not _is_nonneg_int(v[k]):
+			return false
+	return true
 
 
 ## JSON parsing yields floats for all numbers; turn whole floats back into

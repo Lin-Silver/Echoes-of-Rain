@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		if _hit_targets.has(target) or not target.has_method("receive_hit"):
 			continue
 		_hit_targets[target] = true
-		target.receive_hit(hit)
+		target.receive_hit(hit.copy())
 		landed.emit(target, hit)
 		if not pierce:
 			queue_free()

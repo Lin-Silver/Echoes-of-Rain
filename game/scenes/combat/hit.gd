@@ -17,3 +17,16 @@ static func make(dmg: float, src: Node, kb: Vector2 = Vector2.ZERO, elem: String
 	h.knockback = kb
 	h.element = elem
 	return h
+
+
+## Per-target copy: target-specific rules (armour, weak points, obstacles)
+## must never change what later targets of the same attack receive.
+func copy() -> Hit:
+	var h := Hit.new()
+	h.damage = damage
+	h.element = element
+	h.knockback = knockback
+	h.source = source
+	h.parryable = parryable
+	h.tag = tag
+	return h

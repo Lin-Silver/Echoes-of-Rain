@@ -41,6 +41,12 @@ func _ready() -> void:
 	_controls.anchor_top = 1.0
 	_controls.anchor_bottom = 1.0
 	_controls.offset_top = -24
+	# Constrained to the 960 px canvas (16 px margins); wraps instead of clipping.
+	_controls.anchor_right = 1.0
+	_controls.offset_left = 16
+	_controls.offset_right = -16
+	_controls.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_controls.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
 	_controls.text = "HUD_CONTROLS"
 	_toasts = VBoxContainer.new()
@@ -70,13 +76,14 @@ func _ready() -> void:
 	_journal_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	scroll.add_child(_journal_text)
 	add_child(_journal)
-	GameState.state_changed.connect(func(_e: String) -> void: refresh())
-	AiClient.status_changed.connect(func(_s: String) -> void: refresh())
-	NpcDirector.toast.connect(show_toast)
-	SaveManager.saved.connect(_on_saved)
-	SaveManager.load_warning.connect(func(k: String) -> void: show_toast(tr(k)))
-	Settings.changed.connect(func(_k: String) -> void: refresh())
-	Loc.locale_changed.connect(func(_l: String) -> void: refresh())
+	_links = [
+		[GameState.state_changed, _on_refresh_arg], [AiClient.status_changed, _on_refresh_arg],
+		[NpcDirector.toast, show_toast], [SaveManager.saved, _on_saved],
+		[SaveManager.load_warning, _on_load_warning], [Settings.changed, _on_refresh_arg],
+		[Loc.locale_changed, _on_refresh_arg],
+	]
+	for l in _links:
+		l[0].connect(l[1])
 	refresh()
 
 
@@ -247,6 +254,25 @@ func journal_text() -> String:
 	if not requests.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_REQUESTS"), "\n".join(requests)]
 	return out.strip_edges(false, true) + "\n\n" + tr("JOURNAL_CLOSE_HINT")
+
+
+## Global (autoload) signal links; all removed when the HUD leaves the tree.
+var _links: Array = []
+
+
+func _exit_tree() -> void:
+	for l in _links:
+		if l[0].is_connected(l[1]):
+			l[0].disconnect(l[1])
+	_links.clear()
+
+
+func _on_refresh_arg(_arg: Variant = null) -> void:
+	refresh()
+
+
+func _on_load_warning(k: String) -> void:
+	show_toast(tr(k))
 
 
 func _on_saved(ok: bool, reason: String) -> void:

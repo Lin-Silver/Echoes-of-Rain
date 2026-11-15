@@ -101,7 +101,7 @@ func test_save_manager_backup_recovery() -> void:
 	GameState.commit("S2", [{"op": "set_flag", "key": "SECOND"}], "story", false)
 	check(SaveManager.save_game("test"), "second save (first becomes backup)")
 	# Corrupt the main slot on disk.
-	var f := FileAccess.open(SaveManager.MAIN, FileAccess.WRITE)
+	var f := FileAccess.open(SaveManager.main_path, FileAccess.WRITE)
 	f.store_string("{\"save_version\": 1, garbage")
 	f.close()
 	GameState.new_game()

@@ -3,7 +3,7 @@ extends Node
 
 signal changed(key: String)
 
-const PATH := "user://settings.cfg"
+const REAL_PATH := "user://settings.cfg"
 const SUPPORTED_LOCALES := ["en", "zh_CN"]
 
 var values := {
@@ -18,8 +18,21 @@ var values := {
 }
 
 
+## Tests use a sandboxed settings file and never read or write the player's.
+var path := REAL_PATH
+
+
 func _ready() -> void:
+	if TestSandbox.active():
+		use_sandbox()
+		return
 	load_settings()
+
+
+func use_sandbox() -> void:
+	TestSandbox.force()
+	path = TestSandbox.root().path_join("settings.cfg")
+	DirAccess.make_dir_recursive_absolute(TestSandbox.root())
 
 
 func get_value(key: String, default_value: Variant = null) -> Variant:
@@ -37,7 +50,7 @@ func set_value(key: String, value: Variant) -> void:
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) != OK:
+	if cfg.load(path) != OK:
 		return
 	for key in values.keys():
 		if cfg.has_section_key("settings", key):
@@ -52,4 +65,4 @@ func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	for key in values.keys():
 		cfg.set_value("settings", key, values[key])
-	cfg.save(PATH)
+	cfg.save(path)

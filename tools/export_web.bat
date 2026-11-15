@@ -20,7 +20,6 @@ python -m http.server 8060 --bind 127.0.0.1 --directory "%OUT%"
 goto end
 :failed
 echo EXPORT FAILED - the local server was NOT started and no previous build is served.
-pause
-exit /b 1
+pause & exit /b 1
 :end
 pause

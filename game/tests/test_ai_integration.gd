@@ -9,7 +9,7 @@ const URL_DEAD := "http://127.0.0.1:9"
 
 func _enabled() -> bool:
 	if OS.get_environment("EOR_GATEWAY_E2E") != "1":
-		print("SKIP %s (set EOR_GATEWAY_E2E=1 with the mock gateway running)" % current)
+		skip("set EOR_GATEWAY_E2E=1 with the mock gateway running")
 		return false
 	return true
 

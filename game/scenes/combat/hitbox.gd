@@ -44,5 +44,5 @@ func _physics_process(_delta: float) -> void:
 			continue
 		if owner_node.has_method("receive_hit"):
 			_already[owner_node] = true
-			owner_node.receive_hit(hit_template)
+			owner_node.receive_hit(hit_template.copy())
 			landed.emit(owner_node, hit_template)

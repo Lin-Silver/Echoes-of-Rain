@@ -9,6 +9,8 @@ var bot: PlaythroughBot
 
 
 func _ready() -> void:
+	SaveManager.use_sandbox()  # never touch the player's slot or settings
+	Settings.use_sandbox()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.trim_prefix("--out=")

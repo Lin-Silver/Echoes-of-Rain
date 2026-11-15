@@ -496,8 +496,8 @@
   "zh_CN": "法师"
  },
  "HUD_CONTROLS": {
-  "en": "A/D move · Space jump · S+Space drop down · Shift dodge · J attack · Q block · 1/2/3 skills · 4 ultimate · E interact · Tab bag · L journal · Esc menu",
-  "zh_CN": "A/D 移动 · 空格 跳跃 · S+空格 下跳 · Shift 闪避 · J 攻击 · Q 格挡 · 1/2/3 技能 · 4 终极 · E 互动 · Tab 背包 · L 调查簿 · Esc 菜单"
+  "en": "A/D move · Space jump · S+Space drop · Shift dodge · J attack · Q block · 1-3 skills · 4 ult · E use · Tab bag · L journal · Esc menu",
+  "zh_CN": "A/D 移动 · 空格 跳跃 · S+空格 下跳 · Shift 闪避 · J 攻击 · Q 格挡 · 1-3 技能 · 4 终极 · E 互动 · Tab 背包 · L 调查簿 · Esc 菜单"
  },
  "EXAMINE_LEDGER": {
   "en": "A stall ledger. Yesterday's entry is marked \"paid\" in the owner's own hand.",

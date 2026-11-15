@@ -53,6 +53,7 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 
 	var seen_events := {}
 	var trust_seen := false
+	var plan_seen := false
 	var applied: Array = state["event_ledger"]["applied_event_ids"]
 	var proposals: Array = resp["proposals"]
 	for i in proposals.size():
@@ -84,9 +85,15 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 						else:
 							ops = [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "ai_dialogue"}]
 					"action_plan":
-						var r := validate_plan(state, npc_id, p)
-						reason = r["reason"]
-						ops = r["ops"]
+						# One active plan per NPC: a second plan in the same
+						# response is refused explicitly, never silently overwritten.
+						if plan_seen:
+							reason = "multiple_action_plans"
+						else:
+							var r := validate_plan(state, npc_id, p)
+							reason = r["reason"]
+							ops = r["ops"]
+							plan_seen = reason == ""
 			if reason == "":
 				seen_events[eid] = true
 				result["commits"].append({"event_id": eid, "kind": kind, "ops": ops})
@@ -164,9 +171,15 @@ static func validate_plan(state: Dictionary, npc_id: String, p: Dictionary) -> D
 	if typeof(steps) != TYPE_ARRAY or steps.is_empty() or steps.size() > WorldRegistry.limit("max_plan_steps"):
 		return fail.call("bad_step_count")
 	var clean_steps: Array = []
+	# Where the NPC will be when each step runs (moves update it).
+	var here := String(npc_state["location_id"])
 	for s in steps:
 		if typeof(s) != TYPE_DICTIONARY:
 			return fail.call("bad_step")
+		if String(s.get("action_id", "")) == "LEAVE_NOTE" and String(s.get("target_id", "")) != here:
+			return fail.call("note_not_at_location")
+		if String(s.get("action_id", "")) == "MOVE_TO_KNOWN_LOCATION":
+			here = String(s.get("target_id", ""))
 		var action := String(s.get("action_id", ""))
 		if not WorldRegistry.data()["action_ids"].has(action):
 			return fail.call("unknown_action")

@@ -81,6 +81,13 @@ func _continue_step(npc_id: String, plan: Dictionary, idx: int, step: Dictionary
 	var done_op := {"op": "plan_step", "npc": npc_id, "plan_event_id": plan["event_id"], "index": idx, "status": "committed"}
 	var target: String = step["target_id"]
 	var npc_name := tr(WorldRegistry.npc(npc_id)["name_key"])
+	# Re-validate against the LATEST state on every tick, i.e. immediately
+	# before any side effect: knowledge, disclosure (trust/story), location,
+	# receiver availability and stock may all have changed while waiting.
+	var err := ProposalValidator.check_step_target(GameState.data, npc_id, step["action_id"], target, step.get("claim_id", ""))
+	if err != "":
+		_fail(npc_id, plan, idx, err)
+		return
 	match step["action_id"]:
 		"MOVE_TO_KNOWN_LOCATION":
 			var arrived: bool = _arrivals.get(npc_id, "") == target
@@ -111,9 +118,13 @@ func _continue_step(npc_id: String, plan: Dictionary, idx: int, step: Dictionary
 			elif _clock - started >= AWAIT_TIMEOUT_SEC:
 				_fail(npc_id, plan, idx, "target_not_present")
 		"LEAVE_NOTE":
-			if GameState.npc(npc_id)["location_id"] == target or _clock - started >= OFFSCREEN_TRAVEL_SEC:
+			# A note needs the NPC physically there (normally via a preceding
+			# MOVE step); there is no remote-note channel, so no timed fallback.
+			if GameState.npc(npc_id)["location_id"] == target:
 				_commit(npc_id, plan, idx, step_event, [{"op": "leave_note", "id": step_event, "npc": npc_id, "location": target}, done_op],
 					tr("TOAST_NPC_NOTE") % [npc_name, tr(WorldRegistry.location(target)["name_key"])])
+			else:
+				_fail(npc_id, plan, idx, "not_at_location")
 		"OFFER_EXISTING_ITEM":
 			_commit(npc_id, plan, idx, step_event, [{"op": "give_item", "npc": npc_id, "item": target}, done_op],
 				tr("TOAST_NPC_ITEM") % [npc_name, tr(WorldRegistry.data()["items"][target]["name_key"])])

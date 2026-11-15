@@ -1,25 +1,49 @@
 extends Node
 ## Browser-first local persistence via user:// (IndexedDB on Web).
-## Write order: tmp -> verify -> rotate main to .bak -> rename tmp to main.
-## Load falls back to the backup when the main file is corrupt.
+## Write order: tmp -> verify -> rotate main to .bak -> rename tmp to main,
+## with rollback if a rename fails. Load falls back to the backup when the
+## main file is corrupt. Imports are validated and written to disk BEFORE they
+## replace the running game, so a bad or unwritable import changes nothing.
+## Test entry points are redirected to a per-process sandbox (TestSandbox).
 
 signal saved(ok: bool, reason: String)
 signal load_warning(text_key: String)
 
-const DIR := "user://saves"
-const MAIN := "user://saves/slot_1.json"
-const BACKUP := "user://saves/slot_1.bak.json"
-const TMP := "user://saves/slot_1.tmp.json"
 const AUTOSAVE_MIN_INTERVAL := 2.0
 
+var dir := "user://saves"
+var main_path := "user://saves/slot_1.json"
+var backup_path := "user://saves/slot_1.bak.json"
+var tmp_path := "user://saves/slot_1.tmp.json"
+var sandboxed := false
 var autosave_enabled := true
+var last_error := ""
+## Test-only fault injection: "write" or "rename" fails the next save.
+var fail_next := ""
 var _pending_reason := ""
 var _last_save_time := -100.0
-var last_error := ""
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
+	if TestSandbox.active():
+		use_sandbox()
+	else:
+		_set_dir("user://saves")
+
+
+## Redirects every path to this process's test sandbox (idempotent).
+func use_sandbox() -> void:
+	TestSandbox.force()
+	sandboxed = true
+	_set_dir(TestSandbox.root().path_join("saves"))
+
+
+func _set_dir(d: String) -> void:
+	dir = d
+	main_path = d.path_join("slot_1.json")
+	backup_path = d.path_join("slot_1.bak.json")
+	tmp_path = d.path_join("slot_1.tmp.json")
+	DirAccess.make_dir_recursive_absolute(d)
 
 
 func _process(_delta: float) -> void:
@@ -35,7 +59,7 @@ func request_autosave(reason: String) -> void:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(MAIN) or FileAccess.file_exists(BACKUP)
+	return FileAccess.file_exists(main_path) or FileAccess.file_exists(backup_path)
 
 
 func is_persistent() -> bool:
@@ -44,29 +68,55 @@ func is_persistent() -> bool:
 
 func save_game(reason: String = "manual") -> bool:
 	_last_save_time = _now()
-	var text := SaveCodec.encode(GameState.data)
-	if not _write(TMP, text):
-		return _report(false, reason, "write_failed")
-	# Verify what actually landed on disk before replacing the main slot.
-	var check := SaveCodec.decode(_read(TMP))
+	var err := _write_state(GameState.data)
+	return _report(err == "", reason, err)
+
+
+## Writes a state to the slot transactionally. Returns "" or an error code.
+## On any failure the previous main and backup files are left as they were.
+func _write_state(state: Dictionary) -> String:
+	var text := SaveCodec.encode(state)
+	if fail_next == "write" or not _write(tmp_path, text):
+		fail_next = ""
+		_remove(tmp_path)
+		return "write_failed"
+	var check := SaveCodec.decode(_read(tmp_path))
 	if not check["ok"]:
-		return _report(false, reason, "verify_failed:" + String(check["error"]))
-	if FileAccess.file_exists(MAIN):
-		if FileAccess.file_exists(BACKUP):
-			DirAccess.remove_absolute(BACKUP)
-		DirAccess.rename_absolute(MAIN, BACKUP)
-	if DirAccess.rename_absolute(TMP, MAIN) != OK:
-		return _report(false, reason, "rename_failed")
-	return _report(true, reason, "")
+		_remove(tmp_path)
+		return "verify_failed:" + String(check["error"])
+	var had_main := FileAccess.file_exists(main_path)
+	var old_backup := _read(backup_path) if FileAccess.file_exists(backup_path) else ""
+	if had_main:
+		_remove(backup_path)
+		if DirAccess.rename_absolute(main_path, backup_path) != OK:
+			_restore_backup(old_backup)
+			_remove(tmp_path)
+			return "rotate_failed"
+	var rename_err := ERR_CANT_CREATE if fail_next == "rename" else DirAccess.rename_absolute(tmp_path, main_path)
+	fail_next = ""
+	if rename_err != OK:
+		# Roll back: previous main returns, previous backup is restored.
+		if had_main:
+			DirAccess.rename_absolute(backup_path, main_path)
+			_restore_backup(old_backup)
+		_remove(tmp_path)
+		return "rename_failed"
+	return ""
 
 
-## Returns { ok, error, used_backup, migrated_from }.
+func _restore_backup(text: String) -> void:
+	if text != "":
+		_write(backup_path, text)
+
+
+## Returns { ok, error, used_backup, migrated_from }. Never replaces the
+## running game unless a slot decodes completely.
 func load_game() -> Dictionary:
-	var main := SaveCodec.decode(_read(MAIN)) if FileAccess.file_exists(MAIN) else {"ok": false, "error": "no_main"}
+	var main := SaveCodec.decode(_read(main_path)) if FileAccess.file_exists(main_path) else {"ok": false, "error": "no_main"}
 	if main["ok"]:
 		GameState.load_state(main["state"])
 		return {"ok": true, "error": "", "used_backup": false, "migrated_from": main["migrated_from"]}
-	var bak := SaveCodec.decode(_read(BACKUP)) if FileAccess.file_exists(BACKUP) else {"ok": false, "error": "no_backup"}
+	var bak := SaveCodec.decode(_read(backup_path)) if FileAccess.file_exists(backup_path) else {"ok": false, "error": "no_backup"}
 	if bak["ok"]:
 		GameState.load_state(bak["state"])
 		load_warning.emit("SAVE_RESTORED_FROM_BACKUP")
@@ -78,20 +128,31 @@ func export_text() -> String:
 	return SaveCodec.encode(GameState.data)
 
 
-## Validates an imported save; on success it replaces the current slot.
+## Validates an imported save and writes it to the slot; only then does it
+## replace the running game. Any failure leaves memory and disk untouched.
 func import_text(text: String) -> Dictionary:
 	var r := SaveCodec.decode(text)
 	if not r["ok"]:
 		return {"ok": false, "error": r["error"]}
+	var err := _write_state(r["state"])
+	if err != "":
+		_report(false, "import", err)
+		return {"ok": false, "error": err}
 	GameState.load_state(r["state"])
-	var ok := save_game("import")
-	return {"ok": ok, "error": "" if ok else last_error}
+	_report(true, "import", "")
+	return {"ok": true, "error": ""}
 
 
+## Deletes the slot files. Outside a sandbox this is only reachable from
+## explicit player actions; tests can only ever delete their sandbox files.
 func delete_all() -> void:
-	for p in [MAIN, BACKUP, TMP]:
-		if FileAccess.file_exists(p):
-			DirAccess.remove_absolute(p)
+	for p in [main_path, backup_path, tmp_path]:
+		_remove(p)
+
+
+func _remove(p: String) -> void:
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p)
 
 
 func _report(ok: bool, reason: String, err: String) -> bool:

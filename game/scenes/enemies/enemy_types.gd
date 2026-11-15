@@ -124,9 +124,10 @@ class CrystalSentinel extends Enemy:
 		get_parent().add_child(p)
 
 	func receive_hit(hit: Hit) -> int:
+		var h := hit.copy()
 		if state == "recover":
-			hit.damage *= 2.0  # exposed core
-		return super.receive_hit(hit)
+			h.damage *= 2.0  # exposed core
+		return super.receive_hit(h)
 
 
 ## 矿坑重装守卫 (elite #2): frontal armour halves damage unless the armour is
@@ -154,9 +155,10 @@ class HeavyGuard extends Enemy:
 		if is_instance_valid(hit.source):
 			from_front = signf(hit.source.global_position.x - global_position.x) == float(facing)
 		var reacts := hit.element != "" and aura != "" and aura != hit.element
+		var h := hit.copy()
 		if from_front and _armor_break <= 0.0 and not reacts:
-			hit.damage *= 0.5
-		return super.receive_hit(hit)
+			h.damage *= 0.5
+		return super.receive_hit(h)
 
 
 ## Breakable boulder (指定可破坏障碍): blocks the path with a static body until
@@ -199,8 +201,9 @@ class BreakableRock extends Enemy:
 		pass
 
 	func receive_hit(hit: Hit) -> int:
-		hit.knockback = Vector2.ZERO
-		var d := super.receive_hit(hit)
+		var h := hit.copy()
+		h.knockback = Vector2.ZERO
+		var d := super.receive_hit(h)
 		if hp == 0 and is_instance_valid(_wall):
 			_wall.queue_free()
 		return d

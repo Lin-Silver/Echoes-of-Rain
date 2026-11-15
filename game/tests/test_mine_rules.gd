@@ -24,7 +24,7 @@ func test_forest_milestone_save_from_4f0e540_still_loads() -> void:
 	check(not s["world"]["flags"].has("E_M_VERIFIED"), "no mine progress invented")
 	# Load through the real SaveManager path and continue into the mine.
 	SaveManager.delete_all()
-	var w := FileAccess.open(SaveManager.MAIN, FileAccess.WRITE)
+	var w := FileAccess.open(SaveManager.main_path, FileAccess.WRITE)
 	w.store_string(text)
 	w.close()
 	var l := SaveManager.load_game()
@@ -47,7 +47,7 @@ func test_forest_milestone_save_from_4f0e540_still_loads() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	check(SaveManager.save_game("resave"), "re-saves in the current format")
-	var again := SaveCodec.decode(FileAccess.open(SaveManager.MAIN, FileAccess.READ).get_as_text())
+	var again := SaveCodec.decode(FileAccess.open(SaveManager.main_path, FileAccess.READ).get_as_text())
 	check(again["ok"], "re-saved file decodes")
 	SaveManager.delete_all()
 

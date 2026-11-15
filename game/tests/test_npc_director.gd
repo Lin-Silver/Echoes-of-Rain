@@ -53,10 +53,10 @@ func test_plan_executes_step_by_step_and_propagates_with_source() -> void:
 
 func test_step_fails_and_cancels_rest_when_target_absent() -> void:
 	_setup()
-	# Yan stays at the smithy; Ling waits at the library, times out, fails.
+	# Yan stays at the smithy; Ling waits, times out, fails; the note step is cancelled.
 	var r := _plan("NPC_LING", "EV_LING_NOTE", [
 		{"action_id": "ASK_KNOWN_NPC", "target_id": "NPC_YAN"},
-		{"action_id": "LEAVE_NOTE", "target_id": "TOWN_LIBRARY"}], "EV_PLAN_2")
+		{"action_id": "LEAVE_NOTE", "target_id": "TOWN_NOTICE_BOARD"}], "EV_PLAN_2")
 	eq(r["committed"], ["EV_PLAN_2"])
 	_tick(31.0)
 	var plan: Dictionary = GameState.npc("NPC_LING")["action_plan"]

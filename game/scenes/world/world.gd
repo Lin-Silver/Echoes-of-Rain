@@ -74,6 +74,10 @@ func _ready() -> void:
 	add_child(dialogue)
 	dialogue.finished.connect(func() -> void: player.control_enabled = true)
 	_build_pause_menu()
+	var pause_input := preload("res://scenes/world/pause_input.gd").new()
+	pause_input.name = "PauseInput"
+	pause_input.world = self
+	add_child(pause_input)
 
 	NpcDirector.reset()
 	NpcDirector.present_npcs = {}
@@ -81,7 +85,7 @@ func _ready() -> void:
 		NpcDirector.present_npcs[npc_id] = true
 	NpcDirector.npc_move_requested.connect(_on_npc_move_requested)
 	NpcDirector.active = true
-	GameState.state_changed.connect(func(_e: String) -> void: _sync_npcs())
+	GameState.state_changed.connect(_on_state_changed)
 	_refresh_coins_marker()
 	if area.def["id"] == "forest":
 		GameState.commit("F:ENTERED", [{"op": "set_flag", "key": "F_ENTERED"}], "story")
@@ -93,6 +97,8 @@ func _exit_tree() -> void:
 	NpcDirector.active = false
 	if NpcDirector.npc_move_requested.is_connected(_on_npc_move_requested):
 		NpcDirector.npc_move_requested.disconnect(_on_npc_move_requested)
+	if GameState.state_changed.is_connected(_on_state_changed):
+		GameState.state_changed.disconnect(_on_state_changed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -102,18 +108,26 @@ func _physics_process(_delta: float) -> void:
 	area.follow_camera(camera.get_screen_center_position())
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if dialogue.active:
+## Called by PauseInput (runs even while paused). Precedence for Esc:
+## open modal menu (handles itself) > journal > settings > pause toggle.
+## Each press does exactly one thing; key repeat is ignored.
+func handle_global_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_echo():
+		return
+	if dialogue.active or is_instance_valid(_menu):
 		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if hud.journal_open():
 			hud.toggle_journal()
+		elif _settings != null:
+			_close_settings()
 		else:
 			_set_paused(not get_tree().paused)
 	elif event.is_action_pressed("journal") and not get_tree().paused:
+		get_viewport().set_input_as_handled()
 		hud.toggle_journal()
-	elif event.is_action_pressed("inventory") and not get_tree().paused and not _busy:
+	elif event.is_action_pressed("inventory") and not get_tree().paused and not _busy and not hud.journal_open():
 		get_viewport().set_input_as_handled()
 		open_menu("inventory")
 
@@ -596,13 +610,25 @@ func _attach_lift_ride() -> void:
 	it.position = Vector2(0, 0)
 	it.setup(80, 48)
 	it.enabled = GameState.has_flag("M_LIFT_FIXED")
-	it.handler = func(_i: Interactable, _p: Node) -> void:
-		if GameState.has_flag("M_LIFT_FIXED"):
-			_ride_lift()
+	it.handler = _on_lift_ride_used
 	area.lift.add_child(it)
-	GameState.state_changed.connect(func(_e: String) -> void:
-		if is_instance_valid(it):
-			it.enabled = GameState.has_flag("M_LIFT_FIXED"))
+	_lift_ride = it
+
+
+## The world owns this reference; _on_state_changed updates it while the
+## world exists, and the connection is removed in _exit_tree.
+var _lift_ride: Interactable
+
+
+func _on_lift_ride_used(_i: Interactable, _p: Node) -> void:
+	if GameState.has_flag("M_LIFT_FIXED"):
+		_ride_lift()
+
+
+func _on_state_changed(_event_id: String) -> void:
+	_sync_npcs()
+	if is_instance_valid(_lift_ride):
+		_lift_ride.enabled = GameState.has_flag("M_LIFT_FIXED")
 
 
 func _h_side_shaft(_t: Dictionary) -> void:
@@ -811,11 +837,15 @@ func _open_settings() -> void:
 	_pause_box.visible = false
 	_settings = SettingsMenu.new()
 	_pause_layer.add_child(_settings)
-	_settings.closed.connect(func() -> void:
+	_settings.closed.connect(_close_settings)
+
+
+func _close_settings() -> void:
+	if _settings != null:
 		_settings.queue_free()
 		_settings = null
-		_pause_box.visible = true
-		(_pause_box.get_child(1) as Button).grab_focus())
+	_pause_box.visible = true
+	(_pause_box.get_child(1) as Button).grab_focus()
 
 
 func _on_import() -> void:
