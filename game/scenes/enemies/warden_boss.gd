@@ -150,6 +150,7 @@ func _timing(key: String) -> float:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	_age_effects(delta)
 	if is_instance_valid(target):
 		_trail.append([_clock, target.global_position.x])
 		while _trail.size() > 0 and _clock - float(_trail[0][0]) > 3.0:
@@ -373,6 +374,7 @@ func _blink() -> void:
 
 func receive_hit(hit: Hit) -> int:
 	if not can_be_hurt():
+		last_reaction = ""  # a refused hit reacts with nothing (no stale bonus)
 		damaged.emit(0, "")
 		return 0
 	var h := hit.copy()
@@ -424,6 +426,18 @@ func _die() -> void:
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.8)
 	tw.tween_callback(queue_free)
+
+
+## Shared timed effects from Enemy (its _physics_process is replaced here):
+## the elemental aura and the armour break expire on the same clock.
+func _age_effects(delta: float) -> void:
+	_armor_break_time -= delta
+	if _armor_break_time <= 0.0:
+		_armor_break = 0.0
+	if aura != "":
+		aura_time -= delta
+		if aura_time <= 0.0:
+			aura = ""
 
 
 ## The Boss cannot be frozen in place (control resistance); reactions still hurt.

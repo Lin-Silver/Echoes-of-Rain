@@ -10,6 +10,8 @@ extends Node
 ##                 at the final checkpoint in the core chamber, console not used
 ##   --travel-out= (optional) continues: C25 + a real Warden fight (bot), back out
 ##                 to the forecourt; travel is unlocked, nothing used yet
+##   --won-out=    (optional) the core chamber right after the real Warden victory
+##   --third=mine  (optional) also clear the mine route before the tower (3 routes)
 ##   --bad-out=    (optional) the --out save with NPC_LING.inventory = [] and a
 ##                 valid hash (production encoder), for the R6-01 Web import check
 ##   godot --headless --fixed-fps 60 --path game res://tests/make_route_fixture.tscn -- --out=<file.json> [...]
@@ -31,7 +33,7 @@ func _ready() -> void:
 	SaveManager.use_sandbox()  # never touch the player's slot or settings
 	Settings.use_sandbox()
 	for a in OS.get_cmdline_user_args():
-		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--travel-out", "--bad-out", "--class"]:
+		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--won-out", "--travel-out", "--bad-out", "--class", "--third"]:
 			if a.begins_with(k + "="):
 				_args[k] = a.trim_prefix(k + "=")
 	await get_tree().process_frame
@@ -42,13 +44,15 @@ func _ready() -> void:
 	await t._forest(false, "bridge")
 	await t._s04_library([0, 0])
 	await t._archive(true)
+	if _args.get("--third", "") == "mine":
+		await t._mine("side_shaft", true)
 	var ok: bool = t.failures.is_empty() and GameState.has_flag("C20_LINKED")
 	if ok:
 		_write("--out", SaveManager.export_text())
 		var bad := GameState.data.duplicate(true)
 		bad["npcs"]["NPC_LING"]["inventory"] = []
 		_write("--bad-out", SaveCodec.encode(bad))
-	if ok and (_args.has("--tower-out") or _args.has("--door-out") or _args.has("--core-out") or _args.has("--travel-out")):
+	if ok and (_args.has("--tower-out") or _args.has("--door-out") or _args.has("--core-out") or _args.has("--won-out") or _args.has("--travel-out")):
 		ok = await _tower(t.bot)
 	for f in t.failures:
 		print("FAILURE ", f)
@@ -82,7 +86,7 @@ func _tower(bot: PlaythroughBot) -> bool:
 		print("FAILURE could not open the bay door")
 		return false
 	_write("--door-out", SaveManager.export_text())
-	if not (_args.has("--core-out") or _args.has("--travel-out")):
+	if not (_args.has("--core-out") or _args.has("--won-out") or _args.has("--travel-out")):
 		return true
 	ok = await bot.walk_to(bot.tile_x(72))
 	await bot.wait_idle()
@@ -94,6 +98,8 @@ func _tower(bot: PlaythroughBot) -> bool:
 	ok = await bot.use_id("core_console", [0]) and await bot.fight_warden(bot.world.boss)
 	await bot.wait_idle()
 	ok = ok and bool(GameState.data["world"]["fast_travel_unlocked"])
+	if ok:
+		_write("--won-out", SaveManager.export_text())
 	ok = ok and await bot.use_id("to_bay") and await bot.wait_area("tower_inner")
 	ok = ok and await bot.walk_to(bot.tile_x(2)) and await bot.use_id("to_forecourt") and await bot.wait_area("tower")
 	if not ok:

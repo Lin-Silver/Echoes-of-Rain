@@ -116,8 +116,13 @@ func _current_quest_key() -> String:
 	var area_id := String(GameState.data["player"]["area"])
 	if area_id == "dream":
 		return "QUEST_DREAM"
+	if GameState.has_flag("RESOLUTION_7"):
+		return "QUEST_AFTER_RESOLUTION"
 	if GameState.has_flag("BOSS_DEFEATED"):
-		return "QUEST_AFTER_BOSS"
+		for plan in ["STABILIZE", "ISOLATE", "PRESERVE"]:
+			if GameState.has_flag("PLAN_" + plan):
+				return "QUEST_E_" + plan
+		return "QUEST_C27" if area_id == "tower_core" else "QUEST_AFTER_BOSS"
 	if area_id == "tower_core":
 		return "QUEST_C25"
 	if GameState.has_flag("RESCUE_5"):
@@ -275,7 +280,23 @@ func _update_boss() -> void:
 
 
 ## A fight caption: readable without pausing the action (no dialogue box).
+## Captions queue: each stays for its full time; a fade never hides a newer one.
+var _caption_queue: Array = []
+var _caption_tween: Tween
+
+
 func show_caption(text: String, seconds: float = 3.0) -> void:
+	_caption_queue.append([text, seconds])
+	if _caption_tween == null or not _caption_tween.is_valid():
+		_next_caption()
+
+
+func _next_caption() -> void:
+	if _caption_queue.is_empty():
+		return
+	var item: Array = _caption_queue.pop_front()
+	var text: String = item[0]
+	var seconds: float = item[1]
 	if _caption == null:
 		_caption = Label.new()
 		_caption.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -293,15 +314,25 @@ func show_caption(text: String, seconds: float = 3.0) -> void:
 		_caption.add_theme_constant_override("outline_size", 5)
 		_caption.theme = UiTheme.theme
 		add_child(_caption)
+	if _caption_tween != null and _caption_tween.is_valid():
+		_caption_tween.kill()
 	_caption.text = text
 	_caption.modulate.a = 1.0
-	var tw := _caption.create_tween()
-	tw.tween_interval(seconds)
-	tw.tween_property(_caption, "modulate:a", 0.0, 0.5)
+	_caption_tween = _caption.create_tween()
+	if _caption_queue.is_empty():
+		_caption_tween.tween_interval(seconds)
+		_caption_tween.tween_property(_caption, "modulate:a", 0.0, 0.5)
+	else:
+		_caption_tween.tween_interval(seconds)
+	_caption_tween.tween_callback(_next_caption)
 
 
 func caption_text() -> String:
 	return "" if _caption == null or _caption.modulate.a <= 0.0 else _caption.text
+
+
+func caption_queue_size() -> int:
+	return _caption_queue.size()
 
 
 func set_prompt(text: String) -> void:

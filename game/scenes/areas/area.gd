@@ -211,8 +211,46 @@ func _build_tiles(rows: Array) -> void:
 	add_child(layer)
 
 
+## Optional "if_flag" / "unless_flag" on decor and interactables.
+static func flags_allow(d: Dictionary) -> bool:
+	if d.has("if_flag") and not GameState.has_flag(d["if_flag"]):
+		return false
+	return not (d.has("unless_flag") and GameState.has_flag(d["unless_flag"]))
+
+
+func _spawn_interactable(i: Dictionary) -> Interactable:
+	var it := Interactable.new()
+	it.name = "I_" + i["id"]
+	it.action_key = i.get("action", "ACT_EXAMINE")
+	if i.has("label"):
+		it.action_key = i["label"]
+	it.set_meta("def", i)
+	var x := tile_x_pos(float(i["tile_x"]))
+	it.position = Vector2(x, float(i["tile_y"]) * tile if i.has("tile_y") else ground_y_at(x))
+	it.setup(48, 64)
+	if i.has("sprite"):
+		var s := Sprite2D.new()
+		s.texture = load(PLACEHOLDER_DIR + i["sprite"])
+		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+		it.add_child(s)
+	add_child(it)
+	interactables[i["id"]] = it
+	return it
+
+
+## Spawns interactables whose flag condition became true since the load.
+func refresh_interactables() -> Array:
+	var out: Array = []
+	for i in def.get("interactables", []):
+		if not interactables.has(i["id"]) and flags_allow(i):
+			out.append(_spawn_interactable(i))
+	return out
+
+
 func _build_decor() -> void:
 	for d in def.get("decor", []):
+		if not flags_allow(d):
+			continue
 		var s := Sprite2D.new()
 		s.texture = load(PLACEHOLDER_DIR + d["sprite"])
 		s.centered = false
@@ -250,22 +288,8 @@ func _build_decor() -> void:
 		if not GameState.has_event("PICK:%s:%s" % [def["id"], pk["id"]]):
 			specials.append(pk.merged({"handler": "pickup", "action": "ACT_GATHER"}))
 	for i in def.get("interactables", []) + specials:
-		var it := Interactable.new()
-		it.name = "I_" + i["id"]
-		it.action_key = i.get("action", "ACT_EXAMINE")
-		if i.has("label"):
-			it.action_key = i["label"]
-		it.set_meta("def", i)
-		var x := tile_x_pos(float(i["tile_x"]))
-		it.position = Vector2(x, float(i["tile_y"]) * tile if i.has("tile_y") else ground_y_at(x))
-		it.setup(48, 64)
-		if i.has("sprite"):
-			var s := Sprite2D.new()
-			s.texture = load(PLACEHOLDER_DIR + i["sprite"])
-			s.offset = Vector2(0, -s.texture.get_height() / 2.0)
-			it.add_child(s)
-		add_child(it)
-		interactables[i["id"]] = it
+		if flags_allow(i):
+			_spawn_interactable(i)
 	for ph in def.get("phantoms", []):
 		_spawn_phantom(tile_x_pos(float(ph["tile_x"])))
 

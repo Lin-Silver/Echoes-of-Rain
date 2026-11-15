@@ -1,5 +1,5 @@
 {
- "_note": "Bell Tower core chamber (development layout, placeholder art): one screen wide so every Boss warning stays in view. Final checkpoint at x3; the core console (x6) starts C25 and the fight; the Warden stands at x23 and never moves. Arena = the whole floor between the walls (arena_px 32-928): there is no safe corner. The exit back to the bay is locked while the fight runs.",
+ "_note": "Bell Tower core chamber (development layout, placeholder art): one screen wide so every Boss warning stays in view. Final checkpoint at x3; the core console (x6) starts C25 and the fight; the Warden stands at x23 and never moves. Arena = the whole floor between the walls (arena_px 32-928): there is no safe corner. The exit back to the bay is locked while the fight runs. After the victory: C27 at the console; stations for the three plans (lines A/B x10/x14, isolation bolt x18, relay bridge x21, record ring x25) until RESOLUTION_7. Lamps go dark after ISOLATE; a crystal cluster stands at x23 after PRESERVE.",
  "id": "tower_core",
  "name_key": "AREA_TOWER_CORE",
  "tile_size": 32,
@@ -37,13 +37,21 @@
    "sprite": "placeholder_prop_lamp.png",
    "tile_x": 2,
    "z": -1,
-   "light": true
+   "light": true,
+   "unless_flag": "LOCAL_NODE_ISOLATED"
   },
   {
    "sprite": "placeholder_prop_lamp.png",
    "tile_x": 27,
    "z": -1,
-   "light": true
+   "light": true,
+   "unless_flag": "LOCAL_NODE_ISOLATED"
+  },
+  {
+   "sprite": "placeholder_prop_prism.png",
+   "tile_x": 23,
+   "z": -1,
+   "if_flag": "RECORDS_PRESERVED"
   }
  ],
  "exits": [
@@ -63,6 +71,53 @@
    "action": "ACT_USE",
    "handler": "core_console",
    "sprite": "placeholder_prop_breaker.png"
+  },
+  {
+   "id": "prot_line_a",
+   "tile_x": 10,
+   "action": "ACT_USE",
+   "handler": "e_line",
+   "arg": "A",
+   "sprite": "placeholder_prop_lever.png",
+   "if_flag": "BOSS_DEFEATED",
+   "unless_flag": "RESOLUTION_7"
+  },
+  {
+   "id": "prot_line_b",
+   "tile_x": 14,
+   "action": "ACT_USE",
+   "handler": "e_line",
+   "arg": "B",
+   "sprite": "placeholder_prop_lever.png",
+   "if_flag": "BOSS_DEFEATED",
+   "unless_flag": "RESOLUTION_7"
+  },
+  {
+   "id": "isolation_bolt",
+   "tile_x": 18,
+   "action": "ACT_USE",
+   "handler": "e_bolt",
+   "sprite": "placeholder_prop_fuse.png",
+   "if_flag": "BOSS_DEFEATED",
+   "unless_flag": "RESOLUTION_7"
+  },
+  {
+   "id": "relay_bridge",
+   "tile_x": 21,
+   "action": "ACT_USE",
+   "handler": "e_bridge",
+   "sprite": "placeholder_prop_machine.png",
+   "if_flag": "BOSS_DEFEATED",
+   "unless_flag": "RESOLUTION_7"
+  },
+  {
+   "id": "record_ring",
+   "tile_x": 25,
+   "action": "ACT_USE",
+   "handler": "e_ring",
+   "sprite": "placeholder_prop_gear.png",
+   "if_flag": "BOSS_DEFEATED",
+   "unless_flag": "RESOLUTION_7"
   }
  ],
  "triggers": [],

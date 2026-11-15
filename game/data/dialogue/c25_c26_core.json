@@ -131,16 +131,6 @@
    "zh_CN": "守钟者停了下来。你登记过的固定节点之间，现在可以通行了。",
    "en": "The Warden has stopped. You can now travel between the fixed nodes you registered."
   },
-  "C26-X-AFTER": {
-   "speaker": "SPK_CAPTION",
-   "zh_CN": "核心安静地亮着。阿澈留下的三份操作程序就压在控制台旁。",
-   "en": "The core glows quietly. The three operating procedures A-Che left lie beside the console."
-  },
-  "C27-X-NOT-IMPLEMENTED": {
-   "speaker": "SPK_CAPTION",
-   "zh_CN": "【开发版本】战后选择（C27）、三个结局与尾声尚未制作。当前版本到此为止。",
-   "en": "[Development build] The post-battle choice (C27), the three endings and the epilogue are not implemented yet. The current build ends here."
-  },
   "TRAVEL-X-SEALED": {
    "speaker": "SPK_CAPTION",
    "zh_CN": "固定节点已登记。节点之间的传送仍然封闭——要等守钟者停下来之后。",
@@ -160,21 +150,6 @@
    "speaker": "",
    "zh_CN": "留在这里",
    "en": "Stay here"
-  },
-  "C26-X-SAVE-FAILED": {
-   "speaker": "SPK_CAPTION",
-   "zh_CN": "【存档失败】胜利还没有写入存档。现在离开会丢失这次胜利。",
-   "en": "[Save failed] The victory has not been written to your save yet. Leaving now would lose it."
-  },
-  "C26-X-OPT-RETRY": {
-   "speaker": "",
-   "zh_CN": "重试存档",
-   "en": "Retry saving"
-  },
-  "C26-X-OPT-TITLE": {
-   "speaker": "",
-   "zh_CN": "返回标题（需要重新挑战）",
-   "en": "Back to title (the fight must be won again)"
   }
  },
  "sequences": {

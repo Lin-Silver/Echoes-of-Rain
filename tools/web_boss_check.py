@@ -1,6 +1,8 @@
-"""Scripted real-browser KEYBOARD play of the tower: C22 -> C23 (real platform
-jumps and gates) -> C24, the Warden (C25-C26) for both classes, refresh +
-Continue after the victory, and a genuine window-focus loss with a held key.
+"""Instrumented keyboard automation in a real browser: C22 -> C23 (real
+platform jumps and gates) -> C24, the Warden (C25-C26) for both classes,
+refresh + Continue after the victory, C27 with all three resolutions
+(E01/E02/E03), the ?qa_observe flag (R8-05), and an attempt at a genuine
+window-focus loss with a held key.
 
 Usage (from the project root):
     python -I tools/web_boss_check.py --build build/<web-dir> --out build/<new-evidence-dir>
@@ -9,9 +11,10 @@ Usage (from the project root):
 
 * All input is real keyboard events (A/D, Space, J, E, Enter, arrows) sent to
   the page. The page is opened with ?qa_observe=1, which makes the game publish
-  a READ-ONLY snapshot of what a player can see (positions, visible warnings,
-  enemies) to window.__eor_qa; the script reads it to react like a player
-  watching the screen. No state is injected; nothing is healed or skipped.
+  a READ-ONLY snapshot (positions, the Warden's attack/zones/timing, enemies,
+  dialogue mode) to window.__eor_qa. The snapshot is more precise than reading
+  the screen, so success here proves input, combat and persistence flows, NOT
+  human readability of the warnings. No state is injected; nothing is healed.
 * Starting points are real-route saves made by tests/make_route_fixture.tscn.
 * --focus opens a VISIBLE (headed) browser window briefly to produce a real
   blur; without an observed blur event the focus check is reported NOT TESTED.
@@ -72,13 +75,46 @@ class QaGame(w.Game):
             self.hold(k, False)
 
     def advance(self, limit=60):
-        """Presses Enter while a dialogue is open."""
+        """Presses Enter while a dialogue LINE is open (never on a choice)."""
         for _ in range(limit):
             s = self.qa()
-            if not s or not s["busy"]:
+            if not s or not s["busy"] or s.get("mode") == "choice":
                 return
             self.p.keyboard.press("Enter")
             self.wait(260)
+
+    def choose(self, index, limit=40):
+        """Advances lines until a choice is open, then picks option `index`."""
+        for _ in range(limit):
+            s = self.qa()
+            if s and s.get("mode") == "choice":
+                self.wait(200)
+                for _ in range(index):
+                    self.p.keyboard.press("ArrowDown")
+                    self.wait(80)
+                self.p.keyboard.press("Enter")
+                self.wait(400)
+                return True
+            if s and s["busy"]:
+                self.p.keyboard.press("Enter")
+            self.wait(260)
+        return False
+
+    def use(self, x, tol=10):
+        self.walk_to(x, tol)
+        self.p.keyboard.press("e")
+        self.wait(500)
+
+    def save_refresh_continue(self):
+        self.key("Escape")
+        self.click(w.PAUSE["save"])
+        self.wait(800)
+        self.p.reload()
+        self.p.locator("#start").click(timeout=15000)
+        self.p.locator("#status").wait_for(state="hidden", timeout=60000)
+        self.wait(1200)
+        self.click(w.TITLE["continue"])
+        self.wait(2500)
 
     def jump(self, ms=420):
         self.p.keyboard.down("Space")
@@ -344,6 +380,151 @@ def run_boss(pw, exe, profile, out, fixtures, label):
     g.close()
 
 
+def run_flag(pw, exe, profile, out, fixtures):
+    """R8-05: the observation hook is on only for ?qa_observe=1 exactly."""
+    data = open(os.path.join(fixtures, "route_forest_archive_warrior.json"), "rb").read()
+    seen = {}
+    for label, query in [("none", ""), ("zero", "?qa_observe=0"), ("one", "?qa_observe=1")]:
+        g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-flag-%s-" % label, dir=out), out)
+        g.p.goto(w.URL + query)
+        g.p.locator("#start").click(timeout=15000)
+        g.p.locator("#status").wait_for(state="hidden", timeout=60000)
+        g.wait(1200)
+        g.import_file(w.TITLE["import"], "route.json", data)
+        g.wait(2000)
+        seen[label] = g.qa() is not None
+        g.close()
+    check(not seen["none"] and not seen["zero"] and seen["one"], "R8-05: observation only with ?qa_observe=1", str(seen))
+
+
+def _start_plan(g, index):
+    g.walk_to(208, fight=False)
+    g.p.keyboard.press("e")
+    g.wait(600)
+    g.choose(index)          # intro lines (first visit) -> plan menu
+    g.choose(0)              # cost -> "adopt"
+    g.advance()              # procedure note
+
+
+def run_endings(pw, exe, profile_root, out, fx_w, fx_m, fx_3):
+    # E01 STABILIZE (Mage), with one wrong notch first.
+    g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-e01-", dir=profile_root), out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "won.json", open(os.path.join(fx_m, "route_core_won.json"), "rb").read())
+    g.wait(2500)
+    _start_plan(g, 0)
+    g.use(336)
+    g.choose(0)              # notch 1: wrong for STABILIZE
+    g.advance()
+    g.use(336)
+    g.choose(1)              # notch 2
+    g.advance()
+    g.use(464)
+    g.choose(2)              # line B notch 3 -> resolution
+    g.wait(800)
+    g.advance(80)
+    g.wait(2500)
+    g.shot("60-e01-keyboard")
+    g.key("Escape")
+    s, _ = g.export("save-60-e01")
+    f = s["world"]["flags"]
+    check(f.get("RESOLUTION_STABILIZE") is True and f.get("BELL_RHYTHM_RESTORED") is True and s["world"]["fast_travel_unlocked"] is True,
+          "E01 STABILIZE by keyboard (wrong notch reset, then lines A/B)")
+    check(s["event_ledger"]["applied_event_ids"].count("E:RESOLUTION") == 1, "E01: one resolution event")
+    g.close()
+    # E02 ISOLATE (Warrior): partial progress survives refresh; then travel out.
+    g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-e02-", dir=profile_root), out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "won.json", open(os.path.join(fx_w, "route_core_won.json"), "rb").read())
+    g.wait(2500)
+    _start_plan(g, 1)
+    g.use(592)               # bolt first: blocked
+    g.advance()
+    g.use(688)               # relay bridge
+    g.advance()
+    g.save_refresh_continue()
+    g.key("Escape")
+    mid, _ = g.export("save-61-e02-mid")
+    check(mid["world"]["flags"].get("PLAN_ISOLATE") is True and mid["world"]["flags"].get("BRIDGE_REMOVED") is True
+          and not mid["world"]["flags"].get("RESOLUTION_7"), "E02: plan and pulled bridge survive refresh + Continue")
+    g.click(w.PAUSE["resume"])
+    g.use(592)               # bolt -> resolution
+    g.wait(800)
+    g.advance(80)
+    g.wait(2500)
+    g.shot("62-e02-keyboard")
+    g.key("Escape")
+    s, _ = g.export("save-62-e02")
+    f = s["world"]["flags"]
+    check(f.get("RESOLUTION_ISOLATE") is True and f.get("LOCAL_NODE_ISOLATED") is True and s["world"]["fast_travel_unlocked"] is True,
+          "E02 ISOLATE by keyboard; travel stays unlocked")
+    g.click(w.PAUSE["resume"])
+    g.use(48)                # back to the bay
+    g.wait(2500)
+    g.walk_to(48, seconds=120)
+    g.p.keyboard.press("e")  # out through the hatch
+    g.wait(2500)
+    g.use(272)               # forecourt pillar
+    g.choose(0)              # town gate
+    g.wait(3500)
+    g.key("Escape")
+    t, _ = g.export("save-63-e02-travel")
+    check(t["player"]["area"] == "town", "after E02: fixed-node travel forecourt -> town gate", t["player"]["area"])
+    g.close()
+    # E03 PRESERVE (three routes): fetch A-Che's card on foot, lines, ring with one reset.
+    g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-e03-", dir=profile_root), out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "won3.json", open(os.path.join(fx_3, "route_core_won.json"), "rb").read())
+    g.wait(2500)
+    g.walk_to(208, fight=False)
+    g.p.keyboard.press("e")
+    g.wait(600)
+    g.choose(2)              # PRESERVE without the card: explains what is missing
+    g.choose(3)              # leave
+    g.advance()
+    g.use(48)                # to the bay
+    g.wait(2500)
+    g.walk_to(600, seconds=120)
+    g.p.keyboard.press("a")  # face A-Che (watch room, x560)
+    g.wait(100)
+    g.p.keyboard.press("e")
+    g.wait(800)
+    g.advance()
+    g.key("Escape")
+    card, _ = g.export("save-64-card")
+    check(card["world"]["flags"].get("CALIBRATION_SUPPORT") is True, "E03: calibration card from A-Che in person")
+    g.click(w.PAUSE["resume"])
+    g.walk_to(2480, seconds=120)
+    g.p.keyboard.press("e")  # core door
+    g.wait(2500)
+    _start_plan(g, 2)
+    g.use(336)
+    g.choose(0)              # line A notch 1
+    g.advance()
+    g.use(464)
+    g.choose(2)              # line B notch 3
+    g.advance()
+    g.use(816)               # record ring
+    g.choose(0)              # outer
+    g.choose(0)              # outer again: wrong -> safe reset
+    g.advance()
+    g.use(816)
+    g.choose(0)
+    g.choose(1)
+    g.choose(2)              # outer, middle, inner -> resolution
+    g.wait(800)
+    g.advance(80)
+    g.wait(2500)
+    g.shot("65-e03-keyboard")
+    g.key("Escape")
+    s, _ = g.export("save-65-e03")
+    f = s["world"]["flags"]
+    check(f.get("RESOLUTION_PRESERVE") is True and f.get("RECORDS_PRESERVED") is True and f.get("RING_RESET_SEEN") is True,
+          "E03 PRESERVE by keyboard (ring safe reset, then outer -> inner)")
+    check(s["world"]["fast_travel_unlocked"] is True, "E03: travel stays unlocked")
+    g.close()
+
+
 def run_focus(pw, exe, profile, out, fixtures):
     """Headed: hold D, switch to another tab (real blur), come back; no stuck key."""
     g = QaGame(pw, exe, profile, out, headless=False)
@@ -396,6 +577,8 @@ def main():
     ap.add_argument("--browser", default="chrome", choices=sorted(w.EXES))
     ap.add_argument("--fixtures", default=os.path.join("build", "r7-evidence", "web-fixture"))
     ap.add_argument("--mage-fixtures", default=os.path.join("build", "r7-evidence", "web-fixture-mage"))
+    ap.add_argument("--three-fixtures", default=os.path.join("build", "r8-evidence", "web-fixture-three"))
+    ap.add_argument("--endings-only", action="store_true")
     ap.add_argument("--focus", action="store_true")
     ap.add_argument("--focus-only", action="store_true", help="run only the headed focus-loss check")
     a = ap.parse_args()
@@ -408,6 +591,9 @@ def main():
     try:
         with sync_playwright() as pw:
             if not a.focus_only:
+                run_flag(pw, exe, out, out, os.path.abspath(a.fixtures))
+                run_endings(pw, exe, out, out, os.path.abspath(a.fixtures), os.path.abspath(a.mage_fixtures), os.path.abspath(a.three_fixtures))
+            if not a.focus_only and not a.endings_only:
                 run_c23(pw, exe, tempfile.mkdtemp(prefix="profile-c23-", dir=out), out, os.path.abspath(a.fixtures))
                 run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-w-", dir=out), out, os.path.abspath(a.fixtures), "warrior")
                 run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-m-", dir=out), out, os.path.abspath(a.mage_fixtures), "mage")

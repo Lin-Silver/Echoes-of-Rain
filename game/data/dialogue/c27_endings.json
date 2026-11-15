@@ -1,0 +1,654 @@
+{
+ "_source": "Chapter_01_Full_Script.md C27, E01-E03. Ids with -X- are engineering text (console menu, costs, procedures, mechanism feedback, calibration card, Lian's in-person reports, unfinished-epilogue notice), pending writer review. NPC ending lines play only when Lian meets that NPC where they really are (deferred, sourced to her report); Gu's line also needs his earlier disclosure.",
+ "lines": {
+  "C27-01": {
+   "speaker": "SPK_CHE_NOTE",
+   "zh_CN": "三种方案都不等于“恢复过去”。请先确认你要保护什么。",
+   "en": "None of the three plans means 'restoring the past'. First be sure what you want to protect."
+  },
+  "C27-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我已经知道它为什么错了，但还不知道哪种代价对所有人都最公平。",
+   "en": "I know now why it went wrong. I still don't know which cost is fairest to everyone."
+  },
+  "C27-03": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "核心屏上依次出现“稳定本地保护回路”“切断地方节点”“保留记录并承受修复风险”。",
+   "en": "One after another the core screen shows: 'Stabilise the local protective circuit', 'Cut the local node', 'Keep the records and accept the risk of repair'."
+  },
+  "C27-X-NOTE-FOUND": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "控制台旁压着阿澈预先写好的纸条，和他的维护日志放在一起。",
+   "en": "Beside the console, A-Che's note waits, written in advance, tucked into his maintenance log."
+  },
+  "C27-X-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "选择处理方案（操作完成前都可以回来更换）：",
+   "en": "Choose how to handle the core (you can come back and change it until the work is finished):"
+  },
+  "C27-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "先离开",
+   "en": "Step away for now"
+  },
+  "C27-X-NEED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "这个方案现在还做不到。还缺：%s",
+   "en": "This plan isn't possible yet. Still missing: %s"
+  },
+  "C27-X-COST-STABILIZE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "稳定本地保护回路——代价：旧线路仍需长期维护；失去的东西不会因为一次维修全部回来。",
+   "en": "Stabilise the local circuit — cost: the old lines still need long-term upkeep; what was lost won't all come back from one repair."
+  },
+  "C27-X-COST-ISOLATE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "切断地方节点——代价：一部分古代装置会失去功能，暂时听不见远方节点，里面的旧记录以后更难读。已解锁的固定节点传送不受影响。",
+   "en": "Cut the local node — cost: some ancient devices stop working, distant nodes fall silent for now, and the old records inside become harder to read. Fixed-node travel you have unlocked stays."
+  },
+  "C27-X-COST-PRESERVE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "保留记录并承受修复风险——代价：高风险的校准，之后要有人长期监测安全阀；只保留少量记录，不会恢复任何人的过去。",
+   "en": "Keep the records and risk the repair — cost: a risky calibration and a safety valve someone must keep watching; only a few records survive, and no one's past is restored."
+  },
+  "C27-X-OPT-START": {
+   "speaker": "",
+   "zh_CN": "采用这个方案",
+   "en": "Adopt this plan"
+  },
+  "C27-X-OPT-BACK": {
+   "speaker": "",
+   "zh_CN": "返回",
+   "en": "Back"
+  },
+  "C27-X-PROC-STABILIZE": {
+   "speaker": "SPK_CHE_NOTE",
+   "zh_CN": "稳定程序：保护线甲调到第二格，保护线乙调到第三格。",
+   "en": "Stabilise: set protection line A to notch 2 and line B to notch 3."
+  },
+  "C27-X-PROC-ISOLATE": {
+   "speaker": "SPK_CHE_NOTE",
+   "zh_CN": "隔离程序：先拔下地方中继导通桥，再锁定隔离栓。",
+   "en": "Isolate: first pull the local relay bridge, then lock the isolation bolt."
+  },
+  "C27-X-PROC-PRESERVE": {
+   "speaker": "SPK_CHE_NOTE",
+   "zh_CN": "保留程序：保护线甲校准到第一格、乙到第三格；再从外向内锁定记录隔离环——外环、中环、内环。用校准卡读数，不要猜。",
+   "en": "Preserve: calibrate line A to notch 1 and line B to notch 3; then lock the record isolation ring from the outside in — outer, middle, inner. Read the calibration card; don't guess."
+  },
+  "C27-X-CURRENT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "当前方案：%s。",
+   "en": "Current plan: %s."
+  },
+  "C27-X-OPT-CONTINUE": {
+   "speaker": "",
+   "zh_CN": "继续（再看一遍程序）",
+   "en": "Continue (read the procedure again)"
+  },
+  "C27-X-OPT-CHANGE": {
+   "speaker": "",
+   "zh_CN": "更换方案（已做的操作会安全复位）",
+   "en": "Change plan (work done so far is safely reset)"
+  },
+  "C27-X-RESET": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "所有已调整的机关回到初始位置。什么都没有损坏。",
+   "en": "Every mechanism you adjusted returns to its starting position. Nothing is damaged."
+  },
+  "C27-X-PICK-PLAN-FIRST": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "先在控制台确认处理方案。",
+   "en": "Confirm a plan at the console first."
+  },
+  "C27-X-NOT-THIS-PLAN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "这一步不属于当前方案。",
+   "en": "This step is not part of the current plan."
+  },
+  "C27-X-DONE-PART": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "这一步已经完成。",
+   "en": "This step is already done."
+  },
+  "C27-X-LINE-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "把保护线%s调到哪一格？",
+   "en": "Which notch for protection line %s?"
+  },
+  "C27-X-NOTCH-1": {
+   "speaker": "",
+   "zh_CN": "第一格",
+   "en": "Notch 1"
+  },
+  "C27-X-NOTCH-2": {
+   "speaker": "",
+   "zh_CN": "第二格",
+   "en": "Notch 2"
+  },
+  "C27-X-NOTCH-3": {
+   "speaker": "",
+   "zh_CN": "第三格",
+   "en": "Notch 3"
+  },
+  "C27-X-OPT-NOT-NOW": {
+   "speaker": "",
+   "zh_CN": "先不动",
+   "en": "Leave it"
+  },
+  "C27-X-LINE-OK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "保护线%s卡进了正确的位置。",
+   "en": "Protection line %s clicks into place."
+  },
+  "C27-X-LINE-WRONG": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "钟芯短促地嗡了一声，保护线自己弹回原位。没有损坏，可以再试。",
+   "en": "The core hums sharply and the line springs back. Nothing is damaged; try again."
+  },
+  "C27-X-BRIDGE-OK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你拔下中继导通桥。很远的地方传来一声断开的回响。",
+   "en": "You pull the relay bridge. Far away, something answers with the echo of a broken connection."
+  },
+  "C27-X-BOLT-BLOCKED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "隔离栓卡在导通桥上——先拔桥。",
+   "en": "The isolation bolt catches on the relay bridge — pull the bridge first."
+  },
+  "C27-X-BOLT-OK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "隔离栓锁死了。",
+   "en": "The isolation bolt locks home."
+  },
+  "C27-X-RING-NEED-LINES": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "记录隔离环还锁不住：先校准两条保护线。",
+   "en": "The record isolation ring won't lock yet: calibrate both protection lines first."
+  },
+  "C27-X-RING-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "锁定哪一层环？",
+   "en": "Which ring do you lock?"
+  },
+  "C27-X-RING-OUTER": {
+   "speaker": "",
+   "zh_CN": "外环",
+   "en": "Outer ring"
+  },
+  "C27-X-RING-MIDDLE": {
+   "speaker": "",
+   "zh_CN": "中环",
+   "en": "Middle ring"
+  },
+  "C27-X-RING-INNER": {
+   "speaker": "",
+   "zh_CN": "内环",
+   "en": "Inner ring"
+  },
+  "C27-X-RING-OK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "这一层环锁住了。",
+   "en": "That ring locks."
+  },
+  "C27-X-RING-RESET": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "环面闪过一道白光，三层环全部安全复位。保护线的校准没有受影响。",
+   "en": "A white flash crosses the rings and all three reset safely. The line calibration is unaffected."
+  },
+  "C27-X-CARD-1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "阿澈，守钟者停下来了。日志里的保留方案需要你的校准卡。",
+   "en": "A-Che, the Warden has stopped. The preserve plan in your log needs your calibration card."
+  },
+  "C27-X-CARD-2": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "在这儿。它只能用来校准，不会让任何东西自己变好。",
+   "en": "Here. It only calibrates; it won't make anything better on its own."
+  },
+  "C27-X-CARD-HAVE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你已经拿到了阿澈的校准卡。",
+   "en": "You already have A-Che's calibration card."
+  },
+  "SAVE-X-FAILED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "【存档失败】刚才的结果还没有写入存档。现在离开会丢失它。",
+   "en": "[Save failed] What just happened has not been written to your save. Leaving now would lose it."
+  },
+  "SAVE-X-OPT-RETRY": {
+   "speaker": "",
+   "zh_CN": "重试存档",
+   "en": "Retry saving"
+  },
+  "SAVE-X-OPT-TITLE": {
+   "speaker": "",
+   "zh_CN": "返回标题（不保存）",
+   "en": "Back to title (without saving)"
+  },
+  "E01-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "新的钟声不再向街巷压下去。书桌上的水杯只是轻轻震了一下。",
+   "en": "The new bell no longer presses down on the streets. A cup on a desk only trembles slightly."
+  },
+  "E01-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "这样就结束了吗？",
+   "en": "Is that it, then?"
+  },
+  "E01-03": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "结束的是这次倒流。旧线路还要维护，失去的东西也不会凭一次维修全部回来。",
+   "en": "What's over is this backflow. The old lines still need upkeep, and what was lost won't all come back from one repair."
+  },
+  "E01-04": {
+   "speaker": "NPC_QI",
+   "zh_CN": "那就先把能证实的写下来。以后谁来修，也能知道我们今天做过什么。",
+   "en": "Then let's first write down what can be verified. Whoever repairs it later will know what we did today."
+  },
+  "E01-05": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我不记得每一声出错的钟。但我记得今天有人愿意走进去，把它停下。",
+   "en": "I don't remember every wrong bell. But I'll remember that today someone was willing to go in and stop it."
+  },
+  "E02-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "钟塔的古代灯列一盏接一盏暗下去。雨依旧落着，没有人被迫忘记此刻说过的话。",
+   "en": "One by one the tower's ancient lamps go dark. The rain keeps falling, and no one is forced to forget what they just said."
+  },
+  "E02-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "它不会再从外面拉扯镇里的记忆。",
+   "en": "It won't pull at the town's memories from outside any more."
+  },
+  "E02-03": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "对。但这里也暂时听不见远方节点的回应。那些留在里面的旧记录，也许以后会更难读。",
+   "en": "Right. But for now nothing here will hear the distant nodes answer. The old records left inside may be harder to read later."
+  },
+  "E02-04": {
+   "speaker": "NPC_LI",
+   "zh_CN": "林子终于不用替一台不肯停下的机器承担每次失误。",
+   "en": "The forest finally doesn't have to take the blame for every fault of a machine that wouldn't stop."
+  },
+  "E02-05": {
+   "speaker": "NPC_QI",
+   "zh_CN": "我们失去了一条寻找过去的路。至少没有拿活人的今天去交换。",
+   "en": "We've lost one way of finding the past. At least we didn't trade the living's today for it."
+  },
+  "E03-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "倒流的光在钟芯里停顿；零散记录没有再涌向街巷，而是被单独隔离进静止的晶簇。",
+   "en": "The backflowing light stops in the core; the scattered records no longer surge toward the streets but are sealed apart in a still crystal cluster."
+  },
+  "E03-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我不想拿他们的今天换我的过去。",
+   "en": "I don't want to trade their today for my past."
+  },
+  "E03-03": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "那就让隔离阀始终优先。记录保留在这里，不允许随意同步出去。",
+   "en": "Then the isolation valve always comes first. The records stay here and are never synchronised out freely."
+  },
+  "E03-04": {
+   "speaker": "NPC_QI",
+   "zh_CN": "这是多留下了一条寻找答案的路，不是找到了全部答案。",
+   "en": "This leaves one more way to look for answers. It isn't all the answers."
+  },
+  "E03-05": {
+   "speaker": "NPC_GU",
+   "zh_CN": "如果还需要有人守着故障记录，我可以先站在最前面。",
+   "en": "If someone still has to guard the fault records, I can stand at the front first."
+  },
+  "E03-06": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "能留下的，不等于应该立刻打开。",
+   "en": "What can be kept doesn't have to be opened right away."
+  },
+  "E-X-REPORT-STABILIZE": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我从钟塔回来了。我们按阿澈的日志稳定了保护回路，钟声恢复了正常的节律。",
+   "en": "I'm back from the tower. We stabilised the protective circuit from A-Che's log; the bell rings in its normal rhythm again."
+  },
+  "E-X-REPORT-ISOLATE": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我从钟塔回来了。我们切断了本地节点和外面那套记忆同步的通路。",
+   "en": "I'm back from the tower. We cut the local node off from the outside memory synchronisation."
+  },
+  "E-X-REPORT-PRESERVE": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我从钟塔回来了。我们保留了一部分记录，把它们隔离在晶簇里——之后要有人一直监测。",
+   "en": "I'm back from the tower. We kept some of the records, sealed in a crystal cluster — someone has to keep watch over them now."
+  },
+  "E-X-AFTER-CORE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "核心安静了。【开发版本】阿澈回镇与铃的重逢（C28）、吊坠、约定与尾声（C29–C32）尚未制作。",
+   "en": "The core is quiet. [Development build] A-Che's return and reunion with Ling (C28), the pendant, the promise and the epilogue (C29–C32) are not implemented yet."
+  }
+ },
+ "sequences": {
+  "E01_CORE": {
+   "steps": [
+    {
+     "say": "E01-01"
+    },
+    {
+     "say": "E01-02"
+    },
+    {
+     "say": "E-X-AFTER-CORE"
+    }
+   ]
+  },
+  "E02_CORE": {
+   "steps": [
+    {
+     "say": "E02-01"
+    },
+    {
+     "say": "E02-02"
+    },
+    {
+     "say": "E-X-AFTER-CORE"
+    }
+   ]
+  },
+  "E03_CORE": {
+   "steps": [
+    {
+     "say": "E03-01"
+    },
+    {
+     "say": "E03-02"
+    },
+    {
+     "say": "E03-06"
+    },
+    {
+     "say": "E-X-AFTER-CORE"
+    }
+   ]
+  },
+  "CHE_CARD": {
+   "steps": [
+    {
+     "say": "C27-X-CARD-1"
+    },
+    {
+     "say": "C27-X-CARD-2"
+    },
+    {
+     "commit": {
+      "event": "C27:CARD",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "CALIBRATION_SUPPORT"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_CHE",
+        "event_id": "C27:CARD",
+        "summary": "After the Warden stopped, I lent Lian my calibration card for the preserve procedure.",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_CHE_STABILIZE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-STABILIZE"
+    },
+    {
+     "say": "E01-03"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_CHE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_CHE"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_CHE",
+        "event_id": "END:NPC_CHE",
+        "summary": "Lian told me in person how the bell tower was handled (stabilize).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_QI_STABILIZE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-STABILIZE"
+    },
+    {
+     "say": "E01-04"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_QI",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_QI"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_QI",
+        "event_id": "END:NPC_QI",
+        "summary": "Lian told me in person how the bell tower was handled (stabilize).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_LING_STABILIZE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-STABILIZE"
+    },
+    {
+     "say": "E01-05"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_LING",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_LING"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "END:NPC_LING",
+        "summary": "Lian told me in person how the bell tower was handled (stabilize).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_CHE_ISOLATE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-ISOLATE"
+    },
+    {
+     "say": "E02-03"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_CHE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_CHE"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_CHE",
+        "event_id": "END:NPC_CHE",
+        "summary": "Lian told me in person how the bell tower was handled (isolate).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_LI_ISOLATE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-ISOLATE"
+    },
+    {
+     "say": "E02-04"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_LI",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_LI"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LI",
+        "event_id": "END:NPC_LI",
+        "summary": "Lian told me in person how the bell tower was handled (isolate).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_QI_ISOLATE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-ISOLATE"
+    },
+    {
+     "say": "E02-05"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_QI",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_QI"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_QI",
+        "event_id": "END:NPC_QI",
+        "summary": "Lian told me in person how the bell tower was handled (isolate).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_CHE_PRESERVE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-PRESERVE"
+    },
+    {
+     "say": "E03-03"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_CHE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_CHE"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_CHE",
+        "event_id": "END:NPC_CHE",
+        "summary": "Lian told me in person how the bell tower was handled (preserve).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_QI_PRESERVE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-PRESERVE"
+    },
+    {
+     "say": "E03-04"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_QI",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_QI"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_QI",
+        "event_id": "END:NPC_QI",
+        "summary": "Lian told me in person how the bell tower was handled (preserve).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "END_NPC_GU_PRESERVE": {
+   "steps": [
+    {
+     "say": "E-X-REPORT-PRESERVE"
+    },
+    {
+     "say": "E03-05"
+    },
+    {
+     "commit": {
+      "event": "END:NPC_GU",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "END_HEARD_NPC_GU"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_GU",
+        "event_id": "END:NPC_GU",
+        "summary": "Lian told me in person how the bell tower was handled (preserve).",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

@@ -103,7 +103,8 @@ func _win(class_id: String) -> void:
 	await bot.start_world()  # reload the chamber
 	await bot.wait_idle()
 	check(bot.world.boss == null, "the Warden does not return after victory")
-	check(await bot.use_id("core_console"), "console after victory (C27 not built, says so)")
+	check(await bot.use_id("core_console", [3]), "console after victory: C27 menu, leave")
+	check(not GameState.has_flag("RESOLUTION_7") and load("res://scenes/world/world.gd").current_plan() == "", "leaving the menu chose nothing")
 	await _stop()
 
 
@@ -228,7 +229,7 @@ func test_victory_save_failure_retry_and_duplicate_callback() -> void:
 	b.exposed = true
 	SaveManager.fail_next = "write"
 	_seen.clear()
-	bot.shot_lines = {"C26-X-SAVE-FAILED": "save_failed", "C26-P3-03": "victory_scene"}
+	bot.shot_lines = {"SAVE-X-FAILED": "save_failed", "C26-P3-03": "victory_scene"}
 	bot.choices = [0]  # "retry saving"
 	b.receive_hit(Hit.make(500.0, null))
 	await bot.wait_idle()

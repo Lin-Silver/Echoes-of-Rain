@@ -48,6 +48,13 @@ func _ready() -> void:
 		player.position = area.spawn_point(spawn_tag)
 	else:
 		player.position = Vector2(saved[0], saved[1]) if saved.size() == 2 else area.spawn_point()
+		# Fight reload policy: an unfinished Warden fight is never resumed from a
+		# save; loading into the chamber before the victory starts at the final
+		# checkpoint (manual mid-fight saves included). Victory saves keep their spot.
+		if area.def["id"] == "tower_core" and not GameState.has_flag("BOSS_DEFEATED"):
+			var cp: Dictionary = WorldRegistry.data()["checkpoints"]["CP_TOWER_CORE"]
+			var cx := area.tile_x_pos(float(cp["tile_x"]))
+			player.position = Vector2(cx, area.ground_y_at(cx))
 	player.interact_target_changed.connect(_on_target_changed)
 	player.combat.died.connect(_on_player_died)
 	player.combat.parried.connect(func(_a: Node) -> void: hud.show_toast(tr("TOAST_PARRY")))
@@ -119,16 +126,16 @@ func _physics_process(_delta: float) -> void:
 
 
 ## --- Read-only QA observation (Web, opt-in) -----------------------------------
-## Only when the page URL carries ?qa_observe=1 (scripted browser checks). It
+## Only when the page URL carries exactly ?qa_observe=1 (scripted browser checks). It
 ## publishes what a player can SEE (positions, visible warnings, enemies) to
 ## window.__eor_qa. It accepts no input and changes nothing; off by default.
 
-var _qa_observe := OS.has_feature("web") and int(JavaScriptBridge.eval("new URLSearchParams(location.search).has('qa_observe') ? 1 : 0", true)) == 1
+var _qa_observe := OS.has_feature("web") and int(JavaScriptBridge.eval("new URLSearchParams(location.search).get('qa_observe') === '1' ? 1 : 0", true)) == 1
 
 
 func _publish_qa() -> void:
 	var o := {"area": area.def["id"], "x": player.position.x, "y": player.position.y, "floor": player.is_on_floor(),
-		"hp": player.combat.hp, "busy": _busy or dialogue.active, "enemies": []}
+		"hp": player.combat.hp, "busy": _busy or dialogue.active, "mode": dialogue._mode, "enemies": []}
 	for en in area.enemies:
 		if is_instance_valid(en) and en.state != "dead" and not en is WardenBoss and not en.immortal:
 			o["enemies"].append([en.position.x, en.position.y])
@@ -226,6 +233,8 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 
 
 func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
+	if _busy or await _ending_reaction(npc_id):
+		return
 	match npc_id:
 		"NPC_LING":
 			if _ling_receives_pending():
@@ -243,7 +252,12 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 		"NPC_GU":
 			_gu_talk()
 		"NPC_CHE":
-			play_sequence("CHE_TALK")
+			if GameState.has_flag("BOSS_DEFEATED") and resolution() == "" and not GameState.has_flag("CALIBRATION_SUPPORT"):
+				await play_sequence("CHE_CARD")
+				if GameState.has_flag("CALIBRATION_SUPPORT"):
+					hud.show_toast(tr("TOAST_CARD"))
+			else:
+				play_sequence("CHE_TALK")
 		"NPC_LI":
 			if GameState.has_flag("MEET_LI"):
 				_show(["F00-05"])
@@ -1511,7 +1525,7 @@ func boss_fighting() -> bool:
 ## cancel the Boss. A retry after a defeat skips the long entrance.
 func _h_core_console(_def: Dictionary) -> void:
 	if GameState.has_flag("BOSS_DEFEATED"):
-		_show(["C26-X-AFTER", "C27-X-NOT-IMPLEMENTED"])
+		_c27_console()
 		return
 	if boss_fighting():
 		hud.show_caption(_caption_line("C25-X-FIGHTING"))
@@ -1548,8 +1562,10 @@ func _boss_victory(b: WardenBoss) -> void:
 	hud.hide_boss()
 	if not ok:
 		return  # a repeated callback commits nothing
-	if not await _persist_victory():
+	if not await _persist_or_title():
 		return
+	for it in area.refresh_interactables():
+		it.handler = _on_interactable
 	hud.show_toast(tr("TOAST_BOSS_DEFEATED"))
 	hud.show_toast(tr("TOAST_TRAVEL_OPEN"))
 	hud.show_toast(tr("TOAST_COINS") % VICTORY_COINS)
@@ -1561,15 +1577,15 @@ const VICTORY_COINS := 200
 const VICTORY_SHARDS := 3
 
 
-## The victory must reach the save slot before the game moves on. On a failed
-## write the player retries, or returns to the title, which discards the
-## unsaved win: the slot never holds half a victory.
-func _persist_victory() -> bool:
-	while not SaveManager.save_game("boss_victory"):
+## A decisive result (victory, resolution) must reach the save slot before the
+## game moves on. On a failed write the player retries, or returns to the title
+## WITHOUT saving: the slot keeps its last good state, never half a result.
+func _persist_or_title() -> bool:
+	while not SaveManager.save_game("decisive"):
 		if not await _begin_scene():
 			return false
-		await dialogue._say("C26-X-SAVE-FAILED")
-		var pick: int = await dialogue._ask_choice([tr("C26-X-OPT-RETRY"), tr("C26-X-OPT-TITLE")])
+		await dialogue._say("SAVE-X-FAILED")
+		var pick: int = await dialogue._ask_choice([tr("SAVE-X-OPT-RETRY"), tr("SAVE-X-OPT-TITLE")])
 		_end_scene()
 		if pick != 0:
 			# Leave WITHOUT saving: the slot keeps its last good (pre-victory) state.
@@ -1628,3 +1644,235 @@ static func travel_destinations(from_id: String) -> Array:
 		if id != from_id and GameState.data["world"]["activated_fast_travel"].has(id):
 			out.append(id)
 	return out
+
+
+## --- C27: post-battle choice; E01-E03 local resolutions ---------------------
+## The player picks a plan at the console (cancel any time before the work is
+## finished). Each plan has its own physical steps in the chamber; only when
+## they are done does ONE fixed event ("E:RESOLUTION") commit the outcome, so
+## two resolutions can never exist. Thresholds are implementation proposals:
+## ISOLATE always (after the saved victory); STABILIZE two verified route
+## classes + the maintenance log; PRESERVE all three + log + A-Che's
+## calibration card (asked for in person in the watch room).
+
+const PLANS := ["STABILIZE", "ISOLATE", "PRESERVE"]
+const PLAN_PROGRESS := ["LINE_A_SET", "LINE_B_SET", "BRIDGE_REMOVED", "BOLT_LOCKED", "RING_1", "RING_2", "RING_3"]
+const LINE_TARGET := {"STABILIZE": {"A": 2, "B": 3}, "PRESERVE": {"A": 1, "B": 3}}
+const RING_ORDER := ["OUTER", "MIDDLE", "INNER"]
+
+
+static func current_plan() -> String:
+	for p in PLANS:
+		if GameState.has_flag("PLAN_" + p):
+			return p
+	return ""
+
+
+static func resolution() -> String:
+	for p in PLANS:
+		if GameState.has_flag("RESOLUTION_" + p):
+			return p
+	return ""
+
+
+## Missing KNOWN conditions for a plan (empty = available). Never names secrets.
+static func plan_missing(plan: String) -> PackedStringArray:
+	var m: PackedStringArray = []
+	var routes: Array = ConvergenceRules.verified_routes(GameState.data)
+	match plan:
+		"STABILIZE":
+			if routes.size() < 2:
+				m.append(TranslationServer.translate("MISSING_TWO_ROUTES"))
+			if not GameState.has_flag("TOWER_MAINTENANCE_LOG"):
+				m.append(TranslationServer.translate("MISSING_LOG"))
+		"PRESERVE":
+			if routes.size() < 3:
+				var names: PackedStringArray = []
+				for e in routes:
+					names.append(TranslationServer.translate("ROUTE_" + String(e)))
+				m.append(TranslationServer.translate("MISSING_THREE_ROUTES") % "、".join(names))
+			if not GameState.has_flag("TOWER_MAINTENANCE_LOG"):
+				m.append(TranslationServer.translate("MISSING_LOG"))
+			if not GameState.has_flag("CALIBRATION_SUPPORT"):
+				m.append(TranslationServer.translate("MISSING_CALIBRATION"))
+	return m
+
+
+func _c27_console() -> void:
+	if resolution() != "":
+		_show(["E-X-AFTER-CORE"])
+		return
+	if not await _begin_scene():
+		return
+	if not GameState.has_flag("C27_SEEN"):
+		for k in ["C27-X-NOTE-FOUND", "C27-01", "C27-02", "C27-03"]:
+			await dialogue._say(k)
+		GameState.commit("C27:SEEN", [{"op": "set_flag", "key": "C27_SEEN"}], "story")
+	var plan := current_plan()
+	if plan != "":
+		await dialogue._show_text("", tr("C27-X-CURRENT") % tr("PLAN_" + plan), "")
+		var c: int = await dialogue._ask_choice([tr("C27-X-OPT-CONTINUE"), tr("C27-X-OPT-CHANGE"), tr("C27-X-OPT-LEAVE")])
+		if c == 0:
+			await dialogue._say("C27-X-PROC-" + plan)
+		if c != 1:
+			_end_scene()
+			return
+		_reset_plan()
+		await dialogue._say("C27-X-RESET")
+	while true:
+		await dialogue._say("C27-X-ASK")
+		var labels: Array = []
+		for p in PLANS:
+			labels.append(tr("PLAN_" + p) + ("" if plan_missing(p).is_empty() else " " + tr("PLAN_UNAVAILABLE")))
+		labels.append(tr("C27-X-OPT-LEAVE"))
+		var pick: int = await dialogue._ask_choice(labels)
+		if pick < 0 or pick >= PLANS.size():
+			break
+		var p: String = PLANS[pick]
+		var missing := plan_missing(p)
+		if not missing.is_empty():
+			await dialogue._show_text("", tr("C27-X-NEED") % "；".join(missing), "")
+			continue
+		await dialogue._say("C27-X-COST-" + p)
+		if await dialogue._ask_choice([tr("C27-X-OPT-START"), tr("C27-X-OPT-BACK")]) != 0:
+			continue
+		var ops: Array = []
+		for q in PLANS:
+			ops.append({"op": "set_flag" if q == p else "clear_flag", "key": "PLAN_" + q})
+		GameState.commit("C27:PLAN:%d" % GameState.story_revision(), ops, "story")
+		await dialogue._say("C27-X-PROC-" + p)
+		break
+	_end_scene()
+
+
+func _reset_plan() -> void:
+	var ops: Array = []
+	for q in PLANS:
+		ops.append({"op": "clear_flag", "key": "PLAN_" + q})
+	for f in PLAN_PROGRESS:
+		ops.append({"op": "clear_flag", "key": f})
+	GameState.commit("C27:RESET:%d" % GameState.story_revision(), ops, "story")
+
+
+## Gate shared by every station: the right plan, and the step not yet done.
+func _station_ok(plans: Array, done_flag: String) -> bool:
+	var plan := current_plan()
+	if plan == "":
+		_show(["C27-X-PICK-PLAN-FIRST"])
+		return false
+	if not plans.has(plan):
+		_show(["C27-X-NOT-THIS-PLAN"])
+		return false
+	if done_flag != "" and GameState.has_flag(done_flag):
+		_show(["C27-X-DONE-PART"])
+		return false
+	return true
+
+
+func _h_e_line(def: Dictionary) -> void:
+	var which := String(def["arg"])
+	if not _station_ok(["STABILIZE", "PRESERVE"], "LINE_%s_SET" % which):
+		return
+	var plan := current_plan()
+	if not await _begin_scene():
+		return
+	await dialogue._show_text("", tr("C27-X-LINE-ASK") % tr("LINE_" + which), "")
+	var pick: int = await dialogue._ask_choice([tr("C27-X-NOTCH-1"), tr("C27-X-NOTCH-2"), tr("C27-X-NOTCH-3"), tr("C27-X-OPT-NOT-NOW")])
+	if pick == int(LINE_TARGET[plan][which]) - 1:
+		GameState.commit("E:%s:LINE_%s:%d" % [plan, which, GameState.story_revision()], [{"op": "set_flag", "key": "LINE_%s_SET" % which}], "story")
+		await dialogue._show_text("", tr("C27-X-LINE-OK") % tr("LINE_" + which), "")
+	elif pick < 3:
+		await dialogue._say("C27-X-LINE-WRONG")
+	_end_scene()
+	if plan == "STABILIZE" and GameState.has_flag("LINE_A_SET") and GameState.has_flag("LINE_B_SET"):
+		await _finish_resolution("STABILIZE")
+
+
+func _h_e_bridge(_def: Dictionary) -> void:
+	if not _station_ok(["ISOLATE"], "BRIDGE_REMOVED"):
+		return
+	GameState.commit("E:ISOLATE:BRIDGE:%d" % GameState.story_revision(), [{"op": "set_flag", "key": "BRIDGE_REMOVED"}], "story")
+	_show(["C27-X-BRIDGE-OK"])
+
+
+func _h_e_bolt(_def: Dictionary) -> void:
+	if not _station_ok(["ISOLATE"], "BOLT_LOCKED"):
+		return
+	if not GameState.has_flag("BRIDGE_REMOVED"):
+		_show(["C27-X-BOLT-BLOCKED"])
+		return
+	GameState.commit("E:ISOLATE:BOLT:%d" % GameState.story_revision(), [{"op": "set_flag", "key": "BOLT_LOCKED"}], "story")
+	await _show(["C27-X-BOLT-OK"])
+	await _finish_resolution("ISOLATE")
+
+
+## PRESERVE's high-risk step: lock the rings outer -> middle -> inner. A wrong
+## ring resets only the rings (safe reset; the line calibration stays).
+func _h_e_ring(_def: Dictionary) -> void:
+	if not _station_ok(["PRESERVE"], ""):
+		return
+	if not (GameState.has_flag("LINE_A_SET") and GameState.has_flag("LINE_B_SET")):
+		_show(["C27-X-RING-NEED-LINES"])
+		return
+	if not await _begin_scene():
+		return
+	while not GameState.has_flag("RING_3"):
+		await dialogue._say("C27-X-RING-ASK")
+		var pick: int = await dialogue._ask_choice([tr("C27-X-RING-OUTER"), tr("C27-X-RING-MIDDLE"), tr("C27-X-RING-INNER"), tr("C27-X-OPT-NOT-NOW")])
+		if pick == 3 or pick < 0:
+			break
+		var n := 0
+		for i in 3:
+			if GameState.has_flag("RING_%d" % (i + 1)):
+				n = i + 1
+		if pick == n:
+			GameState.commit("E:PRESERVE:RING_%d:%d" % [n + 1, GameState.story_revision()], [{"op": "set_flag", "key": "RING_%d" % (n + 1)}], "story")
+			await dialogue._say("C27-X-RING-OK")
+		else:
+			GameState.commit("E:PRESERVE:RING_RESET:%d" % GameState.story_revision(), [{"op": "clear_flag", "key": "RING_1"},
+				{"op": "clear_flag", "key": "RING_2"}, {"op": "set_flag", "key": "RING_RESET_SEEN"}], "story")
+			await dialogue._say("C27-X-RING-RESET")
+			break
+	_end_scene()
+	if GameState.has_flag("RING_3"):
+		await _finish_resolution("PRESERVE")
+
+
+const OUTCOME_FLAGS := {"STABILIZE": ["BELL_RHYTHM_RESTORED"], "ISOLATE": ["LOCAL_NODE_ISOLATED"],
+	"PRESERVE": ["RECORDS_PRESERVED", "SAFETY_VALVE_MONITORED"]}
+const ENDING_SCENE := {"STABILIZE": "E01_CORE", "ISOLATE": "E02_CORE", "PRESERVE": "E03_CORE"}
+
+
+## One fixed event id for every plan: the first finished plan is the only one.
+## Saved before the ending scene; then the chamber reloads to show the outcome.
+func _finish_resolution(plan: String) -> void:
+	if current_plan() != plan or resolution() != "":
+		return
+	var ops: Array = [{"op": "milestone", "id": "RESOLUTION_7"}, {"op": "set_flag", "key": "RESOLUTION_" + plan},
+		{"op": "journal_hint", "id": "NOTE_E_" + plan}]
+	for f in OUTCOME_FLAGS[plan]:
+		ops.append({"op": "set_flag", "key": f})
+	for q in PLANS:
+		ops.append({"op": "clear_flag", "key": "PLAN_" + q})
+	for f in PLAN_PROGRESS:
+		ops.append({"op": "clear_flag", "key": f})
+	if not GameState.commit("E:RESOLUTION", ops, "story", false):
+		return
+	if not await _persist_or_title():
+		return
+	hud.show_toast(tr("TOAST_RESOLVED"))
+	await play_sequence(ENDING_SCENE[plan])
+	change_area(area.def["id"], "x:%d" % int(player.position.x))
+
+
+## In-person ending reactions (deferred): only where the NPC really is, after
+## Lian tells them; Gu's line also needs his earlier disclosure.
+func _ending_reaction(npc_id: String) -> bool:
+	var res := resolution()
+	var key := "END_%s_%s" % [npc_id, res]
+	if res == "" or not Loc.sequences.has(key) or GameState.has_flag("END_HEARD_" + npc_id):
+		return false
+	if npc_id == "NPC_GU" and not GameState.has_flag("GU_CONFESSION"):
+		return false
+	await play_sequence(key)
+	return true

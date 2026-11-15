@@ -81,7 +81,8 @@
    "sprite": "placeholder_prop_lamp.png",
    "tile_x": 5,
    "z": -1,
-   "light": true
+   "light": true,
+   "unless_flag": "LOCAL_NODE_ISOLATED"
   },
   {
    "sprite": "placeholder_prop_shelf.png",
@@ -92,7 +93,8 @@
    "sprite": "placeholder_prop_lamp.png",
    "tile_x": 30,
    "z": -1,
-   "light": true
+   "light": true,
+   "unless_flag": "LOCAL_NODE_ISOLATED"
   },
   {
    "sprite": "placeholder_prop_machine.png",
@@ -103,7 +105,8 @@
    "sprite": "placeholder_prop_lamp.png",
    "tile_x": 50,
    "z": -1,
-   "light": true
+   "light": true,
+   "unless_flag": "LOCAL_NODE_ISOLATED"
   },
   {
    "sprite": "placeholder_prop_safety_door.png",
@@ -114,7 +117,8 @@
    "sprite": "placeholder_prop_lamp.png",
    "tile_x": 76,
    "z": -1,
-   "light": true
+   "light": true,
+   "unless_flag": "LOCAL_NODE_ISOLATED"
   }
  ],
  "exits": [

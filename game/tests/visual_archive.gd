@@ -2,7 +2,7 @@ extends Node
 ## Windowed capture of Round 5 content: C00 dream, archive S00-S01, Gu S02/S03,
 ## Ling's rainy night S04, C20 linkage, the C21 tower forecourt and the
 ## C22-C24 tower interior (E_T decoding, maintenance bay, rescue) and the
-## C25-C26 Warden fight.
+## C25-C26 Warden fight, C27 and the E01 resolution.
 ## Mostly zh_CN, a few English shots. Real World scene + PlaythroughBot.
 ## The second route's evidence (E_M) is set by a labelled capture-setup commit
 ## so the tower can be photographed; route proof is in test_playthrough.gd.
@@ -176,8 +176,20 @@ func _run() -> void:
 	_watch_fight(bot.world.boss)
 	await bot.fight_warden(bot.world.boss)
 	await bot.wait_idle()
+	await _journal("55_journal_warden_zh")
+	# C27 and E01 (STABILIZE): the menu, the cost, a wrong notch, the ending
+	bot.shot_lines = {"C27-01": "56_c27_che_note_zh", "C27-X-COST-STABILIZE": "58_c27_cost_zh"}
+	bot.shot_choices = ["57_c27_plan_menu_zh", ""]
+	await bot.use_id("core_console", [0, 0])
+	bot.shot_lines = {"C27-X-LINE-WRONG": "59_e01_wrong_notch_safe_reset_zh"}
+	await bot.use_id("prot_line_a", [0])
+	await bot.use_id("prot_line_a", [1])
+	bot.shot_lines = {"E01-01": "60_e01_bell_zh", "E-X-AFTER-CORE": "61_e01_after_zh"}
+	await bot.use_id("prot_line_b", [2])
+	await bot.wait_area("tower_core")
+	await bot.wait_idle()
 	_locale("en")
-	await _journal("55_journal_warden_en")
+	await _journal("62_journal_resolution_en")
 
 
 ## One shot per phase, taken while the fight runs (not awaited by the fight).

@@ -366,6 +366,32 @@ func _tower(fallback: Array, wrong_tune: bool = false, wrong_gate: bool = false)
 	check(not bot.world.area.npcs.has("NPC_CHE"), "A-Che is not teleported to town")
 
 
+## Route runs pick one legal plan each (two-route minimum: STABILIZE/ISOLATE).
+var ending_plan := ""
+
+
+## C27 at the console, the plan's real steps, the single resolution commit.
+func _resolve(plan: String) -> void:
+	var W := load("res://scenes/world/world.gd")
+	check(W.plan_missing(plan).is_empty(), plan + " is available on this route")
+	check(await bot.use_id("core_console", [W.PLANS.find(plan), 0]), "C27: adopt " + plan)
+	eq(W.current_plan(), plan, "plan recorded")
+	check(not GameState.has_flag("RESOLUTION_7"), "choosing is not resolving")
+	match plan:
+		"STABILIZE":
+			check(await bot.use_id("prot_line_a", [1]), "line A to notch 2")
+			check(await bot.use_id("prot_line_b", [2]), "line B to notch 3")
+		"ISOLATE":
+			check(await bot.use_id("relay_bridge"), "pull the relay bridge")
+			check(await bot.use_id("isolation_bolt"), "lock the isolation bolt")
+	check(await bot.wait_area("tower_core"), "the chamber shows the outcome")
+	await bot.wait_idle()
+	check(GameState.has_flag("RESOLUTION_" + plan) and GameState.has_flag("RESOLUTION_7"), plan + " resolution committed")
+	eq(GameState.data["event_ledger"]["applied_event_ids"].count("E:RESOLUTION"), 1, "one resolution")
+	check(bool(GameState.data["world"]["fast_travel_unlocked"]), "travel still unlocked after " + plan)
+	check(not bot.world.area.interactables.has("relay_bridge"), "the stations are gone after the resolution")
+
+
 ## C25-C26: through the core door, the console, the Warden. A defeat retries
 ## from the final checkpoint (counted in deaths); victory must unlock travel.
 func _core_fight() -> void:
@@ -383,6 +409,8 @@ func _core_fight() -> void:
 		check(await bot.wait_area("tower_core"), "back at the final checkpoint after a defeat")
 		await bot.wait_idle()
 	check(won, GameState.data["player"]["class_id"] + " defeats the Warden")
+	await bot.wait_idle()
+	await _resolve(ending_plan if ending_plan != "" else ("STABILIZE" if GameState.data["player"]["class_id"] == "WARRIOR" else "ISOLATE"))
 	await bot.wait_idle()
 	var w: Dictionary = GameState.data["world"]
 	check(bool(w["boss_defeated"]) and bool(w["fast_travel_unlocked"]) and GameState.has_flag("WARDEN_6"), "victory: Boss + travel in one commit")
@@ -456,9 +484,11 @@ func _tower_interior(wrong_tune: bool, wrong_gate: bool) -> void:
 			break
 		await bot._frames(1)
 	check(absf(che.position.x - target) < 4.0, "A-Che walked to the watch room")
+	check(await bot.use_npc("NPC_CHE"), "talk to A-Che: Lian tells him in person")
+	check(GameState.has_flag("END_HEARD_NPC_CHE"), "A-Che hears the outcome from Lian, in person")
 	var rev := GameState.story_revision()
-	check(await bot.use_npc("NPC_CHE"), "talk to A-Che")
-	eq(GameState.story_revision(), rev, "talking to him commits nothing")
+	check(await bot.use_npc("NPC_CHE"), "talk to A-Che again")
+	eq(GameState.story_revision(), rev, "a second talk commits nothing")
 	check(await bot.use_id("to_forecourt"), "out through the hatch")
 
 
@@ -640,7 +670,9 @@ func test_route_mine_then_archive_low_trust_ai_off() -> void:
 	await _archive(false)
 	await _gu([2, 0], false)
 	check(GameState.has_flag("C20_LINKED"), "C20 linkage without Qi (public map)")
+	ending_plan = "ISOLATE"
 	await _tower([1], false, true)
+	ending_plan = ""
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT") and GameState.has_flag("S04_FALLBACK_DECLINED"), "S04 skipped; tower still reached")
 	check(GameState.has_flag("RESCUE_5"), "rescue with low trust, AI off, no Qi, Gu refusing")
 	await _save_reload(["E_M", "E_S", "E_T"])

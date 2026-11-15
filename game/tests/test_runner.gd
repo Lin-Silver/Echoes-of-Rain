@@ -62,6 +62,7 @@ func _ready() -> void:
 			counts["FAIL"] += 1
 			failures.append("%s: failed to load (parse error)" % f)
 			print("[FAIL] %s (load)" % f)
+			_lifecycle(failures, f + " (load)")  # its parse errors belong to it, not to the next suite
 			continue
 		var suite: TestCase = script.new()
 		add_child(suite)

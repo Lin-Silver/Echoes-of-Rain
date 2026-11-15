@@ -195,9 +195,14 @@ func _ask_choice(labels: Array) -> int:
 	_text.visible_ratio = 1.0
 	_more.visible = false
 	_input.visible = false
+	# Detach the previous buttons NOW: when a key press opens this choice, the
+	# next process_frame comes before queued deletions run, and focusing
+	# get_child(0) would land on a dying button (keyboard players got stuck).
 	for c in _choices.get_children():
+		_choices.remove_child(c)
 		c.queue_free()
 	_choices.visible = true
+	var first: Button = null
 	for i in labels.size():
 		var b := Button.new()
 		b.text = labels[i]
@@ -206,8 +211,11 @@ func _ask_choice(labels: Array) -> int:
 		b.add_theme_font_size_override("font_size", 24)
 		b.pressed.connect(func() -> void: _choice_made.emit(i))
 		_choices.add_child(b)
+		if first == null:
+			first = b
 	await get_tree().process_frame
-	(_choices.get_child(0) as Button).grab_focus()
+	if is_instance_valid(first):
+		first.grab_focus()
 	var idx: int = await _choice_made
 	_choices.visible = false
 	_mode = ""

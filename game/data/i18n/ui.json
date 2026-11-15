@@ -1364,8 +1364,8 @@
   "zh_CN": "在核心前让守钟者停下"
  },
  "QUEST_AFTER_BOSS": {
-  "en": "The Warden is stopped; fixed-node travel is open (post-battle choice not built yet)",
-  "zh_CN": "守钟者已停下；固定节点传送已开启（战后选择尚未制作）"
+  "en": "The Warden is stopped; choose how to handle the core at its console. Fixed-node travel is open",
+  "zh_CN": "守钟者已停下；到核心控制台选择处理方案。固定节点传送已开启"
  },
  "NOTE_C26": {
   "en": "The Warden is stopped. Travel between registered fixed nodes is open; you cannot travel from anywhere else.",
@@ -1394,5 +1394,101 @@
  "TOAST_TRAVEL_OPEN": {
   "en": "Fixed-node travel unlocked.",
   "zh_CN": "固定节点传送已解锁。"
+ },
+ "SPK_CHE_NOTE": {
+  "en": "A-Che's note",
+  "zh_CN": "阿澈的纸条"
+ },
+ "PLAN_STABILIZE": {
+  "en": "Stabilise the local protective circuit",
+  "zh_CN": "稳定本地保护回路"
+ },
+ "PLAN_ISOLATE": {
+  "en": "Cut the local node",
+  "zh_CN": "切断地方节点"
+ },
+ "PLAN_PRESERVE": {
+  "en": "Keep the records and accept the repair risk",
+  "zh_CN": "保留记录并承受修复风险"
+ },
+ "PLAN_UNAVAILABLE": {
+  "en": "(not possible yet)",
+  "zh_CN": "（暂时做不到）"
+ },
+ "MISSING_TWO_ROUTES": {
+  "en": "two verified kinds of investigation evidence",
+  "zh_CN": "两类已核实的调查物证"
+ },
+ "MISSING_THREE_ROUTES": {
+  "en": "all three kinds of investigation evidence verified (now: %s)",
+  "zh_CN": "三类调查物证都已核实（目前：%s）"
+ },
+ "MISSING_LOG": {
+  "en": "A-Che's maintenance log",
+  "zh_CN": "阿澈的维护日志"
+ },
+ "MISSING_CALIBRATION": {
+  "en": "A-Che's calibration card (he is resting in the watch room)",
+  "zh_CN": "阿澈的校准卡（他在值守间休息）"
+ },
+ "ROUTE_E_F": {
+  "en": "forest",
+  "zh_CN": "森林"
+ },
+ "ROUTE_E_M": {
+  "en": "mine",
+  "zh_CN": "矿坑"
+ },
+ "ROUTE_E_S": {
+  "en": "archive",
+  "zh_CN": "档案"
+ },
+ "LINE_A": {
+  "en": "A",
+  "zh_CN": "甲"
+ },
+ "LINE_B": {
+  "en": "B",
+  "zh_CN": "乙"
+ },
+ "QUEST_C27": {
+  "en": "Choose how to handle the core at its console",
+  "zh_CN": "在核心控制台选择处理方案"
+ },
+ "QUEST_E_STABILIZE": {
+  "en": "Stabilise: set protection lines A and B",
+  "zh_CN": "稳定：调好保护线甲和乙"
+ },
+ "QUEST_E_ISOLATE": {
+  "en": "Isolate: pull the relay bridge, then lock the bolt",
+  "zh_CN": "隔离：先拔中继导通桥，再锁隔离栓"
+ },
+ "QUEST_E_PRESERVE": {
+  "en": "Preserve: calibrate both lines, then lock the record ring outer → inner",
+  "zh_CN": "保留：校准两条保护线，再由外向内锁定记录隔离环"
+ },
+ "QUEST_AFTER_RESOLUTION": {
+  "en": "The local crisis is handled (A-Che's return and the epilogue are not built yet)",
+  "zh_CN": "本地危机已处理（阿澈回镇与尾声尚未制作）"
+ },
+ "NOTE_E_STABILIZE": {
+  "en": "The protective circuit was stabilised: the bell rings normally; the old lines still need upkeep.",
+  "zh_CN": "保护回路已稳定：钟声恢复正常；旧线路仍需维护。"
+ },
+ "NOTE_E_ISOLATE": {
+  "en": "The local node was cut off from the outside memory synchronisation; some ancient devices went dark. Fixed-node travel stays.",
+  "zh_CN": "地方节点已与外部记忆同步切断；部分古代装置暗了下去。固定节点传送保留。"
+ },
+ "NOTE_E_PRESERVE": {
+  "en": "Some records were kept, sealed in a crystal cluster behind a safety valve that must be watched.",
+  "zh_CN": "部分记录被保留，隔离在晶簇中，安全阀需要长期监测。"
+ },
+ "TOAST_RESOLVED": {
+  "en": "The local crisis is handled.",
+  "zh_CN": "本地危机已处理。"
+ },
+ "TOAST_CARD": {
+  "en": "Received A-Che's calibration card.",
+  "zh_CN": "拿到了阿澈的校准卡。"
  }
 }
