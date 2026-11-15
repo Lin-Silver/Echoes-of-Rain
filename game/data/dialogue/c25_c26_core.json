@@ -1,0 +1,177 @@
+{
+ "_source": "Chapter_01_Full_Script.md C25-C26. Ids with -X- are engineering text (console options, retry, sealed exit, P2 evidence hints, travel), pending writer review. C25-05 has class variants (.WARRIOR / .MAGE) for the 'draw sword / hold book' stage direction.",
+ "lines": {
+  "C25-01": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "钟塔内部的铜质护壁向两侧展开。数条刻着保护铭文的机械臂从黑暗中升起。",
+   "en": "The copper shielding inside the tower parts to either side. Mechanical arms engraved with protective script rise out of the dark."
+  },
+  "C25-02": {
+   "speaker": "SPK_CORE_PANEL",
+   "zh_CN": "未经核实访问。外来干预判定：威胁。",
+   "en": "Unverified access. External interference classified: threat."
+  },
+  "C25-03": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我不是来夺走你保护的东西。",
+   "en": "I'm not here to take what you're protecting."
+  },
+  "C25-04": {
+   "speaker": "SPK_CORE_PANEL",
+   "zh_CN": "保护协议不可终止。同步流程即将执行。",
+   "en": "Protection protocol cannot be terminated. Synchronisation will now execute."
+  },
+  "C25-05.WARRIOR": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "（拔剑）那就先让你停下来听见自己的错误。",
+   "en": "(Drawing her sword) Then first I'll make you stop and hear your own mistake."
+  },
+  "C25-05.MAGE": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "（翻开法书）那就先让你停下来听见自己的错误。",
+   "en": "(Opening her spellbook) Then first I'll make you stop and hear your own mistake."
+  },
+  "C25-06": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "—— 守钟者·残响 ——",
+   "en": "—— The Bell Warden · Echo ——"
+  },
+  "C25-X-CONSOLE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "核心前的控制台亮着微光。面板上刻着守钟者的保护铭文。",
+   "en": "The console before the core glows faintly. The Warden's protective script is cut into the panel."
+  },
+  "C25-X-OPT-START": {
+   "speaker": "",
+   "zh_CN": "操作控制台（开始战斗）",
+   "en": "Operate the console (start the fight)"
+  },
+  "C25-X-OPT-JOURNAL": {
+   "speaker": "",
+   "zh_CN": "先查看调查簿",
+   "en": "Review the investigation journal first"
+  },
+  "C25-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "先离开",
+   "en": "Step away for now"
+  },
+  "C25-X-RETRY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "护壁再次展开。守钟者的机械臂回到警戒位置。",
+   "en": "The shielding parts again. The Warden's arms return to their guard positions."
+  },
+  "C25-X-NO-RETREAT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "护壁封住了来路。只有让守钟者停下来，门才会再开。",
+   "en": "The shielding has sealed the way back. The door will only open once the Warden stops."
+  },
+  "C25-X-FIGHTING": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "控制台被守钟者的同步流程锁住了。",
+   "en": "The console is locked by the Warden's synchronisation."
+  },
+  "C26-P1-01": {
+   "speaker": "SPK_CORE_PANEL",
+   "zh_CN": "警戒协议启动。",
+   "en": "Alert protocol engaged."
+  },
+  "C26-P1-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "它不是在追杀我。它在驱逐所有靠近核心的东西。",
+   "en": "It isn't hunting me. It's driving off anything that comes near the core."
+  },
+  "C26-P2-01": {
+   "speaker": "SPK_CORE_PANEL",
+   "zh_CN": "同步失败。重复记录，无法区分。",
+   "en": "Synchronisation failed. Duplicate records; cannot distinguish."
+  },
+  "C26-P2-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你在守护一段已经错乱的命令。",
+   "en": "You're guarding an order that has already come apart."
+  },
+  "C26-P2-03": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "晶柱里的旧影像重合又分离，没有任何影子真正穿过现实去改变过去。",
+   "en": "Old images in the crystal pillars overlap and part again; none of the shadows truly crosses into the present to change the past."
+  },
+  "C26-P3-01": {
+   "speaker": "SPK_CORE_PANEL",
+   "zh_CN": "自检失败。保护对象……无法定义。",
+   "en": "Self-check failed. Protected subject… cannot be defined."
+  },
+  "C26-P3-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "保护的不是一段记录。是还要继续活着的人。",
+   "en": "What you protect isn't a record. It's the people who still have to go on living."
+  },
+  "C26-P3-03": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "最后一道护壁裂开，钟声第一次没有伴随那股倒流的压迫感。",
+   "en": "The last of the shielding cracks open. For the first time, the bell rings without that pressure of something flowing backwards."
+  },
+  "C26-X-P2-HINT-S": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "碑文拓片上写着：晶柱按单双次序放电。先站进第二批的位置。",
+   "en": "The stele rubbing said the pillars discharge in odd and even turns. Stand where the second wave will be, first."
+  },
+  "C26-X-P2-HINT-M": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "矿坑棱镜也是一组一组地放电——单数一批，双数一批。",
+   "en": "The mine prism discharged in batches too — odd ones, then even ones."
+  },
+  "C26-X-P2-HINT-F": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "集流器的负载记录是交替跳动的。晶柱大概也是两批交替。",
+   "en": "The collector's load log jumped back and forth. The pillars probably alternate in two waves as well."
+  },
+  "C26-X-TRAVEL": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "守钟者停了下来。你登记过的固定节点之间，现在可以通行了。",
+   "en": "The Warden has stopped. You can now travel between the fixed nodes you registered."
+  },
+  "C26-X-AFTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "核心安静地亮着。阿澈留下的三份操作程序就压在控制台旁。",
+   "en": "The core glows quietly. The three operating procedures A-Che left lie beside the console."
+  },
+  "C27-X-NOT-IMPLEMENTED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "【开发版本】战后选择（C27）、三个结局与尾声尚未制作。当前版本到此为止。",
+   "en": "[Development build] The post-battle choice (C27), the three endings and the epilogue are not implemented yet. The current build ends here."
+  },
+  "TRAVEL-X-SEALED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "固定节点已登记。节点之间的传送仍然封闭——要等守钟者停下来之后。",
+   "en": "Fixed node registered. Travel between nodes stays sealed — until the Warden is stopped."
+  },
+  "TRAVEL-X-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "节点微微鸣响。要前往哪个已登记的节点？",
+   "en": "The node hums. Which registered node do you travel to?"
+  },
+  "TRAVEL-X-NONE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "还没有登记其他固定节点。",
+   "en": "No other fixed node is registered yet."
+  },
+  "TRAVEL-X-STAY": {
+   "speaker": "",
+   "zh_CN": "留在这里",
+   "en": "Stay here"
+  }
+ },
+ "sequences": {
+  "C26_VICTORY": {
+   "steps": [
+    {
+     "say": "C26-P3-03"
+    },
+    {
+     "say": "C26-X-TRAVEL"
+    }
+   ]
+  }
+ }
+}

@@ -116,6 +116,10 @@ func _current_quest_key() -> String:
 	var area_id := String(GameState.data["player"]["area"])
 	if area_id == "dream":
 		return "QUEST_DREAM"
+	if GameState.has_flag("BOSS_DEFEATED"):
+		return "QUEST_AFTER_BOSS"
+	if area_id == "tower_core":
+		return "QUEST_C25"
 	if GameState.has_flag("RESCUE_5"):
 		return "QUEST_AFTER_RESCUE"
 	if area_id == "tower":
@@ -147,6 +151,7 @@ var _skills_label: Label
 
 
 func _process(_delta: float) -> void:
+	_update_boss()
 	if _combat == null or _skills_label == null or not _combat.can_fight():
 		return
 	var parts: PackedStringArray = []
@@ -200,6 +205,103 @@ func _update_bars() -> void:
 	_res_bar.get_parent().visible = _combat.can_fight()
 	_res_bar.size.x = BAR_W * _combat.resource / maxf(_combat.resource_max, 1.0)
 	_res_bar.color = Color(0.85, 0.45, 0.2) if _combat.class_id == "WARRIOR" else Color(0.35, 0.55, 0.95)
+
+
+## --- Boss bar and fight captions (C25/C26) ---------------------------------
+
+var _boss: Node = null
+var _boss_box: Control
+var _boss_label: Label
+var _boss_fill: ColorRect
+var _caption: Label
+const BOSS_W := 360.0
+
+
+func show_boss(boss: Node) -> void:
+	_boss = boss
+	if _boss_box == null:
+		_boss_box = Control.new()
+		_boss_box.anchor_left = 0.5
+		_boss_box.anchor_right = 0.5
+		_boss_box.offset_left = -BOSS_W / 2.0
+		_boss_box.offset_right = BOSS_W / 2.0
+		_boss_box.offset_top = 52
+		add_child(_boss_box)
+		_boss_label = Label.new()
+		_boss_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_boss_label.add_theme_font_size_override("font_size", 12)
+		_boss_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		_boss_label.add_theme_constant_override("outline_size", 4)
+		_boss_label.size = Vector2(BOSS_W, 16)
+		_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_boss_box.add_child(_boss_label)
+		var bg := ColorRect.new()
+		bg.color = Color(0, 0, 0, 0.7)
+		bg.position = Vector2(0, 20)
+		bg.size = Vector2(BOSS_W, 8)
+		_boss_box.add_child(bg)
+		_boss_fill = ColorRect.new()
+		_boss_fill.color = Color(0.85, 0.3, 0.25)
+		_boss_fill.position = Vector2(1, 1)
+		_boss_fill.size = Vector2(BOSS_W - 2, 6)
+		bg.add_child(_boss_fill)
+		# Phase thresholds (thirds) marked on the bar.
+		for k in [1, 2]:
+			var tick := ColorRect.new()
+			tick.color = Color(1, 1, 1, 0.7)
+			tick.position = Vector2(BOSS_W * k / 3.0, -2)
+			tick.size = Vector2(2, 12)
+			bg.add_child(tick)
+	_boss_box.visible = true
+
+
+func hide_boss() -> void:
+	_boss = null
+	if _boss_box != null:
+		_boss_box.visible = false
+
+
+func _update_boss() -> void:
+	if _boss == null or _boss_box == null:
+		return
+	if not is_instance_valid(_boss):
+		hide_boss()
+		return
+	_boss_fill.size.x = (BOSS_W - 2) * float(_boss.hp) / maxf(float(_boss.max_hp), 1.0)
+	var guard := ""
+	if _boss.phase == 2 and _boss.fighting():
+		guard = "  " + tr("BOSS_CORE_OPEN" if _boss.exposed else "BOSS_CORE_SHUT")
+	_boss_label.text = "%s · %s%s" % [tr("BOSS_WARDEN"), tr("BOSS_PHASE_%d" % (_boss.phase + 1)), guard]
+
+
+## A fight caption: readable without pausing the action (no dialogue box).
+func show_caption(text: String, seconds: float = 3.0) -> void:
+	if _caption == null:
+		_caption = Label.new()
+		_caption.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_caption.anchor_left = 0.5
+		_caption.anchor_right = 0.5
+		_caption.anchor_top = 1.0
+		_caption.anchor_bottom = 1.0
+		_caption.offset_left = -380
+		_caption.offset_right = 380
+		_caption.offset_top = -110
+		_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_caption.add_theme_font_size_override("font_size", 14)
+		_caption.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		_caption.add_theme_constant_override("outline_size", 5)
+		_caption.theme = UiTheme.theme
+		add_child(_caption)
+	_caption.text = text
+	_caption.modulate.a = 1.0
+	var tw := _caption.create_tween()
+	tw.tween_interval(seconds)
+	tw.tween_property(_caption, "modulate:a", 0.0, 0.5)
+
+
+func caption_text() -> String:
+	return "" if _caption == null or _caption.modulate.a <= 0.0 else _caption.text
 
 
 func set_prompt(text: String) -> void:

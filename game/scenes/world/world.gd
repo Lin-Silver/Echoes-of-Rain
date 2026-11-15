@@ -97,6 +97,8 @@ func _ready() -> void:
 	SaveManager.request_autosave("enter_area")
 	if area.def["id"] == "town":
 		_town_arrival.call_deferred()
+	elif area.def["id"] == "tower_core":
+		_setup_boss()
 
 
 func _exit_tree() -> void:
@@ -271,6 +273,11 @@ func _on_player_died() -> void:
 		hud.show_toast(tr("TOAST_COINS_DROPPED") % drop)
 	player.velocity = Vector2.ZERO
 	player.combat.heal_full()
+	if boss_fighting():
+		boss.stage = "dormant"  # stops the fight at once; the reload resets it
+		hud.hide_boss()
+		change_area(area.def["id"], "from_bay")
+		return
 	var cp_id := String(GameState.data["world"].get("last_respawn", ""))
 	var cp: Dictionary = WorldRegistry.data().get("checkpoints", {}).get(cp_id, {})
 	if not cp.is_empty() and cp["area"] != area.def["id"]:
@@ -296,6 +303,9 @@ func change_area(area_id: String, spawn_tag: String) -> void:
 
 
 func _h_exit(def: Dictionary) -> void:
+	if def.get("lock_in_boss", false) and boss_fighting():
+		_show(["C25-X-NO-RETREAT"])
+		return
 	for req in def.get("requires", []):
 		if not GameState.has_flag(req[0]):
 			_show([req[1]])
@@ -356,6 +366,9 @@ func _h_chest(def: Dictionary) -> void:
 
 
 func _on_enemy_defeated(en: Enemy) -> void:
+	if en is WardenBoss:
+		_boss_victory(en)
+		return
 	if en.enemy_id == "BREAKABLE_ROCK":
 		if GameState.commit("BREAK:%s:%s" % [area.def["id"], en.spawn_id], [{"op": "set_flag", "key": "BROKEN_" + en.spawn_id.to_upper()}], "story"):
 			hud.show_toast(tr("TOAST_ROCK_BROKEN"))
@@ -1027,6 +1040,8 @@ func _h_tower_anchor(_def: Dictionary) -> void:
 		player.combat.heal_full()
 		hud.show_toast(tr("TOAST_NODE_REGISTERED"))
 		_show(["C21-X-ANCHOR"])
+	elif bool(GameState.data["world"]["fast_travel_unlocked"]):
+		_use_travel_node("FT_TOWER_FORECOURT")
 	else:
 		_show(["C21-X-ANCHOR-DONE"])
 
@@ -1205,7 +1220,9 @@ func _h_c24_rescue(_t: Dictionary) -> void:
 
 
 func _h_c24_core_door(_def: Dictionary) -> void:
-	_show(["C24-X-CORE-DOOR", "C24-X-NOT-IMPLEMENTED"])
+	if not GameState.has_flag("BOSS_ENCOUNTER_STARTED"):
+		await _show(["C24-X-CORE-DOOR"])
+	change_area("tower_core", "from_bay")
 
 
 ## Ling, legitimately at the forecourt by her own plan (never moved there for
@@ -1408,3 +1425,135 @@ func _to_title() -> void:
 	SaveManager.save_game("to_title")
 	get_tree().paused = false
 	get_tree().change_scene_to_file(TITLE)
+
+
+## --- Core chamber: C25 entrance, C26 Warden fight, victory ------------------
+
+var boss: WardenBoss = null
+
+
+func _setup_boss() -> void:
+	for en in area.enemies:
+		if en is WardenBoss:
+			boss = en
+	if boss == null:
+		return
+	var a: Array = area.def.get("arena_px", [64, int(area.size_px.x) - 64])
+	boss.arena_left = float(a[0])
+	boss.arena_right = float(a[1])
+	boss.caption.connect(func(key: String) -> void:
+		hud.show_caption(_caption_line(key), 3.2))
+	boss.phase_changed.connect(_on_boss_phase)
+
+
+func _caption_line(key: String) -> String:
+	var spk := DialogueBox.speaker_name(Loc.line_speaker(key))
+	return ("%s：%s" if Loc.current_locale() == "zh_CN" else "%s: %s") % [spk, tr(key)] if spk != "" else tr(key)
+
+
+## P2: a verified route can hint how the crystal waves alternate (never required).
+func _on_boss_phase(p: int) -> void:
+	if p != 1:
+		return
+	for e in ["E_S", "E_M", "E_F"]:
+		if GameState.has_flag(e + "_VERIFIED"):
+			get_tree().create_timer(3.6).timeout.connect(func() -> void:
+				if is_instance_valid(hud):
+					hud.show_caption(_caption_line("C26-X-P2-HINT-" + e.trim_prefix("E_")), 4.0))
+			return
+
+
+func boss_fighting() -> bool:
+	return boss != null and is_instance_valid(boss) and boss.fighting()
+
+
+## C25: the console offers the journal or the fight; dialogue can never
+## cancel the Boss. A retry after a defeat skips the long entrance.
+func _h_core_console(_def: Dictionary) -> void:
+	if GameState.has_flag("BOSS_DEFEATED"):
+		_show(["C26-X-AFTER", "C27-X-NOT-IMPLEMENTED"])
+		return
+	if boss_fighting():
+		_show(["C25-X-FIGHTING"])
+		return
+	if boss == null or not await _begin_scene():
+		return
+	await dialogue._say("C25-X-CONSOLE")
+	var pick: int = await dialogue._ask_choice([tr("C25-X-OPT-START"), tr("C25-X-OPT-JOURNAL"), tr("C25-X-OPT-LEAVE")])
+	if pick != 0:
+		_end_scene()
+		if pick == 1:
+			hud.toggle_journal()
+		return
+	if GameState.has_flag("BOSS_ENCOUNTER_STARTED"):
+		await dialogue._say("C25-X-RETRY")
+	else:
+		for k in ["C25-01", "C25-02", "C25-03", "C25-04", "C25-05." + String(GameState.data["player"]["class_id"])]:
+			await dialogue._say(k)
+		GameState.commit("C25:ENCOUNTER", [{"op": "set_flag", "key": "BOSS_ENCOUNTER_STARTED"}], "story")
+	await dialogue._say("C25-06")
+	_end_scene()
+	hud.show_boss(boss)
+	boss.activate()
+
+
+## Victory: only when the Warden's HP really reached zero in phase 3. One
+## commit sets BOSS_DEFEATED and FAST_TRAVEL_UNLOCKED together, then the save.
+func _boss_victory(b: WardenBoss) -> void:
+	if b.hp != 0 or b.phase != 2:
+		return
+	var ok := GameState.commit("C26:WARDEN_DEFEATED", [{"op": "boss_victory"}, {"op": "milestone", "id": "WARDEN_6"},
+		{"op": "journal_hint", "id": "NOTE_C26"}], "story", false)
+	hud.hide_boss()
+	if not ok:
+		return
+	SaveManager.save_game("boss_victory")
+	hud.show_toast(tr("TOAST_BOSS_DEFEATED"))
+	hud.show_toast(tr("TOAST_TRAVEL_OPEN"))
+	play_sequence("C26_VICTORY")
+
+
+## --- Fixed-node travel (decision 29) -----------------------------------------
+
+## Using a node pillar registers it. After the Boss, it lists the OTHER
+## registered fixed nodes; travel starts only here, never from anywhere else.
+func _h_travel_node(def: Dictionary) -> void:
+	_use_travel_node(String(def["arg"]))
+
+
+func _use_travel_node(node_id: String) -> void:
+	GameState.commit("FT:" + node_id, [{"op": "activate_node", "id": node_id, "kind": "travel"}], "story")
+	if not bool(GameState.data["world"]["fast_travel_unlocked"]):
+		_show(["TRAVEL-X-SEALED"])
+		return
+	var dest: Array = travel_destinations(node_id)
+	if dest.is_empty():
+		_show(["TRAVEL-X-NONE"])
+		return
+	if not await _begin_scene():
+		return
+	await dialogue._say("TRAVEL-X-ASK")
+	var labels: Array = []
+	for d in dest:
+		labels.append(tr(WorldRegistry.data()["travel_nodes"][d]["name_key"]))
+	labels.append(tr("TRAVEL-X-STAY"))
+	var pick: int = await dialogue._ask_choice(labels)
+	_end_scene()
+	if pick < 0 or pick >= dest.size():
+		return
+	var n: Dictionary = WorldRegistry.data()["travel_nodes"][dest[pick]]
+	change_area(String(n["area"]), "x:%d" % int(area.tile_x_pos(float(n["tile_x"]))))
+
+
+## Registered fixed nodes other than `from_id` (only whitelisted travel nodes).
+static func travel_destinations(from_id: String) -> Array:
+	var out: Array = []
+	if not bool(GameState.data["world"]["fast_travel_unlocked"]):
+		return out
+	var nodes: Dictionary = WorldRegistry.data().get("travel_nodes", {})
+	if not nodes.has(from_id) or not GameState.data["world"]["activated_fast_travel"].has(from_id):
+		return out
+	for id in nodes.keys():
+		if id != from_id and GameState.data["world"]["activated_fast_travel"].has(id):
+			out.append(id)
+	return out

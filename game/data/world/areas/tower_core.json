@@ -1,0 +1,97 @@
+{
+ "_note": "Bell Tower core chamber (development layout, placeholder art): one screen wide so every Boss warning stays in view. Final checkpoint at x3; the core console (x6) starts C25 and the fight; the Warden stands at x23 and never moves. Arena = the whole floor between the walls (arena_px 32-928): there is no safe corner. The exit back to the bay is locked while the fight runs.",
+ "id": "tower_core",
+ "name_key": "AREA_TOWER_CORE",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_town.png",
+ "no_rain": true,
+ "palette": {
+  "modulate": "6f7fa6",
+  "bg_far": "placeholder_bg_mine_far.png",
+  "bg_mid": "placeholder_bg_mine_mid.png"
+ },
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "spawns": {
+  "from_bay": 3
+ },
+ "anchors": {
+  "core": 23
+ },
+ "npc_offsets": {},
+ "npc_ids": [],
+ "arena_px": [
+  32,
+  928
+ ],
+ "checkpoints": [
+  {
+   "id": "CP_TOWER_CORE",
+   "tile_x": 3
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 2,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 27,
+   "z": -1,
+   "light": true
+  }
+ ],
+ "exits": [
+  {
+   "id": "to_bay",
+   "tile_x": 1,
+   "target_area": "tower_inner",
+   "target_spawn": "from_core",
+   "label": "EXIT_TO_BAY",
+   "lock_in_boss": true
+  }
+ ],
+ "interactables": [
+  {
+   "id": "core_console",
+   "tile_x": 6,
+   "action": "ACT_USE",
+   "handler": "core_console",
+   "sprite": "placeholder_prop_breaker.png"
+  }
+ ],
+ "triggers": [],
+ "enemies": [
+  {
+   "id": "warden",
+   "kind": "WARDEN_ECHO",
+   "tile_x": 23,
+   "unless_flag": "BOSS_DEFEATED"
+  }
+ ],
+ "map": [
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "##############################",
+  "##############################",
+  "##############################",
+  "##############################"
+ ]
+}

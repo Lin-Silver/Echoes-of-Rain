@@ -1,7 +1,8 @@
 extends Node
 ## Windowed capture of Round 5 content: C00 dream, archive S00-S01, Gu S02/S03,
 ## Ling's rainy night S04, C20 linkage, the C21 tower forecourt and the
-## C22-C24 tower interior (E_T decoding, maintenance bay, rescue).
+## C22-C24 tower interior (E_T decoding, maintenance bay, rescue) and the
+## C25-C26 Warden fight.
 ## Mostly zh_CN, a few English shots. Real World scene + PlaythroughBot.
 ## The second route's evidence (E_M) is set by a labelled capture-setup commit
 ## so the tower can be photographed; route proof is in test_playthrough.gd.
@@ -164,7 +165,32 @@ func _run() -> void:
 	await bot.wait_idle()
 	await bot._frames(120)
 	await _shot("45_c24_che_walks_to_safety_zh")
-	_locale("en")
-	bot.shot_lines = {"C24-X-NOT-IMPLEMENTED": "46_core_door_not_implemented_en"}
+	await _journal("46_journal_rescue_zh")
+	# C25-C26: the core chamber, the console, the Warden (bot reading the warnings)
+	bot.shot_lines = {"C24-X-CORE-DOOR": "47_core_door_zh"}
 	await bot.use_id("core_door")
-	await _journal("47_journal_rescue_en")
+	await bot.wait_area("tower_core")
+	bot.shot_choices = ["48_c25_console_choice_zh"]
+	bot.shot_lines = {"C25-02": "49_c25_threat_zh", "C25-06": "50_c25_title_zh", "C26-X-TRAVEL": "54_c26_travel_unlocked_zh"}
+	await bot.use_id("core_console", [0])
+	_watch_fight(bot.world.boss)
+	await bot.fight_warden(bot.world.boss)
+	await bot.wait_idle()
+	_locale("en")
+	await _journal("55_journal_warden_en")
+
+
+## One shot per phase, taken while the fight runs (not awaited by the fight).
+func _watch_fight(b: WardenBoss) -> void:
+	var want := {
+		"51_c26_p1_sweep_warning_zh": func() -> bool: return b.phase == 0 and b.attack == "SWEEP" and b.stage == "warn" and b.stage_time > 0.4,
+		"52_c26_p2_crystal_waves_zh": func() -> bool: return b.phase == 1 and b.attack == "CRYSTALS" and b.stage == "warn" and b.stage_time > 0.5,
+		"53_c26_p3_core_exposed_zh": func() -> bool: return b.phase == 2 and b.exposed and b.stage_time > 0.5,
+	}
+	while is_instance_valid(b) and b.stage != "dead" and not want.is_empty():
+		for k in want.keys():
+			if want[k].call():
+				await _shot(k)
+				want.erase(k)
+				break
+		await get_tree().physics_frame

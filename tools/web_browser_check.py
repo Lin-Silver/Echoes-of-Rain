@@ -25,9 +25,10 @@ GATEWAY = "http://127.0.0.1:8787"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.join(ROOT, "game", "tests", "fixtures", "save_forest_milestone_4f0e540.json")
 # Produced by a real scripted route (res://tests/make_route_fixture.tscn): --out, --tower-out,
-# --door-out and --bad-out write these four files into the --fixtures directory.
+# --door-out, --core-out, --travel-out and --bad-out write these files into the --fixtures directory.
 FIXTURE_NAMES = {"route": "route_forest_archive_warrior.json", "tower": "route_tower_inner_entry.json",
-                 "door": "route_tower_door_open.json", "bad_inventory": "bad_npc_inventory.json"}
+                 "door": "route_tower_door_open.json", "core": "route_core_before_console.json",
+                 "travel": "route_forecourt_after_warden.json", "bad_inventory": "bad_npc_inventory.json"}
 FIXTURES = {}
 # Title screen buttons (y) and pause-menu buttons (y) at 960x540.
 TITLE = {"new": 252, "continue": 302, "import": 352, "settings": 404}
@@ -178,7 +179,7 @@ def main():
     ap.add_argument("--build", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--browser", default="chrome", choices=sorted(EXES))
-    ap.add_argument("--fixtures", default=os.path.join("build", "r6-evidence", "web-fixture"))
+    ap.add_argument("--fixtures", default=os.path.join("build", "r7-evidence", "web-fixture"))
     a = ap.parse_args()
     for k, n in FIXTURE_NAMES.items():
         FIXTURES[k] = os.path.join(os.path.abspath(a.fixtures), n)
@@ -200,6 +201,7 @@ def main():
             if not missing:
                 run_route(pw, EXES[a.browser], tempfile.mkdtemp(prefix="profile-route-", dir=out), out)
                 run_tower(pw, EXES[a.browser], tempfile.mkdtemp(prefix="profile-tower-", dir=out), out)
+                run_core(pw, EXES[a.browser], tempfile.mkdtemp(prefix="profile-core-", dir=out), out)
     except Exception as e:  # a crash is a failure, never a pass
         check(False, "script completed", repr(e))
     finally:
@@ -337,6 +339,81 @@ def run_tower(pw, exe, profile, out):
     check(s3["world"]["fast_travel_unlocked"] is False, "travel still locked after the rescue")
     script_err = [e for e in events if e[0] == "console" and ("SCRIPT ERROR" in e[2] or "USER SCRIPT ERROR" in e[2])]
     check(not script_err, "no Godot script errors in the tower run", str(script_err[:3]))
+    g.close()
+
+
+def run_core(pw, exe, profile, out):
+    """C25 at the console by keyboard, the exit sealed mid-fight, a real defeat
+    retried from the final checkpoint; then fixed-node travel after a bot victory."""
+    g = Game(pw, exe, profile, out)
+    g.boot()
+    g.import_file(TITLE["import"], "core.json", open(FIXTURES["core"], "rb").read())
+    g.wait(2500)
+    g.goto(208, "console")
+    g.key("e")
+    g.wait(2500)
+    g.enters(1)                     # console caption -> choices (focus: start)
+    g.wait(400)
+    g.shot("30-c25-console-web")
+    g.key("Enter")
+    g.wait(800)
+    g.enters(16, 450)               # C25-01..06
+    g.wait(1500)
+    g.shot("31-c26-fight-web")
+    g.key("Escape")
+    s0, _ = g.export("save-30-encounter")
+    f = s0["world"]["flags"]
+    check(f.get("BOSS_ENCOUNTER_STARTED") is True and not f.get("BOSS_DEFEATED"), "C25 by keyboard: encounter started, no victory")
+    check(s0["world"]["fast_travel_unlocked"] is False, "travel locked during the fight")
+    g.click(PAUSE["resume"])
+    g.key("a", 900)                 # back to the exit (x1) and try it
+    g.key("e")
+    g.wait(1500)
+    g.enters(2)
+    g.key("Escape")
+    s1, _ = g.export("save-31-exit-tried")
+    check(s1["player"]["area"] == "tower_core", "the exit is sealed while the Warden fights", s1["player"]["area"])
+    g.click(PAUSE["resume"])
+    g.wait(70000)                   # stand still: the Warden wins this one
+    g.shot("32-after-defeat-web")
+    g.key("Escape")
+    s2, _ = g.export("save-32-after-defeat")
+    deaths = [e for e in s2["event_ledger"]["applied_event_ids"] if e.startswith("DEATH:")]
+    check(len(deaths) > 0, "standing still, Lian was actually defeated by the Warden", str(deaths[:2]))
+    check(s2["player"]["area"] == "tower_core" and s2["world"]["last_respawn"] == "CP_TOWER_CORE",
+          "after a defeat: back at the final checkpoint")
+    check(not s2["world"]["flags"].get("BOSS_DEFEATED") and s2["world"]["fast_travel_unlocked"] is False,
+          "a defeat grants nothing")
+    g.click(PAUSE["resume"])
+    g.goto(208, "console-retry")
+    g.key("e")
+    g.wait(2500)
+    g.enters(1)
+    g.wait(400)
+    g.key("Enter")
+    g.wait(1500)
+    g.shot("33-c25-retry-short-web")
+    g.enters(6, 450)
+    # Travel: a save made after a real bot victory, standing on the forecourt.
+    g.key("Escape")
+    g.import_file(PAUSE["import"], "travel.json", open(FIXTURES["travel"], "rb").read())
+    g.wait(2500)
+    g.goto(272, "pillar")
+    g.key("e")
+    g.wait(2000)
+    g.enters(1)                     # question -> node list (focus: first = town gate)
+    g.wait(400)
+    g.shot("34-travel-menu-web")
+    g.key("Enter")
+    g.wait(3500)
+    g.shot("35-travelled-web")
+    g.key("Escape")
+    s3, _ = g.export("save-33-travelled")
+    check(s3["player"]["area"] == "town" and abs(s3["player"]["position"][0] - 208) < 24,
+          "fixed-node travel by keyboard: forecourt -> town gate", "%s %s" % (s3["player"]["area"], s3["player"]["position"]))
+    check(s3["world"]["boss_defeated"] is True and s3["world"]["fast_travel_unlocked"] is True, "victory state kept after travel")
+    script_err = [e for e in events if e[0] == "console" and ("SCRIPT ERROR" in e[2] or "USER SCRIPT ERROR" in e[2])]
+    check(not script_err, "no Godot script errors in the core run", str(script_err[:3]))
     g.close()
 
 

@@ -1,5 +1,5 @@
 {
- "_note": "Bell Tower interior (development layout, placeholder art). Ground surface row 14, ceiling rows 0-1. Watch room x2-21 (C22: two timing records + hand-cranked receiver -> E_T). Stair grate col 22 opens after E_T. Stairwell x23-42 (echo remnants). Maintenance bay x43-69 (C23: auxiliary-load breaker x47, lower gate x52, upper gate x62 on the platforms). Safety door col 70 opens with RESCUE_DOOR_OPEN; A-Che behind it (x74, C24). The core door (x77, C25+) is NOT implemented in this build and says so.",
+ "_note": "Bell Tower interior (development layout, placeholder art). Ground surface row 14, ceiling rows 0-1. Watch room x2-21 (C22: two timing records + hand-cranked receiver -> E_T). Stair grate col 22 opens after E_T. Stairwell x23-42 (echo remnants). Maintenance bay x43-69 (C23: auxiliary-load breaker x47, lower gate x52, upper gate x62 on the platforms). Safety door col 70 opens with RESCUE_DOOR_OPEN; A-Che behind it (x74, C24). The core door (x77) leads to the core chamber (tower_core.json, C25-C26).",
  "id": "tower_inner",
  "name_key": "AREA_TOWER_INNER",
  "tile_size": 32,
@@ -15,7 +15,8 @@
   13
  ],
  "spawns": {
-  "from_forecourt": 3
+  "from_forecourt": 3,
+  "from_core": 76
  },
  "anchors": {
   "watch_room": 17,

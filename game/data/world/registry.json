@@ -28,6 +28,10 @@
   "tower_inner": {
    "implemented": true,
    "name_key": "AREA_TOWER_INNER"
+  },
+  "tower_core": {
+   "implemented": true,
+   "name_key": "AREA_TOWER_CORE"
   }
  },
  "locations": {
@@ -150,6 +154,12 @@
    "anchor": "watch_room",
    "npc_reachable": true,
    "name_key": "LOC_TOWER_WATCH_ROOM"
+  },
+  "TOWER_CORE": {
+   "area": "tower_core",
+   "anchor": "core",
+   "npc_reachable": false,
+   "name_key": "LOC_TOWER_CORE"
   }
  },
  "claims": {
@@ -631,6 +641,32 @@
   "CP_TOWER_INNER": {
    "area": "tower_inner",
    "tile_x": 4
+  },
+  "CP_TOWER_CORE": {
+   "area": "tower_core",
+   "tile_x": 3
+  }
+ },
+ "travel_nodes": {
+  "FT_TOWN_GATE": {
+   "area": "town",
+   "tile_x": 6,
+   "name_key": "NODE_TOWN_GATE"
+  },
+  "FT_FOREST_ENTRANCE": {
+   "area": "forest",
+   "tile_x": 6,
+   "name_key": "NODE_FOREST_ENTRANCE"
+  },
+  "FT_MINE_CAMP": {
+   "area": "mine",
+   "tile_x": 6,
+   "name_key": "NODE_MINE_CAMP"
+  },
+  "FT_TOWER_FORECOURT": {
+   "area": "tower",
+   "tile_x": 8,
+   "name_key": "NODE_TOWER_FORECOURT"
   }
  }
 }

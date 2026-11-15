@@ -25,8 +25,8 @@ C21,钟塔前庭：每个人都以为自己是来保护谁,IMPLEMENTED_DESKTOP_B
 C22,钟声里的第二层节拍：E_T,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C23,地下维护舱：两把闸和一扇门,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C24,阿澈还活着,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
-C25,最后一道门：守护者的错误,SPEC_ONLY,Chapter_01_Full_Script.md
-C26,三阶段守钟者,SPEC_ONLY,Chapter_01_Full_Script.md
+C25,最后一道门：守护者的错误,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C26,三阶段守钟者,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C27,在坏掉的钟下面做选择,SPEC_ONLY,Chapter_01_Full_Script.md
 E01,结局一：稳定钟塔——让明天有地方可写,SPEC_ONLY,Chapter_01_Full_Script.md
 E02,结局二：隔离节点——保住此刻的雨眠镇,SPEC_ONLY,Chapter_01_Full_Script.md

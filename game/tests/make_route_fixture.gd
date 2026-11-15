@@ -6,6 +6,10 @@ extends Node
 ##                 inside the tower at the hatch, nothing decoded yet
 ##   --door-out=   (optional) continues: C22 decoded (E_T), C23 breaker and both
 ##                 gates; the bay door has just opened, rescue not yet committed
+##   --core-out=   (optional) continues: C24 rescue, through the core door; stands
+##                 at the final checkpoint in the core chamber, console not used
+##   --travel-out= (optional) continues: C25 + a real Warden fight (bot), back out
+##                 to the forecourt; travel is unlocked, nothing used yet
 ##   --bad-out=    (optional) the --out save with NPC_LING.inventory = [] and a
 ##                 valid hash (production encoder), for the R6-01 Web import check
 ##   godot --headless --fixed-fps 60 --path game res://tests/make_route_fixture.tscn -- --out=<file.json> [...]
@@ -27,7 +31,7 @@ func _ready() -> void:
 	SaveManager.use_sandbox()  # never touch the player's slot or settings
 	Settings.use_sandbox()
 	for a in OS.get_cmdline_user_args():
-		for k in ["--out", "--tower-out", "--door-out", "--bad-out"]:
+		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--travel-out", "--bad-out"]:
 			if a.begins_with(k + "="):
 				_args[k] = a.trim_prefix(k + "=")
 	await get_tree().process_frame
@@ -44,7 +48,7 @@ func _ready() -> void:
 		var bad := GameState.data.duplicate(true)
 		bad["npcs"]["NPC_LING"]["inventory"] = []
 		_write("--bad-out", SaveCodec.encode(bad))
-	if ok and (_args.has("--tower-out") or _args.has("--door-out")):
+	if ok and (_args.has("--tower-out") or _args.has("--door-out") or _args.has("--core-out") or _args.has("--travel-out")):
 		ok = await _tower(t.bot)
 	for f in t.failures:
 		print("FAILURE ", f)
@@ -78,4 +82,22 @@ func _tower(bot: PlaythroughBot) -> bool:
 		print("FAILURE could not open the bay door")
 		return false
 	_write("--door-out", SaveManager.export_text())
+	if not (_args.has("--core-out") or _args.has("--travel-out")):
+		return true
+	ok = await bot.walk_to(bot.tile_x(72))
+	await bot.wait_idle()
+	ok = ok and GameState.has_flag("RESCUE_5") and await bot.use_id("core_door") and await bot.wait_area("tower_core")
+	if not ok:
+		print("FAILURE could not reach the core chamber")
+		return false
+	_write("--core-out", SaveManager.export_text())
+	ok = await bot.use_id("core_console", [0]) and await bot.fight_warden(bot.world.boss)
+	await bot.wait_idle()
+	ok = ok and bool(GameState.data["world"]["fast_travel_unlocked"])
+	ok = ok and await bot.use_id("to_bay") and await bot.wait_area("tower_inner")
+	ok = ok and await bot.walk_to(bot.tile_x(2)) and await bot.use_id("to_forecourt") and await bot.wait_area("tower")
+	if not ok:
+		print("FAILURE could not win and come back out")
+		return false
+	_write("--travel-out", SaveManager.export_text())
 	return true

@@ -1,5 +1,5 @@
 {
- "_source": "Chapter_01_Full_Script.md C22-C24. Ids with -X- are engineering text (timing records, receiver tuning, breaker/gates/door, A-Che to safety, Ling's reception, unfinished-core notice), pending writer review.",
+ "_source": "Chapter_01_Full_Script.md C22-C24. Ids with -X- are engineering text (timing records, receiver tuning, breaker/gates/door, A-Che to safety, Ling's reception), pending writer review.",
  "lines": {
   "C22-01": {
    "speaker": "SPK_CAPTION",
@@ -305,11 +305,6 @@
    "speaker": "SPK_CAPTION",
    "zh_CN": "维护舱尽头是一扇刻着保护铭文的铜门。门后传来机械臂缓慢转动的声音。",
    "en": "At the end of the bay stands a copper door engraved with protective script. Behind it, mechanical arms turn slowly."
-  },
-  "C24-X-NOT-IMPLEMENTED": {
-   "speaker": "SPK_CAPTION",
-   "zh_CN": "【开发版本】核心门之后（C25 守钟者入场、C26 Boss、结局与尾声）尚未制作。当前版本到此为止。",
-   "en": "[Development build] Beyond the core door (C25 the Warden's entrance, C26 Boss, endings and epilogue) is not implemented yet. The current build ends here."
   },
   "C24-X-LING-1": {
    "speaker": "NPC_LING",

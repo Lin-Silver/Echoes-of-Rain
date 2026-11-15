@@ -144,7 +144,7 @@ func _nearest_enemy(r: float) -> Enemy:
 	var best: Enemy = null
 	var best_d := r
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e is Enemy and e.state != "dead" and not e.immortal and is_instance_valid(e):
+		if e is Enemy and e.state != "dead" and not e.immortal and is_instance_valid(e) and not e is WardenBoss:
 			var d: float = e.global_position.distance_to(player().global_position)
 			if d < best_d and absf(e.global_position.y - player().global_position.y) < 80:
 				best_d = d
@@ -437,3 +437,96 @@ func bay_leave_platform() -> bool:
 	await walk_to(tile_x(66), 8.0)
 	await _frames(30)
 	return absf(y() - 448.0) < 4.0
+
+
+## --- Warden (C26) --------------------------------------------------------------
+
+## Fights the Warden like a player reading its warnings: jump the floor sweep
+## and the ripples, step out of warned columns (crystal wave by wave), and
+## attack in the openings (P3: only while the core is exposed). Never reads
+## hidden numbers; only what the warnings show. Returns true on victory.
+func fight_warden(b: WardenBoss, max_seconds: float = 420.0) -> bool:
+	var c := player().combat
+	var mage := c.class_id == "MAGE"
+	var hold := 0          # frames the jump button stays held (a full jump)
+	var escape := NAN      # where to stand for the current warning
+	var seen := ""
+	for i in int(max_seconds * 60.0):
+		if _reloading or not is_instance_valid(world) or not is_instance_valid(b):
+			return is_instance_valid(world) and GameState.has_flag("BOSS_DEFEATED")
+		if b.stage == "dead":
+			_input_set(0.0)
+			c.input_override = null
+			await _frames(30)
+			return true
+		var p := player()
+		var px := p.global_position.x
+		var dir := 0.0
+		var jump := false
+		var attack := false
+		var threatened := false
+		if b.stage == "warn" or b.stage == "act":
+			var left := b.stage_len - b.stage_time
+			if b.attack == "SWEEP":
+				threatened = true
+				if b.stage == "warn" and left <= 0.16 and p.is_on_floor():
+					jump = true
+			elif b.attack == "RIPPLE" or b.attack == "RIPPLE2":
+				# A ripple born right beside the Warden: jump as its warning ends.
+				if absf(px - b.position.x) < 150.0:
+					threatened = true
+					var born := (b.stage == "warn" and left <= 0.12) or (b.attack == "RIPPLE2" and b.stage == "act" and b.stage_time >= 0.58 and b.stage_time <= 0.64)
+					if born and p.is_on_floor():
+						jump = true
+			else:
+				var key := "%s/%d/%d" % [b.attack, b._idx, b._wave]
+				if key != seen:
+					seen = key
+					escape = NAN
+				if is_nan(escape) and b.danger_at(px):
+					escape = _escape_x(b, px)
+				if not is_nan(escape):
+					threatened = true
+					if absf(escape - px) > 6.0:
+						dir = signf(escape - px)
+		for r in b.ripples:
+			if is_instance_valid(r):
+				var d: float = r.position.x - px
+				if signf(d) == -signf(r.speed) and absf(d) < 64.0 and absf(d) > 30.0 and p.is_on_floor():
+					jump = true
+					threatened = true
+		if not threatened and b.can_be_hurt():
+			var want := b.position.x - (190.0 if mage else 70.0)
+			if absf(want - px) > 12.0:
+				dir = signf(want - px)
+			p.facing = 1
+			attack = i % (17 if mage else 12) == 0
+		elif not threatened:
+			var rest := b.position.x - (190.0 if mage else 120.0)
+			if absf(rest - px) > 12.0:
+				dir = signf(rest - px)
+		if jump:
+			hold = 20
+		_input_set(dir, jump, hold > 0)
+		hold -= 1
+		var inp := {"attack": attack, "attack_held": attack}
+		if attack and i % 90 == 45:
+			inp["skill_1"] = true
+		c.input_override = inp
+		await _frames(1)
+	c.input_override = null
+	say("fight_warden timed out (phase %d, hp %d)" % [b.phase, b.hp])
+	return false
+
+
+## Nearest x outside every zone of the coming wave.
+func _escape_x(b: WardenBoss, px: float) -> float:
+	var best := px
+	var best_d := INF
+	var x := b.arena_left + 20.0
+	while x < b.arena_right - 20.0:
+		if not b.danger_at(x) and not b.danger_at(x - 14.0) and not b.danger_at(x + 14.0) and absf(x - b.position.x) > 60.0 and absf(x - px) < best_d:
+			best_d = absf(x - px)
+			best = x
+		x += 8.0
+	return best

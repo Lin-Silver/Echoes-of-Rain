@@ -1256,8 +1256,8 @@
   "zh_CN": "走进打开的门"
  },
  "QUEST_AFTER_RESCUE": {
-  "en": "A-Che is safe in the watch room. The core lies beyond (not built yet)",
-  "zh_CN": "阿澈在值守间歇着。核心还在更深处（尚未制作）"
+  "en": "A-Che is safe in the watch room. The core door is at the end of the bay",
+  "zh_CN": "阿澈在值守间歇着。核心门在维护舱尽头"
  },
  "NOTE_C22": {
   "en": "E_T: a signal repeating every 20 s (three, pause, two) from the underground maintenance bay. Whoever sent it was alive then — that does not prove they are alive now.",
@@ -1318,5 +1318,81 @@
  "CLAIM_GUARDIAN_MISIDENTIFIES": {
   "en": "The Warden can no longer tell repairers from saboteurs.",
   "zh_CN": "守钟者已分不清维修的人和破坏的人。"
+ },
+ "AREA_TOWER_CORE": {
+  "en": "Bell Tower — Core",
+  "zh_CN": "钟塔核心"
+ },
+ "LOC_TOWER_CORE": {
+  "en": "the core chamber",
+  "zh_CN": "核心室"
+ },
+ "EXIT_TO_BAY": {
+  "en": "Back to the maintenance bay",
+  "zh_CN": "返回维护舱"
+ },
+ "SPK_CORE_PANEL": {
+  "en": "Core panel",
+  "zh_CN": "核心面板"
+ },
+ "BOSS_WARDEN": {
+  "en": "Bell Warden · Echo",
+  "zh_CN": "守钟者·残响"
+ },
+ "BOSS_PHASE_1": {
+  "en": "Alert Protocol",
+  "zh_CN": "警戒协议"
+ },
+ "BOSS_PHASE_2": {
+  "en": "Desynchronisation",
+  "zh_CN": "同步失衡"
+ },
+ "BOSS_PHASE_3": {
+  "en": "Core Overload",
+  "zh_CN": "核心暴走"
+ },
+ "BOSS_CORE_OPEN": {
+  "en": "[core exposed]",
+  "zh_CN": "【核心暴露】"
+ },
+ "BOSS_CORE_SHUT": {
+  "en": "[core shielded]",
+  "zh_CN": "【核心护壁】"
+ },
+ "QUEST_C25": {
+  "en": "Stop the Warden at the core",
+  "zh_CN": "在核心前让守钟者停下"
+ },
+ "QUEST_AFTER_BOSS": {
+  "en": "The Warden is stopped; fixed-node travel is open (post-battle choice not built yet)",
+  "zh_CN": "守钟者已停下；固定节点传送已开启（战后选择尚未制作）"
+ },
+ "NOTE_C26": {
+  "en": "The Warden is stopped. Travel between registered fixed nodes is open; you cannot travel from anywhere else.",
+  "zh_CN": "守钟者已停下。已登记的固定节点之间可以传送；不能从其他任意位置出发。"
+ },
+ "NODE_TOWN_GATE": {
+  "en": "Rainsleep Town — gate",
+  "zh_CN": "雨眠镇·镇口"
+ },
+ "NODE_FOREST_ENTRANCE": {
+  "en": "Sunken Forest — entrance",
+  "zh_CN": "沉没森林·入口"
+ },
+ "NODE_MINE_CAMP": {
+  "en": "Old Mine — camp",
+  "zh_CN": "旧矿坑·营地"
+ },
+ "NODE_TOWER_FORECOURT": {
+  "en": "Bell Tower — forecourt",
+  "zh_CN": "钟塔·前庭"
+ },
+ "TOAST_BOSS_DEFEATED": {
+  "en": "The Warden has stopped.",
+  "zh_CN": "守钟者停下了。"
+ },
+ "TOAST_TRAVEL_OPEN": {
+  "en": "Fixed-node travel unlocked.",
+  "zh_CN": "固定节点传送已解锁。"
  }
 }

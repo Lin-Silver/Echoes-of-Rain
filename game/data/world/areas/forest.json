@@ -215,6 +215,14 @@
    "tile_x": 114,
    "action": "ACT_EXAMINE",
    "handler": "collector_panel"
+  },
+  {
+   "id": "travel_node",
+   "tile_x": 6,
+   "action": "ACT_USE",
+   "handler": "travel_node",
+   "arg": "FT_FOREST_ENTRANCE",
+   "sprite": "placeholder_prop_anchor.png"
   }
  ],
  "triggers": [

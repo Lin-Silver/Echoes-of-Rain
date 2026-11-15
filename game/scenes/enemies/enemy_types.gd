@@ -17,6 +17,8 @@ static func create(kind: String) -> Enemy:
 			e = CrystalSentinel.new()
 		"MINE_HEAVY_GUARD":
 			e = HeavyGuard.new()
+		"WARDEN_ECHO":
+			e = WardenBoss.new()
 		_:
 			push_error("Unknown enemy kind " + kind)
 			return null

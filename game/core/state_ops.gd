@@ -233,6 +233,12 @@ static func apply(state: Dictionary, op: Dictionary) -> String:
 				return "nothing_dropped"
 			state["player"]["currency"] = int(state["player"]["currency"]) + int(d["amount"])
 			state["world"]["dropped_currency"] = null
+		"boss_victory":
+			# Decision 29: BOSS_DEFEATED and FAST_TRAVEL_UNLOCKED land in ONE commit.
+			state["world"]["boss_defeated"] = true
+			state["world"]["fast_travel_unlocked"] = true
+			state["world"]["flags"]["BOSS_DEFEATED"] = true
+			state["world"]["flags"]["FAST_TRAVEL_UNLOCKED"] = true
 		"meet_npc":
 			var npc_state: Dictionary = state["npcs"].get(String(op["npc"]), {})
 			if npc_state.is_empty():

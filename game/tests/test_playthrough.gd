@@ -352,10 +352,43 @@ func _tower(fallback: Array, wrong_tune: bool = false, wrong_gate: bool = false)
 	check(await bot.wait_area("tower_inner"), "through the hatch into the tower")
 	await _tower_interior(wrong_tune, wrong_gate)
 	check(await bot.wait_area("tower"), "back out on the forecourt")
-	check(await bot.walk_to(bot.tile_x(3)), "back across the forecourt")
-	check(await bot.use_id("to_town"), "forecourt exit")
-	check(await bot.wait_area("town"), "back in town from the tower")
+	# After the Warden: fixed-node travel from the forecourt pillar to the town gate.
+	var dest: Array = load("res://scenes/world/world.gd").travel_destinations("FT_TOWER_FORECOURT")
+	if dest.has("FT_TOWN_GATE"):
+		check(await bot.use_id("travel_anchor", [dest.find("FT_TOWN_GATE")]), "forecourt node: travel to the town gate")
+		check(await bot.wait_area("town"), "travelled to town")
+		check(absf(bot.world.player.position.x - bot.world.area.tile_x_pos(6.0)) < 8.0, "arrived at the town gate node")
+	else:
+		check(false, "the town gate node was registered on the way (checkpoint at x4)")
+		check(await bot.walk_to(bot.tile_x(3)), "back across the forecourt")
+		check(await bot.use_id("to_town"), "forecourt exit")
+		check(await bot.wait_area("town"), "back in town from the tower")
 	check(not bot.world.area.npcs.has("NPC_CHE"), "A-Che is not teleported to town")
+
+
+## C25-C26: through the core door, the console, the Warden. A defeat retries
+## from the final checkpoint (counted in deaths); victory must unlock travel.
+func _core_fight() -> void:
+	check(await bot.use_id("core_door"), "core door")
+	check(await bot.wait_area("tower_core"), "into the core chamber")
+	eq(GameState.data["world"]["last_respawn"], "CP_TOWER_CORE", "final checkpoint")
+	check(not bool(GameState.data["world"]["fast_travel_unlocked"]), "travel locked before the fight")
+	var won := false
+	for attempt in 3:
+		check(await bot.use_id("core_console", [0]), "C25 console (attempt %d)" % (attempt + 1))
+		check(GameState.has_flag("BOSS_ENCOUNTER_STARTED"), "encounter started")
+		won = await bot.fight_warden(bot.world.boss)
+		if won:
+			break
+		check(await bot.wait_area("tower_core"), "back at the final checkpoint after a defeat")
+		await bot.wait_idle()
+	check(won, GameState.data["player"]["class_id"] + " defeats the Warden")
+	await bot.wait_idle()
+	var w: Dictionary = GameState.data["world"]
+	check(bool(w["boss_defeated"]) and bool(w["fast_travel_unlocked"]) and GameState.has_flag("WARDEN_6"), "victory: Boss + travel in one commit")
+	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C26:WARDEN_DEFEATED"), 1, "victory once")
+	check(await bot.use_id("to_bay"), "back to the bay")
+	check(await bot.wait_area("tower_inner"), "out of the core chamber")
 
 
 ## C22 watch room -> E_T; C23 bay (breaker, two gates, door); C24 rescue.
@@ -409,8 +442,13 @@ func _tower_interior(wrong_tune: bool, wrong_gate: bool) -> void:
 	check(not bool(GameState.data["world"]["fast_travel_unlocked"]), "travel still locked before the Boss")
 	for h in ["NOTE_C22", "NOTE_C23", "NOTE_C24"]:
 		check(GameState.data["world"]["journal_hints"].has(h), "journal note " + h)
-	check(await bot.use_id("core_door"), "core door (says it is not built)")
 	check(not GameState.has_flag("BOSS_ENCOUNTER_STARTED"), "no Boss flag invented")
+	var x0 := che.position.x
+	await bot._frames(90)
+	check(che.position.x < x0 - 40.0, "A-Che is visibly walking toward the watch room")
+	await _core_fight()
+	che = bot.world.area.npcs.get("NPC_CHE")
+	check(che != null, "A-Che is still in the tower after the fight")
 	check(await bot.walk_to(bot.tile_x(20)), "back up to the watch room")
 	var target: float = bot.world.area.location_x("NPC_CHE", "TOWER_WATCH_ROOM")
 	for i in 60 * 60:

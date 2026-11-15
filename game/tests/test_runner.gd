@@ -39,7 +39,7 @@ func _ready() -> void:
 	Settings.use_sandbox()
 	SaveManager.autosave_enabled = false
 	OS.add_logger(_tap)
-	get_tree().create_timer(3600.0).timeout.connect(func() -> void:  # hang guard, game time (--fixed-fps)
+	get_tree().create_timer(7200.0).timeout.connect(func() -> void:  # hang guard, game time (--fixed-fps)
 		print("TESTS: watchdog timeout -> FAIL")
 		_finish(2))
 	var filter := ""
