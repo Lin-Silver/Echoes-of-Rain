@@ -1,0 +1,80 @@
+class_name SettingsMenu
+extends PanelContainer
+## Settings panel shared by the title screen and the pause menu.
+
+signal closed
+
+
+func _ready() -> void:
+	theme = UiTheme.theme
+	anchor_left = 0.5
+	anchor_right = 0.5
+	anchor_top = 0.5
+	anchor_bottom = 0.5
+	offset_left = -300
+	offset_right = 300
+	offset_top = -230
+	offset_bottom = 230
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	add_child(v)
+	var title := Label.new()
+	title.text = "SETTINGS_TITLE"
+	title.add_theme_font_size_override("font_size", 24)
+	v.add_child(title)
+
+	var lang := OptionButton.new()
+	lang.add_item("LANG_EN")
+	lang.add_item("LANG_ZH_CN")
+	lang.selected = Settings.SUPPORTED_LOCALES.find(Settings.get_value("locale", "en"))
+	lang.item_selected.connect(func(i: int) -> void: Settings.set_value("locale", Settings.SUPPORTED_LOCALES[i]))
+	_row(v, "SETTINGS_LANGUAGE", lang)
+	_row(v, "SETTINGS_QUEST_TRACKER", _toggle("quest_tracker"))
+	_row(v, "SETTINGS_MAP_MARKERS", _toggle("map_markers"))
+	_row(v, "SETTINGS_RAIN", _slider("rain_density", 0.0, 1.0))
+	_row(v, "SETTINGS_VOLUME", _slider("master_volume", 0.0, 1.0))
+	_row(v, "SETTINGS_AI", _toggle("ai_enabled"))
+	var url := LineEdit.new()
+	url.text = String(Settings.get_value("gateway_url", ""))
+	url.custom_minimum_size = Vector2(260, 0)
+	url.text_submitted.connect(func(t: String) -> void: Settings.set_value("gateway_url", t.strip_edges()))
+	url.focus_exited.connect(func() -> void: Settings.set_value("gateway_url", url.text.strip_edges()))
+	_row(v, "SETTINGS_GATEWAY", url)
+	var note := Label.new()
+	note.text = "SETTINGS_AI_NOTE"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
+	v.add_child(note)
+	var back := Button.new()
+	back.text = "MENU_BACK"
+	back.pressed.connect(func() -> void: closed.emit())
+	v.add_child(back)
+	back.grab_focus.call_deferred()
+
+
+func _row(parent: Node, key: String, control: Control) -> void:
+	var h := HBoxContainer.new()
+	var l := Label.new()
+	l.text = key
+	l.custom_minimum_size = Vector2(240, 0)
+	h.add_child(l)
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(control)
+	parent.add_child(h)
+
+
+func _toggle(key: String) -> CheckButton:
+	var c := CheckButton.new()
+	c.button_pressed = bool(Settings.get_value(key, true))
+	c.toggled.connect(func(on: bool) -> void: Settings.set_value(key, on))
+	return c
+
+
+func _slider(key: String, lo: float, hi: float) -> HSlider:
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = 0.05
+	s.value = float(Settings.get_value(key, 1.0))
+	s.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
+	return s

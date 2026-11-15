@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Echoes of Rain — Local Save Snapshot Envelope v1 (DRAFT)",
+  "title": "Echoes of Rain — Local Save Snapshot Envelope v1 (DRAFT r2)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -33,9 +33,11 @@
       "properties": {
         "class_id": {
           "enum": [
+            "UNCHOSEN",
             "WARRIOR",
             "MAGE"
-          ]
+          ],
+          "description": "UNCHOSEN only before scene C04 (class selection); afterwards locked for chapter 1."
         },
         "location_id": {
           "type": "string",
@@ -257,8 +259,70 @@
             "type": "string",
             "maxLength": 96
           }
+        },
+        "event_log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "event_id",
+              "revision",
+              "source"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source": {
+                "enum": [
+                  "story",
+                  "ai",
+                  "npc_action",
+                  "system"
+                ]
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 32
+                }
+              }
+            },
+            "additionalProperties": false
+          }
         }
       }
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "content_hash"
+      ],
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "saved_at": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "play_time_sec": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})?$"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

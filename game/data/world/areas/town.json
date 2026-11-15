@@ -1,0 +1,179 @@
+{
+ "_note": "Rainsleep Town (development layout). Tile size 32. '#' solid, '=' one-way plank, '.' empty. Placeholder art only.",
+ "id": "town",
+ "name_key": "AREA_TOWN",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_town.png",
+ "map": [
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................................................................................#",
+  "#............................................=====...........................................................#",
+  "#............................................................................................................#",
+  "#...................................................................................====.....................#",
+  "#.....................................======.................................................................#",
+  "#.................................................................................................############",
+  "#.............................................................................###...........##################",
+  "##############################################################################################################",
+  "##############################################################################################################",
+  "##############################################################################################################"
+ ],
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "anchors": {
+  "gate": 4,
+  "notice_board": 27,
+  "square": 41,
+  "library": 55,
+  "smithy": 69,
+  "tower_road": 104
+ },
+ "npc_offsets": {
+  "NPC_LING": 36,
+  "NPC_QI": -40,
+  "NPC_YAN": 44,
+  "NPC_GU": 60
+ },
+ "decor": [
+  {
+   "sprite": "placeholder_building_library.png",
+   "tile_x": 55,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_building_smithy.png",
+   "tile_x": 69,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_stall.png",
+   "tile_x": 14,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_notice_board.png",
+   "tile_x": 27,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 20,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 34,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 48,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 62,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 76,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 89,
+   "z": -1,
+   "light": true
+  }
+ ],
+ "extras": [
+  {
+   "id": "townsfolk_a",
+   "sprite": "placeholder_npc_townsfolk.png",
+   "tile_x": 12,
+   "flip": false
+  },
+  {
+   "id": "townsfolk_b",
+   "sprite": "placeholder_npc_townsfolk.png",
+   "tile_x": 17,
+   "flip": true,
+   "modulate": "c8b8a0"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "gate",
+   "tile_x": 2,
+   "action": "ACT_EXAMINE",
+   "handler": "examine",
+   "arg": "EXAMINE_GATE"
+  },
+  {
+   "id": "stall_ledger",
+   "tile_x": 14,
+   "action": "ACT_EXAMINE",
+   "handler": "examine",
+   "arg": "EXAMINE_LEDGER"
+  },
+  {
+   "id": "delivery_marks",
+   "tile_x": 19,
+   "action": "ACT_EXAMINE",
+   "handler": "examine",
+   "arg": "EXAMINE_DELIVERY_MARKS"
+  },
+  {
+   "id": "notice_board",
+   "tile_x": 27,
+   "action": "ACT_EXAMINE",
+   "handler": "notice_board"
+  },
+  {
+   "id": "library_door",
+   "tile_x": 55,
+   "action": "ACT_EXAMINE",
+   "handler": "library_door"
+  },
+  {
+   "id": "smithy_door",
+   "tile_x": 69,
+   "action": "ACT_EXAMINE",
+   "handler": "examine",
+   "arg": "EXAMINE_SMITHY"
+  },
+  {
+   "id": "tower_road",
+   "tile_x": 106,
+   "action": "ACT_EXAMINE",
+   "handler": "examine",
+   "arg": "EXAMINE_TOWER_ROAD"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "c01_stall",
+   "from_tile": 10,
+   "to_tile": 16,
+   "sequence": "C01_STALL",
+   "unless_flag": "C01_STALL_SEEN"
+  }
+ ],
+ "npc_ids": [
+  "NPC_LING",
+  "NPC_QI"
+ ]
+}

@@ -1,0 +1,16 @@
+# Deployment config template. NOT deployed. Deployment requires user approval
+# and a Cloudflare account. Secrets are set with `wrangler secret put`, never here.
+name = "echoes-of-rain-gateway"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+AI_PROVIDER = "mock"
+ALLOWED_ORIGINS = ""
+TOKEN_TTL_SEC = "900"
+BUDGET_UNITS = "500"
+TURNSTILE_REQUIRED = "false"
+
+# Required secrets (not committed):
+#   SESSION_SECRET    random 32+ bytes
+#   TURNSTILE_SECRET  only when TURNSTILE_REQUIRED = "true"

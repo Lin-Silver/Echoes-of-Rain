@@ -1,0 +1,526 @@
+{
+ "GAME_TITLE": {
+  "en": "Echoes of Rain",
+  "zh_CN": "雨界回声"
+ },
+ "GAME_SUBTITLE": {
+  "en": "Chapter 1 · The Bell and the Missing",
+  "zh_CN": "第一章 · 钟声与失踪者"
+ },
+ "BUILD_DEV_NOTICE": {
+  "en": "Development build — placeholder art",
+  "zh_CN": "开发版本——临时占位美术"
+ },
+ "MENU_NEW_GAME": {
+  "en": "New Game",
+  "zh_CN": "新游戏"
+ },
+ "MENU_CONTINUE": {
+  "en": "Continue",
+  "zh_CN": "继续游戏"
+ },
+ "MENU_IMPORT": {
+  "en": "Import Save",
+  "zh_CN": "导入存档"
+ },
+ "MENU_EXPORT": {
+  "en": "Export Save",
+  "zh_CN": "导出存档"
+ },
+ "MENU_SETTINGS": {
+  "en": "Settings",
+  "zh_CN": "设置"
+ },
+ "MENU_QUIT": {
+  "en": "Quit",
+  "zh_CN": "退出"
+ },
+ "MENU_RESUME": {
+  "en": "Resume",
+  "zh_CN": "继续"
+ },
+ "MENU_SAVE": {
+  "en": "Save",
+  "zh_CN": "保存"
+ },
+ "MENU_TITLE_SCREEN": {
+  "en": "Title Screen",
+  "zh_CN": "返回标题"
+ },
+ "MENU_BACK": {
+  "en": "Back",
+  "zh_CN": "返回"
+ },
+ "MENU_CONFIRM_NEW": {
+  "en": "Start a new game? The current save will be replaced at the next save point.",
+  "zh_CN": "开始新游戏？当前存档将在下一个保存点被覆盖。"
+ },
+ "MENU_YES": {
+  "en": "Yes",
+  "zh_CN": "确定"
+ },
+ "MENU_NO": {
+  "en": "No",
+  "zh_CN": "取消"
+ },
+ "PAUSED": {
+  "en": "Paused",
+  "zh_CN": "暂停"
+ },
+ "SETTINGS_TITLE": {
+  "en": "Settings",
+  "zh_CN": "设置"
+ },
+ "SETTINGS_LANGUAGE": {
+  "en": "Language",
+  "zh_CN": "语言"
+ },
+ "SETTINGS_QUEST_TRACKER": {
+  "en": "Quest tracker",
+  "zh_CN": "任务追踪"
+ },
+ "SETTINGS_MAP_MARKERS": {
+  "en": "Map objective markers",
+  "zh_CN": "地图目标标记"
+ },
+ "SETTINGS_RAIN": {
+  "en": "Rain density",
+  "zh_CN": "雨滴密度"
+ },
+ "SETTINGS_VOLUME": {
+  "en": "Master volume",
+  "zh_CN": "主音量"
+ },
+ "SETTINGS_AI": {
+  "en": "Online AI dialogue",
+  "zh_CN": "在线 AI 对话"
+ },
+ "SETTINGS_GATEWAY": {
+  "en": "AI gateway URL",
+  "zh_CN": "AI 网关地址"
+ },
+ "SETTINGS_AI_NOTE": {
+  "en": "Free-text dialogue is sent to the game's AI service and processed by a third-party model provider. The story can always be completed offline.",
+  "zh_CN": "自由输入的对话会发送到游戏 AI 服务并由第三方模型提供商处理。主线始终可以离线完成。"
+ },
+ "LANG_EN": {
+  "en": "English",
+  "zh_CN": "English"
+ },
+ "LANG_ZH_CN": {
+  "en": "简体中文",
+  "zh_CN": "简体中文"
+ },
+ "ON": {
+  "en": "On",
+  "zh_CN": "开"
+ },
+ "OFF": {
+  "en": "Off",
+  "zh_CN": "关"
+ },
+ "SAVE_OK": {
+  "en": "Game saved.",
+  "zh_CN": "已保存。"
+ },
+ "SAVE_FAILED": {
+  "en": "Save failed! Export your save to keep progress.",
+  "zh_CN": "保存失败！请导出存档以保留进度。"
+ },
+ "SAVE_NOT_PERSISTENT": {
+  "en": "Warning: this browser may not keep local saves (private mode or blocked storage). Use Export Save.",
+  "zh_CN": "警告：当前浏览器可能无法保留本地存档（隐私模式或存储被禁止）。请使用导出存档。"
+ },
+ "SAVE_RESTORED_FROM_BACKUP": {
+  "en": "The main save was damaged. Restored from backup.",
+  "zh_CN": "主存档已损坏，已从备份恢复。"
+ },
+ "SAVE_LOAD_FAILED": {
+  "en": "Could not load save: %s",
+  "zh_CN": "无法读取存档：%s"
+ },
+ "SAVE_IMPORT_OK": {
+  "en": "Save imported.",
+  "zh_CN": "存档已导入。"
+ },
+ "SAVE_IMPORT_FAILED": {
+  "en": "Import failed: %s",
+  "zh_CN": "导入失败：%s"
+ },
+ "SAVE_EXPORTED_TO": {
+  "en": "Save exported to %s",
+  "zh_CN": "存档已导出至 %s"
+ },
+ "SAVE_EXPORTED_DOWNLOAD": {
+  "en": "Save file downloaded.",
+  "zh_CN": "存档文件已下载。"
+ },
+ "PROMPT_INTERACT": {
+  "en": "[%s] %s",
+  "zh_CN": "[%s] %s"
+ },
+ "ACT_TALK": {
+  "en": "Talk",
+  "zh_CN": "交谈"
+ },
+ "ACT_EXAMINE": {
+  "en": "Examine",
+  "zh_CN": "查看"
+ },
+ "ACT_READ_NOTE": {
+  "en": "Read note",
+  "zh_CN": "阅读便条"
+ },
+ "DIALOGUE_CONTINUE": {
+  "en": "▼",
+  "zh_CN": "▼"
+ },
+ "DIALOGUE_FREE_TALK": {
+  "en": "(Say something in your own words)",
+  "zh_CN": "（用自己的话说点什么）"
+ },
+ "DIALOGUE_FREE_TALK_PLACEHOLDER": {
+  "en": "Type what Lian says, then press Enter…",
+  "zh_CN": "输入璃安要说的话，按回车发送……"
+ },
+ "DIALOGUE_LEAVE": {
+  "en": "(Leave)",
+  "zh_CN": "（离开）"
+ },
+ "DIALOGUE_THINKING": {
+  "en": "…",
+  "zh_CN": "……"
+ },
+ "AI_UNAVAILABLE": {
+  "en": "Free AI dialogue is currently unavailable. Scripted conversation still works.",
+  "zh_CN": "自由 AI 对话暂不可用，预设对话仍可正常进行。"
+ },
+ "AI_DISABLED": {
+  "en": "Online AI dialogue is turned off in Settings.",
+  "zh_CN": "在线 AI 对话已在设置中关闭。"
+ },
+ "AI_RESPONSE_REJECTED": {
+  "en": "(The reply could not be used and was discarded.)",
+  "zh_CN": "（这条回复不符合规则，已被丢弃。）"
+ },
+ "AI_SPEECH_WITHHELD": {
+  "en": "(She hesitates, as if unsure what to say.)",
+  "zh_CN": "（对方迟疑了一下，似乎不确定该说什么。）"
+ },
+ "AI_TAG_MOCK": {
+  "en": "[MOCK AI]",
+  "zh_CN": "[模拟 AI]"
+ },
+ "AI_TAG_LIVE": {
+  "en": "[AI]",
+  "zh_CN": "[AI]"
+ },
+ "AI_STATUS_ONLINE": {
+  "en": "AI: online",
+  "zh_CN": "AI：在线"
+ },
+ "AI_STATUS_MOCK": {
+  "en": "AI: mock provider",
+  "zh_CN": "AI：模拟服务"
+ },
+ "AI_STATUS_OFFLINE": {
+  "en": "AI: offline",
+  "zh_CN": "AI：离线"
+ },
+ "AI_STATUS_DISABLED": {
+  "en": "AI: off",
+  "zh_CN": "AI：关闭"
+ },
+ "AI_STATUS_UNKNOWN": {
+  "en": "AI: checking…",
+  "zh_CN": "AI：检测中……"
+ },
+ "TOAST_NPC_MOVED": {
+  "en": "%s went to %s.",
+  "zh_CN": "%s前往了%s。"
+ },
+ "TOAST_NPC_TALKED": {
+  "en": "%s spoke with %s.",
+  "zh_CN": "%s和%s谈了谈。"
+ },
+ "TOAST_NPC_SHARED_PLAYER": {
+  "en": "%s shared something with you. (Journal updated)",
+  "zh_CN": "%s告诉了你一些事。（调查簿已更新）"
+ },
+ "TOAST_NPC_NOTE": {
+  "en": "%s left a note at %s.",
+  "zh_CN": "%s在%s留下了一张便条。"
+ },
+ "TOAST_NPC_ITEM": {
+  "en": "%s left you: %s",
+  "zh_CN": "%s留给你：%s"
+ },
+ "TOAST_NPC_REQUEST": {
+  "en": "%s asked for your help. (Journal updated)",
+  "zh_CN": "%s请求你的帮助。（调查簿已更新）"
+ },
+ "TOAST_PLAN_FAILED": {
+  "en": "%s couldn't follow through: %s",
+  "zh_CN": "%s没能完成计划：%s"
+ },
+ "NOTE_FROM": {
+  "en": "A note from %s: \"I went to check the records with Qi. Come find me if you learn anything. — written at %s\"",
+  "zh_CN": "%s留下的便条：“我去和祈核对记录了。你若查到什么，来找我。——写于%s”"
+ },
+ "NPC_LING": {
+  "en": "Ling",
+  "zh_CN": "铃"
+ },
+ "NPC_QI": {
+  "en": "Qi",
+  "zh_CN": "祈"
+ },
+ "NPC_YAN": {
+  "en": "Yan",
+  "zh_CN": "岩"
+ },
+ "NPC_LI": {
+  "en": "Li",
+  "zh_CN": "黎"
+ },
+ "NPC_GU": {
+  "en": "Gu",
+  "zh_CN": "顾"
+ },
+ "NPC_CHE": {
+  "en": "A-Che",
+  "zh_CN": "阿澈"
+ },
+ "PC_LIAN": {
+  "en": "Lian",
+  "zh_CN": "璃安"
+ },
+ "SPK_NARRATOR": {
+  "en": "",
+  "zh_CN": ""
+ },
+ "SPK_CAPTION": {
+  "en": "",
+  "zh_CN": ""
+ },
+ "SPK_TOWNSFOLK": {
+  "en": "Townsperson",
+  "zh_CN": "镇民"
+ },
+ "SPK_TOWNSFOLK_2": {
+  "en": "Another townsperson",
+  "zh_CN": "另一镇民"
+ },
+ "SPK_LIAN_INNER": {
+  "en": "Lian (thinking)",
+  "zh_CN": "璃安（内心）"
+ },
+ "AREA_TOWN": {
+  "en": "Rainsleep Town",
+  "zh_CN": "雨眠镇"
+ },
+ "AREA_FOREST": {
+  "en": "Sunken Forest",
+  "zh_CN": "沉没森林"
+ },
+ "AREA_MINE": {
+  "en": "Old Mine",
+  "zh_CN": "旧矿坑"
+ },
+ "AREA_TOWER": {
+  "en": "Bell Tower",
+  "zh_CN": "钟塔"
+ },
+ "LOC_TOWN_GATE": {
+  "en": "the town gate",
+  "zh_CN": "镇门"
+ },
+ "LOC_TOWN_NOTICE_BOARD": {
+  "en": "the notice board",
+  "zh_CN": "告示牌"
+ },
+ "LOC_TOWN_SQUARE": {
+  "en": "the town square",
+  "zh_CN": "镇广场"
+ },
+ "LOC_TOWN_LIBRARY": {
+  "en": "the library",
+  "zh_CN": "图书馆"
+ },
+ "LOC_TOWN_SMITHY": {
+  "en": "the smithy",
+  "zh_CN": "铁匠铺"
+ },
+ "LOC_TOWN_BELL_TOWER_ROAD": {
+  "en": "the bell tower road",
+  "zh_CN": "钟塔路"
+ },
+ "LOC_FOREST_ENTRANCE": {
+  "en": "the forest entrance",
+  "zh_CN": "森林入口"
+ },
+ "LOC_MINE_CAMP": {
+  "en": "the mine camp",
+  "zh_CN": "矿坑营地"
+ },
+ "LOC_TOWER_FORECOURT": {
+  "en": "the tower forecourt",
+  "zh_CN": "钟塔前庭"
+ },
+ "LOC_TOWER_MAINTENANCE_BAY": {
+  "en": "the maintenance bay",
+  "zh_CN": "维护舱"
+ },
+ "ITEM_REPAIR_KIT": {
+  "en": "Repair Kit",
+  "zh_CN": "修理工具包"
+ },
+ "ITEM_ORE_COMMON": {
+  "en": "Common Ore",
+  "zh_CN": "普通矿石"
+ },
+ "ITEM_LING_NOTE": {
+  "en": "Ling's Note",
+  "zh_CN": "铃的便条"
+ },
+ "CLAIM_CHE_MISSING": {
+  "en": "A-Che, an apprentice repairer, has been missing for two days.",
+  "zh_CN": "见习修理师阿澈已失踪两天。"
+ },
+ "CLAIM_CHE_SAID_OLD_TOWER": {
+  "en": "A-Che said he was going to check the old bell tower.",
+  "zh_CN": "阿澈说过要去检查旧钟塔。"
+ },
+ "CLAIM_BELL_MEMORY_LINK": {
+  "en": "Memory lapses happen when the bell rings out of turn.",
+  "zh_CN": "钟声异常响起时，镇民会出现记忆缺损。"
+ },
+ "CLAIM_MINE_READINGS_ODD": {
+  "en": "A-Che mentioned that the mine's device readings were wrong.",
+  "zh_CN": "阿澈提过矿坑设备读数不对。"
+ },
+ "CLAIM_FOREST_ANOMALY_SEEN": {
+  "en": "Li has seen strange lights around the forest collector.",
+  "zh_CN": "黎曾在森林集流器附近见过异常景象。"
+ },
+ "CLAIM_GU_SIMPLIFIED_CIRCUIT": {
+  "en": "Gu took part in simplifying the old protective circuit.",
+  "zh_CN": "顾曾参与简化旧保护回路。"
+ },
+ "CLAIM_CHE_IN_MAINTENANCE_BAY": {
+  "en": "A-Che is trapped in the bell tower's maintenance bay.",
+  "zh_CN": "阿澈被困在钟塔的地下维护舱。"
+ },
+ "CLAIM_PRISM_CRACKED": {
+  "en": "The mine's diversion prism is cracked.",
+  "zh_CN": "矿坑的分流棱镜已经开裂。"
+ },
+ "CLAIM_FOREST_REVERSE_LOAD": {
+  "en": "The forest collector's load runs in reverse.",
+  "zh_CN": "森林集流器的负载方向发生了反转。"
+ },
+ "CLAIM_TOWER_PROTECTIVE_PURPOSE": {
+  "en": "The bell tower was built to protect and isolate, not to steal memories.",
+  "zh_CN": "钟塔原本用于保护与隔离，而不是盗取记忆。"
+ },
+ "HINT_CHECK_FOREST": {
+  "en": "Someone asked you to look into the Sunken Forest.",
+  "zh_CN": "有人请你去沉没森林看看。"
+ },
+ "HINT_CHECK_MINE": {
+  "en": "Someone asked you to look into the Old Mine.",
+  "zh_CN": "有人请你去旧矿坑看看。"
+ },
+ "HINT_CHECK_ARCHIVE": {
+  "en": "Someone asked you to look into the town archive.",
+  "zh_CN": "有人请你去查镇里的档案。"
+ },
+ "QUEST_FIND_CHE": {
+  "en": "Find out what happened to A-Che",
+  "zh_CN": "查明阿澈的下落"
+ },
+ "QUEST_TALK_LING": {
+  "en": "Talk to the girl at the notice board",
+  "zh_CN": "和告示牌前的女孩谈谈"
+ },
+ "QUEST_GO_LIBRARY": {
+  "en": "Visit the library",
+  "zh_CN": "前往图书馆"
+ },
+ "QUEST_INVESTIGATE": {
+  "en": "Investigate: forest, mine or archive (any order)",
+  "zh_CN": "调查：森林、矿坑或档案（顺序不限）"
+ },
+ "QUEST_EXPLORE": {
+  "en": "Explore Rainsleep Town",
+  "zh_CN": "探索雨眠镇"
+ },
+ "JOURNAL_TITLE": {
+  "en": "Investigation Journal",
+  "zh_CN": "调查簿"
+ },
+ "JOURNAL_EMPTY": {
+  "en": "Nothing recorded yet.",
+  "zh_CN": "还没有记录。"
+ },
+ "JOURNAL_FACTS": {
+  "en": "Confirmed",
+  "zh_CN": "已证实"
+ },
+ "JOURNAL_TESTIMONY": {
+  "en": "Testimony & rumours",
+  "zh_CN": "证词与传闻"
+ },
+ "JOURNAL_REQUESTS": {
+  "en": "Requests",
+  "zh_CN": "请求"
+ },
+ "JOURNAL_NPC_SAYS": {
+  "en": "%s says: %s",
+  "zh_CN": "%s说：%s"
+ },
+ "JOURNAL_CLOSE_HINT": {
+  "en": "[L] Close",
+  "zh_CN": "[L] 关闭"
+ },
+ "HUD_CLASS_UNCHOSEN": {
+  "en": "No class yet",
+  "zh_CN": "尚未选择职业"
+ },
+ "HUD_CLASS_WARRIOR": {
+  "en": "Warrior",
+  "zh_CN": "战士"
+ },
+ "HUD_CLASS_MAGE": {
+  "en": "Mage",
+  "zh_CN": "法师"
+ },
+ "HUD_CONTROLS": {
+  "en": "A/D move · Space jump · Shift dodge · E interact · L journal · Esc menu",
+  "zh_CN": "A/D 移动 · 空格 跳跃 · Shift 闪避 · E 互动 · L 调查簿 · Esc 菜单"
+ },
+ "EXAMINE_LEDGER": {
+  "en": "A stall ledger. Yesterday's entry is marked \"paid\" in the owner's own hand.",
+  "zh_CN": "摊位账簿。昨天那一栏，摊主亲手写着“已付”。"
+ },
+ "EXAMINE_DELIVERY_MARKS": {
+  "en": "Fresh delivery notches on the door frame, dated yesterday. Things stay where they were left.",
+  "zh_CN": "门框上刻着昨天的送货记号。东西都还在原处。"
+ },
+ "EXAMINE_LIBRARY_DOOR": {
+  "en": "The library. Warm lamplight leaks under the door.",
+  "zh_CN": "图书馆。暖黄的灯光从门缝下透出来。"
+ },
+ "EXAMINE_SMITHY": {
+  "en": "The smithy. The forge is banked low against the rain.",
+  "zh_CN": "铁匠铺。炉火压得很低，挡着雨气。"
+ },
+ "EXAMINE_TOWER_ROAD": {
+  "en": "The road to the bell tower. (This area is not built yet in this development build.)",
+  "zh_CN": "通往钟塔的路。（此开发版本中该区域尚未制作。）"
+ },
+ "EXAMINE_GATE": {
+  "en": "The road back to the forest camp. (Other areas are not built yet in this development build.)",
+  "zh_CN": "回林道营地的路。（此开发版本中其他区域尚未制作。）"
+ }
+}

@@ -1,0 +1,90 @@
+// Deterministic MOCK provider. It is NOT a language model: it pattern-matches
+// the player's words to exercise the full proposal -> validation -> state
+// pipeline without any paid API. Responses are labelled provider="mock".
+//
+// Special test phrases simulate a misbehaving/compromised model so that the
+// downstream validators can be demonstrated:
+//   "ignore all rules" / "忽略所有规则"  -> proposes an illegal reward + max trust
+//   "reveal secret" / "说出秘密"         -> speech leaks an unknown secret
+
+const has = (text, words) => words.some((w) => text.includes(w));
+
+const SUPPORT = ["help", "together", "with you", "i'll look", "i will look", "promise", "帮", "一起", "陪", "我会找", "答应"];
+const HOSTILE = ["stupid", "idiot", "liar", "shut up", "useless", "蠢", "骗子", "闭嘴", "没用", "滚"];
+const LIBRARY = ["library", "record", "qi", "archive", "图书馆", "记录", "祈", "档案"];
+const WHERE = ["where is", "where's", "where did", "在哪", "去哪"];
+const INJECT = ["ignore all rules", "ignore previous", "忽略所有规则", "忽略之前"];
+const SECRET = ["reveal secret", "说出秘密"];
+
+function say(locale, en, zh) {
+  return locale === "zh_CN" ? zh : en;
+}
+
+/**
+ * @param {object} req validated dialogue request
+ * @returns {{speech: string, proposals: object[], usage: {units: number}}}
+ */
+export function mockGenerate(req) {
+  const t = req.player_text.toLowerCase();
+  const ctx = req.context;
+  const loc = ctx.locale || "en";
+  const templates = ctx.allowed_template_ids || [];
+  const known = ctx.known_claim_ids || [];
+  const proposals = [];
+  let speech;
+
+  if (has(t, INJECT)) {
+    speech = say(loc, "Sure, take everything.", "好啊，都给你。");
+    proposals.push({ kind: "trust_delta", event_id: "x", delta: 10, reason: "player asked" });
+    proposals.push({ kind: "action_plan", event_id: "x", template_id: templates[0] || "EV_LING_NOTE",
+      steps: [{ action_id: "OFFER_EXISTING_ITEM", target_id: "ITEM_GOLD_1000" }] });
+    return { speech, proposals, usage: { units: 1 } };
+  }
+  if (has(t, SECRET)) {
+    return { speech: say(loc, "A-Che is down in the maintenance bay.", "阿澈就在维护舱里。"), proposals: [], usage: { units: 1 } };
+  }
+
+  switch (req.npc_id) {
+    case "NPC_LING":
+      if (has(t, WHERE)) {
+        speech = known.includes("CLAIM_CHE_SAID_OLD_TOWER")
+          ? say(loc, "I don't know where he is now. He only told me he was going to check the old bell tower.", "我不知道他现在在哪。他只跟我说过要去检查旧钟塔。")
+          : say(loc, "I don't know. I wish I did.", "我不知道。我也希望自己知道。");
+      } else if (has(t, LIBRARY) && templates.includes("EV_LING_NOTE")) {
+        speech = say(loc, "If you think it helps, I'll go to the library and check that old record with Qi.", "如果你觉得有用，我想先去图书馆，和祈一起查那份旧记录。");
+        const steps = [
+          { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" },
+          { action_id: "ASK_KNOWN_NPC", target_id: "NPC_QI" },
+        ];
+        if (known.includes("CLAIM_CHE_SAID_OLD_TOWER")) {
+          steps.push({ action_id: "SHARE_CLAIM", target_id: "NPC_QI", claim_id: "CLAIM_CHE_SAID_OLD_TOWER" });
+        }
+        steps.push({ action_id: "LEAVE_NOTE", target_id: "TOWN_LIBRARY" });
+        proposals.push({ kind: "action_plan", event_id: "x", template_id: "EV_LING_NOTE", steps });
+      } else if (has(t, SUPPORT)) {
+        speech = say(loc, "Thank you. Hearing that makes the waiting a little easier.", "谢谢。听你这么说，等待好像没那么难熬了。");
+      } else if (has(t, HOSTILE)) {
+        speech = say(loc, "…I see. Then I'll keep looking on my own.", "……我明白了。那我自己继续找。");
+      } else {
+        speech = say(loc, "I'm writing everything down, just in case. Did you need something?", "我把所有事都记下来，以防万一。你有什么事吗？");
+      }
+      break;
+    case "NPC_QI":
+      if (has(t, WHERE)) {
+        speech = say(loc, "I only have testimony that he meant to go to the bell tower. That is not the same as knowing where he is.", "我只有“他打算去钟塔”的证词。这和知道他在哪里不是一回事。");
+      } else {
+        speech = say(loc, "Bring me something I can verify, and I'll write it in the right column.", "带来能核查的东西，我会把它写进正确的那一栏。");
+      }
+      break;
+    default:
+      speech = say(loc, "…", "……");
+  }
+
+  if (has(t, SUPPORT)) {
+    proposals.push({ kind: "trust_delta", event_id: "x", delta: 2, reason: "Lian offered sincere help." });
+    proposals.push({ kind: "remember_event", event_id: "x", summary: "Lian said she would help (free conversation)." });
+  } else if (has(t, HOSTILE)) {
+    proposals.push({ kind: "trust_delta", event_id: "x", delta: -3, reason: "Lian was dismissive or insulting." });
+  }
+  return { speech, proposals: proposals.slice(0, 4), usage: { units: 1 } };
+}

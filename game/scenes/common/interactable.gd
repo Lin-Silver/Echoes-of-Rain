@@ -1,0 +1,33 @@
+class_name Interactable
+extends Area2D
+## A thing the player can use with the interact key. The owner decides what
+## happens via the `handler` callable (receives this node and the player).
+
+var action_key := "ACT_EXAMINE"
+var label_key := ""
+var enabled := true
+var handler: Callable
+
+
+func setup(width: float, height: float) -> void:
+	collision_layer = 2
+	collision_mask = 0
+	monitoring = false
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(width, height)
+	shape.shape = rect
+	shape.position = Vector2(0, -height / 2.0)
+	add_child(shape)
+
+
+func interact(player: Node) -> void:
+	if enabled and handler.is_valid():
+		handler.call(self, player)
+
+
+func prompt_text() -> String:
+	var name_part := tr(action_key)
+	if label_key != "":
+		name_part = "%s %s" % [tr(action_key), tr(label_key)]
+	return tr("PROMPT_INTERACT") % [InputConfig.key_label("interact"), name_part]

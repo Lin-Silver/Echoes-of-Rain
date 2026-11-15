@@ -1,0 +1,13 @@
+{
+  "name": "echoes-of-rain-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game-specific AI gateway for Echoes of Rain (Cloudflare Worker). Not a generic LLM proxy.",
+  "type": "module",
+  "main": "src/worker.js",
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "node src/dev_server.mjs 8787"
+  },
+  "engines": { "node": ">=20" }
+}

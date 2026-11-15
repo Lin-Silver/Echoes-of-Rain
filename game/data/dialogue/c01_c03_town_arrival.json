@@ -1,0 +1,526 @@
+{
+ "_source": "Chapter_01_Full_Script.md C01-C03 (zh_CN is the authored text; en is the localization). Branch lines that contain two speakers are split into .a/.b sub-ids. Lines with an -X- id (C01-X-*) and *_IDLE/*_OPT/LING_ASK_CHE are engineering filler NOT in the script, pending writer review.",
+ "lines": {
+  "C01-01": {
+   "speaker": "SPK_TOWNSFOLK",
+   "zh_CN": "昨天我明明已经付过钱。那张收据还在呢，可我一点都不记得。",
+   "en": "I know I paid yesterday. The receipt's right here — but I don't remember doing it at all."
+  },
+  "C01-02": {
+   "speaker": "SPK_TOWNSFOLK_2",
+   "zh_CN": "你又说是雨。雨会拿走记忆，怎么没把纸也冲干净？",
+   "en": "Blaming the rain again? If the rain takes memories, why didn't it wash the paper clean too?"
+  },
+  "C01-03": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "他们记不住发生过的事。东西却还在原处。",
+   "en": "They can't remember what happened. But the things are still where they were left."
+  },
+  "C01-04": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "广场告示牌上有一张湿了角的寻人启事——“阿澈，见习修理师，失踪两日。”",
+   "en": "On the square's notice board, a missing-person notice curls at its wet corner: \"A-Che, apprentice repairer. Missing two days.\""
+  },
+  "C01-OPT-COMFORT": {
+   "speaker": "",
+   "zh_CN": "（安慰摊主）",
+   "en": "(Comfort the stall keeper)"
+  },
+  "C01-OPT-BELL": {
+   "speaker": "",
+   "zh_CN": "（询问钟声）",
+   "en": "(Ask about the bell)"
+  },
+  "C01-OPT-WALK": {
+   "speaker": "",
+   "zh_CN": "（径直前行）",
+   "en": "(Keep walking)"
+  },
+  "C01-X-COMFORT.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "收据还在，就说明那件事真的发生过。",
+   "en": "If the receipt is still here, then it really happened."
+  },
+  "C01-X-COMFORT.b": {
+   "speaker": "SPK_TOWNSFOLK",
+   "zh_CN": "……你说得对。图书馆的祈也这么说，她在记录这些事。",
+   "en": "…You're right. Qi at the library says the same. She's been writing these things down."
+  },
+  "C01-X-BELL.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你们说的钟声，是从哪里传来的？",
+   "en": "The bell you mentioned — where does it ring from?"
+  },
+  "C01-X-BELL.b": {
+   "speaker": "SPK_TOWNSFOLK_2",
+   "zh_CN": "老钟塔。最近总在不该响的时候响。图书馆那边在记这些怪事。",
+   "en": "The old bell tower. Lately it rings when it shouldn't. They're keeping a record of the odd things over at the library."
+  },
+  "C02-01": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你从镇外来的？……抱歉，我不是想盘问你。",
+   "en": "You're from outside town? …Sorry, I don't mean to interrogate you."
+  },
+  "C02-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "有人失踪了？",
+   "en": "Someone's missing?"
+  },
+  "C02-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "阿澈。两天前说要检查旧钟塔，之后再也没回来。",
+   "en": "A-Che. Two days ago he said he was going to check the old bell tower, and he never came back."
+  },
+  "C02-04": {
+   "speaker": "NPC_LING",
+   "zh_CN": "镇里有人开始记不清昨天的事。我怕过几天连他什么时候走的，都没人能说准。",
+   "en": "People in town have started losing track of yesterday. I'm afraid that in a few days nobody will even be sure when he left."
+  },
+  "C02-05": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你写下来了。",
+   "en": "You wrote it down."
+  },
+  "C02-06": {
+   "speaker": "NPC_LING",
+   "zh_CN": "是啊。我不想连寻找他的理由都弄丢。",
+   "en": "I did. I don't want to lose even the reason I'm looking for him."
+  },
+  "C02-A1-OPT": {
+   "speaker": "",
+   "zh_CN": "愿意先帮忙",
+   "en": "Offer to help"
+  },
+  "C02-B1-OPT": {
+   "speaker": "",
+   "zh_CN": "谨慎询问",
+   "en": "Ask cautiously"
+  },
+  "C02-C1-OPT": {
+   "speaker": "",
+   "zh_CN": "暂不答应",
+   "en": "Don't commit yet"
+  },
+  "C02-A1.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我不能保证找到他，但我会去看看。",
+   "en": "I can't promise I'll find him. But I'll go and look."
+  },
+  "C02-A1.b": {
+   "speaker": "NPC_LING",
+   "zh_CN": "谢谢。只要你愿意认真找，就已经够了。",
+   "en": "Thank you. If you're willing to really look, that's enough."
+  },
+  "C02-B1.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "凭什么相信他还在镇里？",
+   "en": "What makes you think he's still in town?"
+  },
+  "C02-B1.b": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我也没有证据。正因为没有，我才想找。",
+   "en": "I don't have proof either. That's exactly why I want to look."
+  },
+  "C02-C1.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我有自己的事情。",
+   "en": "I have my own business to attend to."
+  },
+  "C02-C1.b": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我知道。要是路上听到什么，请留下消息。",
+   "en": "I understand. If you hear anything on the road, please leave word."
+  },
+  "C03-01": {
+   "speaker": "NPC_QI",
+   "zh_CN": "请在门口擦掉鞋上的泥。书不会自己躲开雨水。",
+   "en": "Please wipe the mud off your boots at the door. Books can't dodge the rain on their own."
+  },
+  "C03-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你们在记录失忆的人？",
+   "en": "You're keeping records of the people who forget?"
+  },
+  "C03-03": {
+   "speaker": "NPC_QI",
+   "zh_CN": "我在记录他们「能证实」的事。记忆、传闻、纸本证据，应当分别放在三列。",
+   "en": "I record what they can verify. Memory, rumour, paper evidence — each belongs in its own column."
+  },
+  "C03-04": {
+   "speaker": "NPC_LING",
+   "zh_CN": "阿澈最后去了钟塔。他说要带回一份维修记录。",
+   "en": "A-Che went to the bell tower last. He said he'd bring back a maintenance record."
+  },
+  "C03-05": {
+   "speaker": "NPC_QI",
+   "zh_CN": "这是你听他说的，不是你亲眼看见他进门。先记为证词。",
+   "en": "That's what you heard him say, not something you saw him do. I'll record it as testimony for now."
+  },
+  "C03-06": {
+   "speaker": "NPC_LING",
+   "zh_CN": "……至少别把他写成已经死了。",
+   "en": "…At least don't write him down as dead."
+  },
+  "C03-07": {
+   "speaker": "NPC_QI",
+   "zh_CN": "（停顿）我不会。现在没有这样的证据。",
+   "en": "(A pause.) I won't. There's no evidence of that."
+  },
+  "C03-08": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那从哪里开始？",
+   "en": "So where do we start?"
+  },
+  "C03-09": {
+   "speaker": "NPC_QI",
+   "zh_CN": "森林集流器、矿坑分流设备、镇里的旧钟塔档案。你先去哪儿都可以。带回能核查的东西。",
+   "en": "The forest collector, the mine's diversion equipment, the town's old bell-tower archive. Go wherever you like first. Bring back something that can be checked."
+  },
+  "LING_IDLE_01": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我会继续找。你听到什么，记得告诉我。",
+   "en": "I'll keep looking. If you hear anything, tell me."
+  },
+  "LING_OPT_ASK_CHE": {
+   "speaker": "",
+   "zh_CN": "问问阿澈的事",
+   "en": "Ask about A-Che"
+  },
+  "LING_ASK_CHE.a": {
+   "speaker": "NPC_LING",
+   "zh_CN": "他只说要检查旧钟塔，还说会带回一份维修记录。其他的……我不知道。",
+   "en": "He only said he was going to check the old bell tower, and that he'd bring back a maintenance record. Beyond that… I don't know."
+  },
+  "QI_IDLE_01": {
+   "speaker": "NPC_QI",
+   "zh_CN": "森林、矿坑、档案——带回能核查的东西。",
+   "en": "Forest, mine, archive — bring back something that can be checked."
+  }
+ },
+ "sequences": {
+  "C01_STALL": {
+   "steps": [
+    {
+     "say": "C01-01"
+    },
+    {
+     "say": "C01-02"
+    },
+    {
+     "say": "C01-03"
+    },
+    {
+     "choice": [
+      {
+       "label": "C01-OPT-COMFORT",
+       "steps": [
+        {
+         "say": "C01-X-COMFORT.a"
+        },
+        {
+         "say": "C01-X-COMFORT.b"
+        }
+       ]
+      },
+      {
+       "label": "C01-OPT-BELL",
+       "steps": [
+        {
+         "say": "C01-X-BELL.a"
+        },
+        {
+         "say": "C01-X-BELL.b"
+        }
+       ]
+      },
+      {
+       "label": "C01-OPT-WALK",
+       "steps": []
+      }
+     ]
+    },
+    {
+     "commit": {
+      "event": "C01:STALL_SEEN",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "C01_STALL_SEEN"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C01_NOTICE": {
+   "steps": [
+    {
+     "say": "C01-04"
+    },
+    {
+     "commit": {
+      "event": "C01:ARRIVAL_NOTICE_SEEN",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "ARRIVAL_NOTICE_SEEN"
+       },
+       {
+        "op": "milestone",
+        "id": "ARRIVE_1"
+       },
+       {
+        "op": "journal_hint",
+        "id": "FACT:CLAIM_CHE_MISSING"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C02": {
+   "steps": [
+    {
+     "say": "C02-01"
+    },
+    {
+     "say": "C02-02"
+    },
+    {
+     "say": "C02-03"
+    },
+    {
+     "say": "C02-04"
+    },
+    {
+     "say": "C02-05"
+    },
+    {
+     "say": "C02-06"
+    },
+    {
+     "choice": [
+      {
+       "label": "C02-A1-OPT",
+       "steps": [
+        {
+         "say": "C02-A1.a"
+        },
+        {
+         "say": "C02-A1.b"
+        },
+        {
+         "commit": {
+          "event": "C02:PROMISE_HELP",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "PROMISED_LING_HELP"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "C02:PROMISE_HELP",
+            "summary": "Lian promised to go and look for A-Che, without guaranteeing she would find him.",
+            "kind": "promise"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "C02-B1-OPT",
+       "steps": [
+        {
+         "say": "C02-B1.a"
+        },
+        {
+         "say": "C02-B1.b"
+        }
+       ]
+      },
+      {
+       "label": "C02-C1-OPT",
+       "steps": [
+        {
+         "say": "C02-C1.a"
+        },
+        {
+         "say": "C02-C1.b"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "commit": {
+      "event": "C02:MEET_LING",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "MEET_LING"
+       },
+       {
+        "op": "meet_npc",
+        "npc": "NPC_LING"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "C02:MET_LIAN",
+        "summary": "Met a traveller from outside town (Lian) at the notice board and told her A-Che is missing.",
+        "kind": "event"
+       },
+       {
+        "op": "journal_hint",
+        "id": "CLAIM:NPC_LING:CLAIM_CHE_SAID_OLD_TOWER"
+       },
+       {
+        "op": "npc_location",
+        "npc": "NPC_LING",
+        "location": "TOWN_LIBRARY"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C03": {
+   "steps": [
+    {
+     "say": "C03-01"
+    },
+    {
+     "say": "C03-02"
+    },
+    {
+     "say": "C03-03"
+    },
+    {
+     "say": "C03-04"
+    },
+    {
+     "say": "C03-05"
+    },
+    {
+     "commit": {
+      "event": "C03:QI_RECORDS_TESTIMONY",
+      "ops": [
+       {
+        "op": "learn_claim",
+        "npc": "NPC_QI",
+        "claim": "CLAIM_CHE_SAID_OLD_TOWER",
+        "claim_type": "reported_claim",
+        "origin": "NPC_CHE",
+        "sender": "NPC_LING",
+        "scope": "public_record"
+       }
+      ]
+     }
+    },
+    {
+     "say": "C03-06"
+    },
+    {
+     "say": "C03-07"
+    },
+    {
+     "say": "C03-08"
+    },
+    {
+     "say": "C03-09"
+    },
+    {
+     "commit": {
+      "event": "C03:INVESTIGATIONS_OPEN",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "QUEST_INVESTIGATIONS_OPEN"
+       },
+       {
+        "op": "set_flag",
+        "key": "JOURNAL_UNLOCKED"
+       },
+       {
+        "op": "meet_npc",
+        "npc": "NPC_QI"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_QI",
+        "event_id": "C03:MET_LIAN",
+        "summary": "Lian came to the library with Ling. Qi asked her to bring back verifiable evidence from the forest, the mine or the archive.",
+        "kind": "event"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "C03:LIBRARY_VISIT",
+        "summary": "Went to the library with Lian; Qi recorded A-Che's words as testimony and promised not to record him as dead.",
+        "kind": "event"
+       },
+       {
+        "op": "npc_location",
+        "npc": "NPC_LING",
+        "location": "TOWN_NOTICE_BOARD"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "LING_TALK": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "LING_OPT_ASK_CHE",
+       "steps": [
+        {
+         "say": "LING_ASK_CHE.a"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_LING"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
+    }
+   ]
+  },
+  "QI_TALK": {
+   "steps": [
+    {
+     "say": "QI_IDLE_01"
+    },
+    {
+     "choice": [
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_QI"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

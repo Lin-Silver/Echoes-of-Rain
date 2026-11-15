@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT)",
+  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT r2)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -116,6 +116,24 @@
             "type": "string",
             "maxLength": 96
           }
+        },
+        "known_claim_ids": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "description": "Claim IDs the NPC knows AND may currently disclose (computed by the client validator). The Worker only puts server-side summaries of these claims into the prompt; secrets outside this list never reach the model.",
+          "items": {
+            "type": "string",
+            "pattern": "^CLAIM_[A-Z0-9_]+$",
+            "maxLength": 64
+          }
+        },
+        "locale": {
+          "enum": [
+            "en",
+            "zh_CN"
+          ],
+          "description": "Language the NPC should answer in."
         }
       }
     }

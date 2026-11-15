@@ -1,0 +1,55 @@
+extends Node
+## Player-facing settings persisted to user://settings.cfg (separate from game saves).
+
+signal changed(key: String)
+
+const PATH := "user://settings.cfg"
+const SUPPORTED_LOCALES := ["en", "zh_CN"]
+
+var values := {
+	"locale": "en",
+	"quest_tracker": true,
+	"map_markers": true,
+	"rain_density": 1.0,
+	"master_volume": 0.8,
+	"ai_enabled": true,
+	"gateway_url": "http://127.0.0.1:8787",
+	"difficulty": "standard",
+}
+
+
+func _ready() -> void:
+	load_settings()
+
+
+func get_value(key: String, default_value: Variant = null) -> Variant:
+	return values.get(key, default_value)
+
+
+func set_value(key: String, value: Variant) -> void:
+	if key == "locale" and not SUPPORTED_LOCALES.has(value):
+		push_warning("Unsupported locale: %s" % value)
+		return
+	values[key] = value
+	save_settings()
+	changed.emit(key)
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) != OK:
+		return
+	for key in values.keys():
+		if cfg.has_section_key("settings", key):
+			var v: Variant = cfg.get_value("settings", key)
+			if typeof(v) == typeof(values[key]) or (typeof(values[key]) == TYPE_FLOAT and typeof(v) == TYPE_INT):
+				values[key] = v
+	if not SUPPORTED_LOCALES.has(values["locale"]):
+		values["locale"] = "en"
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	for key in values.keys():
+		cfg.set_value("settings", key, values[key])
+	cfg.save(PATH)

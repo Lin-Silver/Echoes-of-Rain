@@ -1,0 +1,203 @@
+class_name Player
+extends CharacterBody2D
+## Lian's platforming controller. All timers run in _physics_process (fixed
+## 60 Hz), so jump/dodge/i-frame timing is independent of render frame rate.
+## Tuning values are GDD §3 starting points, pending real playtest.
+
+signal interact_target_changed(target: Node)
+
+const SHEET := "res://assets/placeholder/placeholder_lian.png"
+const FRAME := Vector2i(48, 64)
+
+const RUN_SPEED := 210.0
+const GROUND_ACCEL := 1900.0
+const GROUND_FRICTION := 2400.0
+const AIR_ACCEL := 1300.0
+const JUMP_VELOCITY := -600.0
+const JUMP_CUT_MULT := 0.45
+const GRAVITY := 1600.0
+const FALL_GRAVITY_MULT := 1.3
+const MAX_FALL_SPEED := 900.0
+const COYOTE_TIME := 0.10
+const JUMP_BUFFER := 0.12
+const DODGE_SPEED := 430.0
+const DODGE_TIME := 0.22
+const DODGE_IFRAMES := 0.15
+const DODGE_COOLDOWN := 0.45
+
+var facing := 1
+var control_enabled := true
+var invulnerable := false
+var interact_target: Node = null
+## When set, replaces keyboard input: {dir, jump, jump_held, dodge}.
+var input_override: Variant = null
+
+var _coyote := 0.0
+var _jump_buffer := 0.0
+var _dodge_time := 0.0
+var _dodge_cooldown := 0.0
+var _iframes := 0.0
+var _jumping := false
+var _sprite: AnimatedSprite2D
+var _detector: Area2D
+var _candidates: Array[Node] = []
+
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 1
+	floor_snap_length = 6.0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(18, 50)
+	shape.shape = rect
+	shape.position = Vector2(0, -25)
+	add_child(shape)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = _build_frames()
+	_sprite.position = Vector2(0, -32)
+	_sprite.play("idle")
+	add_child(_sprite)
+	_detector = Area2D.new()
+	_detector.collision_layer = 0
+	_detector.collision_mask = 2
+	var dshape := CollisionShape2D.new()
+	var drect := RectangleShape2D.new()
+	drect.size = Vector2(64, 60)
+	dshape.shape = drect
+	dshape.position = Vector2(0, -30)
+	_detector.add_child(dshape)
+	_detector.area_entered.connect(_on_area_entered)
+	_detector.area_exited.connect(_on_area_exited)
+	add_child(_detector)
+
+
+func _on_area_entered(a: Area2D) -> void:
+	_candidates.append(a)
+	_refresh_target()
+
+
+func _on_area_exited(a: Area2D) -> void:
+	_candidates.erase(a)
+	_refresh_target()
+
+
+func _build_frames() -> SpriteFrames:
+	var tex: Texture2D = load(SHEET)
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	var anims := {"idle": [[0, 1], 3.0], "run": [[2, 3, 4, 5], 10.0], "jump": [[6], 1.0], "fall": [[7], 1.0], "dodge": [[8], 1.0]}
+	for anim in anims.keys():
+		sf.add_animation(anim)
+		sf.set_animation_speed(anim, anims[anim][1])
+		for i in anims[anim][0]:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(i * FRAME.x, 0, FRAME.x, FRAME.y)
+			sf.add_frame(anim, at)
+	return sf
+
+
+func _physics_process(delta: float) -> void:
+	var dir := 0.0
+	var want_jump := false
+	var jump_held := false
+	var want_dodge := false
+	if input_override != null:
+		# Scripted input (automated tests / cutscenes). One-shot keys reset.
+		dir = float(input_override.get("dir", 0.0))
+		want_jump = bool(input_override.get("jump", false))
+		jump_held = bool(input_override.get("jump_held", false))
+		want_dodge = bool(input_override.get("dodge", false))
+		input_override["jump"] = false
+		input_override["dodge"] = false
+	elif control_enabled:
+		dir = Input.get_axis("move_left", "move_right")
+		want_jump = Input.is_action_just_pressed("jump")
+		jump_held = Input.is_action_pressed("jump")
+		want_dodge = Input.is_action_just_pressed("dodge")
+		if Input.is_action_just_pressed("interact") and is_instance_valid(interact_target):
+			interact_target.call("interact", self)
+	step(delta, dir, want_jump, jump_held, want_dodge)
+
+
+## Deterministic simulation step (also driven directly by tests).
+func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge: bool) -> void:
+	_dodge_cooldown = maxf(_dodge_cooldown - delta, 0.0)
+	_iframes = maxf(_iframes - delta, 0.0)
+	invulnerable = _iframes > 0.0
+
+	if is_on_floor():
+		_coyote = COYOTE_TIME
+		_jumping = false
+	else:
+		_coyote = maxf(_coyote - delta, 0.0)
+	_jump_buffer = JUMP_BUFFER if want_jump else maxf(_jump_buffer - delta, 0.0)
+
+	if want_dodge and _dodge_cooldown <= 0.0 and _dodge_time <= 0.0:
+		_dodge_time = DODGE_TIME
+		_iframes = DODGE_IFRAMES
+		_dodge_cooldown = DODGE_COOLDOWN
+		if dir != 0.0:
+			facing = int(signf(dir))
+
+	if _dodge_time > 0.0:
+		_dodge_time -= delta
+		velocity.x = DODGE_SPEED * facing
+		velocity.y = 0.0
+	else:
+		var target := dir * RUN_SPEED
+		var accel := GROUND_ACCEL if is_on_floor() else AIR_ACCEL
+		if dir == 0.0 and is_on_floor():
+			accel = GROUND_FRICTION
+		velocity.x = move_toward(velocity.x, target, accel * delta)
+		if dir != 0.0:
+			facing = int(signf(dir))
+		var g := GRAVITY * (FALL_GRAVITY_MULT if velocity.y > 0.0 else 1.0)
+		velocity.y = minf(velocity.y + g * delta, MAX_FALL_SPEED)
+		if _jump_buffer > 0.0 and _coyote > 0.0:
+			velocity.y = JUMP_VELOCITY
+			_jump_buffer = 0.0
+			_coyote = 0.0
+			_jumping = true
+		if _jumping and not jump_held and velocity.y < 0.0:
+			velocity.y *= JUMP_CUT_MULT
+			_jumping = false
+
+	move_and_slide()
+	_update_anim()
+
+
+func _update_anim() -> void:
+	if _sprite == null:
+		return
+	_sprite.flip_h = facing < 0
+	var anim := "idle"
+	if _dodge_time > 0.0:
+		anim = "dodge"
+	elif not is_on_floor():
+		anim = "jump" if velocity.y < 0.0 else "fall"
+	elif absf(velocity.x) > 10.0:
+		anim = "run"
+	if _sprite.animation != anim:
+		_sprite.play(anim)
+
+
+func _refresh_target() -> void:
+	var best: Node = null
+	var best_d := INF
+	for c in _candidates:
+		if not is_instance_valid(c) or not c.get("enabled"):
+			continue
+		var d := absf((c as Node2D).global_position.x - global_position.x)
+		if d < best_d:
+			best_d = d
+			best = c
+	if best != interact_target:
+		interact_target = best
+		interact_target_changed.emit(best)
+
+
+func refresh_interactions() -> void:
+	_candidates = _candidates.filter(func(c: Node) -> bool: return is_instance_valid(c))
+	_refresh_target()

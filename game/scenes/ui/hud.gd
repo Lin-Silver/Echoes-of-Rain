@@ -1,0 +1,170 @@
+class_name Hud
+extends CanvasLayer
+## Heads-up display: area/class, AI service status, optional quest tracker,
+## interaction prompt, toasts, and the investigation journal (L).
+
+var _area: Label
+var _ai: Label
+var _quest: Label
+var _prompt: Label
+var _toasts: VBoxContainer
+var _journal: PanelContainer
+var _journal_text: Label
+var _controls: Label
+var area_name_key := ""
+
+
+func _ready() -> void:
+	layer = 10
+	_area = _label(Vector2(16, 10), 12)
+	_ai = _label(Vector2(0, 12), 12)
+	_ai.anchor_left = 1.0
+	_ai.anchor_right = 1.0
+	_ai.offset_left = -220
+	_ai.offset_right = -16
+	_ai.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_quest = _label(Vector2(16, 30), 12)
+	_quest.add_theme_color_override("font_color", UiTheme.COLOR_ACCENT)
+	_prompt = _label(Vector2(0, 0), 12)
+	_prompt.anchor_left = 0.5
+	_prompt.anchor_right = 0.5
+	_prompt.anchor_top = 1.0
+	_prompt.anchor_bottom = 1.0
+	_prompt.offset_left = -300
+	_prompt.offset_right = 300
+	_prompt.offset_top = -64
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_controls = _label(Vector2(16, 0), 12)
+	_controls.anchor_top = 1.0
+	_controls.anchor_bottom = 1.0
+	_controls.offset_top = -24
+	_controls.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
+	_controls.text = "HUD_CONTROLS"
+	_toasts = VBoxContainer.new()
+	_toasts.anchor_left = 0.5
+	_toasts.anchor_right = 0.5
+	_toasts.offset_left = -300
+	_toasts.offset_right = 300
+	_toasts.offset_top = 80
+	_toasts.alignment = BoxContainer.ALIGNMENT_BEGIN
+	add_child(_toasts)
+	_journal = PanelContainer.new()
+	_journal.anchor_right = 1.0
+	_journal.anchor_bottom = 1.0
+	_journal.offset_left = 120
+	_journal.offset_right = -120
+	_journal.offset_top = 60
+	_journal.offset_bottom = -60
+	_journal.visible = false
+	_journal.theme = UiTheme.theme
+	_journal_text = Label.new()
+	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_journal_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_journal_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_journal.add_child(_journal_text)
+	add_child(_journal)
+	GameState.state_changed.connect(func(_e: String) -> void: refresh())
+	AiClient.status_changed.connect(func(_s: String) -> void: refresh())
+	NpcDirector.toast.connect(show_toast)
+	SaveManager.saved.connect(_on_saved)
+	SaveManager.load_warning.connect(func(k: String) -> void: show_toast(tr(k)))
+	Settings.changed.connect(func(_k: String) -> void: refresh())
+	Loc.locale_changed.connect(func(_l: String) -> void: refresh())
+	refresh()
+
+
+func _label(pos: Vector2, size: int) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("outline_size", 4)
+	l.theme = UiTheme.theme
+	add_child(l)
+	return l
+
+
+func refresh() -> void:
+	var cls := String(GameState.data["player"]["class_id"])
+	_area.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_area.text = "%s · %s" % [tr(area_name_key), tr("HUD_CLASS_" + cls)]
+	var st := AiClient.status
+	if st == "online" and AiClient.provider == "mock":
+		st = "mock"
+	_ai.text = "AI_STATUS_" + st.to_upper()
+	_quest.visible = bool(Settings.get_value("quest_tracker", true))
+	_quest.text = _current_quest_key()
+	if _journal.visible:
+		_journal_text.text = journal_text()
+
+
+func _current_quest_key() -> String:
+	if not GameState.has_flag("MEET_LING"):
+		return "QUEST_TALK_LING"
+	if not GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
+		return "QUEST_GO_LIBRARY"
+	return "QUEST_INVESTIGATE"
+
+
+func set_prompt(text: String) -> void:
+	_prompt.text = text
+	_prompt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+func show_toast(text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 4)
+	_toasts.add_child(l)
+	var tw := create_tween()
+	tw.tween_interval(3.5)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+
+
+func toggle_journal() -> void:
+	_journal.visible = not _journal.visible
+	if _journal.visible:
+		_journal_text.text = journal_text()
+
+
+func journal_open() -> bool:
+	return _journal.visible
+
+
+## Builds the journal from state: only facts the player actually holds.
+func journal_text() -> String:
+	var facts: PackedStringArray = []
+	var testimony: PackedStringArray = []
+	var requests: PackedStringArray = []
+	for h in GameState.data["world"]["journal_hints"]:
+		var parts := String(h).split(":")
+		if parts[0] == "FACT":
+			facts.append("· " + tr(parts[1]))
+		elif parts[0] == "CLAIM" and parts.size() == 3:
+			testimony.append("· " + tr("JOURNAL_NPC_SAYS") % [tr(WorldRegistry.npc(parts[1])["name_key"]), tr(parts[2])])
+		else:
+			requests.append("· " + tr(h))
+	for eid in GameState.data["world"]["evidence_ids"]:
+		facts.append("· " + eid)
+	var out := "%s\n\n" % tr("JOURNAL_TITLE")
+	if facts.is_empty() and testimony.is_empty() and requests.is_empty():
+		out += tr("JOURNAL_EMPTY")
+	if not facts.is_empty():
+		out += "[%s]\n%s\n\n" % [tr("JOURNAL_FACTS"), "\n".join(facts)]
+	if not testimony.is_empty():
+		out += "[%s]\n%s\n\n" % [tr("JOURNAL_TESTIMONY"), "\n".join(testimony)]
+	if not requests.is_empty():
+		out += "[%s]\n%s\n\n" % [tr("JOURNAL_REQUESTS"), "\n".join(requests)]
+	return out + "\n" + tr("JOURNAL_CLOSE_HINT")
+
+
+func _on_saved(ok: bool, reason: String) -> void:
+	if not ok:
+		show_toast(tr("SAVE_FAILED"))
+	elif reason == "manual":
+		show_toast(tr("SAVE_OK"))

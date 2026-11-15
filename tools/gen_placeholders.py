@@ -1,0 +1,252 @@
+"""Generate clearly-marked PLACEHOLDER pixel art for Echoes of Rain.
+
+These images are programmer art produced by this script (own work, no third-party
+sources). They exist only so gameplay systems can be built and tested before the
+GPT-produced original art is delivered. They must NOT be presented as final art.
+
+Usage:  python -I tools/gen_placeholders.py <output_dir>
+"""
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("game/assets/placeholder")
+OUT.mkdir(parents=True, exist_ok=True)
+rng = random.Random(20261114)
+
+# Palette: cold rain + warm lamps (Art_Production_Guide §1)
+STONE_D = (38, 46, 58)
+STONE_M = (58, 70, 86)
+STONE_L = (84, 100, 118)
+WET = (120, 150, 176)
+WOOD_D = (66, 46, 34)
+WOOD_M = (98, 70, 48)
+WOOD_L = (130, 96, 64)
+ROOF = (52, 42, 60)
+LAMP = (232, 176, 90)
+LAMP_GLOW = (255, 214, 140)
+SILVER = (196, 202, 210)
+SILVER_D = (150, 156, 168)
+NAVY = (34, 48, 92)
+NAVY_L = (52, 70, 124)
+SKIN = (232, 200, 176)
+EYE = (110, 132, 156)
+
+
+def px(d, x, y, c):
+    d.point((x, y), fill=c)
+
+
+def tiles():
+    """Atlas row of 32x32 tiles: 0 ground-top, 1 fill, 2 platform, 3 roof, 4 brick wall bg."""
+    img = Image.new("RGBA", (32 * 5, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # 0 cobble top
+    d.rectangle([0, 0, 31, 31], fill=STONE_M)
+    for y in range(4, 32, 8):
+        off = 0 if (y // 8) % 2 == 0 else 6
+        for x in range(-6 + off, 32, 12):
+            d.rectangle([max(x, 0), y, min(x + 10, 31), y + 6], fill=STONE_L if rng.random() < 0.5 else STONE_M, outline=STONE_D)
+    d.rectangle([0, 0, 31, 3], fill=STONE_L)
+    for x in range(0, 32, 3):
+        if rng.random() < 0.5:
+            px(d, x, 1, WET)
+    # 1 fill
+    d.rectangle([32, 0, 63, 31], fill=STONE_D)
+    for _ in range(30):
+        px(d, 32 + rng.randrange(32), rng.randrange(32), STONE_M)
+    # 2 wooden plank platform (top 8px solid)
+    d.rectangle([64, 0, 95, 7], fill=WOOD_M, outline=WOOD_D)
+    d.line([64, 2, 95, 2], fill=WOOD_L)
+    d.rectangle([66, 8, 68, 20], fill=WOOD_D)
+    d.rectangle([91, 8, 93, 20], fill=WOOD_D)
+    # 3 roof tile
+    d.rectangle([96, 0, 127, 31], fill=ROOF)
+    for y in range(0, 32, 6):
+        d.line([96, y, 127, y], fill=(70, 58, 80))
+    # 4 brick wall (background, no collision)
+    d.rectangle([128, 0, 159, 31], fill=(48, 52, 64))
+    for y in range(0, 32, 8):
+        off = 0 if (y // 8) % 2 == 0 else 8
+        for x in range(off, 32, 16):
+            d.rectangle([128 + x, y, 128 + min(x + 15, 31), y + 7], outline=(36, 40, 50))
+    img.save(OUT / "placeholder_tiles_town.png")
+
+
+def lian():
+    """Lian sheet: 48x64 frames. idle0 idle1 run0..3 jump fall dodge (9 frames)."""
+    fw, fh = 48, 64
+    img = Image.new("RGBA", (fw * 9, fh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    def body(ox, bob=0, leg=0, lean=0, crouch=0):
+        top = 10 + bob + crouch
+        cx = ox + 24 + lean
+        # long silver-gray hair behind (falls to mid back)
+        d.rectangle([cx - 7, top, cx + 6, top + 26 - crouch], fill=SILVER_D)
+        # cape (deep navy, short)
+        d.polygon([(cx - 8, top + 14), (cx + 7, top + 14), (cx + 10 - lean, top + 32), (cx - 11 - lean, top + 32)], fill=NAVY)
+        # torso / travel clothes
+        d.rectangle([cx - 5, top + 14, cx + 4, top + 34], fill=(70, 78, 96))
+        d.rectangle([cx - 5, top + 30, cx + 4, top + 33], fill=(52, 40, 34))  # belt
+        # legs
+        l1 = leg
+        d.rectangle([cx - 4 + l1, top + 34, cx - 1 + l1, top + 50 - crouch], fill=(44, 48, 60))
+        d.rectangle([cx + 1 - l1, top + 34, cx + 4 - l1, top + 50 - crouch], fill=(44, 48, 60))
+        d.rectangle([cx - 5 + l1, top + 50 - crouch, cx - 1 + l1, top + 52 - crouch], fill=(30, 26, 26))
+        d.rectangle([cx + 1 - l1, top + 50 - crouch, cx + 5 - l1, top + 52 - crouch], fill=(30, 26, 26))
+        # head
+        d.rectangle([cx - 5, top + 2, cx + 4, top + 12], fill=SKIN)
+        # hair top + bangs
+        d.rectangle([cx - 6, top, cx + 5, top + 3], fill=SILVER)
+        d.rectangle([cx - 6, top + 3, cx - 4, top + 12], fill=SILVER)
+        d.rectangle([cx + 2, top + 3, cx + 5, top + 6], fill=SILVER)
+        # eye (gray-blue), facing right
+        px(d, cx + 2, top + 7, EYE)
+        px(d, cx + 3, top + 7, EYE)
+        # old silver pendant
+        d.rectangle([cx, top + 16, cx + 1, top + 17], fill=(220, 226, 236))
+
+    body(0)
+    body(fw, bob=1)
+    for i, (leg, bob) in enumerate([(-3, 0), (0, 1), (3, 0), (0, 1)]):
+        body(fw * (2 + i), bob=bob, leg=leg, lean=1)
+    body(fw * 6, bob=-2, leg=2)
+    body(fw * 7, bob=0, leg=-1)
+    body(fw * 8, crouch=8, lean=4)
+    img.save(OUT / "placeholder_lian.png")
+
+
+def npc(name, coat, hair, accent, prop=None):
+    fw, fh = 48, 64
+    img = Image.new("RGBA", (fw * 2, fh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for f in range(2):
+        ox = f * fw
+        top = 10 + f
+        cx = ox + 24
+        d.rectangle([cx - 6, top + 14, cx + 5, top + 38], fill=coat)
+        d.rectangle([cx - 6, top + 26, cx + 5, top + 27], fill=accent)
+        d.rectangle([cx - 4, top + 38, cx - 1, top + 52], fill=(44, 44, 52))
+        d.rectangle([cx + 1, top + 38, cx + 4, top + 52], fill=(44, 44, 52))
+        d.rectangle([cx - 5, top + 2, cx + 4, top + 12], fill=SKIN)
+        d.rectangle([cx - 6, top, cx + 5, top + 4], fill=hair)
+        d.rectangle([cx - 6, top + 4, cx - 5, top + 10], fill=hair)
+        px(d, cx - 2, top + 7, (40, 40, 48))
+        if prop == "notebook":
+            d.rectangle([cx + 4, top + 22, cx + 9, top + 28], fill=(220, 210, 180), outline=(120, 100, 80))
+        if prop == "glasses":
+            d.rectangle([cx - 4, top + 6, cx + 3, top + 7], outline=(30, 30, 30))
+        if prop == "hammer":
+            d.rectangle([cx + 6, top + 18, cx + 7, top + 34], fill=WOOD_M)
+            d.rectangle([cx + 4, top + 16, cx + 10, top + 19], fill=(110, 110, 120))
+    img.save(OUT / f"placeholder_npc_{name}.png")
+
+
+def backgrounds():
+    w, h = 960, 540
+    # far: sky gradient + rain haze + distant bell tower silhouette
+    far = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(far)
+    for y in range(h):
+        t = y / h
+        c = (int(18 + 20 * t), int(26 + 26 * t), int(38 + 30 * t), 255)
+        d.line([0, y, w, y], fill=c)
+    tx = 640
+    d.rectangle([tx, 120, tx + 60, 540], fill=(28, 34, 48))
+    d.polygon([(tx - 10, 120), (tx + 30, 60), (tx + 70, 120)], fill=(28, 34, 48))
+    d.ellipse([tx + 18, 150, tx + 42, 174], outline=(70, 90, 110))
+    for x in range(0, w, 70):
+        hh = rng.randrange(60, 140)
+        d.rectangle([x, h - 140 - hh, x + 60, h], fill=(30, 36, 50))
+    far.save(OUT / "placeholder_bg_far.png")
+    # mid: houses with warm windows (tileable horizontally)
+    mid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(mid)
+    x = 0
+    while x < w:
+        bw = rng.randrange(90, 150)
+        bh = rng.randrange(150, 240)
+        y0 = h - 60 - bh
+        d.rectangle([x, y0, x + bw, h], fill=(40, 46, 60))
+        d.polygon([(x - 6, y0), (x + bw // 2, y0 - 40), (x + bw + 6, y0)], fill=(46, 38, 54))
+        for wx in range(x + 14, x + bw - 18, 30):
+            for wy in range(y0 + 20, h - 90, 46):
+                if rng.random() < 0.55:
+                    d.rectangle([wx, wy, wx + 12, wy + 16], fill=LAMP)
+                    d.rectangle([wx + 2, wy + 2, wx + 10, wy + 6], fill=LAMP_GLOW)
+                else:
+                    d.rectangle([wx, wy, wx + 12, wy + 16], fill=(24, 28, 36))
+        x += bw + rng.randrange(10, 30)
+    mid.save(OUT / "placeholder_bg_mid.png")
+
+
+def props():
+    # notice board 64x64
+    img = Image.new("RGBA", (64, 80), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([6, 30, 9, 79], fill=WOOD_D)
+    d.rectangle([54, 30, 57, 79], fill=WOOD_D)
+    d.rectangle([2, 8, 61, 52], fill=WOOD_M, outline=WOOD_D)
+    d.rectangle([10, 14, 30, 40], fill=(214, 206, 180))
+    d.rectangle([34, 16, 54, 36], fill=(196, 188, 164))
+    for y in range(18, 38, 4):
+        d.line([13, y, 27, y], fill=(120, 110, 100))
+    img.save(OUT / "placeholder_prop_notice_board.png")
+    # stall 96x80
+    img = Image.new("RGBA", (96, 80), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 46, 91, 79], fill=WOOD_M, outline=WOOD_D)
+    for x in range(0, 96, 16):
+        d.rectangle([x, 8, x + 7, 22], fill=(150, 60, 50))
+        d.rectangle([x + 8, 8, x + 15, 22], fill=(210, 200, 180))
+    d.rectangle([6, 22, 8, 46], fill=WOOD_D)
+    d.rectangle([87, 22, 89, 46], fill=WOOD_D)
+    d.rectangle([30, 40, 50, 46], fill=(200, 160, 90))
+    img.save(OUT / "placeholder_prop_stall.png")
+    # building facade 192x224 (library) and smithy
+    for name, sign in (("library", (90, 120, 160)), ("smithy", (170, 90, 50))):
+        img = Image.new("RGBA", (192, 224), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rectangle([8, 48, 183, 223], fill=(56, 60, 74), outline=(34, 36, 46))
+        d.polygon([(0, 52), (96, 0), (191, 52)], fill=ROOF)
+        d.rectangle([76, 150, 116, 223], fill=WOOD_D)
+        d.rectangle([80, 154, 112, 219], fill=WOOD_M)
+        d.rectangle([84, 140, 108, 148], fill=sign)
+        for wx in (28, 140):
+            d.rectangle([wx, 90, wx + 24, 120], fill=LAMP)
+            d.rectangle([wx + 3, 93, wx + 21, 100], fill=LAMP_GLOW)
+        d.rectangle([70, 64, 122, 80], fill=sign)
+        img.save(OUT / f"placeholder_building_{name}.png")
+    # lamp post 16x96
+    img = Image.new("RGBA", (24, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([10, 16, 13, 95], fill=(40, 40, 46))
+    d.rectangle([5, 4, 18, 18], fill=(40, 40, 46))
+    d.rectangle([7, 6, 16, 16], fill=LAMP_GLOW)
+    img.save(OUT / "placeholder_prop_lamp.png")
+    # note paper 16x16
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 2, 13, 14], fill=(236, 228, 200), outline=(140, 120, 90))
+    for y in (5, 8, 11):
+        d.line([4, y, 11, y], fill=(120, 110, 100))
+    img.save(OUT / "placeholder_prop_note.png")
+
+
+tiles()
+lian()
+npc("ling", (150, 84, 60), (60, 40, 34), (230, 190, 120), "notebook")
+npc("qi", (48, 56, 70), (30, 30, 34), (180, 170, 140), "glasses")
+npc("yan", (90, 66, 50), (40, 34, 30), (170, 120, 70), "hammer")
+npc("townsfolk", (80, 92, 84), (70, 56, 44), (150, 140, 110))
+backgrounds()
+props()
+(OUT / "PLACEHOLDER_README.txt").write_text(
+    "All PNG files in this folder are TEMPORARY programmer art generated by tools/gen_placeholders.py.\n"
+    "Own work of the project (no third-party sources). Not final art; replace with approved original assets.\n",
+    encoding="utf-8",
+)
+print("generated", sorted(p.name for p in OUT.glob("*.png")))

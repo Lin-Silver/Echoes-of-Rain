@@ -1,0 +1,55 @@
+; Engine configuration file.
+; Echoes of Rain - Godot 4.7 project (GDScript, Compatibility renderer).
+
+config_version=5
+
+[application]
+
+config/name="Echoes of Rain"
+config/description="Original 2D pixel action RPG - Chapter 1: The Bell and the Missing"
+config/version="0.1.0-dev"
+run/main_scene="res://scenes/main/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Settings="*res://autoload/settings.gd"
+Loc="*res://autoload/loc.gd"
+InputConfig="*res://autoload/input_config.gd"
+GameState="*res://autoload/game_state.gd"
+SaveManager="*res://autoload/save_manager.gd"
+AiClient="*res://autoload/ai_client.gd"
+NpcDirector="*res://autoload/npc_director.gd"
+UiTheme="*res://autoload/ui_theme.gd"
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[gui]
+
+common/snap_controls_to_pixels=true
+
+[internationalization]
+
+locale/fallback="en"
+
+[physics]
+
+common/physics_ticks_per_second=60
+2d/default_gravity=1600.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0.06, 0.08, 0.11, 1)

@@ -1,0 +1,277 @@
+class_name ProposalValidator
+extends RefCounted
+## Deterministic validation of AI NPC responses (AI_NPC_Contract §3, §5, §6).
+## The model only proposes; this decides what may be committed. Never trusts
+## Worker-side filtering. Pure function of (state, registry, request, response).
+##
+## Result:
+## {
+##   accepted: bool            # false = whole response rejected (no side effects)
+##   reason: String            # whole-response rejection reason
+##   speech: String            # "" if blocked
+##   speech_blocked: bool
+##   commits: Array[{event_id, kind, ops}]
+##   rejected: Array[{index, kind, reason}]
+## }
+
+const PROPOSAL_KINDS := ["trust_delta", "remember_event", "action_plan"]
+const ACTIVE_PLAN_STATES := ["planned", "in_progress"]
+
+
+static func validate(state: Dictionary, npc_id: String, request: Dictionary, response: Variant) -> Dictionary:
+	var result := {"accepted": false, "reason": "", "speech": "", "speech_blocked": false, "commits": [], "rejected": []}
+	var reg := WorldRegistry.data()
+	if typeof(response) != TYPE_DICTIONARY:
+		result["reason"] = "not_object"
+		return result
+	var resp: Dictionary = response
+	var schema_err := _check_envelope(resp)
+	if schema_err != "":
+		result["reason"] = schema_err
+		return result
+	if String(resp["request_id"]) != String(request.get("request_id", "")):
+		result["reason"] = "request_id_mismatch"
+		return result
+	if state["event_ledger"]["processed_request_ids"].has(resp["request_id"]):
+		result["reason"] = "duplicate_request"
+		return result
+	var req_rev := int(request.get("context", {}).get("story_revision", -1))
+	if int(resp["reference_revision"]) != req_rev or req_rev != int(state["story_revision"]):
+		result["reason"] = "stale_revision"
+		return result
+	if not reg["npcs"].has(npc_id) or npc_id != String(request.get("npc_id", "")):
+		result["reason"] = "npc_mismatch"
+		return result
+
+	var npc_state: Dictionary = state["npcs"][npc_id]
+	result["accepted"] = true
+	var speech := String(resp["speech"])
+	if leaks_unknown_secret(npc_state, speech):
+		result["speech_blocked"] = true
+	else:
+		result["speech"] = speech
+
+	var seen_events := {}
+	var trust_seen := false
+	var applied: Array = state["event_ledger"]["applied_event_ids"]
+	var proposals: Array = resp["proposals"]
+	for i in proposals.size():
+		var p: Variant = proposals[i]
+		var kind := String(p.get("kind", "")) if typeof(p) == TYPE_DICTIONARY else ""
+		var reason := ""
+		var ops: Array = []
+		if not PROPOSAL_KINDS.has(kind):
+			reason = "unknown_kind"
+		else:
+			var eid := String(p.get("event_id", ""))
+			if eid == "" or eid.length() > 96:
+				reason = "bad_event_id"
+			elif applied.has(eid) or seen_events.has(eid):
+				reason = "duplicate_event"
+			else:
+				match kind:
+					"trust_delta":
+						var r := _trust(npc_id, npc_state, state, p, trust_seen)
+						reason = r["reason"]
+						ops = r["ops"]
+						trust_seen = true
+					"remember_event":
+						var summary := String(p.get("summary", ""))
+						if summary == "" or summary.length() > 360:
+							reason = "bad_summary"
+						elif leaks_unknown_secret(npc_state, summary):
+							reason = "summary_leaks_secret"
+						else:
+							ops = [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "ai_dialogue"}]
+					"action_plan":
+						var r := validate_plan(state, npc_id, p)
+						reason = r["reason"]
+						ops = r["ops"]
+			if reason == "":
+				seen_events[eid] = true
+				result["commits"].append({"event_id": eid, "kind": kind, "ops": ops})
+		if reason != "":
+			result["rejected"].append({"index": i, "kind": kind, "reason": reason})
+	return result
+
+
+static func _check_envelope(r: Dictionary) -> String:
+	for k in r.keys():
+		if not ["schema_version", "request_id", "reference_revision", "speech", "proposals"].has(k):
+			return "unexpected_field"
+	if int(r.get("schema_version", 0)) != 1:
+		return "bad_schema_version"
+	if typeof(r.get("request_id")) != TYPE_STRING:
+		return "bad_request_id"
+	if not (typeof(r.get("reference_revision")) in [TYPE_INT, TYPE_FLOAT]):
+		return "bad_revision"
+	var sp: Variant = r.get("speech")
+	if typeof(sp) != TYPE_STRING or sp.length() < 1 or sp.length() > 800:
+		return "bad_speech"
+	var pr: Variant = r.get("proposals")
+	if typeof(pr) != TYPE_ARRAY or pr.size() > 4:
+		return "bad_proposals"
+	return ""
+
+
+static func _trust(npc_id: String, npc_state: Dictionary, state: Dictionary, p: Dictionary, already: bool) -> Dictionary:
+	if already:
+		return {"reason": "multiple_trust_deltas", "ops": []}
+	if not (typeof(p.get("delta")) in [TYPE_INT, TYPE_FLOAT]) or float(p["delta"]) != floorf(float(p["delta"])):
+		return {"reason": "bad_delta", "ops": []}
+	var delta := int(p["delta"])
+	var max_d := WorldRegistry.limit("max_trust_delta_per_proposal")
+	if delta == 0 or absi(delta) > max_d:
+		return {"reason": "delta_out_of_range", "ops": []}
+	if String(p.get("reason", "")).length() > 200:
+		return {"reason": "bad_reason", "ops": []}
+	if not npc_state.get("met", false):
+		return {"reason": "npc_not_met", "ops": []}
+	# Anti-farming budget per story beat (resets when a scripted event commits).
+	var w: Dictionary = npc_state["ai_trust_window"]
+	var beat := int(state["world"]["story_beat"])
+	var gained := int(w["gained"]) if int(w["beat"]) == beat else 0
+	var lost := int(w["lost"]) if int(w["beat"]) == beat else 0
+	if delta > 0:
+		var room := WorldRegistry.limit("max_ai_trust_gain_per_story_beat") - gained
+		if room <= 0:
+			return {"reason": "trust_budget_exhausted", "ops": []}
+		delta = mini(delta, room)
+	else:
+		var room := WorldRegistry.limit("max_ai_trust_loss_per_story_beat") - lost
+		if room <= 0:
+			return {"reason": "trust_budget_exhausted", "ops": []}
+		delta = -mini(-delta, room)
+	return {"reason": "", "ops": [{"op": "trust", "npc": npc_id, "delta": delta, "ai": true}]}
+
+
+static func validate_plan(state: Dictionary, npc_id: String, p: Dictionary) -> Dictionary:
+	var fail := func(r: String) -> Dictionary: return {"reason": r, "ops": []}
+	var template_id := String(p.get("template_id", ""))
+	var tpl := WorldRegistry.template(template_id)
+	if tpl.is_empty():
+		return fail.call("unknown_template")
+	if not tpl["npcs"].has(npc_id):
+		return fail.call("template_not_for_npc")
+	for flag in tpl["requires_flags"]:
+		if not state["world"]["flags"].get(flag, false):
+			return fail.call("template_conditions_unmet")
+	var npc_state: Dictionary = state["npcs"][npc_id]
+	var existing: Variant = npc_state.get("action_plan")
+	if typeof(existing) == TYPE_DICTIONARY and ACTIVE_PLAN_STATES.has(existing.get("status", "")):
+		return fail.call("plan_in_progress")
+	var steps: Variant = p.get("steps")
+	if typeof(steps) != TYPE_ARRAY or steps.is_empty() or steps.size() > WorldRegistry.limit("max_plan_steps"):
+		return fail.call("bad_step_count")
+	var clean_steps: Array = []
+	for s in steps:
+		if typeof(s) != TYPE_DICTIONARY:
+			return fail.call("bad_step")
+		var action := String(s.get("action_id", ""))
+		if not WorldRegistry.data()["action_ids"].has(action):
+			return fail.call("unknown_action")
+		if not tpl["actions"].has(action):
+			return fail.call("action_not_in_template")
+		var target := String(s.get("target_id", ""))
+		var claim_id := String(s.get("claim_id", ""))
+		var err := check_step_target(state, npc_id, action, target, claim_id)
+		if err != "":
+			return fail.call(err)
+		clean_steps.append({"action_id": action, "target_id": target, "claim_id": claim_id, "status": "planned"})
+	var plan := {
+		"event_id": String(p["event_id"]),
+		"template_id": template_id,
+		"steps": clean_steps,
+		"status": "planned",
+		"created_revision": int(state["story_revision"]) + 1,
+	}
+	return {"reason": "", "ops": [{"op": "set_plan", "npc": npc_id, "plan": plan}]}
+
+
+## Shared by validation (proposal time) and execution (step time).
+static func check_step_target(state: Dictionary, npc_id: String, action: String, target: String, claim_id: String) -> String:
+	var reg := WorldRegistry.data()
+	var npc_def := WorldRegistry.npc(npc_id)
+	var npc_state: Dictionary = state["npcs"][npc_id]
+	match action:
+		"MOVE_TO_KNOWN_LOCATION", "LEAVE_NOTE":
+			var loc := WorldRegistry.location(target)
+			if loc.is_empty():
+				return "unknown_location"
+			if not loc.get("npc_reachable", false):
+				return "location_unreachable"
+			if not WorldRegistry.area_implemented(String(loc["area"])):
+				return "location_unavailable"
+			if not npc_def["allowed_locations"].has(target):
+				return "location_not_allowed"
+		"ASK_KNOWN_NPC":
+			if not reg["npcs"].has(target) or target == npc_id:
+				return "unknown_npc_target"
+			if not npc_def["acquaintances"].has(target):
+				return "npc_not_acquainted"
+			if not StateOps.npc_available(state, target):
+				return "npc_unavailable"
+		"SHARE_CLAIM":
+			if WorldRegistry.claim(claim_id).is_empty():
+				return "unknown_claim"
+			if not npc_state["known_claims"].has(claim_id):
+				return "claim_not_known"
+			if not can_disclose(state, npc_id, claim_id):
+				return "disclosure_not_allowed"
+			if target != "PLAYER":
+				if not reg["npcs"].has(target) or target == npc_id:
+					return "unknown_npc_target"
+				if not StateOps.npc_available(state, target):
+					return "npc_unavailable"
+		"OFFER_EXISTING_ITEM":
+			if not reg["items"].has(target):
+				return "unknown_item"
+			if int(npc_state.get("inventory", {}).get(target, 0)) <= 0:
+				return "item_not_in_inventory"
+		"START_TEMPLATE_EVENT":
+			var tpl := WorldRegistry.template(target)
+			if tpl.is_empty() or not tpl["npcs"].has(npc_id):
+				return "unknown_template"
+			for flag in tpl["requires_flags"]:
+				if not state["world"]["flags"].get(flag, false):
+					return "template_conditions_unmet"
+		"REQUEST_PLAYER_HELP":
+			if not reg["help_requests"].has(target):
+				return "unknown_help_request"
+		_:
+			return "unknown_action"
+	return ""
+
+
+## Knowledge AND share policy AND story condition must all hold.
+static func can_disclose(state: Dictionary, npc_id: String, claim_id: String) -> bool:
+	var npc_state: Dictionary = state["npcs"][npc_id]
+	if not npc_state["known_claims"].has(claim_id):
+		return false
+	var policy: Dictionary = WorldRegistry.npc(npc_id).get("share_policy", {}).get(claim_id, {})
+	if policy.is_empty():
+		return false
+	if int(npc_state["trust_hidden"]) < int(policy.get("min_trust", 101)):
+		return false
+	var any_flags: Array = policy.get("requires_any_flags", [])
+	if not any_flags.is_empty():
+		var ok := false
+		for f in any_flags:
+			if state["world"]["flags"].get(f, false):
+				ok = true
+		if not ok:
+			return false
+	return true
+
+
+## True if text mentions a secret the NPC does not actually know (as fact).
+static func leaks_unknown_secret(npc_state: Dictionary, text: String) -> bool:
+	var lower := text.to_lower()
+	var claims: Dictionary = WorldRegistry.data()["claims"]
+	for claim_id in claims.keys():
+		if npc_state["known_claims"].has(claim_id):
+			continue
+		for term in claims[claim_id].get("secret_terms", []):
+			if lower.contains(String(term).to_lower()):
+				return true
+	return false

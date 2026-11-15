@@ -1,0 +1,61 @@
+class_name Npc
+extends Node2D
+## Visible NPC body. Walks along the area's ground profile toward location
+## anchors when NpcDirector requests a validated MOVE step, then reports
+## arrival. Location truth lives in GameState; this only animates it.
+
+const WALK_SPEED := 70.0
+
+var npc_id := ""
+var area: Node = null
+var interactable: Interactable
+var _target_x := NAN
+var _target_location := ""
+var _sprite: AnimatedSprite2D
+
+
+func setup(id: String, sheet_path: String, area_node: Node) -> void:
+	npc_id = id
+	area = area_node
+	_sprite = AnimatedSprite2D.new()
+	var sf := SpriteFrames.new()
+	sf.set_animation_speed("default", 2.0)
+	var tex: Texture2D = load(sheet_path)
+	for i in 2:
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(i * 48, 0, 48, 64)
+		sf.add_frame("default", at)
+	_sprite.sprite_frames = sf
+	_sprite.position = Vector2(0, -32)
+	_sprite.play("default")
+	add_child(_sprite)
+	interactable = Interactable.new()
+	interactable.action_key = "ACT_TALK"
+	interactable.label_key = WorldRegistry.npc(id).get("name_key", "")
+	interactable.setup(40, 60)
+	add_child(interactable)
+
+
+func walk_to(location_id: String, x: float) -> void:
+	_target_location = location_id
+	_target_x = x
+
+
+func is_walking() -> bool:
+	return not is_nan(_target_x)
+
+
+func _physics_process(delta: float) -> void:
+	if is_nan(_target_x):
+		return
+	var dx := _target_x - position.x
+	if absf(dx) <= WALK_SPEED * delta:
+		position.x = _target_x
+		_target_x = NAN
+		NpcDirector.report_arrived(npc_id, _target_location)
+	else:
+		position.x += signf(dx) * WALK_SPEED * delta
+		_sprite.flip_h = dx < 0
+	if area != null and area.has_method("ground_y_at"):
+		position.y = area.ground_y_at(position.x)

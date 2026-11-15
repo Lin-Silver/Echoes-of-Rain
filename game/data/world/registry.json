@@ -1,0 +1,110 @@
+{
+  "_note": "Authoritative static registry used by the deterministic validator. Trust values and thresholds are PROPOSED balancing values (GDD §15: not user-confirmed).",
+  "areas": {
+    "town": {"implemented": true, "name_key": "AREA_TOWN"},
+    "forest": {"implemented": false, "name_key": "AREA_FOREST"},
+    "mine": {"implemented": false, "name_key": "AREA_MINE"},
+    "tower": {"implemented": false, "name_key": "AREA_TOWER"}
+  },
+  "locations": {
+    "TOWN_GATE": {"area": "town", "anchor": "gate", "npc_reachable": true, "name_key": "LOC_TOWN_GATE"},
+    "TOWN_NOTICE_BOARD": {"area": "town", "anchor": "notice_board", "npc_reachable": true, "name_key": "LOC_TOWN_NOTICE_BOARD"},
+    "TOWN_SQUARE": {"area": "town", "anchor": "square", "npc_reachable": true, "name_key": "LOC_TOWN_SQUARE"},
+    "TOWN_LIBRARY": {"area": "town", "anchor": "library", "npc_reachable": true, "name_key": "LOC_TOWN_LIBRARY"},
+    "TOWN_SMITHY": {"area": "town", "anchor": "smithy", "npc_reachable": true, "name_key": "LOC_TOWN_SMITHY"},
+    "TOWN_BELL_TOWER_ROAD": {"area": "town", "anchor": "tower_road", "npc_reachable": true, "name_key": "LOC_TOWN_BELL_TOWER_ROAD"},
+    "FOREST_ENTRANCE": {"area": "forest", "anchor": "entrance", "npc_reachable": true, "name_key": "LOC_FOREST_ENTRANCE"},
+    "MINE_CAMP": {"area": "mine", "anchor": "camp", "npc_reachable": true, "name_key": "LOC_MINE_CAMP"},
+    "TOWER_FORECOURT": {"area": "tower", "anchor": "forecourt", "npc_reachable": true, "name_key": "LOC_TOWER_FORECOURT"},
+    "TOWER_MAINTENANCE_BAY": {"area": "tower", "anchor": "maintenance_bay", "npc_reachable": false, "name_key": "LOC_TOWER_MAINTENANCE_BAY"}
+  },
+  "claims": {
+    "CLAIM_CHE_MISSING": {"type": "fact", "summary_key": "CLAIM_CHE_MISSING", "secret_terms": []},
+    "CLAIM_CHE_SAID_OLD_TOWER": {"type": "testimony", "summary_key": "CLAIM_CHE_SAID_OLD_TOWER", "secret_terms": []},
+    "CLAIM_BELL_MEMORY_LINK": {"type": "fact", "summary_key": "CLAIM_BELL_MEMORY_LINK", "secret_terms": []},
+    "CLAIM_MINE_READINGS_ODD": {"type": "testimony", "summary_key": "CLAIM_MINE_READINGS_ODD", "secret_terms": []},
+    "CLAIM_FOREST_ANOMALY_SEEN": {"type": "fact", "summary_key": "CLAIM_FOREST_ANOMALY_SEEN", "secret_terms": []},
+    "CLAIM_GU_SIMPLIFIED_CIRCUIT": {"type": "fact", "summary_key": "CLAIM_GU_SIMPLIFIED_CIRCUIT", "secret_terms": ["顾参与过简化", "顾当年简化", "Gu simplified", "Gu helped simplify"]},
+    "CLAIM_CHE_IN_MAINTENANCE_BAY": {"type": "fact", "summary_key": "CLAIM_CHE_IN_MAINTENANCE_BAY", "secret_terms": ["维护舱", "维修舱", "maintenance bay", "maintenance pod"]},
+    "CLAIM_PRISM_CRACKED": {"type": "fact", "summary_key": "CLAIM_PRISM_CRACKED", "secret_terms": []},
+    "CLAIM_FOREST_REVERSE_LOAD": {"type": "fact", "summary_key": "CLAIM_FOREST_REVERSE_LOAD", "secret_terms": []},
+    "CLAIM_TOWER_PROTECTIVE_PURPOSE": {"type": "fact", "summary_key": "CLAIM_TOWER_PROTECTIVE_PURPOSE", "secret_terms": []}
+  },
+  "items": {
+    "ITEM_REPAIR_KIT": {"name_key": "ITEM_REPAIR_KIT"},
+    "ITEM_ORE_COMMON": {"name_key": "ITEM_ORE_COMMON"},
+    "ITEM_LING_NOTE": {"name_key": "ITEM_LING_NOTE"}
+  },
+  "help_requests": ["HINT_CHECK_FOREST", "HINT_CHECK_MINE", "HINT_CHECK_ARCHIVE"],
+  "action_ids": ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "LEAVE_NOTE", "SHARE_CLAIM", "OFFER_EXISTING_ITEM", "START_TEMPLATE_EVENT", "REQUEST_PLAYER_HELP"],
+  "templates": {
+    "EV_LING_NOTE": {"npcs": ["NPC_LING"], "requires_flags": ["MEET_LING"], "actions": ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "LEAVE_NOTE", "SHARE_CLAIM", "REQUEST_PLAYER_HELP"]},
+    "EV_LING_TRUST": {"npcs": ["NPC_LING"], "requires_flags": ["MEET_LING"], "actions": ["LEAVE_NOTE", "REQUEST_PLAYER_HELP"]},
+    "EV_QI_RECORD": {"npcs": ["NPC_QI"], "requires_flags": ["QUEST_INVESTIGATIONS_OPEN"], "actions": ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "LEAVE_NOTE", "SHARE_CLAIM"]},
+    "EV_YAN_REPAIR": {"npcs": ["NPC_YAN"], "requires_flags": ["CLASS_2"], "actions": ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "LEAVE_NOTE", "OFFER_EXISTING_ITEM", "SHARE_CLAIM"]},
+    "EV_LI_PATROL": {"npcs": ["NPC_LI"], "requires_flags": ["F_ENTERED"], "actions": ["MOVE_TO_KNOWN_LOCATION", "LEAVE_NOTE", "ASK_KNOWN_NPC"]},
+    "EV_GU_CONFESS": {"npcs": ["NPC_GU"], "requires_flags": ["E_S_VERIFIED"], "actions": ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "SHARE_CLAIM"]},
+    "EV_CHE_REUNION": {"npcs": ["NPC_CHE", "NPC_LING"], "requires_flags": ["RESCUE_5"], "actions": ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "SHARE_CLAIM"]},
+    "EV_FOREST_MINE": {"npcs": ["NPC_LING", "NPC_QI", "NPC_YAN", "NPC_LI"], "requires_flags": ["QUEST_INVESTIGATIONS_OPEN"], "actions": ["ASK_KNOWN_NPC", "SHARE_CLAIM", "REQUEST_PLAYER_HELP"]},
+    "EV_TOWER_PREP": {"npcs": ["NPC_LING", "NPC_QI", "NPC_YAN", "NPC_LI", "NPC_GU"], "requires_flags": ["GATHER_3"], "actions": ["MOVE_TO_KNOWN_LOCATION", "OFFER_EXISTING_ITEM", "LEAVE_NOTE"]},
+    "EV_PROMISE": {"npcs": ["NPC_LING"], "requires_flags": ["RESOLUTION_7"], "actions": ["MOVE_TO_KNOWN_LOCATION", "LEAVE_NOTE"]}
+  },
+  "npcs": {
+    "NPC_LING": {
+      "name_key": "NPC_LING", "initial_trust": 40, "home": "TOWN_NOTICE_BOARD",
+      "allowed_locations": ["TOWN_NOTICE_BOARD", "TOWN_SQUARE", "TOWN_LIBRARY", "TOWN_BELL_TOWER_ROAD", "TOWER_FORECOURT"],
+      "knows": ["CLAIM_CHE_MISSING", "CLAIM_CHE_SAID_OLD_TOWER"],
+      "share_policy": {"CLAIM_CHE_MISSING": {"min_trust": 0}, "CLAIM_CHE_SAID_OLD_TOWER": {"min_trust": 0}},
+      "inventory": {"ITEM_LING_NOTE": 1},
+      "acquaintances": ["NPC_QI", "NPC_YAN", "NPC_GU", "NPC_LI", "NPC_CHE"]
+    },
+    "NPC_QI": {
+      "name_key": "NPC_QI", "initial_trust": 35, "home": "TOWN_LIBRARY",
+      "allowed_locations": ["TOWN_LIBRARY", "TOWN_SQUARE", "TOWN_NOTICE_BOARD"],
+      "knows": ["CLAIM_CHE_MISSING"],
+      "share_policy": {"CLAIM_CHE_MISSING": {"min_trust": 0}},
+      "inventory": {},
+      "acquaintances": ["NPC_LING", "NPC_YAN", "NPC_GU", "NPC_LI", "NPC_CHE"]
+    },
+    "NPC_YAN": {
+      "name_key": "NPC_YAN", "initial_trust": 40, "home": "TOWN_SMITHY",
+      "allowed_locations": ["TOWN_SMITHY", "TOWN_SQUARE", "MINE_CAMP"],
+      "knows": ["CLAIM_CHE_MISSING", "CLAIM_MINE_READINGS_ODD"],
+      "share_policy": {"CLAIM_CHE_MISSING": {"min_trust": 0}, "CLAIM_MINE_READINGS_ODD": {"min_trust": 30}},
+      "inventory": {"ITEM_REPAIR_KIT": 1, "ITEM_ORE_COMMON": 3},
+      "acquaintances": ["NPC_LING", "NPC_QI", "NPC_GU", "NPC_LI", "NPC_CHE"]
+    },
+    "NPC_LI": {
+      "name_key": "NPC_LI", "initial_trust": 25, "home": "FOREST_ENTRANCE",
+      "allowed_locations": ["FOREST_ENTRANCE", "TOWN_SQUARE"],
+      "knows": ["CLAIM_FOREST_ANOMALY_SEEN"],
+      "share_policy": {"CLAIM_FOREST_ANOMALY_SEEN": {"min_trust": 35}},
+      "inventory": {},
+      "acquaintances": ["NPC_GU", "NPC_QI", "NPC_LING"]
+    },
+    "NPC_GU": {
+      "name_key": "NPC_GU", "initial_trust": 30, "home": "TOWN_SQUARE",
+      "allowed_locations": ["TOWN_SQUARE", "TOWN_LIBRARY", "TOWN_BELL_TOWER_ROAD"],
+      "knows": ["CLAIM_CHE_MISSING", "CLAIM_GU_SIMPLIFIED_CIRCUIT"],
+      "share_policy": {"CLAIM_CHE_MISSING": {"min_trust": 0}, "CLAIM_GU_SIMPLIFIED_CIRCUIT": {"min_trust": 60, "requires_any_flags": ["E_S_VERIFIED", "E_F_VERIFIED", "E_M_VERIFIED"]}},
+      "inventory": {},
+      "acquaintances": ["NPC_QI", "NPC_LI", "NPC_YAN", "NPC_LING"]
+    },
+    "NPC_CHE": {
+      "name_key": "NPC_CHE", "initial_trust": 45, "home": "TOWER_MAINTENANCE_BAY",
+      "allowed_locations": ["TOWER_MAINTENANCE_BAY", "TOWER_FORECOURT", "TOWN_SQUARE", "TOWN_SMITHY", "TOWN_LIBRARY"],
+      "knows": ["CLAIM_PRISM_CRACKED", "CLAIM_CHE_IN_MAINTENANCE_BAY"],
+      "share_policy": {"CLAIM_PRISM_CRACKED": {"min_trust": 0}, "CLAIM_CHE_IN_MAINTENANCE_BAY": {"min_trust": 0}},
+      "inventory": {},
+      "acquaintances": ["NPC_LING", "NPC_YAN", "NPC_QI", "NPC_GU"]
+    }
+  },
+  "ai_limits": {
+    "max_trust_delta_per_proposal": 10,
+    "max_ai_trust_gain_per_story_beat": 5,
+    "max_ai_trust_loss_per_story_beat": 10,
+    "max_plan_steps": 4,
+    "max_memories_per_npc": 60,
+    "max_processed_request_ids": 400
+  }
+}

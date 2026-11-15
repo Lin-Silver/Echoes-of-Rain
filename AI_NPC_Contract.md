@@ -103,3 +103,12 @@ GameState / save v1
 - Turnstile Siteverify：https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
 - Workers Secrets：https://developers.cloudflare.com/workers/configuration/secrets/
 - Durable Objects：https://developers.cloudflare.com/durable-objects/
+
+## 8. Contract revision log
+
+| Date | Revision | Change | Reason | Updated together |
+|---|---|---|---|---|
+| 2026-11-14 | save v1 DRAFT r2 | `player.class_id` adds `UNCHOSEN`; adds `metadata` (incl. `content_hash`) and `event_ledger.event_log` | Saves exist before C04 class choice; §2 of this contract already listed `metadata`/`event_log` but the schema rejected them (found by validating a real Godot save) | `game/core/save_codec.gd`, `game/tests/test_state_and_save.gd`, `tools/check_contracts.py` |
+| 2026-11-14 | request v1 DRAFT r2 | `context.known_claim_ids` and `context.locale` (optional) | Worker must filter NPC knowledge **before** the model call; English is the default UI language | `game/autoload/ai_client.gd`, `gateway/src/*`, gateway tests |
+
+Response schema unchanged. Client-side `ProposalValidator` additionally rejects any response field outside the schema envelope.

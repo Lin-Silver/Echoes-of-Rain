@@ -16,6 +16,9 @@
 | ID | 类别 | 文件或依赖 | 创作者/模型 | 来源 URL | 授权名称/具体版本 | 商用 | 修改 | 再分发 | 署名要求 | 证据 URL/文件 | 审查状态 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `ASSET-000` | 模板占位 | `TO_BE_REPLACED` | 待填写 | 待填写 | 未核实 | ? | ? | ? | ? | 待填写 | **不得分发** |
+| `DEP-001` | 引擎 | Godot Engine 4.7.2-stable (official build `ed1daf0bf`) | Godot Engine contributors | https://godotengine.org / https://github.com/godotengine/godot | MIT (+ bundled third-party notices in engine) | 是 | 是 | 是 | 发布版需附 Godot 许可与第三方声明 | `Godot_v4.7.2-stable_win64.exe` (local, git-ignored); `--version` = 4.7.2.stable.official.ed1daf0bf | 已核对来源；发布前需附 NOTICE |
+| `FONT-001` | 字体 | `game/assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf` (release 2026.10.25, sha256 `58a0ac87…12e3d6`) | TakWolf 等（Fusion Pixel Font；含 Ark Pixel、Cubic 11、Galmuri 字形） | https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.10.25 | SIL OFL 1.1（各上游字形均为 OFL 1.1） | 是 | 是（改名限制见 OFL） | 是（不可单独售卖字体） | 随附 OFL 文本 | `game/assets/fonts/licenses/*.txt` | 已核对许可文件；用户 2026-11-14 批准使用 |
+| `ART-TMP-001` | 临时美术 | `game/assets/placeholder/*.png` | 项目程序生成（`tools/gen_placeholders.py`） | 本仓库 | 项目自有 | — | — | — | — | `game/assets/placeholder/PLACEHOLDER_README.txt` | **临时占位，正式版必须替换，不得当作成品美术** |
 
 ## 发版门禁
 
