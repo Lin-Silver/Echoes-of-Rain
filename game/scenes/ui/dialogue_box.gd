@@ -143,13 +143,21 @@ func _run_steps(steps: Array) -> void:
 			await _run_steps(opts[idx].get("steps", []))
 		elif step.has("commit"):
 			GameState.commit_story(String(step["commit"]["event"]), step["commit"]["ops"])
+		elif step.has("play"):
+			await _run_steps(Loc.sequences[step["play"]]["steps"])
 		elif step.has("free_talk"):
 			await _free_talk(String(step["free_talk"]))
 
 
 func _say(line_id: String) -> void:
-	var spk := Loc.line_speaker(line_id)
-	await _show_text(tr(spk) if spk != "" else "", Loc.line_text(line_id), "")
+	await _show_text(speaker_name(Loc.line_speaker(line_id)), Loc.line_text(line_id), "")
+
+
+## Narrator/caption lines have no name plate.
+static func speaker_name(spk: String) -> String:
+	if spk == "" or spk == "SPK_NARRATOR" or spk == "SPK_CAPTION":
+		return ""
+	return TranslationServer.translate(spk)
 
 
 func _show_text(speaker: String, text: String, tag: String) -> void:
@@ -171,6 +179,10 @@ func _show_text(speaker: String, text: String, tag: String) -> void:
 
 func _ask_choice(labels: Array) -> int:
 	_mode = "choice"
+	# The question must be fully readable while choosing.
+	if _typing_tween:
+		_typing_tween.kill()
+	_text.visible_ratio = 1.0
 	_more.visible = false
 	_input.visible = false
 	for c in _choices.get_children():

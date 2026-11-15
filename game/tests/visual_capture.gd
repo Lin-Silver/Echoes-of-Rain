@@ -95,3 +95,26 @@ func _run() -> void:
 	await _wait(0.3)
 	await _shot("10_pause_en")
 	world._set_paused(false)
+	# C04 class choice (sword, confirm), tutorial, then strike the dummy.
+	player.position = Vector2(43 * 32, 440)
+	await _wait(0.4)
+	world._choose_class()
+	await _wait(0.8)
+	var picks := [0, 0]
+	while box.active or world._busy:
+		await _wait(0.15)
+		if box._mode == "line":
+			box._advance.emit()
+		elif box._mode == "choice":
+			if box.get_child_count() > 0 and picks.size() == 1:
+				await _shot("11_c04_confirm_en")
+			box._choice_made.emit(picks.pop_front() if not picks.is_empty() else 0)
+	await _wait(0.5)
+	player.position = Vector2(59 * 32 - 20, 440)
+	player.facing = 1
+	await _wait(0.4)
+	for i in 3:
+		player.combat.input_override = {"attack": true}
+		await _wait(0.3)
+	await _wait(0.05)
+	await _shot("12_warrior_combo_dummy")

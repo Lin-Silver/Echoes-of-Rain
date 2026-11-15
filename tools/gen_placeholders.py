@@ -234,6 +234,15 @@ def props():
     for y in (5, 8, 11):
         d.line([4, y, 11, y], fill=(120, 110, 100))
     img.save(OUT / "placeholder_prop_note.png")
+    # supply crate 48x40
+    img = Image.new("RGBA", (48, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 4, 47, 39], fill=WOOD_M, outline=WOOD_D)
+    d.line([0, 4, 47, 39], fill=WOOD_D)
+    d.line([0, 39, 47, 4], fill=WOOD_D)
+    d.rectangle([0, 0, 47, 6], fill=WOOD_L, outline=WOOD_D)
+    d.rectangle([30, 10, 44, 18], fill=(214, 206, 180))
+    img.save(OUT / "placeholder_prop_crate.png")
 
 
 tiles()

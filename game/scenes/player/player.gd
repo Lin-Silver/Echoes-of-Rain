@@ -31,6 +31,9 @@ var invulnerable := false
 var interact_target: Node = null
 ## When set, replaces keyboard input: {dir, jump, jump_held, dodge}.
 var input_override: Variant = null
+## Movement multiplier set by combat (blocking / charging).
+var speed_scale := 1.0
+var combat: PlayerCombat
 
 var _coyote := 0.0
 var _jump_buffer := 0.0
@@ -67,6 +70,22 @@ func _ready() -> void:
 	dshape.shape = drect
 	dshape.position = Vector2(0, -30)
 	_detector.add_child(dshape)
+	var hurt := Area2D.new()
+	hurt.name = "Hurtbox"
+	hurt.collision_layer = 4
+	hurt.collision_mask = 0
+	hurt.monitoring = false
+	var hshape := CollisionShape2D.new()
+	var hrect := RectangleShape2D.new()
+	hrect.size = Vector2(16, 46)
+	hshape.shape = hrect
+	hshape.position = Vector2(0, -24)
+	hurt.add_child(hshape)
+	add_child(hurt)
+	combat = PlayerCombat.new()
+	combat.name = "Combat"
+	add_child(combat)
+	combat.setup(self, String(GameState.data["player"]["class_id"]))
 	_detector.area_entered.connect(_on_area_entered)
 	_detector.area_exited.connect(_on_area_exited)
 	add_child(_detector)
@@ -146,7 +165,7 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 		velocity.x = DODGE_SPEED * facing
 		velocity.y = 0.0
 	else:
-		var target := dir * RUN_SPEED
+		var target := dir * RUN_SPEED * speed_scale
 		var accel := GROUND_ACCEL if is_on_floor() else AIR_ACCEL
 		if dir == 0.0 and is_on_floor():
 			accel = GROUND_FRICTION
@@ -166,6 +185,18 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 
 	move_and_slide()
 	_update_anim()
+
+
+## Hurtbox entry point (the hurtbox Area2D's parent is this node).
+func receive_hit(hit: Hit) -> int:
+	return combat.receive_hit(hit)
+
+
+## Re-reads the class after the C04 choice (class is locked afterwards).
+func refresh_class() -> void:
+	combat.class_id = String(GameState.data["player"]["class_id"])
+	combat.setup_stats()
+	combat.heal_full()
 
 
 func _update_anim() -> void:

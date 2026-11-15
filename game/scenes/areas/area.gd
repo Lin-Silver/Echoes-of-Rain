@@ -19,6 +19,7 @@ var tile := 32
 var size_px := Vector2.ZERO
 var npcs := {}          # npc_id -> Npc
 var interactables := {} # id -> Interactable
+var enemies: Array[Enemy] = []
 var _ground_cache := {}
 var _rain: CPUParticles2D
 
@@ -87,6 +88,17 @@ func spawn_npcs() -> void:
 		var x := location_x(npc_id, st["location_id"])
 		n.position = Vector2(x, ground_y_at(x))
 		npcs[npc_id] = n
+
+
+func spawn_enemies() -> void:
+	for e in def.get("enemies", []):
+		var en := EnemyTypes.create(String(e["kind"]))
+		if en == null:
+			continue
+		var x := float(e["tile_x"]) * tile + tile / 2.0
+		en.position = Vector2(x, ground_y_at(x))
+		add_child(en)
+		enemies.append(en)
 
 
 func _build_background() -> void:

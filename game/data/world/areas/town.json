@@ -97,6 +97,11 @@
    "tile_x": 89,
    "z": -1,
    "light": true
+  },
+  {
+   "sprite": "placeholder_prop_crate.png",
+   "tile_x": 44,
+   "z": -1
   }
  ],
  "extras": [
@@ -161,6 +166,12 @@
    "action": "ACT_EXAMINE",
    "handler": "examine",
    "arg": "EXAMINE_TOWER_ROAD"
+  },
+  {
+   "id": "supply_crate",
+   "tile_x": 44,
+   "action": "ACT_EXAMINE",
+   "handler": "supply_crate"
   }
  ],
  "triggers": [
@@ -174,6 +185,13 @@
  ],
  "npc_ids": [
   "NPC_LING",
-  "NPC_QI"
+  "NPC_QI",
+  "NPC_YAN"
+ ],
+ "enemies": [
+  {
+   "kind": "TRAINING_DUMMY",
+   "tile_x": 60
+  }
  ]
 }

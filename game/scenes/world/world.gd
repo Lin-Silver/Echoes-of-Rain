@@ -36,6 +36,11 @@ func _ready() -> void:
 	var saved: Array = GameState.data["player"].get("position", [])
 	player.position = Vector2(saved[0], saved[1]) if saved.size() == 2 else area.spawn_point()
 	player.interact_target_changed.connect(_on_target_changed)
+	player.combat.died.connect(_on_player_died)
+	player.combat.parried.connect(func(_a: Node) -> void: hud.show_toast(tr("TOAST_PARRY")))
+	area.spawn_enemies()
+	for en in area.enemies:
+		_hook_enemy(en)
 
 	camera = Camera2D.new()
 	camera.limit_left = 0
@@ -50,6 +55,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.area_name_key = area.def["name_key"]
 	add_child(hud)
+	hud.bind_combat(player.combat)
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.finished.connect(func() -> void: player.control_enabled = true)
@@ -137,6 +143,11 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 				_show(["C01-04"])
 		"library_door":
 			_library()
+		"supply_crate":
+			if GameState.has_flag("CLASS_2"):
+				_show(["EXAMINE_CRATE_EMPTY"])
+			else:
+				_choose_class()
 
 
 func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
@@ -148,6 +159,11 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 				_meet_ling()
 		"NPC_QI":
 			_library()
+		"NPC_YAN":
+			if GameState.has_flag("CLASS_2"):
+				_show(["C04-04"])
+			else:
+				_choose_class()
 
 
 func _meet_ling() -> void:
@@ -156,6 +172,42 @@ func _meet_ling() -> void:
 	if not GameState.has_flag("ARRIVAL_NOTICE_SEEN"):
 		await play_sequence("C01_NOTICE")
 	play_sequence("C02")
+
+
+func _choose_class() -> void:
+	await play_sequence("C04")
+	if GameState.has_flag("CLASS_2") and player.combat.class_id == "UNCHOSEN":
+		player.refresh_class()
+		play_sequence("TUTORIAL_" + String(GameState.data["player"]["class_id"]))
+
+
+func _hook_enemy(en: Enemy) -> void:
+	en.target = player
+	en.damaged.connect(func(amount: int, reaction: String) -> void:
+		_float_text(en.global_position + Vector2(0, -en.body_size.y - 12), str(amount) if reaction == "" else "%s %d" % [tr("REACTION_" + reaction), amount]))
+
+
+func _float_text(pos: Vector2, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.position = pos - Vector2(20, 0)
+	l.z_index = 20
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 3)
+	area.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", pos.y - 28, 0.6)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+
+
+func _on_player_died() -> void:
+	# Checkpoint respawn. Currency drop/recovery is task T08 (not yet built).
+	hud.show_toast(tr("TOAST_DEFEATED"))
+	player.velocity = Vector2.ZERO
+	player.position = area.spawn_point()
+	player.combat.heal_full()
 
 
 func _library() -> void:

@@ -496,8 +496,8 @@
   "zh_CN": "法师"
  },
  "HUD_CONTROLS": {
-  "en": "A/D move · Space jump · Shift dodge · E interact · L journal · Esc menu",
-  "zh_CN": "A/D 移动 · 空格 跳跃 · Shift 闪避 · E 互动 · L 调查簿 · Esc 菜单"
+  "en": "A/D move · Space jump · Shift dodge · J attack · Q block · E interact · L journal · Esc menu",
+  "zh_CN": "A/D 移动 · 空格 跳跃 · Shift 闪避 · J 攻击 · Q 格挡 · E 互动 · L 调查簿 · Esc 菜单"
  },
  "EXAMINE_LEDGER": {
   "en": "A stall ledger. Yesterday's entry is marked \"paid\" in the owner's own hand.",
@@ -522,5 +522,45 @@
  "EXAMINE_GATE": {
   "en": "The road back to the forest camp. (Other areas are not built yet in this development build.)",
   "zh_CN": "回林道营地的路。（此开发版本中其他区域尚未制作。）"
+ },
+ "QUEST_CHOOSE_WEAPON": {
+  "en": "Pick a weapon from the supply crate in the square",
+  "zh_CN": "到广场公共物资箱选择武器"
+ },
+ "EXAMINE_CRATE_EMPTY": {
+  "en": "The public supply crate. Yan's old stock is mostly gone now.",
+  "zh_CN": "公共物资箱。岩的老库存已经所剩无几。"
+ },
+ "HUD_RAGE": {
+  "en": "Rage",
+  "zh_CN": "怒势"
+ },
+ "HUD_MANA": {
+  "en": "Mana",
+  "zh_CN": "魔力"
+ },
+ "HUD_HP": {
+  "en": "HP",
+  "zh_CN": "生命"
+ },
+ "TOAST_PARRY": {
+  "en": "Perfect parry!",
+  "zh_CN": "精准格挡！"
+ },
+ "TOAST_DEFEATED": {
+  "en": "Lian collapsed… and wakes at the last safe place.",
+  "zh_CN": "璃安倒下了……在上一个安全处醒来。"
+ },
+ "REACTION_melt": {
+  "en": "Melt",
+  "zh_CN": "融解"
+ },
+ "REACTION_overload": {
+  "en": "Overload",
+  "zh_CN": "爆裂"
+ },
+ "REACTION_shatter": {
+  "en": "Shatter",
+  "zh_CN": "碎霜"
  }
 }

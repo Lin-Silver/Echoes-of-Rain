@@ -12,6 +12,9 @@ var _journal: PanelContainer
 var _journal_text: Label
 var _controls: Label
 var area_name_key := ""
+var _hp_bar: ColorRect
+var _res_bar: ColorRect
+var _combat: PlayerCombat
 
 
 func _ready() -> void:
@@ -103,7 +106,45 @@ func _current_quest_key() -> String:
 		return "QUEST_TALK_LING"
 	if not GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
 		return "QUEST_GO_LIBRARY"
+	if not GameState.has_flag("CLASS_2"):
+		return "QUEST_CHOOSE_WEAPON"
 	return "QUEST_INVESTIGATE"
+
+
+func bind_combat(c: PlayerCombat) -> void:
+	_combat = c
+	_hp_bar = _bar(Vector2(16, 48), Color(0.78, 0.3, 0.3))
+	_res_bar = _bar(Vector2(16, 56), Color(0.85, 0.6, 0.25))
+	c.hp_changed.connect(func(_h: int, _m: int) -> void: _update_bars())
+	c.resource_changed.connect(func(_v: float, _m: float) -> void: _update_bars())
+	_update_bars()
+
+
+const BAR_W := 120.0
+
+
+## Returns the fill rect of a simple pixel bar (background + fill).
+func _bar(pos: Vector2, col: Color) -> ColorRect:
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.6)
+	bg.position = pos
+	bg.size = Vector2(BAR_W + 2, 6)
+	add_child(bg)
+	var fill := ColorRect.new()
+	fill.color = col
+	fill.position = Vector2(1, 1)
+	fill.size = Vector2(BAR_W, 4)
+	bg.add_child(fill)
+	return fill
+
+
+func _update_bars() -> void:
+	if _combat == null:
+		return
+	_hp_bar.size.x = BAR_W * float(_combat.hp) / maxf(_combat.max_hp, 1.0)
+	_res_bar.get_parent().visible = _combat.can_fight()
+	_res_bar.size.x = BAR_W * _combat.resource / maxf(_combat.resource_max, 1.0)
+	_res_bar.color = Color(0.85, 0.45, 0.2) if _combat.class_id == "WARRIOR" else Color(0.35, 0.55, 0.95)
 
 
 func set_prompt(text: String) -> void:

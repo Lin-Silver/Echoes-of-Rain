@@ -1,0 +1,240 @@
+{
+ "_source": "Chapter_01_Full_Script.md C04. C04-X-* confirmation lines and TUTORIAL_* are engineering text (not in the script), pending writer review.",
+ "lines": {
+  "C04-01": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "老库存。护卫剑和初学魔法书都能用，不收你钱。别指望它们替你做决定。",
+   "en": "Old stock. A guard's sword and a beginner's spellbook — both work, and they're free. Don't expect them to make your decisions for you."
+  },
+  "C04-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "握着剑，至少我知道什么时候该向前。",
+   "en": "With a sword in hand, at least I know when to step forward."
+  },
+  "C04-03": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "若能掌握它，也许能看清这些异常留下的痕迹。",
+   "en": "If I can master this, maybe I'll see the traces these anomalies leave behind."
+  },
+  "C04-04": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "两条路都能走到头。矿坑坏了的门可不认职业，拿工具就能修。",
+   "en": "Either path gets you to the end. The broken doors in the mine don't care about your trade — bring tools and you can fix them."
+  },
+  "C04-05": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "这一章不能中途转换职业；之后可在图书馆学习和装配技能。",
+   "en": "Your class cannot be changed during this chapter. Skills can be learned and equipped at the library later."
+  },
+  "C04-OPT-SWORD": {
+   "speaker": "",
+   "zh_CN": "拿起护卫剑（战士）",
+   "en": "Take the guard's sword (Warrior)"
+  },
+  "C04-OPT-BOOK": {
+   "speaker": "",
+   "zh_CN": "拿起初学魔法书（法师）",
+   "en": "Take the beginner's spellbook (Mage)"
+  },
+  "C04-X-CONFIRM-W": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "战士：剑术连击、精准格挡、怒势爆发。本章选择后不能更改。确定吗？",
+   "en": "Warrior: sword combos, precise parries, rage bursts. This cannot be changed during Chapter 1. Confirm?"
+  },
+  "C04-X-CONFIRM-M": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "法师：火/霜/雷元素附着与反应、共鸣、长按蓄力施法。本章选择后不能更改。确定吗？",
+   "en": "Mage: fire/frost/lightning auras and reactions, resonance, hold-to-charge spells. This cannot be changed during Chapter 1. Confirm?"
+  },
+  "C04-X-YES": {
+   "speaker": "",
+   "zh_CN": "确定",
+   "en": "Confirm"
+  },
+  "C04-X-NO": {
+   "speaker": "",
+   "zh_CN": "再想想",
+   "en": "Let me think again"
+  },
+  "TUTORIAL_WARRIOR": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "J：剑击（连按三段连击）  Q：格挡——敌人攻击命中前一瞬按下为精准格挡，可使其硬直并积累怒势。旁边的训练假人可以试招。",
+   "en": "J: sword strike (press repeatedly for a 3-hit combo)   Q: block — pressing it just before an enemy hit lands is a perfect parry that staggers them and builds rage. Try it on the training dummy."
+  },
+  "TUTORIAL_MAGE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "J：法术弹  按住 J 蓄力后松开：穿透蓄力弹（消耗魔力）。元素技能将在图书馆学习。旁边的训练假人可以试招。",
+   "en": "J: spell bolt   Hold J, then release: piercing charged bolt (costs mana). Elemental skills are learned at the library. Try it on the training dummy."
+  }
+ },
+ "sequences": {
+  "C04": {
+   "steps": [
+    {
+     "commit": {
+      "event": "C04:YAN_TO_SQUARE",
+      "ops": [
+       {
+        "op": "npc_location",
+        "npc": "NPC_YAN",
+        "location": "TOWN_SQUARE"
+       }
+      ]
+     }
+    },
+    {
+     "say": "C04-01"
+    },
+    {
+     "play": "C04_PICK"
+    },
+    {
+     "say": "C04-04"
+    },
+    {
+     "say": "C04-05"
+    }
+   ]
+  },
+  "C04_PICK": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "C04-OPT-SWORD",
+       "steps": [
+        {
+         "say": "C04-X-CONFIRM-W"
+        },
+        {
+         "choice": [
+          {
+           "label": "C04-X-YES",
+           "steps": [
+            {
+             "say": "C04-02"
+            },
+            {
+             "commit": {
+              "event": "C04:CLASS_CHOSEN",
+              "ops": [
+               {
+                "op": "set_player",
+                "key": "class_id",
+                "value": "WARRIOR"
+               },
+               {
+                "op": "milestone",
+                "id": "CLASS_2"
+               },
+               {
+                "op": "set_flag",
+                "key": "STARTING_LOADOUT_GRANTED"
+               },
+               {
+                "op": "meet_npc",
+                "npc": "NPC_YAN"
+               },
+               {
+                "op": "remember",
+                "npc": "NPC_YAN",
+                "event_id": "C04:GAVE_LOADOUT",
+                "summary": "Gave Lian old stock from the public supply crate (a sword).",
+                "kind": "event"
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "label": "C04-X-NO",
+           "steps": [
+            {
+             "play": "C04_PICK"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "C04-OPT-BOOK",
+       "steps": [
+        {
+         "say": "C04-X-CONFIRM-M"
+        },
+        {
+         "choice": [
+          {
+           "label": "C04-X-YES",
+           "steps": [
+            {
+             "say": "C04-03"
+            },
+            {
+             "commit": {
+              "event": "C04:CLASS_CHOSEN",
+              "ops": [
+               {
+                "op": "set_player",
+                "key": "class_id",
+                "value": "MAGE"
+               },
+               {
+                "op": "milestone",
+                "id": "CLASS_2"
+               },
+               {
+                "op": "set_flag",
+                "key": "STARTING_LOADOUT_GRANTED"
+               },
+               {
+                "op": "meet_npc",
+                "npc": "NPC_YAN"
+               },
+               {
+                "op": "remember",
+                "npc": "NPC_YAN",
+                "event_id": "C04:GAVE_LOADOUT",
+                "summary": "Gave Lian old stock from the public supply crate (a spellbook).",
+                "kind": "event"
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "label": "C04-X-NO",
+           "steps": [
+            {
+             "play": "C04_PICK"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "TUTORIAL_WARRIOR": {
+   "steps": [
+    {
+     "say": "TUTORIAL_WARRIOR"
+    }
+   ]
+  },
+  "TUTORIAL_MAGE": {
+   "steps": [
+    {
+     "say": "TUTORIAL_MAGE"
+    }
+   ]
+  }
+ }
+}

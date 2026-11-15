@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #e8e4d8; background-color: #0f141c; overflow: hidden; touch-action: none;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; background: #0f141c; text-align: center; padding: 16px; }
+#status h1 { margin: 0; font-size: 28px; color: #e0b05a; font-weight: 600; letter-spacing: 1px; }
+#status .sub { color: #9aa4b0; font-size: 14px; }
+#progress { width: min(360px, 80vw); height: 6px; background: #1f2835; border-radius: 3px; overflow: hidden; }
+#progress > div { height: 100%; width: 0; background: #e0b05a; transition: width .2s; }
+#notice { display: none; max-width: 560px; color: #f0c8a0; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+#start { display: none; padding: 10px 26px; font-size: 16px; color: #0f141c; background: #e0b05a;
+  border: 0; border-radius: 4px; cursor: pointer; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser does not support the canvas element.</canvas>
+<noscript>JavaScript is required to play Echoes of Rain. / 需要启用 JavaScript 才能游玩。</noscript>
+<div id="status">
+  <h1>Echoes of Rain · 雨界回声</h1>
+  <div class="sub" id="status-text">Loading… / 加载中……</div>
+  <div id="progress"><div></div></div>
+  <button id="start" type="button">Click to start · 点击开始</button>
+  <div id="notice"></div>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+// Lightweight launcher: environment checks, progress, a user gesture before
+// starting (browser audio policy) and a request for persistent storage so
+// IndexedDB saves are less likely to be evicted. No secrets live here.
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+  const statusEl = document.getElementById('status');
+  const textEl = document.getElementById('status-text');
+  const barEl = document.querySelector('#progress > div');
+  const noticeEl = document.getElementById('notice');
+  const startEl = document.getElementById('start');
+
+  function fail(msg) {
+    noticeEl.style.display = 'block';
+    noticeEl.textContent = String(msg);
+    textEl.textContent = 'Could not start the game. / 游戏无法启动。';
+  }
+
+  const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length !== 0) {
+    fail('This browser is missing required features (WebGL 2 / WebAssembly):\n' + missing.join('\n') +
+      '\n\n当前浏览器缺少必要功能，请使用最新版 Chrome、Edge 或 Firefox。');
+    return;
+  }
+
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  // A click before starting satisfies browser audio/focus policies.
+  textEl.textContent = 'Ready. / 准备就绪。';
+  startEl.style.display = 'inline-block';
+  startEl.focus();
+
+  startEl.addEventListener('click', () => {
+    startEl.disabled = true;
+    startEl.style.display = 'none';
+    textEl.textContent = 'Downloading… / 下载中……';
+    engine.startGame({
+      onProgress: (current, total) => {
+        if (total > 0) barEl.style.width = Math.round(100 * current / total) + '%';
+      },
+    }).then(() => {
+      statusEl.style.display = 'none';
+      document.getElementById('canvas').focus();
+    }, fail);
+  });
+}());
+</script>
+</body>
+</html>
