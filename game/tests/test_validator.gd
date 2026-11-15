@@ -98,9 +98,16 @@ func test_unreachable_and_unbuilt_locations_rejected() -> void:
 	]
 	var r := ProposalValidator.validate(s, "NPC_LING", _req("NPC_LING", 3), _resp("req-test-0001", 3, "ok", plans))
 	eq(r["rejected"][0]["reason"], "location_unreachable")
+	# The tower forecourt is built (C21) and on Ling's allowed list: accepted.
 	plans[0]["steps"][0]["target_id"] = "TOWER_FORECOURT"
 	r = ProposalValidator.validate(s, "NPC_LING", _req("NPC_LING", 3), _resp("req-test-0001", 3, "ok", plans))
-	eq(r["rejected"][0]["reason"], "location_unavailable", "area not built yet")
+	eq(r["rejected"], [], "built tower forecourt is a legal destination")
+	# An unbuilt area is still refused (registry flag flipped for this check only).
+	var areas: Dictionary = WorldRegistry.data()["areas"]
+	areas["tower"]["implemented"] = false
+	r = ProposalValidator.validate(s, "NPC_LING", _req("NPC_LING", 3), _resp("req-test-0001", 3, "ok", plans))
+	areas["tower"]["implemented"] = true
+	eq(r["rejected"][0]["reason"] if not r["rejected"].is_empty() else "", "location_unavailable", "area not built")
 	plans[0]["steps"][0]["target_id"] = "TOWN_SMITHY"
 	r = ProposalValidator.validate(s, "NPC_LING", _req("NPC_LING", 3), _resp("req-test-0001", 3, "ok", plans))
 	eq(r["rejected"][0]["reason"], "location_not_allowed")

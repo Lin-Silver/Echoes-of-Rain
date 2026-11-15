@@ -1,0 +1,134 @@
+{
+ "_note": "Bell Tower forecourt (development layout, placeholder art). Ground surface row 14. The outer gate (x34) stays sealed; the physical way in is the collapsed scaffold (x45-63) up to the maintenance hatch (x60, row 5). The tower interior (C22-C24) is NOT implemented in this build: the hatch says so.",
+ "id": "tower",
+ "name_key": "AREA_TOWER",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_town.png",
+ "palette": {
+  "modulate": "8f9ab8"
+ },
+ "map": [
+  "#......................................................................#",
+  "#......................................................................#",
+  "#......................................................................#",
+  "#......................................................................#",
+  "#......................................................................#",
+  "#.....................................................==========.......#",
+  "#......................................................................#",
+  "#......................................................................#",
+  "#................................................======................#",
+  "#......................................................................#",
+  "#......................................................................#",
+  "#............................................=====.....................#",
+  "#......................................................................#",
+  "#......................................................................#",
+  "########################################################################",
+  "########################################################################",
+  "########################################################################",
+  "########################################################################"
+ ],
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "spawns": {
+  "from_town": 3
+ },
+ "anchors": {
+  "forecourt": 12,
+  "gate": 33
+ },
+ "npc_offsets": {
+  "NPC_LING": 24
+ },
+ "npc_ids": [
+  "NPC_LING"
+ ],
+ "decor": [
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 5,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_tower_gate.png",
+   "tile_x": 34,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 40,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_sign.png",
+   "tile_x": 30,
+   "z": -1
+  }
+ ],
+ "exits": [
+  {
+   "id": "to_town",
+   "tile_x": 1,
+   "target_area": "town",
+   "target_spawn": "from_tower",
+   "label": "EXIT_TO_TOWN"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "travel_anchor",
+   "tile_x": 8,
+   "action": "ACT_USE",
+   "handler": "tower_anchor",
+   "sprite": "placeholder_prop_anchor.png"
+  },
+  {
+   "id": "maint_marks",
+   "tile_x": 30,
+   "action": "ACT_EXAMINE",
+   "handler": "tower_marks"
+  },
+  {
+   "id": "outer_gate",
+   "tile_x": 34,
+   "action": "ACT_EXAMINE",
+   "handler": "tower_gate"
+  },
+  {
+   "id": "maint_hatch",
+   "tile_x": 60,
+   "tile_y": 5,
+   "action": "ACT_EXAMINE",
+   "handler": "tower_hatch"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "c21_enter",
+   "from_tile": 4,
+   "to_tile": 6,
+   "handler": "c21_enter",
+   "unless_flag": "TOWER_FORECOURT_REACHED"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "remnant_1",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 20
+  },
+  {
+   "id": "remnant_2",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 26
+  },
+  {
+   "id": "remnant_3",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 44
+  }
+ ]
+}

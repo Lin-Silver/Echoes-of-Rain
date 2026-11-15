@@ -22,8 +22,13 @@ func _process(delta: float) -> void:
 		data["metadata"]["play_time_sec"] = int(data["metadata"]["play_time_sec"]) + whole
 
 
-func new_game() -> void:
+## prologue: a player-started new game opens in the C00 dream; tests and
+## tools that need a plain town start keep the default.
+func new_game(prologue: bool = false) -> void:
 	data = SaveCodec.fresh_state()
+	if prologue:
+		data["player"]["area"] = "dream"
+		data["player"]["location_id"] = "DREAM_RECORD_ROOM"
 	state_changed.emit("NEW_GAME")
 
 

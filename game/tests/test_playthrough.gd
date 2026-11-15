@@ -35,6 +35,7 @@ func _end_run() -> void:
 	bot.queue_free()
 	SaveManager.delete_all()
 	Settings.values["ai_enabled"] = true
+	Settings.values["quest_tracker"] = true
 	await get_tree().process_frame
 
 
@@ -240,6 +241,124 @@ func _m04_materials() -> void:
 	check(not GameState.commit("M04:CHOICE", [{"op": "give_item", "npc": "NPC_YAN", "item": "MAT_ORE_COMMON"}], "story", false), "replayed M04 event refused")
 
 
+# --- Archive S00-S03 -----------------------------------------------------------------
+
+## qi_expected: Qi is at the library next to the door and willing (trust), so
+## she comes down with Lian; otherwise the public archive is used alone.
+func _archive(qi_expected: bool) -> void:
+	await bot.walk_to(bot.tile_x(57))
+	await _go("to_archive", "archive")
+	eq(String(GameState.npc("NPC_QI")["location_id"]) == "ARCHIVE_READING_ROOM", qi_expected, "Qi came down only if present and willing")
+	eq(bot.world.area.npcs.has("NPC_QI"), qi_expected, "Qi's body is in the archive only if her state says so")
+	check(not GameState.has_flag("E_S_VERIFIED"), "archive entered without E_S")
+	check(await bot.use_id("public_ledger"), "public ledger")
+	check(GameState.has_flag("S_ARCHIVE_ENTERED"), "archive intro played")
+	check(not GameState.has_flag("S_ARCHIVE_MISSING_PAGE_FOUND"), "one record alone proves nothing")
+	check(await bot.use_id("loan_register"), "loan register")
+	check(GameState.has_flag("S_ARCHIVE_MISSING_PAGE_FOUND"), "S00 missing-page finding")
+	check(not GameState.has_flag("E_S_VERIFIED"), "S00 is not E_S")
+	check(await bot.use_id("maint_summary"), "public maintenance summary")
+	check(await bot.use_id("collation_desk"), "collation desk with records missing")
+	check(not GameState.has_flag("E_S_VERIFIED"), "no E_S before all three records")
+	check(await bot.use_id("ladder_crank"), "rolling ladder crank")
+	check(GameState.has_flag("S_LADDER_SET"), "S_LADDER_SET")
+	check(await bot.archive_climb_gallery(), "climb the ladder onto the gallery")
+	check(await bot.use_id("stele_rubbing"), "stele rubbing")
+	check(await bot.use_id("chest_gallery"), "gallery chest")
+	check(await bot.archive_leave_gallery(), "back down to the stacks")
+	check(await bot.use_id("catalogue_lock", [0]), "catalogue lock, wrong call number")
+	check(not GameState.has_flag("S_CAGE_OPEN"), "wrong call number refused")
+	check(await bot.use_id("catalogue_lock", [1]), "catalogue lock, call number from the register")
+	check(GameState.has_flag("S_CAGE_OPEN"), "records cage open")
+	check(await bot.use_id("duty_log"), "tower duty log inside the cage")
+	check(await bot.use_id("collation_desk", [0]), "collation: unsupported conclusion")
+	check(not GameState.has_flag("E_S_VERIFIED"), "wrong conclusion grants nothing")
+	check(await bot.use_id("collation_desk", [1]), "collation: isolation purpose")
+	check(GameState.has_flag("E_S_VERIFIED"), "E_S verified from the three public records")
+	eq(GameState.data["world"]["evidence_ids"].count("E_S"), 1, "E_S once")
+	var rev := GameState.story_revision()
+	check(await bot.use_id("collation_desk"), "desk again")
+	eq(GameState.story_revision(), rev, "second collation changes nothing")
+	eq(GameState.npc("NPC_QI")["known_claims"].has("CLAIM_TOWER_PROTECTIVE_PURPOSE"), qi_expected, "Qi knows the purpose only if she witnessed it")
+	check(not GameState.has_flag("GU_CONFESSION"), "E_S does not need or imply Gu's confession")
+	check(await bot.use_id("to_town"), "archive exit")
+	check(await bot.wait_area("town"), "back in town from the archive")
+	if qi_expected:
+		eq(GameState.npc("NPC_QI")["location_id"], "TOWN_LIBRARY", "Qi went back up with Lian")
+
+
+## Gu (S02). The S03 trigger lies between the archive door and Gu, so the
+## argument may play first; picks = [s03 answer (if it plays), gu approach].
+func _gu(picks: Array, expect_confession: bool) -> void:
+	var s03_possible := GameState.has_flag("E_S_VERIFIED") and not GameState.has_flag("S03_DONE")
+	check(await bot.use_npc("NPC_GU", picks if s03_possible else picks.slice(1)), "talk to Gu (S02)")
+	check(GameState.has_flag("S02_DONE"), "S02 done")
+	eq(GameState.has_flag("GU_CONFESSION"), expect_confession, "Gu confession matches knowledge + trust + evidence")
+	eq(GameState.data["world"]["journal_hints"].has("CLAIM:NPC_GU:CLAIM_GU_SIMPLIFIED_CIRCUIT"), expect_confession, "journal testimony only after a real confession")
+	if not expect_confession:
+		var heard := false
+		for c in GameState.npc("NPC_QI")["received_claims"]:
+			heard = heard or c["claim"] == "CLAIM_GU_SIMPLIFIED_CIRCUIT"
+		check(not heard and not GameState.npc("NPC_QI")["known_claims"].has("CLAIM_GU_SIMPLIFIED_CIRCUIT"), "Qi cannot know what Gu never said")
+
+
+## Ling's rainy night at the library. pick: [0 stay, response] or [1] decline.
+func _s04_library(pick: Array) -> void:
+	check(GameState.has_flag("S04_INVITED"), "Ling invited Lian after the first verified evidence")
+	eq(GameState.npc("NPC_LING")["location_id"], "TOWN_LIBRARY", "Ling walked to the library")
+	var trust := int(GameState.npc("NPC_LING")["trust_hidden"])
+	var evidence: Array = GameState.data["world"]["evidence_ids"].duplicate()
+	check(await bot.use_id("library_door", pick), "library at night")
+	eq(GameState.data["world"]["evidence_ids"], evidence, "S04 grants no evidence")
+	if pick[0] == 0:
+		check(GameState.has_flag("LING_LIBRARY_NIGHT"), "LING_LIBRARY_NIGHT")
+		eq(GameState.data["event_ledger"]["applied_event_ids"].count("S04:NIGHT"), 1, "night committed once")
+		check(int(GameState.npc("NPC_LING")["trust_hidden"]) - trust <= 3, "no trust farming")
+		var rev := GameState.story_revision()
+		check(await bot.use_id("library_door"), "library again")
+		eq(GameState.data["event_ledger"]["applied_event_ids"].count("S04:NIGHT"), 1, "the night is not repeatable")
+		check(GameState.story_revision() - rev <= 1, "revisit commits nothing new from S04")
+	else:
+		check(GameState.has_flag("S04_DECLINED") and not GameState.has_flag("LING_LIBRARY_NIGHT"), "declined, nothing committed but the refusal")
+
+
+## Tower forecourt (C21). fallback: picks if the S04 fallback is offered.
+func _tower(fallback: Array) -> void:
+	check(GameState.has_flag("C20_LINKED") and GameState.has_flag("TOWER_ACCESS_READY"), "C20 linkage done on return to town")
+	await bot.walk_to(bot.tile_x(104))
+	var offered: bool = not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") \
+		and WorldRegistry.location(String(GameState.npc("NPC_LING")["location_id"])).get("area", "") == "town"
+	bot.choices = []
+	check(await bot.use_id("tower_road", fallback if offered else []), "tower road")
+	if offered:
+		check(GameState.has_flag("S04_FALLBACK_OFFERED"), "S04 offered once before the tower")
+	if not _reloading_to_tower() and GameState.has_flag("LING_LIBRARY_NIGHT"):
+		await bot.walk_to(bot.tile_x(104))
+		check(await bot.use_id("tower_road"), "tower road after the night")
+	check(await bot.wait_area("tower"), "arrived at the tower forecourt")
+	check(await bot.walk_to(bot.tile_x(7)), "into the forecourt")
+	await bot.wait_idle()
+	check(GameState.has_flag("TOWER_FORECOURT_REACHED") and GameState.has_flag("TOWER_4"), "C21: TOWER_4, forecourt reached")
+	check(await bot.use_id("travel_anchor"), "register the fixed node")
+	check(GameState.data["world"]["activated_fast_travel"].has("FT_TOWER_FORECOURT"), "travel node recorded")
+	check(not bool(GameState.data["world"]["fast_travel_unlocked"]), "travel still locked before the Boss")
+	eq(GameState.data["world"]["last_respawn"], "CP_TOWER_FORECOURT", "respawn at the forecourt")
+	check(await bot.use_id("maint_marks"), "compare the maintenance marks")
+	check(await bot.use_id("outer_gate"), "outer gate sealed")
+	check(await bot.tower_climb_scaffold(), "climb the collapsed scaffold")
+	check(await bot.use_id("maint_hatch"), "maintenance hatch")
+	check(GameState.has_flag("TOWER_INNER_PATH_FOUND"), "physical way in found")
+	check(not GameState.has_flag("RESCUE_5") and not GameState.data["world"]["evidence_ids"].has("E_T"), "no rescue or E_T claimed")
+	check(await bot.walk_to(bot.tile_x(3)), "back across the forecourt")
+	check(await bot.use_id("to_town"), "forecourt exit")
+	check(await bot.wait_area("town"), "back in town from the tower")
+
+
+## True if the tower road already switched the area (world is reloading).
+func _reloading_to_tower() -> bool:
+	return bot._reloading or String(GameState.data["player"]["area"]) == "tower"
+
+
 # --- Finish: save, wipe, reload -----------------------------------------------
 
 func _save_reload(expect_evidence: Array) -> void:
@@ -327,6 +446,8 @@ func test_route_warrior_mine_then_forest() -> void:
 	await _smith_upgrade_success()
 	await _forest(false, "bridge")
 	check(GameState.has_flag("GATHER_3"), "E_M + E_F -> GATHER_3")
+	await _tower([0, 0])  # S04 via the pre-tower fallback, honest answer
+	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 attended via the fallback")
 	await _save_reload(["E_M", "E_F"])
 	_report("WARRIOR mine->forest", t0)
 	await _end_run()
@@ -339,8 +460,10 @@ func test_route_mage_forest_then_mine() -> void:
 	await _town_intro("MAGE", false)
 	await _forest(false, "high")
 	check(not GameState.has_flag("GATHER_3"), "one route does not qualify for the tower")
+	await _s04_library([0, 2])
 	await _mine("side_shaft", false)
 	check(GameState.has_flag("GATHER_3"), "E_F + E_M -> GATHER_3")
+	await _tower([])
 	await _save_reload(["E_F", "E_M"])
 	_report("MAGE forest->mine", t0)
 	await _end_run()
@@ -356,4 +479,78 @@ func test_route_mine_low_trust_ai_off_no_yan() -> void:
 	eq(int(GameState.npc("NPC_YAN")["inventory"].get("MAT_ORE_COMMON", 0)), 3, "Yan's stock untouched")
 	await _save_reload(["E_M"])
 	_report("WARRIOR mine low-trust/AI-off/no-Yan", t0)
+	await _end_run()
+
+
+## Warrior: Forest -> S04 (honest) -> Archive with Qi -> Gu confesses -> tower.
+func test_route_warrior_forest_then_archive() -> void:
+	await _new_run(false)
+	var t0 := bot.frames
+	await _town_intro("WARRIOR", false)
+	await _forest(false, "bridge")
+	await _s04_library([0, 0])
+	await _archive(true)
+	check(GameState.has_flag("GATHER_3") and GameState.has_flag("C20_LINKED"), "E_F + E_S -> GATHER_3 and C20")
+	await _gu([0, 0], true)
+	check(GameState.has_flag("S03_DONE") and GameState.has_flag("S03_PUBLIC_NOTICE"), "S03 played with both present")
+	await _tower([])
+	await _save_reload(["E_F", "E_S"])
+	_report("WARRIOR forest->archive", t0)
+	await _end_run()
+
+
+## Mage: Archive first (Qi present) -> Gu calm -> S04 declined -> Forest -> fallback accepted.
+func test_route_mage_archive_then_forest() -> void:
+	await _new_run(false)
+	var t0 := bot.frames
+	await _town_intro("MAGE", false)
+	await _archive(true)
+	check(not GameState.has_flag("GATHER_3"), "one route does not qualify for the tower")
+	await _gu([1, 0], true)
+	check(GameState.has_flag("S03_PRIVATE_FIRST"), "S03: private talk first")
+	await _s04_library([1])
+	check(await bot.use_id("library_door"), "library after declining")
+	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "declined invitation is not re-offered at the library")
+	await _forest(false, "high")
+	await _tower([0, 1])
+	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "fallback offer accepted")
+	await _save_reload(["E_S", "E_F"])
+	_report("MAGE archive->forest", t0)
+	await _end_run()
+
+
+## Low trust, AI off, quest tracker off: Mine (cabinet, lift) -> Archive without
+## Qi -> Gu refuses -> public route map -> tower without Ling; S04 fallback declined.
+func test_route_mine_then_archive_low_trust_ai_off() -> void:
+	await _new_run(true)
+	Settings.values["quest_tracker"] = false
+	bot.world.hud.refresh()
+	var t0 := bot.frames
+	await _town_intro("WARRIOR", true)
+	check(not bot.world.hud._quest.visible, "quest tracker hidden")
+	await _mine("lift", false)
+	await _archive(false)
+	await _gu([2, 0], false)
+	check(GameState.has_flag("C20_LINKED"), "C20 linkage without Qi (public map)")
+	await _tower([1])
+	check(not GameState.has_flag("LING_LIBRARY_NIGHT") and GameState.has_flag("S04_FALLBACK_DECLINED"), "S04 skipped; tower still reached")
+	await _save_reload(["E_M", "E_S"])
+	_report("WARRIOR mine->archive low-trust/AI-off/tracker-off", t0)
+	await _end_run()
+
+
+## Mage: Archive -> Gu accused (refuses) -> Mine (side shaft, Yan) -> tower; S04 skipped twice.
+func test_route_mage_archive_then_mine_gu_refuses() -> void:
+	await _new_run(false)
+	var t0 := bot.frames
+	await _town_intro("MAGE", false)
+	await _archive(true)
+	await _gu([2, 1], false)
+	await _s04_library([1])
+	await _mine("side_shaft", true)
+	await _tower([1])
+	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 never forced")
+	check(GameState.has_flag("TOWER_FORECOURT_REACHED"), "tower reached without the night or a confession")
+	await _save_reload(["E_S", "E_M"])
+	_report("MAGE archive->mine Gu refuses", t0)
 	await _end_run()

@@ -11,7 +11,9 @@ var world: Node = null
 var choices: Array = []
 var deaths := 0
 var frames := 0
-var shot_cb: Callable
+var shot_cb: Callable          # optional: await shot_cb.call(name) for captures
+var shot_lines := {}            # dialogue line id -> capture name (taken when shown)
+var shot_choices: Array = []    # capture names for the next choices ("" = none)
 const WORLD := "res://scenes/world/world.tscn"
 
 
@@ -41,6 +43,7 @@ func wait_area(area_id: String) -> bool:
 		await _frames(1)
 		if not _reloading and is_instance_valid(world) and world.area.def["id"] == area_id:
 			await _frames(5)
+			await wait_idle()  # arrival scenes (S04 invitation, C20) play to the end
 			return true
 	return false
 
@@ -72,8 +75,19 @@ func _autopilot_dialogue() -> void:
 		if box._typing_tween and box._typing_tween.is_running():
 			box._typing_tween.kill()
 			box._text.visible_ratio = 1.0
+		if shot_cb.is_valid():
+			for key in shot_lines.keys():
+				if box._text.text == Loc.line_text(key):
+					var name: String = shot_lines[key]
+					shot_lines.erase(key)
+					await shot_cb.call(name)
+					break
 		box._advance.emit()
 	elif box._mode == "choice":
+		if shot_cb.is_valid() and not shot_choices.is_empty():
+			var cname: String = shot_choices.pop_front()
+			if cname != "":
+				await shot_cb.call(cname)
 		var pick: int = choices.pop_front() if not choices.is_empty() else 0
 		box._choice_made.emit(pick)
 
@@ -81,6 +95,8 @@ func _autopilot_dialogue() -> void:
 func wait_idle() -> void:
 	for i in 3000:
 		await _frames(1)
+		if _reloading or not is_instance_valid(world):
+			return  # an area change replaced the world; wait_area() takes over
 		if not (world.dialogue.active or world._busy):
 			return
 
@@ -101,6 +117,8 @@ func walk_to(x: float, tol: float = 10.0, max_frames: int = 2400) -> bool:
 			_input_set(0.0)
 			await _frames(2)
 			return true
+		if not is_instance_valid(world) or not is_instance_valid(p):
+			return false
 		var foe := _nearest_enemy(170.0)
 		if foe != null:
 			await fight()
@@ -115,6 +133,8 @@ func walk_to(x: float, tol: float = 10.0, max_frames: int = 2400) -> bool:
 			continue
 		_input_set(dir)
 		await _frames(1)
+		if _reloading or not is_instance_valid(p):
+			return false  # an area change replaced the world mid-walk
 		stuck = stuck + 1 if absf(p.velocity.x) < 5.0 and p.is_on_floor() else 0
 	say("walk_to(%.0f) timed out at %.0f,%.0f" % [x, player().position.x, player().position.y])
 	return false
@@ -361,3 +381,40 @@ func take_high_route() -> bool:
 		player().input_override["jump_held"] = true
 	await walk_to(tile_x(44.5), 8.0)
 	return player().position.x > tile_x(42)
+
+
+## --- Archive and tower traversal ---------------------------------------------------
+
+## Archive: from the ground onto the rolling ladder (row 11), then through the
+## one-way gallery planks (row 8). Only possible once the ladder is set.
+func archive_climb_gallery() -> bool:
+	await walk_to(tile_x(37.5), 4.0)
+	await jump_up()
+	if absf(y() - 352.0) > 4.0:
+		say("not on the rolling ladder (y=%.0f)" % y())
+		return false
+	await jump_up()
+	if absf(y() - 256.0) > 4.0:
+		say("not on the gallery (y=%.0f)" % y())
+		return false
+	return true
+
+
+## Off the east end of the gallery back to the floor.
+func archive_leave_gallery() -> bool:
+	await walk_to(tile_x(64), 8.0)
+	await _frames(30)
+	return absf(y() - 448.0) < 4.0
+
+
+## Tower forecourt: up the collapsed scaffold (rows 11 -> 8 -> 5); each step
+## overlaps the next by one tile, so every step is a straight jump up.
+func tower_climb_scaffold() -> bool:
+	for step in [[45.5, 352.0], [49.5, 256.0], [54.5, 160.0]]:
+		await walk_to(tile_x(step[0]), 4.0)
+		await jump_up()
+		if absf(y() - step[1]) > 4.0:
+			say("scaffold step at x%.1f failed (y=%.0f)" % [step[0], y()])
+			return false
+	await walk_to(tile_x(57), 4.0)
+	return absf(y() - 160.0) < 4.0

@@ -1,0 +1,187 @@
+{
+ "_source": "Chapter_01_Full_Script.md C20-C21. Ids with -X- are engineering text (linkage prompt, public map, node, marks, unfinished-interior notice), pending writer review.",
+ "lines": {
+  "C20-01": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "不同地方的记录指向同一件事。钟塔不是偶然响错了几次。",
+   "en": "Records from different places point to the same thing. The tower didn't just ring wrong a few times by chance."
+  },
+  "C20-X-LINK-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "调查簿里有互相独立的物证。选两类互相印证：",
+   "en": "Your journal holds independent pieces of evidence. Pick two that corroborate each other:"
+  },
+  "C20-X-PAIR": {
+   "speaker": "",
+   "zh_CN": "%s ＋ %s",
+   "en": "%s + %s"
+  },
+  "C20-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "以后再整理",
+   "en": "Later"
+  },
+  "C20-02": {
+   "speaker": "NPC_QI",
+   "zh_CN": "你现在有足够的依据进入塔里检查，但这还不是最终结论。",
+   "en": "You now have enough grounds to go and inspect the tower. But this isn't a final conclusion yet."
+  },
+  "C20-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "如果阿澈真的在那里……",
+   "en": "If A-Che really is in there..."
+  },
+  "C20-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我们先找到他。其他问题，等有人能回答再问。",
+   "en": "We find him first. The other questions can wait until someone can answer them."
+  },
+  "C20-05": {
+   "speaker": "NPC_QI",
+   "zh_CN": "我把公开的旧塔门图标在你的调查簿上。没人有权把它藏起来。",
+   "en": "I'll mark the public map of the old tower gate in your journal. No one has the right to hide it."
+  },
+  "C20-X-PUBLIC-MAP": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "档案馆公共台上贴着一张“钟塔前庭线路图”。你把路线抄进了调查簿。",
+   "en": "A \"Bell Tower forecourt route\" map is posted on the archive's public desk. You copy the route into your journal."
+  },
+  "C20-X-THIRD-OPTIONAL": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "第三条调查仍记在调查簿上：可选，尚未完成。",
+   "en": "The third investigation stays in your journal: optional, not completed."
+  },
+  "C20-X-NEED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "通往钟塔的路被镇上封着。至少需要两类互相独立的已核实物证，才有正当理由进去检查。",
+   "en": "The road to the tower is closed off by the town. You need at least two independent, verified pieces of evidence to have good reason to go in and inspect."
+  },
+  "C21-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "钟塔的墙面没有破洞。它只是每响一次，就让地上的积水震出一圈反向波纹。",
+   "en": "The tower walls have no breach. Each time it tolls, the puddles on the ground shiver into a ring of ripples running the wrong way."
+  },
+  "C21-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "门还在。希望里面的人也还在。",
+   "en": "The door is still here. I hope whoever's inside is too."
+  },
+  "C21-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "阿澈每次上塔都说，门锁有两层。外层防风雨，里层防误入。",
+   "en": "Every time A-Che went up the tower he said the lock has two layers. The outer against the weather, the inner against wandering in."
+  },
+  "C21-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我会先检查。你也要做自己觉得对的事，不必跟着我冒险。",
+   "en": "I'll check first. You do what you think is right too — you don't have to take risks just because I do."
+  },
+  "C21-05": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我知道。我会留在能接应人的地方，不会把你的勇敢当成我的责任。",
+   "en": "I know. I'll stay where I can help someone out, and I won't make your courage my responsibility."
+  },
+  "C21-X-NO-LING": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "门边贴着一张值守提示，是阿澈的字迹：“门锁两层——外层防风雨，里层防误入。”",
+   "en": "A duty notice by the gate, in A-Che's hand: \"Two locks — the outer against weather, the inner against wandering in.\""
+  },
+  "C21-X-ANCHOR": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你登记了这个固定节点。它回应了一声微弱的钟鸣。节点之间的传送仍然封闭——要等守钟者停下来之后。",
+   "en": "You register the fixed node. It answers with a faint chime. Travel between nodes stays sealed — until the Warden is stopped."
+  },
+  "C21-X-ANCHOR-DONE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "固定节点已登记。击败守钟者之前，节点间传送不可用。",
+   "en": "Fixed node registered. Travel between nodes is unavailable until the Warden is defeated."
+  },
+  "C21-X-MARKS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "塔门上的维护标识：一个隔离符号，旁边刻着“封存方向：外→内”。",
+   "en": "Maintenance marks on the gate: an isolation symbol, engraved \"seal direction: outside → in\"."
+  },
+  "C21-X-MARKS-F": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "和森林集流器铭牌上的符号一样。",
+   "en": "The same symbol as on the forest collector's plate."
+  },
+  "C21-X-MARKS-M": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "和矿坑棱镜旁的安全铭牌一样。",
+   "en": "The same as the safety plate beside the mine prism."
+  },
+  "C21-X-MARKS-S": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "和碑文拓片上的“隔离”是同一套写法。",
+   "en": "Written the same way as \"apart\" on the stele rubbing."
+  },
+  "C21-X-MARKS-AFTER": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "同一张保护网。外面的东西本该被挡在这道门外。",
+   "en": "One protective network. What's outside was meant to be kept beyond this door."
+  },
+  "C21-X-GATE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "外层门为防风雨而封死，够得着的地方没有锁孔。",
+   "en": "The outer gate is sealed against the weather. There is no keyhole you can reach."
+  },
+  "C21-X-HATCH": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "一扇卡住、半开的检修舱口。里面有台阶向塔内延伸。",
+   "en": "A maintenance hatch, jammed half open. Inside, steps lead down into the tower."
+  },
+  "C21-X-NOT-IMPLEMENTED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "【开发版本】钟塔内部（C22–C24：求救频率解码、地下维护舱、救援）尚未制作。当前版本到此为止。",
+   "en": "[Development build] The tower interior (C22–C24: signal decoding, maintenance bay, rescue) is not implemented yet. The current build ends here."
+  }
+ },
+ "sequences": {
+  "C21_ENTER": {
+   "steps": [
+    {
+     "say": "C21-01"
+    },
+    {
+     "say": "C21-02"
+    },
+    {
+     "say": "C21-03",
+     "if_npc_here": "NPC_LING"
+    },
+    {
+     "say": "C21-04",
+     "if_npc_here": "NPC_LING"
+    },
+    {
+     "say": "C21-05",
+     "if_npc_here": "NPC_LING"
+    },
+    {
+     "say": "C21-X-NO-LING",
+     "unless_npc_here": "NPC_LING"
+    },
+    {
+     "commit": {
+      "event": "C21:FORECOURT",
+      "ops": [
+       {
+        "op": "milestone",
+        "id": "TOWER_4"
+       },
+       {
+        "op": "set_flag",
+        "key": "TOWER_FORECOURT_REACHED"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_C21_FORECOURT"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

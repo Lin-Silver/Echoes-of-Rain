@@ -11,7 +11,7 @@ const NPC_SHEETS := {
 	"NPC_LING": "placeholder_npc_ling.png",
 	"NPC_QI": "placeholder_npc_qi.png",
 	"NPC_YAN": "placeholder_npc_yan.png",
-	"NPC_GU": "placeholder_npc_townsfolk.png",
+	"NPC_GU": "placeholder_npc_gu.png",
 }
 
 var def: Dictionary = {}
@@ -64,7 +64,10 @@ func apply_conditional(flag: String) -> void:
 		if ct["flag"] == flag:
 			_set_row_chars(ct)
 			for x in range(int(ct["from"]), int(ct["to"]) + 1):
-				_tiles.set_cell(Vector2i(x, int(ct["row"])), 0, Vector2i(2 if ct["char"] == "=" else 0, 0))
+				if ct["char"] == ".":  # opened passage
+					_tiles.erase_cell(Vector2i(x, int(ct["row"])))
+				else:
+					_tiles.set_cell(Vector2i(x, int(ct["row"])), 0, Vector2i(2 if ct["char"] == "=" else 0, 0))
 	_ground_cache.clear()
 
 

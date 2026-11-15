@@ -1,0 +1,296 @@
+{
+ "_note": "Rainsleep Archive, deep investigation level (development layout, placeholder art). Ground surface row 14. Upper gallery row 8 (x37-62) is only reachable after the rolling ladder (row 11, x34-38) is set. Records cage wall at x76 opens (rows 11-13) when the catalogue lock is set to the call number from the loan register.",
+ "id": "archive",
+ "name_key": "AREA_ARCHIVE",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_town.png",
+ "palette": {
+  "modulate": "b8a68f",
+  "bg_far": "placeholder_bg_mine_far.png",
+  "bg_mid": "placeholder_bg_mine_mid.png"
+ },
+ "no_rain": true,
+ "map": [
+  "##########################################################################################",
+  "##########################################################################################",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#....................................==========================.............#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "#...........................................................................#............#",
+  "##########################################################################################",
+  "##########################################################################################",
+  "##########################################################################################",
+  "##########################################################################################"
+ ],
+ "conditional_tiles": [
+  {
+   "flag": "S_LADDER_SET",
+   "row": 11,
+   "from": 34,
+   "to": 38,
+   "char": "="
+  },
+  {
+   "flag": "S_CAGE_OPEN",
+   "row": 11,
+   "from": 76,
+   "to": 76,
+   "char": "."
+  },
+  {
+   "flag": "S_CAGE_OPEN",
+   "row": 12,
+   "from": 76,
+   "to": 76,
+   "char": "."
+  },
+  {
+   "flag": "S_CAGE_OPEN",
+   "row": 13,
+   "from": 76,
+   "to": 76,
+   "char": "."
+  }
+ ],
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "spawns": {
+  "from_town": 3
+ },
+ "anchors": {
+  "entrance": 3,
+  "reading_room": 12,
+  "stacks": 50
+ },
+ "npc_offsets": {
+  "NPC_QI": 40
+ },
+ "npc_ids": [
+  "NPC_QI"
+ ],
+ "decor": [
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 5,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 7,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 19,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_desk.png",
+   "tile_x": 27,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 31,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 43,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 47,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 52,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 57,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 63,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 69,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 73,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 80,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 86,
+   "z": -1
+  }
+ ],
+ "exits": [
+  {
+   "id": "to_town",
+   "tile_x": 1,
+   "target_area": "town",
+   "target_spawn": "from_archive",
+   "label": "EXIT_TO_TOWN",
+   "call": "leave_archive"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CP_ARCHIVE_ENTRANCE",
+   "tile_x": 4
+  }
+ ],
+ "chests": [
+  {
+   "id": "chest_gallery",
+   "tile_x": 61,
+   "tile_y": 8,
+   "sprite": "placeholder_prop_chest.png",
+   "contents": {
+    "coins": 30,
+    "materials": {
+     "MAT_FIBER": 1
+    },
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_A05",
+      "equipment": [
+       "EQ_HOOD_OILCLOTH",
+       "fine"
+      ]
+     },
+     "MAGE": {
+      "record": "REC_M_A06",
+      "equipment": [
+       "EQ_BOOK_DRIFTLEAF",
+       "fine"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "interactables": [
+  {
+   "id": "public_ledger",
+   "tile_x": 9,
+   "action": "ACT_READ",
+   "handler": "s00_item",
+   "arg": "LEDGER"
+  },
+  {
+   "id": "loan_register",
+   "tile_x": 16,
+   "action": "ACT_READ",
+   "handler": "s00_item",
+   "arg": "REGISTER"
+  },
+  {
+   "id": "maint_summary",
+   "tile_x": 22,
+   "action": "ACT_READ",
+   "handler": "s01_material",
+   "arg": "SUMMARY",
+   "sprite": "placeholder_prop_notice_board.png"
+  },
+  {
+   "id": "collation_desk",
+   "tile_x": 27,
+   "action": "ACT_USE",
+   "handler": "s01_collate"
+  },
+  {
+   "id": "ladder_crank",
+   "tile_x": 33,
+   "action": "ACT_USE",
+   "handler": "s_ladder"
+  },
+  {
+   "id": "stele_rubbing",
+   "tile_x": 58,
+   "tile_y": 8,
+   "action": "ACT_READ",
+   "handler": "s01_material",
+   "arg": "RUBBING",
+   "sprite": "placeholder_prop_rubbing.png"
+  },
+  {
+   "id": "catalogue_lock",
+   "tile_x": 74,
+   "action": "ACT_USE",
+   "handler": "s_cage_lock"
+  },
+  {
+   "id": "duty_log",
+   "tile_x": 83,
+   "action": "ACT_READ",
+   "handler": "s01_material",
+   "arg": "DUTY_LOG",
+   "sprite": "placeholder_prop_logbook.png"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "archive_intro",
+   "from_tile": 6,
+   "to_tile": 8,
+   "sequence": "S_ENTER",
+   "unless_flag": "S_ARCHIVE_ENTERED"
+  },
+  {
+   "id": "stacks_hint",
+   "from_tile": 30,
+   "to_tile": 31,
+   "sequence": "S_STACKS",
+   "unless_flag": "S_STACKS_SEEN"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "remnant_1",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 46
+  },
+  {
+   "id": "remnant_2",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 54,
+   "tile_y": 8
+  },
+  {
+   "id": "remnant_3",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 67
+  }
+ ]
+}

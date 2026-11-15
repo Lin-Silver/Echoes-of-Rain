@@ -444,3 +444,62 @@ def mine():
 
 mine()
 print("mine placeholders done")
+
+
+def archive_tower_dream():
+    """Archive (S00-S01), tower forecourt (C21) and dream (C00) props."""
+    npc("gu", (72, 70, 66), (150, 150, 150), (120, 140, 160), "glasses")
+    # bookshelf 64x96
+    img = Image.new("RGBA", (64, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 63, 95], fill=WOOD_D, outline=(36, 24, 18))
+    for y in range(6, 90, 22):
+        d.rectangle([3, y + 16, 60, y + 18], fill=WOOD_L)
+        x = 5
+        while x < 56:
+            w = rng.randint(3, 6)
+            d.rectangle([x, y, x + w - 1, y + 15], fill=rng.choice([(120, 60, 50), (60, 80, 110), (90, 100, 70), (150, 130, 90)]))
+            x += w + 1
+    img.save(OUT / "placeholder_prop_shelf.png")
+    # framed stone rubbing 48x64
+    img = Image.new("RGBA", (48, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 47, 63], fill=WOOD_M, outline=WOOD_D)
+    d.rectangle([5, 5, 42, 58], fill=(40, 42, 48))
+    for y in range(10, 54, 6):
+        d.line([9, y, 38, y], fill=(200, 200, 196))
+    img.save(OUT / "placeholder_prop_rubbing.png")
+    # lectern with open log book 32x48
+    img = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([13, 16, 18, 47], fill=WOOD_D)
+    d.polygon([(2, 16), (30, 10), (30, 18), (2, 22)], fill=(226, 216, 190), outline=(120, 100, 80))
+    d.line([16, 12, 16, 20], fill=(120, 100, 80))
+    img.save(OUT / "placeholder_prop_logbook.png")
+    # round instrument (dream) 96x96
+    img = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([30, 70, 66, 95], fill=STONE_M, outline=STONE_D)
+    d.ellipse([8, 4, 88, 84], outline=SILVER, width=4)
+    d.ellipse([28, 24, 68, 64], outline=(140, 190, 230), width=3)
+    d.line([48, 8, 48, 80], fill=SILVER_D)
+    img.save(OUT / "placeholder_prop_instrument.png")
+    # tower gate 96x128
+    img = Image.new("RGBA", (96, 128), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 20, 95, 127], fill=STONE_M, outline=STONE_D)
+    d.pieslice([12, 0, 84, 72], 180, 360, fill=STONE_D)
+    d.rectangle([12, 36, 84, 127], fill=(34, 30, 34))
+    d.rectangle([44, 36, 52, 127], fill=(70, 60, 50))
+    d.rectangle([40, 80, 56, 88], fill=COPPER)
+    img.save(OUT / "placeholder_prop_tower_gate.png")
+    # fixed travel node pillar 32x64
+    img = Image.new("RGBA", (32, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([8, 12, 23, 63], fill=STONE_L, outline=STONE_D)
+    d.ellipse([6, 0, 25, 19], fill=(110, 170, 210), outline=(40, 80, 100))
+    img.save(OUT / "placeholder_prop_anchor.png")
+
+
+archive_tower_dream()
+print("archive/tower/dream placeholders done")

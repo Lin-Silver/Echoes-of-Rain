@@ -1,0 +1,143 @@
+{
+ "_source": "Chapter_01_Full_Script.md C00. Ids with -X- are engineering text (prompt, skip, interaction captions), pending writer review.",
+ "lines": {
+  "C00-X-PROMPT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "序章：遗忘之梦",
+   "en": "Prologue: The Forgotten Dream"
+  },
+  "C00-X-OPT-BEGIN": {
+   "speaker": "",
+   "zh_CN": "进入梦境",
+   "en": "Begin the dream"
+  },
+  "C00-X-OPT-SKIP": {
+   "speaker": "",
+   "zh_CN": "跳过序章",
+   "en": "Skip the prologue"
+  },
+  "C00-01": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "雨声隔着很厚的墙传来。璃安不知道自己在这里走了多久。",
+   "en": "The rain sounds far away, through very thick walls. Lian does not know how long she has been walking here."
+  },
+  "C00-X-LINE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "地上有一道细细的亮线，通向房间深处的圆形仪器。",
+   "en": "A thin line of light runs across the floor toward a round instrument deep in the room."
+  },
+  "C00-02": {
+   "speaker": "SPK_YOUNG_LIAN",
+   "zh_CN": "……有人吗？",
+   "en": "...Is anyone there?"
+  },
+  "C00-03": {
+   "speaker": "SPK_UNKNOWN_VOICE",
+   "zh_CN": "不要碰——",
+   "en": "Don't touch—"
+  },
+  "C00-X-FIRST-TOUCH": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "小小的手穿过光，什么也没有回应。仪器上的字太模糊，读不出来。",
+   "en": "A small hand passes through the light. Nothing answers. The markings on the instrument are too blurred to read."
+  },
+  "C00-04": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "某个词被钟声截断。仪器里的光忽然倒流。",
+   "en": "A word is cut off by the bell. The light inside the instrument suddenly runs backwards."
+  },
+  "C00-05": {
+   "speaker": "SPK_YOUNG_LIAN",
+   "zh_CN": "我答应过的……可是，答应了谁？",
+   "en": "I promised... but who did I promise?"
+  },
+  "C00-06": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "一只看不清主人的手掠过银色吊坠。吊坠上有残缺的刻纹，读不出完整的内容。",
+   "en": "A hand whose owner she cannot see brushes the silver pendant. Its engraving is broken; it cannot be read in full."
+  },
+  "C00-07": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "钟响了。她没有听见最后一个字。",
+   "en": "The bell rings. She does not hear the last word."
+  },
+  "C00-X-WAKE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "林道旁的临时宿营处。夜雨退成了薄雾。",
+   "en": "A makeshift camp beside the forest road. The night rain has thinned to mist."
+  },
+  "C00-08": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "又是那个梦。",
+   "en": "That dream again."
+  },
+  "C00-09": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "如果它真是我的过去，为什么每次都只剩下同一个地方？",
+   "en": "If it really is my past, why is the same place all that's ever left?"
+  },
+  "C00-10": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "远处有人敲钟，声音来自地图所指的雨眠镇。",
+   "en": "Somewhere far off a bell is struck — from Rainsleep, where the map points."
+  }
+ },
+ "sequences": {
+  "C00_TOUCH1": {
+   "steps": [
+    {
+     "say": "C00-02"
+    },
+    {
+     "say": "C00-03"
+    },
+    {
+     "say": "C00-X-FIRST-TOUCH"
+    },
+    {
+     "commit": {
+      "event": "C00:FIRST_TOUCH",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "C00_FIRST_TOUCH"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C00_TOUCH2": {
+   "steps": [
+    {
+     "say": "C00-04"
+    },
+    {
+     "say": "C00-05"
+    },
+    {
+     "say": "C00-06"
+    },
+    {
+     "say": "C00-07"
+    }
+   ]
+  },
+  "C00_WAKE": {
+   "steps": [
+    {
+     "say": "C00-X-WAKE"
+    },
+    {
+     "say": "C00-08"
+    },
+    {
+     "say": "C00-09"
+    },
+    {
+     "say": "C00-10"
+    }
+   ]
+  }
+ }
+}

@@ -1,5 +1,5 @@
 ﻿scene_id,scene_title,implementation_status,source
-C00,遗忘之梦,SPEC_ONLY,Chapter_01_Full_Script.md
+C00,遗忘之梦,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C01,初到雨眠镇：记不住的清晨,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C02,铃：寻找一个还被记得的人,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C03,祈：纸为什么比记忆诚实,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
@@ -15,13 +15,13 @@ M01,停在两层之间的升降梯,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Ful
 M02,阿澈没有留下告别,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 M03,分流棱镜的裂纹,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 M04,岩的责任：先去帮忙，而非代替别人决定,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
-S00,档案馆：缺页没有跟着人失踪,SPEC_ONLY,Chapter_01_Full_Script.md
-S01,碑文、维修簿与第三种说法,SPEC_ONLY,Chapter_01_Full_Script.md
-S02,顾的修补：好意不会擦去后果,SPEC_ONLY,Chapter_01_Full_Script.md
-S03,祈与顾：真相不该成为新的刀,SPEC_ONLY,Chapter_01_Full_Script.md
-S04,图书馆的雨夜：如果我忘了怎么办,SPEC_ONLY,Chapter_01_Full_Script.md
-C20,两份独立证据：钟塔不是唯一的答案,SPEC_ONLY,Chapter_01_Full_Script.md
-C21,钟塔前庭：每个人都以为自己是来保护谁,SPEC_ONLY,Chapter_01_Full_Script.md
+S00,档案馆：缺页没有跟着人失踪,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+S01,碑文、维修簿与第三种说法,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+S02,顾的修补：好意不会擦去后果,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+S03,祈与顾：真相不该成为新的刀,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+S04,图书馆的雨夜：如果我忘了怎么办,PARTIAL_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C20,两份独立证据：钟塔不是唯一的答案,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C21,钟塔前庭：每个人都以为自己是来保护谁,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 C22,钟声里的第二层节拍：E_T,SPEC_ONLY,Chapter_01_Full_Script.md
 C23,地下维护舱：两把闸和一扇门,SPEC_ONLY,Chapter_01_Full_Script.md
 C24,阿澈还活着,SPEC_ONLY,Chapter_01_Full_Script.md

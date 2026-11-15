@@ -102,7 +102,7 @@ func _on_new() -> void:
 
 
 func _start_new() -> void:
-	GameState.new_game()
+	GameState.new_game(true)
 	get_tree().change_scene_to_file(WORLD)
 
 

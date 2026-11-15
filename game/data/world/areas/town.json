@@ -33,7 +33,8 @@
   "square": 41,
   "library": 55,
   "smithy": 69,
-  "tower_road": 104
+  "tower_road": 104,
+  "archive_door": 58
  },
  "npc_offsets": {
   "NPC_LING": 36,
@@ -107,6 +108,11 @@
    "sprite": "placeholder_prop_desk.png",
    "tile_x": 52,
    "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_sign.png",
+   "tile_x": 58,
+   "z": -1
   }
  ],
  "extras": [
@@ -161,9 +167,8 @@
   {
    "id": "tower_road",
    "tile_x": 106,
-   "action": "ACT_EXAMINE",
-   "handler": "examine",
-   "arg": "EXAMINE_TOWER_ROAD"
+   "action": "ACT_TRAVEL",
+   "handler": "tower_road"
   },
   {
    "id": "supply_crate",
@@ -185,12 +190,20 @@
    "to_tile": 16,
    "sequence": "C01_STALL",
    "unless_flag": "C01_STALL_SEEN"
+  },
+  {
+   "id": "s03",
+   "from_tile": 44,
+   "to_tile": 54,
+   "handler": "s03",
+   "unless_flag": "S03_DONE"
   }
  ],
  "npc_ids": [
   "NPC_LING",
   "NPC_QI",
-  "NPC_YAN"
+  "NPC_YAN",
+  "NPC_GU"
  ],
  "enemies": [
   {
@@ -200,7 +213,9 @@
  ],
  "spawns": {
   "from_forest": 3,
-  "from_mine": 100
+  "from_mine": 100,
+  "from_archive": 58,
+  "from_tower": 104
  },
  "exits": [
   {
@@ -240,6 +255,26 @@
    ],
    "before_sequence": "C05",
    "before_unless": "FIRST_BELL_ANOMALY"
+  },
+  {
+   "id": "to_archive",
+   "tile_x": 58,
+   "target_area": "archive",
+   "target_spawn": "from_town",
+   "label": "EXIT_TO_ARCHIVE",
+   "requires": [
+    [
+     "QUEST_INVESTIGATIONS_OPEN",
+     "EXIT_NEED_INVESTIGATION"
+    ],
+    [
+     "CLASS_2",
+     "EXIT_NEED_CLASS"
+    ]
+   ],
+   "before_sequence": "C05",
+   "before_unless": "FIRST_BELL_ANOMALY",
+   "call": "enter_archive"
   }
  ],
  "checkpoints": [

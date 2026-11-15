@@ -1,0 +1,1080 @@
+{
+ "_source": "Chapter_01_Full_Script.md S00-S04. Ids with -X- (and GU_IDLE) are engineering text not in the script (archive objects, locks, choices, invitations), pending writer review.",
+ "lines": {
+  "S-X-ENTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "雨眠镇档案馆·公开阅览室。按镇规，书架对所有人开放；再往里是许久无人打扫的深层书库。",
+   "en": "Rainsleep Archive — public reading room. By town rule the shelves are open to anyone; further in lie the deep stacks, long unswept."
+  },
+  "S-X-QI-OPENS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "祈拿出钥匙打开档案馆的门，和你一起走了下来。",
+   "en": "Qi unlocks the archive door and comes down with you."
+  },
+  "S-X-PUBLIC-HOURS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "档案馆按公开时段开着门，借阅台没有人。",
+   "en": "The archive stands open for public hours. No one is at the desk."
+  },
+  "S-X-QI-STAYS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "祈回到楼上的图书馆。",
+   "en": "Qi goes back up to the library."
+  },
+  "S-X-STACKS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "深层书库。书架之间有模糊的人影一遍遍伸手去拿早已不在那里的书——只是残留的感官回声，不是亡魂。",
+   "en": "The deep stacks. Between the shelves, faint figures reach again and again for books that are no longer there — leftover sensory echoes, not ghosts."
+  },
+  "S00-X-LEDGER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公开账册·钟塔档案：书脊登记共 24 页，现存 23 页——第 17 页不见了。",
+   "en": "Public ledger, Bell Tower file: the spine record lists 24 leaves. 23 remain — leaf 17 is gone."
+  },
+  "S00-X-REGISTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "馆藏出入登记：“钟塔档案第 17 页——取出誊抄维修内容，未归还。”墨迹已褪，是几十年前的旧登记。索书号：塔-17。",
+   "en": "Loan register: \"Bell Tower file, leaf 17 — taken out to copy the maintenance notes. Not returned.\" The ink is faded; the entry is decades old. Call number: TOWER-17."
+  },
+  "S00-X-NEED-OTHER": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "一页缺失，单看这一处说明不了什么。还得对照别的记录。",
+   "en": "One missing leaf on its own proves nothing. I need another record to set beside it."
+  },
+  "S00-01": {
+   "speaker": "NPC_QI",
+   "zh_CN": "请别直接用手碰那页。纸比记忆长寿，却没比纸自身更结实。",
+   "en": "Please don't touch that leaf with bare hands. Paper outlives memory — but it's no sturdier than paper."
+  },
+  "S00-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "这本书被人撕过。",
+   "en": "Someone tore this book."
+  },
+  "S00-03": {
+   "speaker": "NPC_QI",
+   "zh_CN": "缺页存在很多年了。如今的异常不能替过去所有人的错误背锅。",
+   "en": "That leaf has been missing for years. Today's anomaly can't take the blame for every mistake people made before it."
+  },
+  "S00-X-ALONE": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "登记写得清楚：这页几十年前就被取走了。不是昨夜的钟声带走的。",
+   "en": "The register is plain: the leaf was taken out decades ago. Last night's bell didn't take it."
+  },
+  "S00-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "所以我们不能把每个谜团都交给雨去解释。",
+   "en": "So we can't hand every mystery to the rain to explain."
+  },
+  "S00-05": {
+   "speaker": "NPC_QI",
+   "zh_CN": "至少你已经学会区分问题了。",
+   "en": "At least you've learned to tell the questions apart."
+  },
+  "S-X-LADDER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你摇动滚轮梯，沿着轨道推到上层回廊下方，卡稳了。",
+   "en": "You crank the rolling ladder along its rail until it locks under the upper gallery."
+  },
+  "S-X-LADDER-DONE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "滚轮梯已经卡在上层回廊下方。",
+   "en": "The rolling ladder is locked under the upper gallery."
+  },
+  "S-X-CAGE-NEED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "档案笼。目录锁要输入索书号——阅览室的公开出入登记上应该写着。",
+   "en": "Records cage. The catalogue lock wants a call number — the public loan register in the reading room should list it."
+  },
+  "S-X-CAGE-PROMPT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "档案笼。目录锁要输入索书号。",
+   "en": "Records cage. The catalogue lock wants a call number."
+  },
+  "S-X-OPT-T17": {
+   "speaker": "",
+   "zh_CN": "塔-17",
+   "en": "TOWER-17"
+  },
+  "S-X-OPT-T71": {
+   "speaker": "",
+   "zh_CN": "塔-71",
+   "en": "TOWER-71"
+  },
+  "S-X-OPT-B17": {
+   "speaker": "",
+   "zh_CN": "钟-17",
+   "en": "BELL-17"
+  },
+  "S-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "先不开",
+   "en": "Leave it"
+  },
+  "S-X-CAGE-WRONG": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "锁芯纹丝不动。这不是登记上的号码。",
+   "en": "The lock doesn't turn. That isn't the number in the register."
+  },
+  "S-X-CAGE-OPEN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "目录锁咔哒一声，档案笼的栅门向内打开了。",
+   "en": "The catalogue lock clicks. The cage gate swings inward."
+  },
+  "S-X-CAGE-OPENED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "档案笼的栅门开着。",
+   "en": "The records cage stands open."
+  },
+  "S01-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "碑文（拓片）：此钟不为召回逝者，不为抹去往昔。为隔离外来回声而立。",
+   "en": "Inscription (rubbing): \"This bell does not call back the dead, nor erase what is past. It stands to keep outside echoes apart.\""
+  },
+  "S01-X-DUTY-LOG": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "钟塔值守簿：“夜钟设为封存模式——外来回声止于边界。”后面一页换了笔迹：“按维修决定，减少反向隔离检查。”没有署名。",
+   "en": "Bell Tower duty log: \"Night bells set to seal mode — outside echoes held at the boundary.\" A later page, in another hand: \"Reverse-isolation checks reduced, per maintenance decision.\" Unsigned."
+  },
+  "S01-X-SUMMARY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公共维修摘要：“钟的职能：本地保护网络的隔离。当前投诉：居民反映钟声带走近期记忆。”",
+   "en": "Public maintenance summary: \"Bell function: isolation for the local protection network. Current complaint: residents report the toll takes recent memories.\""
+  },
+  "S01-X-DESK-NEED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "比对台。要互相核对，需要碑文拓片、钟塔值守簿和公共维修摘要。还缺：%s",
+   "en": "Collation desk. To cross-check you need the stele rubbing, the tower duty log and the public maintenance summary. Still missing: %s"
+  },
+  "S01-X-DESK-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "三份记录并排摆在比对台上。它们真正能支持哪一个结论？",
+   "en": "The three records lie side by side on the collation desk. Which conclusion do they actually support?"
+  },
+  "S01-X-OPT-THEFT": {
+   "speaker": "",
+   "zh_CN": "钟塔本来就是为了夺走居民记忆而建的",
+   "en": "The bell was built to take people's memories"
+  },
+  "S01-X-OPT-ISOLATE": {
+   "speaker": "",
+   "zh_CN": "钟塔原为隔离外来回声而建，现在的表现却正相反",
+   "en": "The bell was built to keep outside echoes apart — what it does now is the opposite"
+  },
+  "S01-X-OPT-RAIN": {
+   "speaker": "",
+   "zh_CN": "缺页是被昨夜的雨带走的",
+   "en": "Last night's rain carried the missing leaf away"
+  },
+  "S01-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "再想想",
+   "en": "Not yet"
+  },
+  "S01-X-WRONG-THEFT": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "拓片写的正相反：“不为抹去往昔”。再对一遍。",
+   "en": "The rubbing says the opposite: \"nor erase what is past\". Look again."
+  },
+  "S01-X-WRONG-RAIN": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "出入登记已经说明，那页是几十年前被取出誊抄的。",
+   "en": "The loan register already says the leaf was taken out for copying decades ago."
+  },
+  "S01-X-COLLATED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "碑文说钟为隔离而立；值守簿记着“封存模式”；维修摘要写着“隔离职能”——三份互不相干的记录指向同一件事。",
+   "en": "The inscription says the bell stands to keep echoes apart; the duty log records \"seal mode\"; the summary lists \"isolation\". Three unrelated records point to the same thing."
+  },
+  "S01-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "他们造钟，是为了保护人。",
+   "en": "They built the bell to protect people."
+  },
+  "S01-03": {
+   "speaker": "NPC_QI",
+   "zh_CN": "这是它原本的用途。后来有没有被改过，还要另找记录。",
+   "en": "That was its original purpose. Whether it was changed later needs other records."
+  },
+  "S01-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那现在的钟声像是在做相反的事。",
+   "en": "Then the bell now seems to be doing the opposite."
+  },
+  "S01-05": {
+   "speaker": "NPC_QI",
+   "zh_CN": "你的判断有依据了，但别把“目前发生了什么”和“谁造成了它”写成同一件事。",
+   "en": "Your judgement has grounds now. But don't write \"what is happening\" and \"who caused it\" as the same thing."
+  },
+  "S01-X-ALONE": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "“现在发生了什么”和“是谁造成的”，是两个问题。先只写确定的那一个。",
+   "en": "\"What is happening\" and \"who caused it\" are two questions. I'll write down only the one I can stand behind."
+  },
+  "S01-X-F": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "森林集流器的负载也是反着走的——同一种颠倒。",
+   "en": "The forest collector's load runs backwards too — the same reversal."
+  },
+  "S01-X-M": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "矿坑棱镜的裂口让隔开的东西倒灌——和这里写的原职能正好相反。",
+   "en": "The cracked prism lets what was kept out flow back in — the reverse of the purpose written here."
+  },
+  "S01-X-AFTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "已记录物证：钟塔的原职能（E_S）。",
+   "en": "Evidence recorded: the bell tower's original purpose (E_S)."
+  },
+  "GU_IDLE": {
+   "speaker": "NPC_GU",
+   "zh_CN": "钟？我早就不碰钟了。带点你亲眼见过的东西来，我再看。",
+   "en": "The bell? I put bells down years ago. Bring me something you've seen with your own eyes, and I'll look."
+  },
+  "S02-01": {
+   "speaker": "NPC_GU",
+   "zh_CN": "老机器愿意让你修，不代表它会原谅你修错的地方。",
+   "en": "An old machine letting you repair it doesn't mean it forgives what you repaired wrong."
+  },
+  "S02-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你知道这些保护线路为什么会变得这么简单吗？",
+   "en": "Do you know why these protective circuits became so simple?"
+  },
+  "S02-X-F": {
+   "speaker": "NPC_GU",
+   "zh_CN": "（看着集流器的读数）这是回流读数。集流器在把负载往镇里推。",
+   "en": "(Studying the collector figures) That's a return reading. The collector is pushing load back toward town."
+  },
+  "S02-X-M": {
+   "speaker": "NPC_GU",
+   "zh_CN": "（看着棱镜的数值）分流棱镜不该放过这么多。那就是裂了。",
+   "en": "(Looking at the prism values) A diversion prism shouldn't let that much through. Cracked, then."
+  },
+  "S02-X-OPT-CALM": {
+   "speaker": "",
+   "zh_CN": "把找到的记录摊开，平静地问他",
+   "en": "Lay out what you found and ask him plainly"
+  },
+  "S02-X-OPT-ACCUSE": {
+   "speaker": "",
+   "zh_CN": "“我知道你对钟做过手脚。”",
+   "en": "\"I know you did something to the bell.\""
+  },
+  "S02-X-CALM": {
+   "speaker": "NPC_GU",
+   "zh_CN": "……你带来的是真东西。好吧。",
+   "en": "...You brought real records. All right."
+  },
+  "S02-X-ACCUSE": {
+   "speaker": "NPC_GU",
+   "zh_CN": "你“知道”？那你知道的比我能证明的还多。事情不是这么问的。",
+   "en": "You \"know\"? Then you know more than I can prove. That isn't how this is asked."
+  },
+  "S02-A1": {
+   "speaker": "NPC_GU",
+   "zh_CN": "我参与过简化。那时我们想让镇民少受影响，减少了反向隔离的检查回路。",
+   "en": "I helped simplify it. Back then we wanted the townsfolk to feel it less, so we cut back the reverse-isolation check circuit."
+  },
+  "S02-A2": {
+   "speaker": "NPC_GU",
+   "zh_CN": "我不后悔当时想保护人的心意，但我不能再把风险只算给机器。",
+   "en": "I don't regret wanting to protect people. But I can't keep charging the risk to the machine alone."
+  },
+  "S02-B1": {
+   "speaker": "NPC_GU",
+   "zh_CN": "这件事牵涉很多旧维修者。我现在不能把记忆中的一段话当成完整证词。",
+   "en": "That involves a lot of old repairers. I can't offer one remembered remark as full testimony right now."
+  },
+  "S02-B2": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那我先找看得见的记录。",
+   "en": "Then I'll look for records I can see first."
+  },
+  "S02-03": {
+   "speaker": "NPC_GU",
+   "zh_CN": "如果要进钟塔，先看它的警戒协议。它不认识你，也不会听你的解释。",
+   "en": "If you're going into the tower, read its warning protocol first. It doesn't know you, and it won't listen to explanations."
+  },
+  "S02-X-OPT-ASK-AGAIN": {
+   "speaker": "",
+   "zh_CN": "再问问旧保护回路的事",
+   "en": "Ask again about the old protection circuit"
+  },
+  "S03-01": {
+   "speaker": "NPC_QI",
+   "zh_CN": "如果这份记录证明钟塔的用途被改变，我们应该告诉居民。",
+   "en": "If this record proves the tower's purpose was changed, we should tell the residents."
+  },
+  "S03-02": {
+   "speaker": "NPC_GU",
+   "zh_CN": "告诉他们什么？“过去有人改过”吗？你连是谁改的、何时改的都还没核实完。",
+   "en": "Tell them what? \"Someone changed it once\"? You haven't even verified who changed it, or when."
+  },
+  "S03-X-CONFESSED": {
+   "speaker": "NPC_GU",
+   "zh_CN": "我说过我参与过简化。这一条可以写——写明是我本人说的。",
+   "en": "I've said I helped simplify it. That part can be written — write that I said it myself."
+  },
+  "S03-03": {
+   "speaker": "NPC_QI",
+   "zh_CN": "保持沉默也会伤人。",
+   "en": "Silence hurts people too."
+  },
+  "S03-04": {
+   "speaker": "NPC_GU",
+   "zh_CN": "我知道。但把猜测写成结论，一样会。",
+   "en": "I know. But writing a guess as a conclusion does too."
+  },
+  "S03-X-OPT-VERIFY": {
+   "speaker": "",
+   "zh_CN": "先公开能核实的事实，其他的标明尚未确认",
+   "en": "Publish what can be verified; mark the rest unconfirmed"
+  },
+  "S03-X-OPT-PRIVATE": {
+   "speaker": "",
+   "zh_CN": "先私下和顾谈清楚",
+   "en": "Talk it through with Gu privately first"
+  },
+  "S03-X-OPT-QUIET": {
+   "speaker": "",
+   "zh_CN": "不插话",
+   "en": "Stay out of it"
+  },
+  "S03-05": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "先公开能核实的事实，其他的标明尚未确认。",
+   "en": "Publish what can be verified first. Mark the rest as unconfirmed."
+  },
+  "S03-06": {
+   "speaker": "NPC_QI",
+   "zh_CN": "这条原则，我同意。",
+   "en": "That principle, I can agree to."
+  },
+  "S03-07": {
+   "speaker": "NPC_GU",
+   "zh_CN": "（低声）……我也该学着照做。",
+   "en": "(quietly) ...I should learn to do the same."
+  },
+  "S03-X-PRIVATE": {
+   "speaker": "NPC_QI",
+   "zh_CN": "那就先私下谈。但不能一直拖着。",
+   "en": "Privately first, then. But not forever."
+  },
+  "S03-X-QUIET": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "祈和顾都沉默下来。今晚什么也没有决定。",
+   "en": "Qi and Gu both fall silent. Nothing is decided tonight."
+  },
+  "S04-X-INVITE": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你回来了……今晚我在图书馆。要是你有空的话。",
+   "en": "You're back... I'll be at the library tonight. If you have time."
+  },
+  "S04-X-OFFER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "铃在图书馆，灯还亮着。今晚留下来陪她吗？",
+   "en": "Ling is at the library, the lamp still lit. Stay with her tonight?"
+  },
+  "S04-X-FALLBACK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "去钟塔之前，你想起铃还在图书馆等着。现在过去吗？",
+   "en": "Before the tower, you remember Ling is still waiting at the library. Go to her now?"
+  },
+  "S04-X-OPT-STAY": {
+   "speaker": "",
+   "zh_CN": "留下来",
+   "en": "Stay"
+  },
+  "S04-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "今晚不行",
+   "en": "Not tonight"
+  },
+  "S04-X-LATER": {
+   "speaker": "NPC_LING",
+   "zh_CN": "没关系。改天吧。",
+   "en": "That's all right. Another time."
+  },
+  "S04-X-WALK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你回到图书馆。",
+   "en": "You walk back to the library."
+  },
+  "S04-01": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "图书馆快闭门了。铃将一张写着日期的纸压在桌面中央，灯映出墨迹未干的深色。",
+   "en": "The library is about to close. Ling has pinned a dated sheet to the middle of the desk; the lamp shows the ink still dark and wet."
+  },
+  "S04-02": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我昨天写了“今天也去找他”。可我刚才看到它时，差点以为是别人替我写的。",
+   "en": "Yesterday I wrote \"Look for him again today.\" When I saw it just now, I almost thought someone else had written it for me."
+  },
+  "S04-03": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你觉得自己忘了什么？",
+   "en": "What do you think you've forgotten?"
+  },
+  "S04-04": {
+   "speaker": "NPC_LING",
+   "zh_CN": "不是一件事……是怕哪天看见阿澈站在门前，却想不起来为什么等过他。",
+   "en": "Not one thing... I'm afraid that one day I'll see A-Che at the door and not remember why I waited for him."
+  },
+  "S04-05": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "（停顿，碰了一下吊坠）我也有记不得的事。很久以前的。",
+   "en": "(a pause; she touches the pendant) There are things I can't remember too. From long ago."
+  },
+  "S04-06": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你会害怕吗？",
+   "en": "Are you afraid?"
+  },
+  "S04-X-OPT-A": {
+   "speaker": "",
+   "zh_CN": "坦诚：会害怕",
+   "en": "Honest: yes, I'm afraid"
+  },
+  "S04-X-OPT-B": {
+   "speaker": "",
+   "zh_CN": "安静陪伴",
+   "en": "Stay quietly with her"
+  },
+  "S04-X-OPT-C": {
+   "speaker": "",
+   "zh_CN": "务实：从今天起一起记录",
+   "en": "Practical: start writing things down together"
+  },
+  "S04-X-OPT-D": {
+   "speaker": "",
+   "zh_CN": "冷淡：不愿多谈",
+   "en": "Distant: don't want to talk about it"
+  },
+  "S04-A1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "会。我害怕那些空白意味着我忘记了重要的人。",
+   "en": "Yes. I'm afraid those blanks mean I've forgotten someone important."
+  },
+  "S04-A1.ling": {
+   "speaker": "NPC_LING",
+   "zh_CN": "那就别装成不害怕。我们可以一起记下来。",
+   "en": "Then don't pretend you aren't. We can write it down together."
+  },
+  "S04-B1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我现在说不出合适的话。但我可以留到灯熄。",
+   "en": "I can't find the right words right now. But I can stay until the lamp goes out."
+  },
+  "S04-B1.ling": {
+   "speaker": "NPC_LING",
+   "zh_CN": "这样就好。今天至少不是只有我一个人醒着。",
+   "en": "That's enough. At least tonight I'm not the only one awake."
+  },
+  "S04-C1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "从今天开始，每一条新线索都写上时间和来源。",
+   "en": "From today on, every new lead gets a time and a source written beside it."
+  },
+  "S04-C1.ling": {
+   "speaker": "NPC_LING",
+   "zh_CN": "好。我负责记住你容易忽略的事，你负责提醒我别把猜测当成事实。",
+   "en": "Good. I'll remember the things you tend to miss, and you remind me not to take guesses for facts."
+  },
+  "S04-D1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我不能保证帮你记住所有事。",
+   "en": "I can't promise to help you remember everything."
+  },
+  "S04-D1.ling": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我也没让你保证。我只问了一个问题。",
+   "en": "I didn't ask you to promise. I only asked a question."
+  },
+  "S04-07": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "窗外雨点压弯屋檐的铜铃。两人的笔记被同一盏灯照亮。",
+   "en": "Outside, the rain bends the little copper bell under the eaves. One lamp lights both their notebooks."
+  },
+  "S04-08": {
+   "speaker": "NPC_LING",
+   "zh_CN": "不管之后有没有答案，今天这场雨，我们都确实待在这里。",
+   "en": "Whether or not we ever get answers — tonight, in this rain, we really were here."
+  }
+ },
+ "sequences": {
+  "S_ENTER": {
+   "steps": [
+    {
+     "say": "S-X-ENTER"
+    },
+    {
+     "commit": {
+      "event": "S:ENTERED",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "S_ARCHIVE_ENTERED"
+       },
+       {
+        "op": "journal_hint",
+        "id": "HINT_CHECK_ARCHIVE"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "S_STACKS": {
+   "steps": [
+    {
+     "say": "S-X-STACKS"
+    },
+    {
+     "commit": {
+      "event": "S:STACKS_SEEN",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "S_STACKS_SEEN"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "S00": {
+   "steps": [
+    {
+     "say": "S00-01",
+     "if_npc_here": "NPC_QI"
+    },
+    {
+     "say": "S00-02"
+    },
+    {
+     "say": "S00-03",
+     "if_npc_here": "NPC_QI"
+    },
+    {
+     "say": "S00-X-ALONE",
+     "unless_npc_here": "NPC_QI"
+    },
+    {
+     "commit": {
+      "event": "S00:MISSING_PAGE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "S_ARCHIVE_MISSING_PAGE_FOUND"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_S00_MISSING_PAGE"
+       }
+      ]
+     }
+    },
+    {
+     "say": "S00-04"
+    },
+    {
+     "say": "S00-05",
+     "if_npc_here": "NPC_QI"
+    }
+   ]
+  },
+  "S01": {
+   "steps": [
+    {
+     "say": "S01-X-COLLATED"
+    },
+    {
+     "say": "S01-02"
+    },
+    {
+     "say": "S01-03",
+     "if_npc_here": "NPC_QI"
+    },
+    {
+     "say": "S01-04"
+    },
+    {
+     "say": "S01-05",
+     "if_npc_here": "NPC_QI"
+    },
+    {
+     "say": "S01-X-ALONE",
+     "unless_npc_here": "NPC_QI"
+    },
+    {
+     "say": "S01-X-F",
+     "if_flag": "E_F_VERIFIED"
+    },
+    {
+     "say": "S01-X-M",
+     "if_flag": "E_M_VERIFIED"
+    },
+    {
+     "commit": {
+      "event": "S01:E_S",
+      "ops": [
+       {
+        "op": "add_evidence",
+        "id": "E_S",
+        "source": "stele rubbing + tower duty log + public maintenance summary, cross-checked at the collation desk (public records)"
+       },
+       {
+        "op": "set_flag",
+        "key": "S01_COLLATED"
+       },
+       {
+        "op": "journal_hint",
+        "id": "FACT:CLAIM_TOWER_PROTECTIVE_PURPOSE"
+       }
+      ]
+     }
+    },
+    {
+     "call": "s01_witness"
+    },
+    {
+     "say": "S01-X-AFTER"
+    }
+   ]
+  },
+  "GU_IDLE": {
+   "steps": [
+    {
+     "say": "GU_IDLE"
+    }
+   ]
+  },
+  "S02": {
+   "steps": [
+    {
+     "say": "S02-01"
+    },
+    {
+     "say": "S02-02"
+    },
+    {
+     "say": "S02-X-F",
+     "if_flag": "E_F_VERIFIED"
+    },
+    {
+     "say": "S02-X-M",
+     "if_flag": "E_M_VERIFIED"
+    },
+    {
+     "choice": [
+      {
+       "label": "S02-X-OPT-CALM",
+       "steps": [
+        {
+         "say": "S02-X-CALM"
+        },
+        {
+         "commit": {
+          "event": "S02:APPROACH",
+          "ops": [
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 10
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_GU",
+            "event_id": "S02:APPROACH",
+            "summary": "Lian laid out physical records and asked plainly about the old protection circuit.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "S02-X-OPT-ACCUSE",
+       "steps": [
+        {
+         "say": "S02-X-ACCUSE"
+        },
+        {
+         "commit": {
+          "event": "S02:APPROACH",
+          "ops": [
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": -5
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_GU",
+            "event_id": "S02:APPROACH",
+            "summary": "Lian accused Gu of tampering with the bell without proof.",
+            "kind": "conflict"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "call": "gu_disclosure"
+    },
+    {
+     "say": "S02-03"
+    },
+    {
+     "commit": {
+      "event": "S02:DONE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "S02_DONE"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_S02_PROTOCOL"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "GU_REVISIT": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "S02-X-OPT-ASK-AGAIN",
+       "steps": [
+        {
+         "say": "S02-02"
+        },
+        {
+         "call": "gu_disclosure"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
+    }
+   ]
+  },
+  "GU_AFTER": {
+   "steps": [
+    {
+     "say": "S02-03"
+    }
+   ]
+  },
+  "S03": {
+   "steps": [
+    {
+     "say": "S03-01"
+    },
+    {
+     "say": "S03-02"
+    },
+    {
+     "call": "s03_confession"
+    },
+    {
+     "say": "S03-03"
+    },
+    {
+     "say": "S03-04"
+    },
+    {
+     "choice": [
+      {
+       "label": "S03-X-OPT-VERIFY",
+       "steps": [
+        {
+         "say": "S03-05"
+        },
+        {
+         "say": "S03-06"
+        },
+        {
+         "say": "S03-07"
+        },
+        {
+         "commit": {
+          "event": "S03:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "S03_PUBLIC_NOTICE"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_S03_NOTICE"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_QI",
+            "delta": 3
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 3
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "S03-X-OPT-PRIVATE",
+       "steps": [
+        {
+         "say": "S03-X-PRIVATE"
+        },
+        {
+         "commit": {
+          "event": "S03:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "S03_PRIVATE_FIRST"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 3
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "S03-X-OPT-QUIET",
+       "steps": [
+        {
+         "say": "S03-X-QUIET"
+        },
+        {
+         "commit": {
+          "event": "S03:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "S03_UNDECIDED"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "commit": {
+      "event": "S03:DONE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "S03_DONE"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_QI",
+        "event_id": "S03:DONE",
+        "summary": "Argued with Gu in front of Lian about when to publish the archive record.",
+        "kind": "conflict"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_GU",
+        "event_id": "S03:DONE",
+        "summary": "Argued with Qi in front of Lian about publishing guesses as conclusions.",
+        "kind": "conflict"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "S04": {
+   "steps": [
+    {
+     "say": "S04-01"
+    },
+    {
+     "say": "S04-02"
+    },
+    {
+     "say": "S04-03"
+    },
+    {
+     "say": "S04-04"
+    },
+    {
+     "say": "S04-05"
+    },
+    {
+     "say": "S04-06"
+    },
+    {
+     "choice": [
+      {
+       "label": "S04-X-OPT-A",
+       "steps": [
+        {
+         "say": "S04-A1"
+        },
+        {
+         "say": "S04-A1.ling"
+        },
+        {
+         "commit": {
+          "event": "S04:RESPONSE",
+          "ops": [
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "S04:RESPONSE",
+            "summary": "Lian admitted she is afraid her blanks hide someone important; they agreed to write things down together.",
+            "kind": "relationship"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_LING",
+            "delta": 3
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "S04-X-OPT-B",
+       "steps": [
+        {
+         "say": "S04-B1"
+        },
+        {
+         "say": "S04-B1.ling"
+        },
+        {
+         "commit": {
+          "event": "S04:RESPONSE",
+          "ops": [
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "S04:RESPONSE",
+            "summary": "Lian stayed with Ling at the library until the lamp went out.",
+            "kind": "relationship"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_LING",
+            "delta": 3
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "S04-X-OPT-C",
+       "steps": [
+        {
+         "say": "S04-C1"
+        },
+        {
+         "say": "S04-C1.ling"
+        },
+        {
+         "commit": {
+          "event": "S04:RESPONSE",
+          "ops": [
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "S04:RESPONSE",
+            "summary": "Lian and Ling agreed to note time and source for every new lead and keep guesses apart from facts.",
+            "kind": "promise"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_LING",
+            "delta": 3
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "S04-X-OPT-D",
+       "steps": [
+        {
+         "say": "S04-D1"
+        },
+        {
+         "say": "S04-D1.ling"
+        },
+        {
+         "commit": {
+          "event": "S04:RESPONSE",
+          "ops": [
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "S04:RESPONSE",
+            "summary": "Lian would not promise to help Ling remember; Ling said she had only asked a question.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "say": "S04-07"
+    },
+    {
+     "say": "S04-08"
+    },
+    {
+     "commit": {
+      "event": "S04:NIGHT",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "LING_LIBRARY_NIGHT"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_S04_NIGHT"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "S04:NIGHT",
+        "summary": "Spent the rainy night at the library with Lian.",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

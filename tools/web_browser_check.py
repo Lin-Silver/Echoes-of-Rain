@@ -23,6 +23,8 @@ URL = "http://127.0.0.1:8060/"
 GATEWAY = "http://127.0.0.1:8787"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.join(ROOT, "game", "tests", "fixtures", "save_forest_milestone_4f0e540.json")
+# Produced by a real scripted route: godot ... res://tests/make_route_fixture.tscn -- --out=<this file>
+ROUTE_FIXTURE = os.path.join(ROOT, "build", "r5-evidence", "web-fixture", "route_forest_archive_warrior.json")
 # Title screen buttons (y) and pause-menu buttons (y) at 960x540.
 TITLE = {"new": 252, "continue": 302, "import": 352, "settings": 404}
 PAUSE = {"resume": 192, "save": 244, "export": 296, "import": 348, "settings": 400, "title": 452}
@@ -143,6 +145,10 @@ def main():
     try:
         with sync_playwright() as pw:
             run(pw, EXES[a.browser], profile, out)
+            if os.path.exists(ROUTE_FIXTURE):
+                run_route(pw, EXES[a.browser], tempfile.mkdtemp(prefix="profile-route-", dir=out), out)
+            else:
+                check(False, "route fixture present (run tests/make_route_fixture.tscn first)", ROUTE_FIXTURE)
     except Exception as e:  # a crash is a failure, never a pass
         check(False, "script completed", repr(e))
     finally:
@@ -154,6 +160,60 @@ def main():
     failed = [r for r in results if not r["ok"]]
     print("BROWSER CHECKS: %d run, %d passed, %d failed" % (len(results), len(results) - len(failed), len(failed)))
     return 1 if failed or not results else 0
+
+
+def run_route(pw, exe, profile, out):
+    """Real-route save (forest + archive, made by tests/make_route_fixture) -> archive -> tower forecourt."""
+    with open(ROUTE_FIXTURE, "rb") as f:
+        payload = f.read()
+    g = Game(pw, exe, profile, out)
+    g.boot()
+    g.import_file(TITLE["import"], "route.json", payload)
+    g.wait(2500)
+    g.key("Escape")
+    town, _ = g.export("save-10-route-town")
+    check(town["player"]["area"] == "town" and sorted(town["world"]["evidence_ids"]) == ["E_F", "E_S"],
+          "route save imported (town, E_F + E_S)")
+    g.click(PAUSE["resume"])
+    g.key("e")                      # archive door
+    for _ in range(4):
+        g.key("Enter")
+    g.wait(2500)
+    g.shot("12-archive-web")
+    g.key("Escape")
+    arc, _ = g.export("save-11-archive")
+    check(arc["player"]["area"] == "archive", "entered the archive in the browser", arc["player"]["area"])
+    check(arc["npcs"]["NPC_QI"]["location_id"] == "ARCHIVE_READING_ROOM", "Qi came down with Lian (legit presence)")
+    # Back to the route save at the archive door, then east to the tower road.
+    g.import_file(PAUSE["import"], "route.json", payload)
+    g.wait(2500)
+    g.p.keyboard.down("d")          # run east, jumping the training dummy and the two kerbs
+    for _ in range(24):
+        g.p.keyboard.down("Space")
+        g.wait(160)
+        g.p.keyboard.up("Space")
+        g.wait(240)
+    g.p.keyboard.up("d")
+    g.wait(400)
+    g.key("a", 280)
+    g.shot("12b-tower-road-web")
+    g.key("Escape")
+    east, _ = g.export("save-12-east")
+    check(east["player"]["position"][0] > 3330, "reached the tower road", str(east["player"]["position"]))
+    g.click(PAUSE["resume"])
+    g.key("e")                      # tower road
+    g.wait(2500)
+    g.key("d", 400)                 # into the forecourt: C21 plays
+    for _ in range(8):
+        g.key("Enter")
+        g.wait(150)
+    g.shot("13-tower-forecourt-web")
+    g.key("Escape")
+    tw, _ = g.export("save-13-tower")
+    check(tw["player"]["area"] == "tower", "reached the tower forecourt in the browser", tw["player"]["area"])
+    check(tw["world"]["flags"].get("TOWER_FORECOURT_REACHED") is True, "C21 committed in the browser")
+    check(tw["world"]["fast_travel_unlocked"] is False, "travel still locked")
+    g.close()
 
 
 def run(pw, exe, profile, out):
@@ -173,11 +233,20 @@ def run(pw, exe, profile, out):
         g.key("ArrowUp")
     g.key("Enter")
     g.wait(2500)
-    g.shot("04-new-game-zh")
+    g.shot("04-new-game-dream-zh")
+    g.key("Escape")  # ignored while the dream prompt is open
+    g.key("Enter")   # advance the (already typed) prompt line to the choice (focus: Begin)
+    g.wait(300)
+    g.shot("04b-dream-choice-zh")
+    g.key("ArrowDown")
+    g.key("Enter")   # Skip the prologue
+    g.wait(2500)
     g.key("Escape")
     first, fname = g.export("save-01-new")
     check(fname == "echoes_of_rain_save.json", "export downloads echoes_of_rain_save.json", fname)
-    check(first["player"]["area"] == "town", "new game starts in town", first["player"]["area"])
+    check(first["player"]["area"] == "town", "C00 skipped by keyboard: new game continues in town", first["player"]["area"])
+    check(first["world"]["flags"].get("DREAM_0") is True and first["world"]["milestones"].count("DREAM_0") == 1,
+          "DREAM_0 committed exactly once")
     g.shot("05-pause-zh")
     # Esc twice: closes the pause menu; movement then works.
     g.key("Escape")

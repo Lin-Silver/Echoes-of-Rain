@@ -113,6 +113,11 @@ func refresh() -> void:
 
 
 func _current_quest_key() -> String:
+	var area_id := String(GameState.data["player"]["area"])
+	if area_id == "dream":
+		return "QUEST_DREAM"
+	if area_id == "tower":
+		return "QUEST_TOWER_FORECOURT"
 	if not GameState.has_flag("MEET_LING"):
 		return "QUEST_TALK_LING"
 	if not GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
@@ -120,8 +125,9 @@ func _current_quest_key() -> String:
 	if not GameState.has_flag("CLASS_2"):
 		return "QUEST_CHOOSE_WEAPON"
 	if GameState.has_flag("GATHER_3"):
-		return "QUEST_TOWER_READY"
-	var area_id := String(GameState.data["player"]["area"])
+		return "QUEST_TOWER_READY" if GameState.has_flag("C20_LINKED") else "QUEST_LINK_EVIDENCE"
+	if area_id == "archive" and not GameState.has_flag("E_S_VERIFIED"):
+		return "QUEST_ARCHIVE"
 	if area_id == "forest" and not GameState.has_flag("E_F_VERIFIED"):
 		return "QUEST_COLLECTOR"
 	if area_id == "mine" and not GameState.has_flag("E_M_VERIFIED"):

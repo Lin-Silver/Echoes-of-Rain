@@ -89,8 +89,14 @@ func _ready() -> void:
 	_refresh_coins_marker()
 	if area.def["id"] == "forest":
 		GameState.commit("F:ENTERED", [{"op": "set_flag", "key": "F_ENTERED"}], "story")
+	elif area.def["id"] == "dream":
+		# C00: Lian as a child silhouette in the memory fragment.
+		player.scale = Vector2(0.75, 0.75)
+		player.modulate = Color(0.72, 0.8, 1.0)
 	AiClient.check_status()
 	SaveManager.request_autosave("enter_area")
+	if area.def["id"] == "town":
+		_town_arrival.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -193,7 +199,9 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 	match npc_id:
 		"NPC_LING":
-			if GameState.has_flag("MEET_LING"):
+			if _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
+				_s04_offer("S04-X-OFFER", "S04:DECLINED")
+			elif GameState.has_flag("MEET_LING"):
 				play_sequence("LING_TALK")
 			else:
 				_meet_ling()
@@ -201,6 +209,8 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 			_library()
 		"NPC_YAN":
 			yan_talk()
+		"NPC_GU":
+			_gu_talk()
 		"NPC_LI":
 			if GameState.has_flag("MEET_LI"):
 				_show(["F00-05"])
@@ -288,6 +298,8 @@ func _h_exit(def: Dictionary) -> void:
 			return
 	if def.has("before_sequence") and not GameState.has_flag(def.get("before_unless", "")):
 		await play_sequence(def["before_sequence"])
+	if def.has("call"):
+		await call("_x_" + String(def["call"]))
 	change_area(def["target_area"], def["target_spawn"])
 
 
@@ -442,6 +454,16 @@ func dialogue_call(name: String) -> void:
 			var d: int = {"li_trust_3": 3, "li_trust_1": 1, "li_trust_m2": -2}[name]
 			if GameState.npc("NPC_LI")["met"]:
 				GameState.commit("F04:LI_TRUST", [{"op": "trust", "npc": "NPC_LI", "delta": d}], "story")
+		"s01_witness":
+			# Qi saw the three records compared: she now knows the purpose as fact.
+			if npc_here("NPC_QI"):
+				GameState.commit("S01:QI_WITNESS", [{"op": "learn_claim", "npc": "NPC_QI", "claim": "CLAIM_TOWER_PROTECTIVE_PURPOSE", "claim_type": "fact"},
+					{"op": "remember", "npc": "NPC_QI", "event_id": "S01:QI_WITNESS", "summary": "Watched Lian cross-check the rubbing, duty log and maintenance summary: the tower was built to isolate.", "kind": "event"}], "story")
+		"gu_disclosure":
+			await _gu_disclosure()
+		"s03_confession":
+			if npc_has_claim("NPC_QI", "CLAIM_GU_SIMPLIFIED_CIRCUIT"):
+				await dialogue._say("S03-X-CONFESSED")
 
 
 func _h_f00(_t: Dictionary) -> void:
@@ -701,12 +723,364 @@ func _h_m03_prism(_def: Dictionary) -> void:
 
 
 func _library() -> void:
-	if GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
+	if _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
+		_s04_offer("S04-X-OFFER", "S04:DECLINED")
+	elif GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
 		play_sequence("QI_TALK")
 	elif GameState.has_flag("MEET_LING"):
 		play_sequence("C03")
 	else:
 		_show(["EXAMINE_LIBRARY_DOOR", "C03-01"])
+
+
+## --- Scripted-scene helpers --------------------------------------------------
+
+func _begin_scene() -> bool:
+	if _busy:
+		return false
+	_busy = true
+	hud.set_prompt("")
+	player.control_enabled = false
+	await dialogue._open()
+	return true
+
+
+func _end_scene() -> void:
+	dialogue._close()
+	_busy = false
+	player.control_enabled = true
+	player.refresh_interactions()
+	_on_target_changed(player.interact_target)
+
+
+## True if the NPC holds the claim as fact or as a received report.
+func npc_has_claim(npc_id: String, claim_id: String) -> bool:
+	var st := GameState.npc(npc_id)
+	if st["known_claims"].has(claim_id):
+		return true
+	for rc in st["received_claims"]:
+		if rc["claim"] == claim_id:
+			return true
+	return false
+
+
+## --- Archive (S00-S01) -------------------------------------------------------
+
+## Qi only comes down if she is actually at the library next to the door and
+## is willing (trust); otherwise the public archive is open without her.
+func _x_enter_archive() -> void:
+	var qi := GameState.npc("NPC_QI")
+	if String(qi["location_id"]) == "TOWN_LIBRARY" and npc_here("NPC_QI") and int(qi["trust_hidden"]) >= 30:
+		GameState.commit("S:QI_TO_ARCHIVE:%d" % GameState.story_revision(), [{"op": "npc_location", "npc": "NPC_QI", "location": "ARCHIVE_READING_ROOM"}], "story", false)
+		await _show(["S-X-QI-OPENS"])
+	else:
+		await _show(["S-X-PUBLIC-HOURS"])
+
+
+func _x_leave_archive() -> void:
+	if String(GameState.npc("NPC_QI")["location_id"]) == "ARCHIVE_READING_ROOM":
+		GameState.commit("S:QI_BACK:%d" % GameState.story_revision(), [{"op": "npc_location", "npc": "NPC_QI", "location": "TOWN_LIBRARY"}], "story", false)
+
+
+## S00: the public ledger (missing leaf) and the loan register (taken out
+## decades ago). Both read -> the missing-page finding; never E_S by itself.
+func _h_s00_item(def: Dictionary) -> void:
+	var which := String(def["arg"])
+	GameState.commit("S00:READ_" + which, [{"op": "set_flag", "key": "S00_%s_READ" % which}], "story")
+	await _show(["S00-X-" + which])
+	if GameState.has_flag("S_ARCHIVE_MISSING_PAGE_FOUND"):
+		return
+	if GameState.has_flag("S00_LEDGER_READ") and GameState.has_flag("S00_REGISTER_READ"):
+		await play_sequence("S00")
+	else:
+		await _show(["S00-X-NEED-OTHER"])
+
+
+const S01_MATERIALS := {"RUBBING": ["S01-01", "MISSING_RUBBING"], "DUTY_LOG": ["S01-X-DUTY-LOG", "MISSING_DUTY_LOG"],
+	"SUMMARY": ["S01-X-SUMMARY", "MISSING_SUMMARY"]}
+
+
+func _h_s01_material(def: Dictionary) -> void:
+	var which := String(def["arg"])
+	GameState.commit("S01:READ_" + which, [{"op": "set_flag", "key": "S01_%s_READ" % which}], "story")
+	_show([S01_MATERIALS[which][0]])
+
+
+## S01: the player must actually compare the three public records and pick the
+## conclusion they support; only then is E_S verified (once).
+func _h_s01_collate(_def: Dictionary) -> void:
+	if GameState.has_flag("E_S_VERIFIED"):
+		_show(["S01-X-AFTER"])
+		return
+	var missing: PackedStringArray = []
+	for k in S01_MATERIALS.keys():
+		if not GameState.has_flag("S01_%s_READ" % k):
+			missing.append(tr(S01_MATERIALS[k][1]))
+	if not await _begin_scene():
+		return
+	if not missing.is_empty():
+		await dialogue._show_text("", tr("S01-X-DESK-NEED") % ", ".join(missing), "")
+		_end_scene()
+		return
+	await dialogue._say("S01-X-DESK-ASK")
+	var pick: int = await dialogue._ask_choice([tr("S01-X-OPT-THEFT"), tr("S01-X-OPT-ISOLATE"), tr("S01-X-OPT-RAIN"), tr("S01-X-OPT-LATER")])
+	match pick:
+		0:
+			await dialogue._say("S01-X-WRONG-THEFT")
+		1:
+			await dialogue._run_steps(Loc.sequences["S01"]["steps"])
+		2:
+			await dialogue._say("S01-X-WRONG-RAIN")
+	_end_scene()
+
+
+func _h_s_ladder(_def: Dictionary) -> void:
+	if GameState.commit("S:LADDER", [{"op": "set_flag", "key": "S_LADDER_SET"}], "story"):
+		area.apply_conditional("S_LADDER_SET")
+		hud.show_toast(tr("TOAST_LADDER_SET"))
+		_show(["S-X-LADDER"])
+	else:
+		_show(["S-X-LADDER-DONE"])
+
+
+## Records cage: the call number comes from the public loan register (S00).
+func _h_s_cage_lock(_def: Dictionary) -> void:
+	if GameState.has_flag("S_CAGE_OPEN"):
+		_show(["S-X-CAGE-OPENED"])
+		return
+	if not GameState.has_flag("S00_REGISTER_READ"):
+		_show(["S-X-CAGE-NEED"])
+		return
+	if not await _begin_scene():
+		return
+	await dialogue._say("S-X-CAGE-PROMPT")
+	var pick: int = await dialogue._ask_choice([tr("S-X-OPT-T71"), tr("S-X-OPT-T17"), tr("S-X-OPT-B17"), tr("S-X-OPT-LEAVE")])
+	if pick == 1:
+		if GameState.commit("S:CAGE_OPEN", [{"op": "set_flag", "key": "S_CAGE_OPEN"}], "story"):
+			area.apply_conditional("S_CAGE_OPEN")
+			hud.show_toast(tr("TOAST_CAGE_OPEN"))
+		await dialogue._say("S-X-CAGE-OPEN")
+	elif pick != 3:
+		await dialogue._say("S-X-CAGE-WRONG")
+	_end_scene()
+
+
+## --- Gu (S02) and the Qi-Gu argument (S03) ------------------------------------
+
+func _gu_talk() -> void:
+	if GameState.data["world"]["evidence_ids"].is_empty():
+		play_sequence("GU_IDLE")
+	elif not GameState.has_flag("S02_DONE"):
+		play_sequence("S02")
+	elif not GameState.has_flag("GU_CONFESSION"):
+		play_sequence("GU_REVISIT")
+	else:
+		play_sequence("GU_AFTER")
+
+
+## Gu confesses only if he knows it, the share policy (trust) allows it and a
+## story condition (some verified evidence) holds. Never forced by the player.
+func _gu_disclosure() -> void:
+	if GameState.has_flag("GU_CONFESSION"):
+		return
+	if not ProposalValidator.can_disclose(GameState.data, "NPC_GU", "CLAIM_GU_SIMPLIFIED_CIRCUIT"):
+		await dialogue._say("S02-B1")
+		await dialogue._say("S02-B2")
+		return
+	await dialogue._say("S02-A1")
+	await dialogue._say("S02-A2")
+	var ops: Array = [{"op": "set_flag", "key": "GU_CONFESSION"},
+		{"op": "journal_hint", "id": "CLAIM:NPC_GU:CLAIM_GU_SIMPLIFIED_CIRCUIT"},
+		{"op": "remember", "npc": "NPC_GU", "event_id": "S02:GU_CONFESSION", "summary": "Told Lian he helped simplify the reverse-isolation checks long ago, to spare the townsfolk.", "kind": "confession"}]
+	if npc_here("NPC_QI"):  # Qi heard it herself: a sourced report, not a promoted fact.
+		ops.append({"op": "learn_claim", "npc": "NPC_QI", "claim": "CLAIM_GU_SIMPLIFIED_CIRCUIT", "claim_type": "reported_claim",
+			"origin": "NPC_GU", "sender": "NPC_GU", "scope": "witnessed"})
+	GameState.commit("S02:GU_CONFESSION", ops, "story")
+
+
+## S03 needs both of them actually here (no teleporting for the drama).
+func _h_s03(_t: Dictionary) -> void:
+	if GameState.has_flag("S03_DONE") or _busy:
+		return
+	if not (GameState.has_flag("E_S_VERIFIED") or npc_has_claim("NPC_QI", "CLAIM_TOWER_PROTECTIVE_PURPOSE")):
+		return
+	if npc_here("NPC_QI") and npc_here("NPC_GU"):
+		play_sequence("S03")
+
+
+## --- Ling's rainy night at the library (S04) ------------------------------------
+
+func _ling_in_town() -> bool:
+	var loc := WorldRegistry.location(String(GameState.npc("NPC_LING")["location_id"]))
+	return GameState.has_flag("MEET_LING") and loc.get("area", "") == "town"
+
+
+func _s04_pending() -> bool:
+	return GameState.has_flag("S04_INVITED") and not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_DECLINED")
+
+
+## First return to town after ANY verified route evidence: Ling invites Lian
+## and walks to the library (a real move, visible in town).
+func _town_arrival() -> void:
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	if not GameState.has_flag("S04_INVITED") and not GameState.has_flag("LING_LIBRARY_NIGHT") \
+			and not ConvergenceRules.verified_routes(GameState.data).is_empty() and _ling_in_town():
+		var here := npc_here("NPC_LING")
+		if GameState.commit("S04:INVITE", [{"op": "set_flag", "key": "S04_INVITED"},
+				{"op": "npc_location", "npc": "NPC_LING", "location": "TOWN_LIBRARY"}, {"op": "journal_hint", "id": "HINT_LING_LIBRARY"}], "story"):
+			if here:
+				await _show(["S04-X-INVITE"])
+			hud.show_toast(tr("TOAST_LING_TO_LIBRARY"))
+	if GameState.has_flag("GATHER_3") and not GameState.has_flag("C20_LINKED"):
+		await _c20()
+
+
+## Offer the scene (stay / not tonight). decline_event records the refusal once.
+func _s04_offer(prompt_line: String, decline_event: String) -> void:
+	if not await _begin_scene():
+		return
+	await dialogue._say(prompt_line)
+	var pick: int = await dialogue._ask_choice([tr("S04-X-OPT-STAY"), tr("S04-X-OPT-LATER")])
+	if pick == 0:
+		if String(GameState.npc("NPC_LING")["location_id"]) != "TOWN_LIBRARY":
+			GameState.commit("S04:LING_TO_LIBRARY", [{"op": "npc_location", "npc": "NPC_LING", "location": "TOWN_LIBRARY"}], "story")
+		if not npc_here("NPC_LING"):  # scene cut: Lian walks back to the library
+			await dialogue._say("S04-X-WALK")
+			var x := area.anchor_x("library")
+			player.position = Vector2(x, area.ground_y_at(x))
+		await dialogue._run_steps(Loc.sequences["S04"]["steps"])
+	else:
+		if npc_here("NPC_LING"):
+			await dialogue._say("S04-X-LATER")
+		var key := "S04_DECLINED" if decline_event == "S04:DECLINED" else "S04_FALLBACK_DECLINED"
+		GameState.commit(decline_event, [{"op": "set_flag", "key": key}], "story")
+	_end_scene()
+
+
+## --- Convergence (C20) and the tower forecourt (C21) ------------------------------
+
+## C20 linkage: the player pairs two verified evidence classes. Independent of
+## the GATHER_3 commit (C20_LINKED flag), so the scene is never skipped because
+## GATHER_3 already exists, and it grants no reward.
+func _c20() -> void:
+	var routes := ConvergenceRules.verified_routes(GameState.data)
+	if routes.size() < 2 or GameState.has_flag("C20_LINKED"):
+		return
+	if not await _begin_scene():
+		return
+	await dialogue._say("C20-01")
+	await dialogue._say("C20-X-LINK-ASK")
+	var pairs: Array = []
+	var labels: Array = []
+	for i in routes.size():
+		for j in range(i + 1, routes.size()):
+			pairs.append([routes[i], routes[j]])
+			labels.append(tr("C20-X-PAIR") % [tr(routes[i]), tr(routes[j])])
+	labels.append(tr("C20-X-OPT-LATER"))
+	var pick: int = await dialogue._ask_choice(labels)
+	if pick < pairs.size():
+		var steps: Array = [{"say": "C20-02", "if_npc_here": "NPC_QI"}, {"say": "C20-03", "if_npc_here": "NPC_LING"},
+			{"say": "C20-04"}, {"say": "C20-05", "if_npc_here": "NPC_QI"}, {"say": "C20-X-PUBLIC-MAP", "unless_npc_here": "NPC_QI"},
+			{"commit": {"event": "C20:LINKED", "ops": [{"op": "set_flag", "key": "C20_LINKED"}, {"op": "set_flag", "key": "TOWER_ACCESS_READY"},
+				{"op": "set_flag", "key": "C20_PAIR_%s_%s" % pairs[pick]}, {"op": "journal_hint", "id": "NOTE_C20_ROUTE_MAP"}]}}]
+		if routes.size() < 3:
+			steps.append({"say": "C20-X-THIRD-OPTIONAL"})
+		await dialogue._run_steps(steps)
+	_end_scene()
+
+
+## Town east end: the tower road. Two verified evidence classes and the C20
+## linkage are required; the S04 fallback is offered once before the tower.
+func _h_tower_road(_def: Dictionary) -> void:
+	if not GameState.has_flag("GATHER_3"):
+		_show(["C20-X-NEED"])
+		return
+	if not GameState.has_flag("C20_LINKED"):
+		await _c20()
+		if not GameState.has_flag("C20_LINKED"):
+			return
+	if not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") and _ling_in_town():
+		GameState.commit("S04:FALLBACK_OFFERED", [{"op": "set_flag", "key": "S04_FALLBACK_OFFERED"}], "story")
+		await _s04_offer("S04-X-FALLBACK", "S04:FALLBACK_DECLINED")
+		if GameState.has_flag("LING_LIBRARY_NIGHT"):
+			return  # Lian is at the library now; she walks back when ready
+	change_area("tower", "from_town")
+
+
+func _h_c21_enter(_t: Dictionary) -> void:
+	if not GameState.has_flag("TOWER_FORECOURT_REACHED"):
+		play_sequence("C21_ENTER")
+
+
+## Fixed node: registered (respawn + travel record) but travel stays locked
+## until the Boss is defeated (decision 29). No travel action exists here.
+func _h_tower_anchor(_def: Dictionary) -> void:
+	if GameState.commit("C21:ANCHOR", [{"op": "activate_node", "id": "CP_TOWER_FORECOURT", "kind": "respawn"},
+			{"op": "activate_node", "id": "FT_TOWER_FORECOURT", "kind": "travel"},
+			{"op": "set_flag", "key": "TOWER_ANCHOR_ACTIVATED"}], "story"):
+		player.combat.heal_full()
+		hud.show_toast(tr("TOAST_NODE_REGISTERED"))
+		_show(["C21-X-ANCHOR"])
+	else:
+		_show(["C21-X-ANCHOR-DONE"])
+
+
+func _h_tower_marks(_def: Dictionary) -> void:
+	var keys: Array = ["C21-X-MARKS"]
+	for e in ConvergenceRules.verified_routes(GameState.data):
+		keys.append("C21-X-MARKS-" + String(e).trim_prefix("E_"))
+	keys.append("C21-X-MARKS-AFTER")
+	GameState.commit("C21:MARKS", [{"op": "set_flag", "key": "TOWER_MARKS_COMPARED"}], "story")
+	_show(keys)
+
+
+func _h_tower_gate(_def: Dictionary) -> void:
+	_show(["C21-X-GATE"])
+
+
+## The real way in is found; the interior itself is not built yet and says so.
+func _h_tower_hatch(_def: Dictionary) -> void:
+	GameState.commit("C21:HATCH", [{"op": "set_flag", "key": "TOWER_INNER_PATH_FOUND"}, {"op": "journal_hint", "id": "NOTE_C21_HATCH"}], "story")
+	_show(["C21-X-HATCH", "C21-X-NOT-IMPLEMENTED"])
+
+
+## --- Dream (C00) ---------------------------------------------------------------
+
+func _h_c00_start(_t: Dictionary) -> void:
+	if GameState.has_flag("C00_STARTED") or GameState.has_flag("DREAM_0"):
+		return
+	if not await _begin_scene():
+		return
+	await dialogue._say("C00-X-PROMPT")
+	var pick: int = await dialogue._ask_choice([tr("C00-X-OPT-BEGIN"), tr("C00-X-OPT-SKIP")])
+	if pick == 0:
+		GameState.commit("C00:STARTED", [{"op": "set_flag", "key": "C00_STARTED"}], "story")
+		await dialogue._say("C00-01")
+		await dialogue._say("C00-X-LINE")
+		_end_scene()
+	else:
+		_end_scene()
+		_c00_finish(false)
+
+
+func _h_c00_instrument(_def: Dictionary) -> void:
+	if GameState.has_flag("DREAM_0"):
+		return
+	if not GameState.has_flag("C00_FIRST_TOUCH"):
+		play_sequence("C00_TOUCH1")
+		return
+	await play_sequence("C00_TOUCH2")
+	_c00_finish(true)
+
+
+## DREAM_0 is committed exactly once (fixed event id), skipped or played.
+func _c00_finish(play_wake: bool) -> void:
+	if play_wake:
+		await play_sequence("C00_WAKE")
+	GameState.commit("C00:DREAM", [{"op": "milestone", "id": "DREAM_0"}, {"op": "set_flag", "key": "PENDANT_SEEN"}], "story")
+	change_area("town", "")
 
 
 func _on_target_changed(target: Node) -> void:

@@ -136,6 +136,8 @@ func _run_steps(steps: Array) -> void:
 			continue
 		if step.has("if_npc_here") and not (host != null and host.npc_here(String(step["if_npc_here"]))):
 			continue
+		if step.has("unless_npc_here") and host != null and host.npc_here(String(step["unless_npc_here"])):
+			continue
 		if step.has("call"):
 			if host != null:
 				await host.dialogue_call(String(step["call"]))

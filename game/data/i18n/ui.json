@@ -515,10 +515,6 @@
   "en": "The smithy. The forge is banked low against the rain.",
   "zh_CN": "铁匠铺。炉火压得很低，挡着雨气。"
  },
- "EXAMINE_TOWER_ROAD": {
-  "en": "The road to the bell tower. (This area is not built yet in this development build.)",
-  "zh_CN": "通往钟塔的路。（此开发版本中该区域尚未制作。）"
- },
  "EXAMINE_GATE": {
   "en": "The road back to the forest camp. (Other areas are not built yet in this development build.)",
   "zh_CN": "回林道营地的路。（此开发版本中其他区域尚未制作。）"
@@ -1088,8 +1084,8 @@
   "zh_CN": "前往旧矿坑深处的分流棱镜"
  },
  "QUEST_TOWER_READY": {
-  "en": "Two independent lines of evidence point to the bell tower. (The tower is not built in this development build.)",
-  "zh_CN": "两类独立物证都指向钟塔。（此开发版本尚未制作钟塔。）"
+  "en": "Two independent lines of evidence point to the bell tower. Take the tower road east.",
+  "zh_CN": "两类独立物证都指向钟塔。沿钟塔路向东。"
  },
  "TOAST_LIFT_REPAIRED": {
   "en": "Lift repaired.",
@@ -1110,5 +1106,125 @@
  "ENEMY_ARMOR": {
   "en": "Armored",
   "zh_CN": "护甲"
+ },
+ "SPK_YOUNG_LIAN": {
+  "en": "Young Lian",
+  "zh_CN": "童年璃安"
+ },
+ "SPK_UNKNOWN_VOICE": {
+  "en": "A blurred voice",
+  "zh_CN": "模糊的声音"
+ },
+ "AREA_ARCHIVE": {
+  "en": "Rainsleep Archive",
+  "zh_CN": "雨眠镇档案馆"
+ },
+ "AREA_DREAM": {
+  "en": "A Forgotten Dream",
+  "zh_CN": "遗忘之梦"
+ },
+ "LOC_TOWN_ARCHIVE_DOOR": {
+  "en": "Archive door",
+  "zh_CN": "档案馆入口"
+ },
+ "LOC_ARCHIVE_READING_ROOM": {
+  "en": "Archive reading room",
+  "zh_CN": "档案馆阅览室"
+ },
+ "LOC_ARCHIVE_STACKS": {
+  "en": "Archive deep stacks",
+  "zh_CN": "档案馆深层书库"
+ },
+ "LOC_TOWER_GATE": {
+  "en": "Bell Tower gate",
+  "zh_CN": "钟塔大门"
+ },
+ "LOC_DREAM_RECORD_ROOM": {
+  "en": "Record room (dream)",
+  "zh_CN": "记录室（梦境）"
+ },
+ "EXIT_TO_ARCHIVE": {
+  "en": "Archive (down the steps)",
+  "zh_CN": "档案馆（下台阶）"
+ },
+ "EXIT_TO_TOWER": {
+  "en": "To the Bell Tower",
+  "zh_CN": "前往钟塔"
+ },
+ "QUEST_DREAM": {
+  "en": "Follow the line of light",
+  "zh_CN": "沿着亮线走"
+ },
+ "QUEST_ARCHIVE": {
+  "en": "Compare the archive's public records",
+  "zh_CN": "比对档案馆的公开记录"
+ },
+ "QUEST_TOWER_FORECOURT": {
+  "en": "Find a way into the tower (interior not built yet)",
+  "zh_CN": "寻找进入钟塔的路（塔内尚未制作）"
+ },
+ "QUEST_LINK_EVIDENCE": {
+  "en": "Link two pieces of evidence (return to town)",
+  "zh_CN": "回镇，把两类物证互相印证"
+ },
+ "NOTE_S00_MISSING_PAGE": {
+  "en": "Archive: leaf 17 of the Bell Tower file was taken out for copying decades ago (loan register). Not last night's bell.",
+  "zh_CN": "档案馆：钟塔档案第 17 页是几十年前被取出誊抄的（出入登记），不是昨夜钟声带走的。"
+ },
+ "NOTE_S02_PROTOCOL": {
+  "en": "Gu: read the tower's warning protocol before going in.",
+  "zh_CN": "顾：进钟塔前先看它的警戒协议。"
+ },
+ "NOTE_S03_NOTICE": {
+  "en": "Qi will post only what is verified; the rest is marked unconfirmed.",
+  "zh_CN": "祈只公开已核实的内容，其余标注为尚未确认。"
+ },
+ "NOTE_S04_NIGHT": {
+  "en": "A rainy night at the library with Ling.",
+  "zh_CN": "和铃在图书馆度过的雨夜。"
+ },
+ "NOTE_C20_ROUTE_MAP": {
+  "en": "Public route to the Bell Tower forecourt: east along the tower road.",
+  "zh_CN": "钟塔前庭公共线路：沿钟塔路向东。"
+ },
+ "NOTE_C21_FORECOURT": {
+  "en": "Bell Tower forecourt reached. The outer gate is sealed; look for another way in.",
+  "zh_CN": "已到达钟塔前庭。外层门封死，需另找入口。"
+ },
+ "NOTE_C21_HATCH": {
+  "en": "A jammed maintenance hatch on the tower's flank leads inside.",
+  "zh_CN": "钟塔侧面卡住的检修舱口通向塔内。"
+ },
+ "HINT_LING_LIBRARY": {
+  "en": "Ling said she'd be at the library tonight.",
+  "zh_CN": "铃说她今晚在图书馆。"
+ },
+ "MISSING_RUBBING": {
+  "en": "stele rubbing (upper gallery)",
+  "zh_CN": "碑文拓片（上层回廊）"
+ },
+ "MISSING_DUTY_LOG": {
+  "en": "tower duty log (records cage)",
+  "zh_CN": "钟塔值守簿（档案笼）"
+ },
+ "MISSING_SUMMARY": {
+  "en": "public maintenance summary (reading room)",
+  "zh_CN": "公共维修摘要（阅览室）"
+ },
+ "TOAST_LING_TO_LIBRARY": {
+  "en": "Ling heads to the library.",
+  "zh_CN": "铃往图书馆去了。"
+ },
+ "TOAST_NODE_REGISTERED": {
+  "en": "Fixed node registered — travel stays locked until the Warden is defeated.",
+  "zh_CN": "固定节点已登记——击败守钟者前不能传送。"
+ },
+ "TOAST_CAGE_OPEN": {
+  "en": "Records cage opened.",
+  "zh_CN": "档案笼已打开。"
+ },
+ "TOAST_LADDER_SET": {
+  "en": "Rolling ladder set.",
+  "zh_CN": "滚轮梯已就位。"
  }
 }

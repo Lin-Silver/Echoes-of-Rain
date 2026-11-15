@@ -1,0 +1,88 @@
+{
+ "_note": "C00 dream: an ancient record room with no datable details (development layout, placeholder art). Walk along the light line to the round instrument; the first touch fails, the second reaches the pendant.",
+ "id": "dream",
+ "name_key": "AREA_DREAM",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_mine.png",
+ "palette": {
+  "modulate": "5f6f9a",
+  "bg_far": "placeholder_bg_mine_far.png",
+  "bg_mid": "placeholder_bg_mine_mid.png"
+ },
+ "no_rain": true,
+ "map": [
+  "########################################",
+  "########################################",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "#......................................#",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "spawns": {},
+ "anchors": {
+  "record_room": 20
+ },
+ "npc_offsets": {},
+ "npc_ids": [],
+ "decor": [
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 8,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 14,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 20,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 26,
+   "z": -1,
+   "light": true
+  }
+ ],
+ "interactables": [
+  {
+   "id": "instrument",
+   "tile_x": 32,
+   "action": "ACT_EXAMINE",
+   "handler": "c00_instrument",
+   "sprite": "placeholder_prop_instrument.png"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "c00_start",
+   "from_tile": 2,
+   "to_tile": 5,
+   "handler": "c00_start",
+   "unless_flag": "DREAM_0"
+  }
+ ],
+ "enemies": []
+}
