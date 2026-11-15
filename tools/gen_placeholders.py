@@ -259,3 +259,99 @@ props()
     encoding="utf-8",
 )
 print("generated", sorted(p.name for p in OUT.glob("*.png")))
+
+
+# ---- Forest set (added for the F00-F04 slice) ----
+MOSS = (56, 84, 62)
+MOSS_L = (84, 118, 84)
+BARK = (60, 46, 38)
+
+
+def forest():
+    img = Image.new("RGBA", (32 * 5, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], fill=(46, 40, 36))
+    d.rectangle([0, 0, 31, 6], fill=MOSS)
+    for x in range(0, 32, 4):
+        d.rectangle([x, 4, x + 2, 8], fill=MOSS_L)
+    d.rectangle([32, 0, 63, 31], fill=(38, 32, 30))
+    for _ in range(30):
+        px(d, 32 + rng.randrange(32), rng.randrange(32), (52, 44, 40))
+    d.rectangle([64, 0, 95, 7], fill=WOOD_M, outline=WOOD_D)
+    d.line([64, 3, 95, 3], fill=(80, 110, 76))
+    img.save(OUT / "placeholder_tiles_forest.png")
+    w, h = 960, 540
+    far = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(far)
+    for y in range(h):
+        t = y / h
+        d.line([0, y, w, y], fill=(int(16 + 14 * t), int(26 + 26 * t), int(28 + 22 * t), 255))
+    for x in range(0, w, 46):
+        hh = rng.randrange(200, 420)
+        d.rectangle([x, h - hh, x + rng.randrange(14, 26), h], fill=(22, 34, 32))
+    far.save(OUT / "placeholder_bg_forest_far.png")
+    mid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(mid)
+    for x in range(0, w, 120):
+        tw = rng.randrange(28, 44)
+        d.rectangle([x, 80, x + tw, h], fill=(32, 44, 38))
+        d.ellipse([x - 60, 20, x + tw + 60, 160], fill=(30, 52, 40))
+    mid.save(OUT / "placeholder_bg_forest_mid.png")
+    npc("li", (58, 86, 60), (36, 30, 26), (140, 160, 110))
+    # sign 48x64
+    img = Image.new("RGBA", (48, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([21, 20, 26, 63], fill=BARK)
+    d.rectangle([2, 4, 45, 28], fill=WOOD_M, outline=WOOD_D)
+    for y in (10, 16, 22):
+        d.line([7, y, 40, y], fill=(200, 190, 160))
+    img.save(OUT / "placeholder_prop_sign.png")
+    # broken bridge stub 64x40
+    img = Image.new("RGBA", (64, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(0, 30), (40, 26), (64, 34), (64, 40), (0, 40)], fill=WOOD_D)
+    d.line([30, 0, 34, 30], fill=BARK, width=3)
+    img.save(OUT / "placeholder_prop_bridge_broken.png")
+    # collector 96x128
+    img = Image.new("RGBA", (96, 128), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([30, 20, 66, 127], fill=(70, 78, 84), outline=(40, 44, 50))
+    d.ellipse([22, 0, 74, 40], fill=(86, 96, 104), outline=(40, 44, 50))
+    d.ellipse([38, 10, 58, 30], fill=(120, 200, 220))
+    d.rectangle([40, 60, 56, 76], fill=(220, 210, 170))
+    d.line([48, 68, 54, 62], fill=(180, 40, 40), width=2)
+    for x in (10, 86):
+        d.line([48, 100, x, 127], fill=(110, 90, 60), width=3)
+    img.save(OUT / "placeholder_prop_collector.png")
+    # vine node 32x40
+    img = Image.new("RGBA", (32, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for i in range(5):
+        d.line([6 + i * 5, 39, 10 + i * 4, 4 + i * 3], fill=MOSS_L, width=2)
+    img.save(OUT / "placeholder_prop_vine.png")
+    # chest 40x32
+    img = Image.new("RGBA", (40, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 8, 39, 31], fill=WOOD_M, outline=WOOD_D)
+    d.rectangle([0, 0, 39, 10], fill=WOOD_L, outline=WOOD_D)
+    d.rectangle([17, 8, 22, 16], fill=LAMP)
+    img.save(OUT / "placeholder_prop_chest.png")
+    # library skill desk 48x40
+    img = Image.new("RGBA", (48, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 14, 47, 20], fill=WOOD_M, outline=WOOD_D)
+    d.rectangle([4, 20, 8, 39], fill=WOOD_D)
+    d.rectangle([40, 20, 44, 39], fill=WOOD_D)
+    d.rectangle([10, 4, 30, 14], fill=(200, 190, 160), outline=(120, 100, 80))
+    d.rectangle([34, 6, 40, 14], fill=LAMP_GLOW)
+    img.save(OUT / "placeholder_prop_desk.png")
+    # dropped coins 20x12
+    img = Image.new("RGBA", (20, 12), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for x in (2, 8, 13):
+        d.ellipse([x, 4, x + 5, 9], fill=LAMP, outline=(150, 100, 40))
+    img.save(OUT / "placeholder_prop_coins.png")
+
+
+forest()
+print("forest placeholders done")

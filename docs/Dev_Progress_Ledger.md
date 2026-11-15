@@ -65,3 +65,36 @@ Factual task ledger. Status vocabulary: **VERIFIED** (implemented and checked by
 - Prompt injection can still move trust by at most the per-story-beat AI budget (+5); items/flags/plans are refused. Accepted as bounded; review with real model.
 - Engineering filler lines (`C01-X-*`, `*_IDLE_*`, `LING_ASK_CHE`) are not in the script — need writer review.
 - Trust initial values / thresholds are proposals (GDD §15).
+
+## Round 3 (2026-11-14) — C05 → Sunken Forest F00–F04 → E_F → back to town
+
+Status changes (supersede the table above where they differ):
+
+| ID | Status | Evidence / gaps |
+|---|---|---|
+| T07 | PARTIAL (VERIFIED for what this slice uses) | Full roster in `data/skills.json`: 6 actives × 2 classes, ultimate + 2 passives each, resonance rules. Generic executor in `player_combat.gd` (dash, heavy, spin, counter, multi, projectile+charge, area, ring, ticks, chain, starfall). Records found by exploration, learned and slotted (max 3) **only at the library skill desk**. Tested: W_A01, W_A06 (dodge window), M_A01→M_A03 melt + resonance, loadout rules. Other skills implemented but NOT individually tested; ultimates/passives have no in-game source yet. |
+| T08 | PARTIAL (VERIFIED in tests) | 4 qualities, per-instance seeded random affixes (class-aware pools), 6 slots, inventory/equip UI (Tab), smith upgrades (grow existing affixes, unlock at +2/+4, never reroll), seeded loot, guaranteed chest, death drop 15 % recoverable (latest drop only). No runes. Smith UI not exercised by the bot. Balance unverified. |
+| T12 | PARTIAL | Sunken Forest built (placeholder art): creek bridge, 4-tile pit with repairable bridge or canopy high route, echo glade, collector plateau, rest lamp checkpoint, town↔forest exits. Mine/Tower NOT IMPLEMENTED. |
+| T13 | PARTIAL | C01–C05 and F00–F04 implemented from the script (en + zh_CN). Li-present lines are conditional; physical fallback (sign, contacts, panel) never needs Li. C00, M00–M04, S00–S04 NOT IMPLEMENTED. |
+| T15 | PARTIAL | + 游离残影 ECHO_REMNANT (fixed-rhythm ground wave). 4 commons + 2 elites + Boss still NOT IMPLEMENTED. |
+
+### Bot playthroughs (scripted controller input through real physics, not a human playtest)
+
+`res://tests/test_playthrough.gd`, run with `--fixed-fps 60`:
+
+| Run | Result | Path |
+|---|---|---|
+| Warrior, normal trust, AI unreachable | PASS | C01–C05 → forest → wolves → 2 fibers → bridge repair → F02 → chest → 3 contacts → panel → E_F → F04 → back to town → learn W_A06 at library → save → reload identical |
+| Mage, normal trust | PASS | same, crossing by canopy high route, returning through the pit's escape steps; learns M_A05 |
+| Warrior, **all trust 0, AI disabled** | PASS | rude choices; Li stays at the entrance; E_F still verified from physical evidence; no invented witness memory |
+
+Bot game time for the slice ≈ 1.4 min each (skips reading, no exploration) — this is **not** a playtime measurement; the ≥60 min mainline target remains unmeasured and is not met by the content built so far.
+
+### Defects found and fixed this round
+
+10. Interaction target only updated on area enter/exit → wrong object used when two overlap (Ling/notice board, Qi/library door). Now re-picked each frame.
+11. NPC "going ahead" arrived ~47 s after the player → off-screen catch-up speed (on-screen walking unchanged).
+12. Journal listed evidence as raw `E_F` and notes under "Requests" → localized evidence + Field notes section.
+13. Spellbooks could roll physical attack (and swords elemental attack) → class-aware affix pools.
+14. Menu/equipment commits advanced the story beat, which would reset the AI trust budget (farming exploit) → only `story` commits advance it.
+15. Gateway E2E under `--fixed-fps` timed out (game-time HTTP timeout) → E2E runs in real time (`tools/run_tests.bat`).

@@ -102,6 +102,11 @@
    "sprite": "placeholder_prop_crate.png",
    "tile_x": 44,
    "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_desk.png",
+   "tile_x": 52,
+   "z": -1
   }
  ],
  "extras": [
@@ -120,13 +125,6 @@
   }
  ],
  "interactables": [
-  {
-   "id": "gate",
-   "tile_x": 2,
-   "action": "ACT_EXAMINE",
-   "handler": "examine",
-   "arg": "EXAMINE_GATE"
-  },
   {
    "id": "stall_ledger",
    "tile_x": 14,
@@ -156,8 +154,8 @@
   {
    "id": "smithy_door",
    "tile_x": 69,
-   "action": "ACT_EXAMINE",
-   "handler": "examine",
+   "action": "ACT_USE",
+   "handler": "smith",
    "arg": "EXAMINE_SMITHY"
   },
   {
@@ -172,6 +170,12 @@
    "tile_x": 44,
    "action": "ACT_EXAMINE",
    "handler": "supply_crate"
+  },
+  {
+   "id": "skill_desk",
+   "tile_x": 52,
+   "action": "ACT_USE",
+   "handler": "skill_desk"
   }
  ],
  "triggers": [
@@ -192,6 +196,36 @@
   {
    "kind": "TRAINING_DUMMY",
    "tile_x": 60
+  }
+ ],
+ "spawns": {
+  "from_forest": 3
+ },
+ "exits": [
+  {
+   "id": "to_forest",
+   "tile_x": 1,
+   "target_area": "forest",
+   "target_spawn": "from_town",
+   "label": "EXIT_TO_FOREST",
+   "requires": [
+    [
+     "QUEST_INVESTIGATIONS_OPEN",
+     "EXIT_NEED_INVESTIGATION"
+    ],
+    [
+     "CLASS_2",
+     "EXIT_NEED_CLASS"
+    ]
+   ],
+   "before_sequence": "C05",
+   "before_unless": "FIRST_BELL_ANOMALY"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CP_TOWN_GATE",
+   "tile_x": 4
   }
  ]
 }

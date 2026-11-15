@@ -1,0 +1,627 @@
+{
+ "_source": "Chapter_01_Full_Script.md C05, F00-F04. Ids with -X- are engineering text not in the script (choice labels, readings, sign/plate text), pending writer review.",
+ "lines": {
+  "C05-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "钟塔敲响了不该响的半声。",
+   "en": "The bell tower strikes half a toll it should never have rung."
+  },
+  "C05-02": {
+   "speaker": "SPK_TOWNSFOLK",
+   "zh_CN": "我刚才……是要去哪里？",
+   "en": "Where… was I just going?"
+  },
+  "C05-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "今天是——（她看着自己写下的日期，呼吸一滞。）",
+   "en": "Today is— (She looks at the date she wrote down, and her breath catches.)"
+  },
+  "C05-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "钟声之前你还记得。",
+   "en": "You remembered it before the bell."
+  },
+  "C05-05": {
+   "speaker": "NPC_QI",
+   "zh_CN": "把发生的时间写下来。先别互相猜谁撒了谎。",
+   "en": "Write down when it happened. Don't start guessing who's lying."
+  },
+  "F00-01": {
+   "speaker": "NPC_LI",
+   "zh_CN": "再往前就是集流器。别踩坏苔根，它们撑着那条路。",
+   "en": "The collector is further on. Don't trample the moss roots — they hold that path together."
+  },
+  "F00-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我来查钟声和记忆异常。",
+   "en": "I'm here about the bell and the memory lapses."
+  },
+  "F00-03": {
+   "speaker": "NPC_LI",
+   "zh_CN": "镇上每次出事，都说是森林不安分。机器装在这里，坏了却要林子背罪名。",
+   "en": "Every time something goes wrong in town, they say the forest is restless. The machine was put here, but when it breaks, the woods take the blame."
+  },
+  "F00-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我会先看机器。",
+   "en": "I'll look at the machine first."
+  },
+  "F00-05": {
+   "speaker": "NPC_LI",
+   "zh_CN": "做得到再说。看见倒下的木桥也别想着从居民菜地绕过去。",
+   "en": "We'll see. And when you reach the fallen bridge, don't even think of cutting through the villagers' gardens."
+  },
+  "F00-X-OPT-RESPECT": {
+   "speaker": "",
+   "zh_CN": "（尊重巡护路径）",
+   "en": "(Respect the patrol paths)"
+  },
+  "F00-X-OPT-BRUSH": {
+   "speaker": "",
+   "zh_CN": "（不置可否）",
+   "en": "(Brush it off)"
+  },
+  "F00-X-RESPECT.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我会走你们巡护的路。",
+   "en": "I'll stick to your patrol paths."
+  },
+  "F00-X-RESPECT.b": {
+   "speaker": "NPC_LI",
+   "zh_CN": "……断桥上方有一条老巡护高路，踩着树干能过去。我先去集流器那边看着。",
+   "en": "…There's an old patrol route up in the branches above the broken bridge. I'll go ahead and keep watch at the collector."
+  },
+  "F00-X-RESPECT.c": {
+   "speaker": "NPC_LI",
+   "zh_CN": "……断桥上方有一条老巡护高路，踩着树干能过去。",
+   "en": "…There's an old patrol route up in the branches above the broken bridge."
+  },
+  "F00-X-BRUSH.a": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我自己会判断。",
+   "en": "I'll judge for myself."
+  },
+  "F00-X-BRUSH.b": {
+   "speaker": "NPC_LI",
+   "zh_CN": "随你。别指望我替你收拾。",
+   "en": "Suit yourself. Don't expect me to clean up after you."
+  },
+  "F00-X-SIGN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "巡护牌：前方集流器。勿踩苔根，勿绕行菜地。断桥上方有旧巡护高路。——黎",
+   "en": "Patrol sign: Collector ahead. Do not trample moss roots or cut through the gardens. An old patrol route runs above the broken bridge. — Li"
+  },
+  "F01-01": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "桥不是被雨冲走的。下面的固定栓被震松了。",
+   "en": "The rain didn't wash this bridge away. The anchor bolts underneath were shaken loose."
+  },
+  "F01-02": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "修好木桥会使往返更便利；不修也有可通行的替代路线。",
+   "en": "Repairing the bridge makes the round trip easier; there is also another way across."
+  },
+  "F01-03": {
+   "speaker": "NPC_LI",
+   "zh_CN": "有些路修一次就够。有些需要有人记得继续照看。",
+   "en": "Some paths only need fixing once. Others need someone to remember to keep tending them."
+  },
+  "F01-X-WRITING": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "旧工人的刻字：“雨声与读数不同步。”",
+   "en": "An old worker's carving: \"The rain and the readings are out of step.\""
+  },
+  "F01-X-NEED-FIBER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "修桥需要 2 份藤纤维（附近的藤蔓可以采集）。",
+   "en": "Repairing the bridge needs 2 vine fibers (gather them from the vines nearby)."
+  },
+  "F01-X-OPT-REPAIR": {
+   "speaker": "",
+   "zh_CN": "用 2 份藤纤维修桥",
+   "en": "Repair the bridge (2 vine fibers)"
+  },
+  "F01-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "先不修",
+   "en": "Leave it for now"
+  },
+  "F01-X-REPAIRED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "木桥重新固定好了。",
+   "en": "The bridge is secured again."
+  },
+  "F02-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "一个穿旧雨披的影子，在断开的线路前重复抬手。",
+   "en": "A shadow in an old raincoat raises its hand again and again before a severed line."
+  },
+  "F02-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "……有人？",
+   "en": "…Is someone there?"
+  },
+  "F02-03": {
+   "speaker": "NPC_LI",
+   "zh_CN": "别靠近。它每次都在同一个地方出现。",
+   "en": "Don't go near it. It appears in the same spot every time."
+  },
+  "F02-04": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "影子穿过倒木，再次重复动作。它没有改变周围任何事物。",
+   "en": "The shadow passes through a fallen log and repeats the motion. It changes nothing around it."
+  },
+  "F02-05": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "不是活人。像留在某个地方的一段动作。",
+   "en": "Not a living person. More like a movement left behind somewhere."
+  },
+  "F02-X-PLATE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "树上的旧铜铭片记录着一次维修：抬手、校准、合闸——和影子的动作完全同频。",
+   "en": "An old copper plate on the tree records a repair: raise hand, calibrate, close switch — exactly in step with the shadow."
+  },
+  "F03-01": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "登记写着“隔离外部负载”。指针却在往镇子的方向走。",
+   "en": "The register says \"isolate external load\". But the needle is moving toward the town."
+  },
+  "F03-02": {
+   "speaker": "NPC_LI",
+   "zh_CN": "那是不是说明森林在把什么东西送进镇里？",
+   "en": "Does that mean the forest is sending something into the town?"
+  },
+  "F03-03": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "只能说明这条线路现在反过来了。原因还得继续找。",
+   "en": "It only means this line now runs backwards. We still need to find out why."
+  },
+  "F03-04": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "金属柱下有一道新刻痕：“不是雨在偷记忆。”落款只有阿澈熟悉的笔迹特征，尚待他本人核实。",
+   "en": "Under the metal post is a fresh carving: \"It isn't the rain stealing memories.\" The hand looks like A-Che's, but only he can confirm it."
+  },
+  "F03-05": {
+   "speaker": "NPC_LI",
+   "zh_CN": "至少这是可以带回去的东西，不是夜里听见的故事。",
+   "en": "At least this is something you can take back — not a story heard in the night."
+  },
+  "F03-X-CONTACT-1": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "触点一：读数 +0.42，方向标记“外→内”。",
+   "en": "Contact 1: reading +0.42, direction mark \"outside → inside\"."
+  },
+  "F03-X-CONTACT-2": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "触点二：读数 +0.39，方向标记“外→内”。",
+   "en": "Contact 2: reading +0.39, direction mark \"outside → inside\"."
+  },
+  "F03-X-CONTACT-3": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "触点三：读数 +0.44，方向标记“外→内”。",
+   "en": "Contact 3: reading +0.44, direction mark \"outside → inside\"."
+  },
+  "F03-X-NEED-CONTACTS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "主读数盘需要和三处触点逐一比对。还有触点没有检查。",
+   "en": "The main dial must be compared against all three contacts. Some contacts are still unchecked."
+  },
+  "F03-X-M": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "这和矿坑曲线相互吻合。",
+   "en": "This matches the curve from the mine."
+  },
+  "F03-X-S": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "旧档案曾把它称为保护回路。",
+   "en": "The old archive called this a protective circuit."
+  },
+  "F03-X-AFTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "集流器读数和刻痕已记入调查簿（E_F：已核实）。",
+   "en": "Collector readings and the carving are now in your journal (E_F: verified)."
+  },
+  "F04-01": {
+   "speaker": "NPC_LI",
+   "zh_CN": "要修机器，别把整片林子的根都当可以换的零件。",
+   "en": "If you fix the machine, don't treat the whole forest's roots as spare parts."
+  },
+  "F04-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我不能保证不用碰它们。但我会把每处改动记下来。",
+   "en": "I can't promise I won't touch them. But I'll write down every change I make."
+  },
+  "F04-03": {
+   "speaker": "NPC_LI",
+   "zh_CN": "这比“相信我”三个字管用。",
+   "en": "That's worth more than \"trust me\"."
+  },
+  "F04-04": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "有些承诺要靠后来发生的事证明。",
+   "en": "Some promises can only be proven by what happens afterwards."
+  },
+  "F04-X-PROMPT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "离开前，要怎么处理集流器？（不会永久关闭主网络）",
+   "en": "Before leaving, what do you do with the collector? (The main network cannot be shut down here.)"
+  },
+  "F04-X-OPT-RECORD": {
+   "speaker": "",
+   "zh_CN": "记录读数并标记维修",
+   "en": "Record the readings and flag it for repair"
+  },
+  "F04-X-OPT-ISOLATE": {
+   "speaker": "",
+   "zh_CN": "暂时隔开一条非关键辅助线路",
+   "en": "Temporarily isolate a non-critical auxiliary line"
+  },
+  "F04-X-OPT-WARN": {
+   "speaker": "",
+   "zh_CN": "不处理，留下警示",
+   "en": "Leave it, but post a warning"
+  }
+ },
+ "sequences": {
+  "C05": {
+   "steps": [
+    {
+     "say": "C05-01"
+    },
+    {
+     "say": "C05-02"
+    },
+    {
+     "say": "C05-03"
+    },
+    {
+     "say": "C05-04"
+    },
+    {
+     "say": "C05-05"
+    },
+    {
+     "commit": {
+      "event": "C05:FIRST_BELL_ANOMALY",
+      "ops": [
+       {
+        "op": "milestone",
+        "id": "FIRST_BELL_ANOMALY"
+       },
+       {
+        "op": "journal_hint",
+        "id": "FACT:CLAIM_BELL_MEMORY_LINK"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_LING",
+        "claim": "CLAIM_BELL_MEMORY_LINK",
+        "claim_type": "fact"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_QI",
+        "claim": "CLAIM_BELL_MEMORY_LINK",
+        "claim_type": "fact"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "C05:BELL",
+        "summary": "The bell rang out of turn; Ling briefly lost track of today's date while Lian was there.",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "F00": {
+   "steps": [
+    {
+     "say": "F00-01"
+    },
+    {
+     "say": "F00-02"
+    },
+    {
+     "say": "F00-03"
+    },
+    {
+     "say": "F00-04"
+    },
+    {
+     "say": "F00-05"
+    },
+    {
+     "choice": [
+      {
+       "label": "F00-X-OPT-RESPECT",
+       "steps": [
+        {
+         "say": "F00-X-RESPECT.a"
+        },
+        {
+         "call": "respect_li"
+        }
+       ]
+      },
+      {
+       "label": "F00-X-OPT-BRUSH",
+       "steps": [
+        {
+         "say": "F00-X-BRUSH.a"
+        },
+        {
+         "say": "F00-X-BRUSH.b"
+        },
+        {
+         "commit": {
+          "event": "F00:LI_RESPONSE",
+          "ops": [
+           {
+            "op": "trust",
+            "npc": "NPC_LI",
+            "delta": -5
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_LI",
+            "event_id": "F00:LI_BRUSHED",
+            "summary": "The traveller Lian brushed off the patrol rules.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "commit": {
+      "event": "F00:MEET_LI",
+      "ops": [
+       {
+        "op": "meet_npc",
+        "npc": "NPC_LI"
+       },
+       {
+        "op": "set_flag",
+        "key": "MEET_LI"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LI",
+        "event_id": "F00:MET_LIAN",
+        "summary": "Met Lian at the forest edge; she said she came about the bell and the memory lapses.",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "F00_SIGN": {
+   "steps": [
+    {
+     "say": "F00-X-SIGN"
+    }
+   ]
+  },
+  "F01_WRITING": {
+   "steps": [
+    {
+     "say": "F01-X-WRITING"
+    },
+    {
+     "commit": {
+      "event": "F01:WRITING_READ",
+      "ops": [
+       {
+        "op": "journal_hint",
+        "id": "NOTE_F01_WRITING"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "F02": {
+   "steps": [
+    {
+     "say": "F02-01"
+    },
+    {
+     "say": "F02-02"
+    },
+    {
+     "say": "F02-03",
+     "if_npc_here": "NPC_LI"
+    },
+    {
+     "say": "F02-04"
+    },
+    {
+     "say": "F02-05"
+    },
+    {
+     "commit": {
+      "event": "F02:ECHO_SEEN",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "F02_ECHO_SEEN"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_F02_ECHO"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "F02_PLATE": {
+   "steps": [
+    {
+     "say": "F02-X-PLATE"
+    }
+   ]
+  },
+  "F03": {
+   "steps": [
+    {
+     "say": "F03-01"
+    },
+    {
+     "say": "F03-02",
+     "if_npc_here": "NPC_LI"
+    },
+    {
+     "say": "F03-03"
+    },
+    {
+     "say": "F03-04"
+    },
+    {
+     "say": "F03-05",
+     "if_npc_here": "NPC_LI"
+    },
+    {
+     "say": "F03-X-M",
+     "if_flag": "E_M_VERIFIED"
+    },
+    {
+     "say": "F03-X-S",
+     "if_flag": "E_S_VERIFIED"
+    },
+    {
+     "commit": {
+      "event": "F03:E_F",
+      "ops": [
+       {
+        "op": "add_evidence",
+        "id": "E_F",
+        "source": "collector readings + carving (physical)"
+       },
+       {
+        "op": "set_flag",
+        "key": "F_LOAD_DIRECTION_REVERSED"
+       },
+       {
+        "op": "journal_hint",
+        "id": "FACT:CLAIM_FOREST_REVERSE_LOAD"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_F03_CARVING"
+       }
+      ]
+     }
+    },
+    {
+     "say": "F03-X-AFTER"
+    }
+   ]
+  },
+  "F04": {
+   "steps": [
+    {
+     "say": "F04-01",
+     "if_npc_here": "NPC_LI"
+    },
+    {
+     "say": "F04-X-PROMPT"
+    },
+    {
+     "choice": [
+      {
+       "label": "F04-X-OPT-RECORD",
+       "steps": [
+        {
+         "say": "F04-02",
+         "if_npc_here": "NPC_LI"
+        },
+        {
+         "say": "F04-03",
+         "if_npc_here": "NPC_LI"
+        },
+        {
+         "commit": {
+          "event": "F04:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "F04_RECORDED"
+           }
+          ]
+         }
+        },
+        {
+         "call": "li_trust_3"
+        }
+       ]
+      },
+      {
+       "label": "F04-X-OPT-ISOLATE",
+       "steps": [
+        {
+         "commit": {
+          "event": "F04:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "F04_AUX_ISOLATED"
+           }
+          ]
+         }
+        },
+        {
+         "call": "li_trust_1"
+        }
+       ]
+      },
+      {
+       "label": "F04-X-OPT-WARN",
+       "steps": [
+        {
+         "commit": {
+          "event": "F04:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "F04_WARNING_LEFT"
+           }
+          ]
+         }
+        },
+        {
+         "call": "li_trust_m2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "say": "F04-04"
+    },
+    {
+     "commit": {
+      "event": "F04:DONE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "F04_DONE"
+       },
+       {
+        "op": "set_flag",
+        "key": "EV_LI_PATROL_READY"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

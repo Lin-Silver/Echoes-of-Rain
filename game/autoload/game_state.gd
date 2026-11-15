@@ -67,7 +67,9 @@ func commit(event_id: String, ops: Array, source: String = "story", autosave: bo
 	copy["event_ledger"]["event_log"].append({
 		"event_id": event_id, "revision": copy["story_revision"], "source": source, "ops": kinds,
 	})
-	if source != "ai" and source != "npc_action":
+	# Only authored story events open a new AI trust budget window; menu
+	# actions (equip, learn, upgrade) must not let players farm trust.
+	if source == "story":
 		copy["world"]["story_beat"] = int(copy["world"]["story_beat"]) + 1
 	data = copy
 	state_changed.emit(event_id)

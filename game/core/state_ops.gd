@@ -131,6 +131,106 @@ static func apply(state: Dictionary, op: Dictionary) -> String:
 		"journal_hint":
 			if not state["world"]["journal_hints"].has(String(op["id"])):
 				state["world"]["journal_hints"].append(String(op["id"]))
+		"currency":
+			var c := int(state["player"]["currency"]) + int(op["amount"])
+			if c < 0:
+				return "insufficient_currency"
+			state["player"]["currency"] = c
+		"material":
+			var inv: Dictionary = state["player"]["inventory"]
+			var n := int(inv.get(String(op["id"]), 0)) + int(op["amount"])
+			if n < 0:
+				return "insufficient_material"
+			inv[String(op["id"])] = n
+		"grant_item":
+			var item: Dictionary = op["item"]
+			for it in state["player"]["items"]:
+				if it["uid"] == item["uid"]:
+					return "duplicate_item"
+			if not ItemRules.data()["bases"].has(item.get("base", "")):
+				return "unknown_item_base"
+			state["player"]["items"].append(item.duplicate(true))
+		"grant_generated":
+			# Deterministic: the same seed always yields the same item/uid.
+			var gen := ItemRules.generate(String(op["base"]), String(op["quality"]), String(op["seed"]))
+			var err := apply(state, {"op": "grant_item", "item": gen})
+			if err != "":
+				return err
+			if String(op.get("equip", "")) != "":
+				return apply(state, {"op": "equip", "slot": String(op["equip"]), "uid": gen["uid"]})
+		"init_loadout":
+			if not state["player"]["loadout"].is_empty():
+				return "loadout_already_set"
+			for id in op["actives"]:
+				if not state["player"]["learned_skills"].has(id):
+					return "not_learned"
+			state["player"]["loadout"] = op["actives"].duplicate()
+		"count_kill":
+			var kills: Dictionary = state["world"]["kills"]
+			kills[String(op["key"])] = int(kills.get(String(op["key"]), 0)) + 1
+		"replace_item":
+			var item: Dictionary = op["item"]
+			var idx := -1
+			for i in state["player"]["items"].size():
+				if state["player"]["items"][i]["uid"] == item["uid"]:
+					idx = i
+			if idx < 0:
+				return "unknown_item"
+			state["player"]["items"][idx] = item.duplicate(true)
+		"equip":
+			var slot := String(op["slot"])
+			if not ItemRules.data()["slots"].has(slot):
+				return "bad_slot"
+			var uid := String(op["uid"])
+			if uid == "":
+				state["player"]["equipment"].erase(slot)
+				return ""
+			var found: Variant = null
+			for it in state["player"]["items"]:
+				if it["uid"] == uid:
+					found = it
+			if found == null:
+				return "unknown_item"
+			var base: Dictionary = ItemRules.data()["bases"][found["base"]]
+			if not ItemRules.slot_accepts(slot, found["base"]):
+				return "wrong_slot"
+			if base["class"] != "" and base["class"] != state["player"]["class_id"]:
+				return "wrong_class"
+			for s in state["player"]["equipment"].keys():
+				if state["player"]["equipment"][s] == uid and s != slot:
+					state["player"]["equipment"].erase(s)
+			state["player"]["equipment"][slot] = uid
+		"learn_skill":
+			var sid := String(op["skill"])
+			var sk := SkillRules.skill(sid)
+			if sk.is_empty() or sk["class"] != state["player"]["class_id"]:
+				return "cannot_learn"
+			if not state["player"]["learned_skills"].has(sid):
+				state["player"]["learned_skills"].append(sid)
+		"set_loadout":
+			var err := SkillRules.check_loadout(state["player"], op["actives"], String(op["location"]))
+			if err != "":
+				return err
+			state["player"]["loadout"] = op["actives"].duplicate()
+		"activate_node":
+			var key := "activated_fast_travel" if op.get("kind", "") == "travel" else "activated_respawn"
+			if not state["world"][key].has(String(op["id"])):
+				state["world"][key].append(String(op["id"]))
+			if op.get("kind", "") != "travel":
+				state["world"]["last_respawn"] = String(op["id"])
+		"drop_currency":
+			var amount := int(op["amount"])
+			if amount < 0 or amount > int(state["player"]["currency"]):
+				return "bad_drop"
+			state["player"]["currency"] = int(state["player"]["currency"]) - amount
+			# Only the most recent drop can be recovered (earlier one is lost).
+			state["world"]["dropped_currency"] = {"area": String(op["area"]), "x": int(op["x"]), "y": int(op["y"]), "amount": amount}
+		"recover_currency":
+			var d: Variant = state["world"].get("dropped_currency")
+			if typeof(d) != TYPE_DICTIONARY:
+				return "nothing_dropped"
+			state["player"]["currency"] = int(state["player"]["currency"]) + int(d["amount"])
+			state["world"]["dropped_currency"] = null
 		"meet_npc":
 			var npc_state: Dictionary = state["npcs"].get(String(op["npc"]), {})
 			if npc_state.is_empty():

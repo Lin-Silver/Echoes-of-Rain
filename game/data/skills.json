@@ -1,0 +1,31 @@
+{
+  "_note": "Full chapter-1 skill roster (GDD §4.1-4.3, decision 22): 6 learnable actives per class, exactly 3 equipped, 1 ultimate, 2 passives. Names are GDD candidates; numbers are first-pass tuning (not user-confirmed). Loadout may only be edited at the library.",
+  "loadout_locations": ["TOWN_LIBRARY"],
+  "active_slots": 3,
+  "resonance": {"max": 5, "per_reaction": 1, "per_alternate_element": 1, "bonus_per_stack": 0.04, "decay_sec": 8.0},
+  "skills": {
+    "W_A01": {"class": "WARRIOR", "slot": "active", "kind": "dash_strike", "damage": 14, "cooldown": 4.0, "cost": 0, "dash": 130, "element": ""},
+    "W_A02": {"class": "WARRIOR", "slot": "active", "kind": "heavy_strike", "damage": 24, "cooldown": 6.0, "cost": 0, "windup": 0.25, "armor_break": 0.5, "stagger": true, "element": ""},
+    "W_A03": {"class": "WARRIOR", "slot": "active", "kind": "spin", "damage": 8, "hits": 3, "radius": 56, "cooldown": 7.0, "cost": 0, "element": ""},
+    "W_A04": {"class": "WARRIOR", "slot": "active", "kind": "counter", "damage": 30, "cooldown": 2.0, "cost": 0, "requires": "parry", "window": 1.5, "stagger": true, "element": ""},
+    "W_A05": {"class": "WARRIOR", "slot": "active", "kind": "multi_strike", "damage": 12, "hits": 3, "final_bonus": 8, "cooldown": 8.0, "cost": 30, "element": ""},
+    "W_A06": {"class": "WARRIOR", "slot": "active", "kind": "dash_strike", "damage": 16, "cooldown": 3.0, "cost": 0, "dash": 150, "requires": "dodge", "window": 0.8, "element": ""},
+    "W_U01": {"class": "WARRIOR", "slot": "ultimate", "kind": "spin", "damage": 10, "hits": 6, "radius": 72, "cooldown": 1.0, "cost": 100, "element": ""},
+    "W_P01": {"class": "WARRIOR", "slot": "passive", "kind": "passive", "stat": "phys_mult", "value": 0.10},
+    "W_P02": {"class": "WARRIOR", "slot": "passive", "kind": "passive", "stat": "hp", "value": 15},
+    "M_A01": {"class": "MAGE", "slot": "active", "kind": "projectile", "damage": 12, "cooldown": 0.6, "cost": 8, "element": "fire", "speed": 360, "charge": {"time": 0.5, "damage": 26, "cost": 16}},
+    "M_A02": {"class": "MAGE", "slot": "active", "kind": "area_ahead", "damage": 22, "cooldown": 5.0, "cost": 18, "element": "fire", "distance": 120, "radius": 48, "delay": 0.35},
+    "M_A03": {"class": "MAGE", "slot": "active", "kind": "self_ring", "damage": 10, "cooldown": 6.0, "cost": 14, "element": "frost", "radius": 64, "slow": 0.4, "slow_sec": 3.0},
+    "M_A04": {"class": "MAGE", "slot": "active", "kind": "area_ticks", "damage": 6, "ticks": 4, "interval": 0.5, "cooldown": 8.0, "cost": 20, "element": "frost", "distance": 110, "width": 160},
+    "M_A05": {"class": "MAGE", "slot": "active", "kind": "projectile", "damage": 14, "cooldown": 1.2, "cost": 10, "element": "lightning", "speed": 620, "pierce": true, "charge": {"time": 0.5, "damage": 28, "cost": 18}},
+    "M_A06": {"class": "MAGE", "slot": "active", "kind": "chain", "damage": 12, "cooldown": 5.0, "cost": 16, "element": "lightning", "range": 220, "jumps": 2, "jump_range": 130},
+    "M_U01": {"class": "MAGE", "slot": "ultimate", "kind": "starfall", "damage": 20, "cooldown": 1.0, "cost": 40, "requires_resonance": 3, "distance": 100, "width": 200, "elements": ["fire", "frost", "lightning"]},
+    "M_P01": {"class": "MAGE", "slot": "passive", "kind": "passive", "stat": "elem_mult", "value": 0.15},
+    "M_P02": {"class": "MAGE", "slot": "passive", "kind": "passive", "stat": "reaction_mana", "value": 6}
+  },
+  "starting": {"WARRIOR": ["W_A01", "W_A02"], "MAGE": ["M_A01", "M_A03"]},
+  "records": {
+    "REC_W_A03": "W_A03", "REC_W_A04": "W_A04", "REC_W_A05": "W_A05", "REC_W_A06": "W_A06", "REC_W_U01": "W_U01", "REC_W_P01": "W_P01", "REC_W_P02": "W_P02",
+    "REC_M_A02": "M_A02", "REC_M_A04": "M_A04", "REC_M_A05": "M_A05", "REC_M_A06": "M_A06", "REC_M_U01": "M_U01", "REC_M_P01": "M_P01", "REC_M_P02": "M_P02"
+  }
+}

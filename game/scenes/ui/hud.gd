@@ -108,11 +108,38 @@ func _current_quest_key() -> String:
 		return "QUEST_GO_LIBRARY"
 	if not GameState.has_flag("CLASS_2"):
 		return "QUEST_CHOOSE_WEAPON"
+	if GameState.has_flag("E_F_VERIFIED"):
+		return "QUEST_RETURN_TOWN"
+	if String(GameState.data["player"]["area"]) == "forest":
+		return "QUEST_COLLECTOR"
 	return "QUEST_INVESTIGATE"
+
+
+var _skills_label: Label
+
+
+func _process(_delta: float) -> void:
+	if _combat == null or _skills_label == null or not _combat.can_fight():
+		return
+	var parts: PackedStringArray = []
+	var lo: Array = _combat.equipped_actives()
+	for i in lo.size():
+		var cd := float(_combat.cooldowns.get(lo[i], 0.0))
+		parts.append("[%d] %s%s" % [i + 1, tr(lo[i]), " %.1f" % cd if cd > 0.0 else ""])
+	var u := SkillRules.equipped_ultimate(GameState.data["player"])
+	if u != "":
+		parts.append("[4] %s" % tr(u))
+	var res := "  ◆%d" % _combat.resonance if _combat.class_id == "MAGE" and _combat.resonance > 0 else ""
+	_skills_label.text = "   ".join(parts) + res + "    %s %d" % [tr("CURRENCY"), int(GameState.data["player"]["currency"])]
 
 
 func bind_combat(c: PlayerCombat) -> void:
 	_combat = c
+	_skills_label = _label(Vector2(16, 64), 12)
+	_skills_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	c.skill_refused.connect(func(_id: String, reason: String) -> void:
+		if reason in ["cooldown", "no_resource", "needs_dodge", "needs_parry", "needs_resonance"]:
+			show_toast(tr("SKILL_REFUSED_" + reason)))
 	_hp_bar = _bar(Vector2(16, 48), Color(0.78, 0.3, 0.3))
 	_res_bar = _bar(Vector2(16, 56), Color(0.85, 0.6, 0.25))
 	c.hp_changed.connect(func(_h: int, _m: int) -> void: _update_bars())
@@ -182,23 +209,39 @@ func journal_text() -> String:
 	var facts: PackedStringArray = []
 	var testimony: PackedStringArray = []
 	var requests: PackedStringArray = []
+	var notes: PackedStringArray = []
 	for h in GameState.data["world"]["journal_hints"]:
 		var parts := String(h).split(":")
 		if parts[0] == "FACT":
 			facts.append("· " + tr(parts[1]))
+		elif String(h).begins_with("NOTE_"):
+			notes.append("· " + tr(h))
 		elif parts[0] == "CLAIM" and parts.size() == 3:
 			testimony.append("· " + tr("JOURNAL_NPC_SAYS") % [tr(WorldRegistry.npc(parts[1])["name_key"]), tr(parts[2])])
 		else:
 			requests.append("· " + tr(h))
+	var evidence: PackedStringArray = []
 	for eid in GameState.data["world"]["evidence_ids"]:
-		facts.append("· " + eid)
+		evidence.append("· " + tr(eid))
 	var out := "%s\n\n" % tr("JOURNAL_TITLE")
 	if facts.is_empty() and testimony.is_empty() and requests.is_empty():
 		out += tr("JOURNAL_EMPTY")
+	if not evidence.is_empty():
+		out += "[%s]
+%s
+
+" % [tr("JOURNAL_EVIDENCE"), "
+".join(evidence)]
 	if not facts.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_FACTS"), "\n".join(facts)]
 	if not testimony.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_TESTIMONY"), "\n".join(testimony)]
+	if not notes.is_empty():
+		out += "[%s]
+%s
+
+" % [tr("JOURNAL_NOTES"), "
+".join(notes)]
 	if not requests.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_REQUESTS"), "\n".join(requests)]
 	return out + "\n" + tr("JOURNAL_CLOSE_HINT")

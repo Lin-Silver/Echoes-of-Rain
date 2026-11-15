@@ -41,12 +41,15 @@ var _dodge_time := 0.0
 var _dodge_cooldown := 0.0
 var _iframes := 0.0
 var _jumping := false
+var _skill_dash_time := 0.0
+var _skill_dash_speed := 0.0
 var _sprite: AnimatedSprite2D
 var _detector: Area2D
 var _candidates: Array[Node] = []
 
 
 func _ready() -> void:
+	add_to_group("player")
 	collision_layer = 1
 	collision_mask = 1
 	floor_snap_length = 6.0
@@ -138,6 +141,9 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact") and is_instance_valid(interact_target):
 			interact_target.call("interact", self)
 	step(delta, dir, want_jump, jump_held, want_dodge)
+	# Overlapping interactables: keep the nearest one targeted as we move.
+	if _candidates.size() > 1:
+		_refresh_target()
 
 
 ## Deterministic simulation step (also driven directly by tests).
@@ -160,7 +166,11 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 		if dir != 0.0:
 			facing = int(signf(dir))
 
-	if _dodge_time > 0.0:
+	if _skill_dash_time > 0.0:
+		_skill_dash_time -= delta
+		velocity.x = _skill_dash_speed * facing
+		velocity.y = 0.0
+	elif _dodge_time > 0.0:
 		_dodge_time -= delta
 		velocity.x = DODGE_SPEED * facing
 		velocity.y = 0.0
@@ -185,6 +195,16 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 
 	move_and_slide()
 	_update_anim()
+
+
+## Skill movement (no i-frames, unlike a dodge).
+func dash(speed: float, duration: float) -> void:
+	_skill_dash_speed = speed
+	_skill_dash_time = duration
+
+
+func is_dodging() -> bool:
+	return _dodge_time > 0.0
 
 
 ## Hurtbox entry point (the hurtbox Area2D's parent is this node).

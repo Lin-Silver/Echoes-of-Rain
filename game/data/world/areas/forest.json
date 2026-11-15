@@ -1,0 +1,279 @@
+{
+ "_note": "Sunken Forest (development layout, placeholder art). '#' solid, '=' one-way plank. Pit at x34-41 is 4 tiles deep (> max jump) with escape steps back to the start side; cross via the repaired bridge (F_BRIDGE_FIXED) or the canopy high route.",
+ "id": "forest",
+ "name_key": "AREA_FOREST",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_forest.png",
+ "palette": {
+  "modulate": "8fa597",
+  "bg_far": "placeholder_bg_forest_far.png",
+  "bg_mid": "placeholder_bg_forest_mid.png"
+ },
+ "map": [
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................................................................................................................#",
+  "#................................===========.....................................................................................#",
+  "#................................................................................................................................#",
+  "#...........................................................................................................====.................#",
+  "#.............................==.................................................................................................#",
+  "#................................................................................................................................#",
+  "#...............................................................................##################################################",
+  "##############=======#############........########################################################################################",
+  "##############.......#############........########################################################################################",
+  "##################################==......########################################################################################",
+  "##################################........########################################################################################",
+  "##################################################################################################################################",
+  "##################################################################################################################################"
+ ],
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "spawns": {
+  "from_town": 3
+ },
+ "anchors": {
+  "entrance": 10,
+  "bridge": 32,
+  "collector": 113
+ },
+ "npc_offsets": {
+  "NPC_LI": 30
+ },
+ "npc_ids": [
+  "NPC_LI"
+ ],
+ "conditional_tiles": [
+  {
+   "flag": "F_BRIDGE_FIXED",
+   "row": 14,
+   "from": 34,
+   "to": 41,
+   "char": "="
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "placeholder_prop_sign.png",
+   "tile_x": 8,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_bridge_broken.png",
+   "tile_x": 33,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_collector.png",
+   "tile_x": 113,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 5,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 112,
+   "z": -1,
+   "light": true
+  }
+ ],
+ "extras": [],
+ "phantoms": [
+  {
+   "tile_x": 72
+  }
+ ],
+ "exits": [
+  {
+   "id": "to_town",
+   "tile_x": 1,
+   "target_area": "town",
+   "target_spawn": "from_forest",
+   "label": "EXIT_TO_TOWN"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CP_FOREST_ENTRANCE",
+   "tile_x": 5
+  }
+ ],
+ "pickups": [
+  {
+   "id": "fiber_1",
+   "tile_x": 25,
+   "material": "MAT_FIBER",
+   "amount": 1,
+   "sprite": "placeholder_prop_vine.png"
+  },
+  {
+   "id": "fiber_2",
+   "tile_x": 28,
+   "material": "MAT_FIBER",
+   "amount": 1,
+   "sprite": "placeholder_prop_vine.png"
+  },
+  {
+   "id": "fiber_3",
+   "tile_x": 47,
+   "material": "MAT_FIBER",
+   "amount": 1,
+   "sprite": "placeholder_prop_vine.png"
+  }
+ ],
+ "chests": [
+  {
+   "id": "chest_collector",
+   "tile_x": 95,
+   "sprite": "placeholder_prop_chest.png",
+   "contents": {
+    "coins": 25,
+    "materials": {
+     "MAT_FIBER": 1
+    },
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_A06",
+      "equipment": [
+       "EQ_SWORD_RAINEDGE",
+       "fine"
+      ]
+     },
+     "MAGE": {
+      "record": "REC_M_A05",
+      "equipment": [
+       "EQ_BOOK_DRIFTLEAF",
+       "fine"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "interactables": [
+  {
+   "id": "patrol_sign",
+   "tile_x": 8,
+   "action": "ACT_READ",
+   "handler": "sequence",
+   "arg": "F00_SIGN"
+  },
+  {
+   "id": "old_writing",
+   "tile_x": 30,
+   "action": "ACT_READ",
+   "handler": "sequence",
+   "arg": "F01_WRITING"
+  },
+  {
+   "id": "broken_bridge",
+   "tile_x": 33,
+   "action": "ACT_EXAMINE",
+   "handler": "broken_bridge"
+  },
+  {
+   "id": "copper_plate",
+   "tile_x": 67,
+   "action": "ACT_READ",
+   "handler": "sequence",
+   "arg": "F02_PLATE"
+  },
+  {
+   "id": "contact_1",
+   "tile_x": 104,
+   "action": "ACT_EXAMINE",
+   "handler": "contact",
+   "arg": "1"
+  },
+  {
+   "id": "contact_2",
+   "tile_x": 110,
+   "tile_y": 10,
+   "action": "ACT_EXAMINE",
+   "handler": "contact",
+   "arg": "2"
+  },
+  {
+   "id": "contact_3",
+   "tile_x": 119,
+   "action": "ACT_EXAMINE",
+   "handler": "contact",
+   "arg": "3"
+  },
+  {
+   "id": "collector_panel",
+   "tile_x": 114,
+   "action": "ACT_EXAMINE",
+   "handler": "collector_panel"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "f00_meet",
+   "from_tile": 9,
+   "to_tile": 12,
+   "handler": "f00",
+   "unless_flag": "MEET_LI"
+  },
+  {
+   "id": "high_route",
+   "from_tile": 37,
+   "to_tile": 41,
+   "max_row": 9,
+   "handler": "high_route",
+   "unless_flag": "F_HIGH_ROUTE_OPEN"
+  },
+  {
+   "id": "f02",
+   "from_tile": 62,
+   "to_tile": 64,
+   "sequence": "F02",
+   "unless_flag": "F02_ECHO_SEEN"
+  },
+  {
+   "id": "f04",
+   "from_tile": 96,
+   "to_tile": 100,
+   "handler": "f04",
+   "unless_flag": "F04_DONE",
+   "if_flag": "E_F_VERIFIED"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "wolf_1",
+   "kind": "RAIN_WOLF",
+   "tile_x": 23
+  },
+  {
+   "id": "wolf_2",
+   "kind": "RAIN_WOLF",
+   "tile_x": 51
+  },
+  {
+   "id": "wolf_3",
+   "kind": "RAIN_WOLF",
+   "tile_x": 57
+  },
+  {
+   "id": "echo_1",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 71
+  },
+  {
+   "id": "wolf_4",
+   "kind": "RAIN_WOLF",
+   "tile_x": 87
+  }
+ ]
+}

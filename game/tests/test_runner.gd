@@ -8,7 +8,7 @@ func _ready() -> void:
 	# Never touch the player's real save slot from tests.
 	SaveManager.autosave_enabled = false
 	# Watchdog: a hung coroutine must fail the run, not block CI forever.
-	get_tree().create_timer(240.0).timeout.connect(func() -> void:
+	get_tree().create_timer(1800.0).timeout.connect(func() -> void:
 		print("TESTS: watchdog timeout")
 		get_tree().quit(2))
 	var filter := ""

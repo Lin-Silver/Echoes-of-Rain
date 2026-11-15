@@ -50,12 +50,18 @@ func _physics_process(delta: float) -> void:
 	if is_nan(_target_x):
 		return
 	var dx := _target_x - position.x
-	if absf(dx) <= WALK_SPEED * delta:
+	# Off-screen catch-up: an NPC who "went ahead" should not arrive long after
+	# the player. On-screen movement stays at normal walking speed.
+	var speed := WALK_SPEED
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	if p != null and absf(p.global_position.x - global_position.x) > 640.0:
+		speed *= 5.0
+	if absf(dx) <= speed * delta:
 		position.x = _target_x
 		_target_x = NAN
 		NpcDirector.report_arrived(npc_id, _target_location)
 	else:
-		position.x += signf(dx) * WALK_SPEED * delta
+		position.x += signf(dx) * speed * delta
 		_sprite.flip_h = dx < 0
 	if area != null and area.has_method("ground_y_at"):
 		position.y = area.ground_y_at(position.x)

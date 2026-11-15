@@ -22,13 +22,19 @@ var interactables := {} # id -> Interactable
 var enemies: Array[Enemy] = []
 var _ground_cache := {}
 var _rain: CPUParticles2D
+var _tiles: TileMapLayer
+var rows: Array = []
+const GROUND_ROW := 14
 
 
 func load_area(area_id: String) -> void:
 	var f := FileAccess.open("res://data/world/areas/%s.json" % area_id, FileAccess.READ)
 	def = JSON.parse_string(f.get_as_text())
 	tile = int(def["tile_size"])
-	var rows: Array = def["map"]
+	rows = def["map"].duplicate()
+	for ct in def.get("conditional_tiles", []):
+		if GameState.has_flag(ct["flag"]):
+			_set_row_chars(ct)
 	size_px = Vector2(rows[0].length() * tile, rows.size() * tile)
 	_build_background()
 	_build_tiles(rows)
@@ -36,8 +42,30 @@ func load_area(area_id: String) -> void:
 	_build_triggers()
 	_build_rain()
 	var cm := CanvasModulate.new()
-	cm.color = Color(0.62, 0.68, 0.8)
+	var pal: Dictionary = def.get("palette", {})
+	cm.color = Color(String(pal.get("modulate", "9eadcc")))
 	add_child(cm)
+
+
+func _set_row_chars(ct: Dictionary) -> void:
+	var r: String = rows[int(ct["row"])]
+	for x in range(int(ct["from"]), int(ct["to"]) + 1):
+		r[x] = String(ct["char"])
+	rows[int(ct["row"])] = r
+
+
+## Applies a conditional tile change live (e.g. the repaired bridge).
+func apply_conditional(flag: String) -> void:
+	for ct in def.get("conditional_tiles", []):
+		if ct["flag"] == flag:
+			_set_row_chars(ct)
+			for x in range(int(ct["from"]), int(ct["to"]) + 1):
+				_tiles.set_cell(Vector2i(x, int(ct["row"])), 0, Vector2i(2 if ct["char"] == "=" else 0, 0))
+	_ground_cache.clear()
+
+
+func tile_x_pos(tx: float) -> float:
+	return tx * tile + tile / 2.0
 
 
 func anchor_x(anchor: String) -> float:
@@ -55,23 +83,25 @@ func has_location(location_id: String) -> bool:
 	return not loc.is_empty() and loc["area"] == def["id"] and def["anchors"].has(loc["anchor"])
 
 
-## Top surface y of the first solid tile in the column under x.
+## Walkable surface y under x: first solid tile, or a plank at/below the
+## ground line (creek/bridge). Canopy planks are ignored so NPCs stay on paths.
 func ground_y_at(x: float) -> float:
-	var col := clampi(int(x / tile), 0, def["map"][0].length() - 1)
+	var col := clampi(int(x / tile), 0, rows[0].length() - 1)
 	if _ground_cache.has(col):
 		return _ground_cache[col]
 	var y := size_px.y
-	for r in def["map"].size():
-		if def["map"][r][col] == "#":
+	for r in rows.size():
+		var c: String = rows[r][col]
+		if c == "#" or (c == "=" and r >= GROUND_ROW):
 			y = r * tile
 			break
 	_ground_cache[col] = y
 	return y
 
 
-func spawn_point() -> Vector2:
-	var t: Array = def["player_spawn_tile"]
-	return Vector2(t[0] * tile + tile / 2.0, ground_y_at(t[0] * tile))
+func spawn_point(spawn_tag: String = "") -> Vector2:
+	var tx: float = float(def.get("spawns", {}).get(spawn_tag, def["player_spawn_tile"][0]))
+	return Vector2(tile_x_pos(tx), ground_y_at(tile_x_pos(tx)))
 
 
 func spawn_npcs() -> void:
@@ -95,6 +125,7 @@ func spawn_enemies() -> void:
 		var en := EnemyTypes.create(String(e["kind"]))
 		if en == null:
 			continue
+		en.spawn_id = String(e.get("id", ""))
 		var x := float(e["tile_x"]) * tile + tile / 2.0
 		en.position = Vector2(x, ground_y_at(x))
 		add_child(en)
@@ -102,7 +133,8 @@ func spawn_enemies() -> void:
 
 
 func _build_background() -> void:
-	for layer in [["placeholder_bg_far.png", 0.15], ["placeholder_bg_mid.png", 0.45]]:
+	var pal: Dictionary = def.get("palette", {})
+	for layer in [[pal.get("bg_far", "placeholder_bg_far.png"), 0.15], [pal.get("bg_mid", "placeholder_bg_mid.png"), 0.45]]:
 		var p := Parallax2D.new()
 		p.scroll_scale = Vector2(layer[1], 1.0)
 		p.repeat_size = Vector2(960, 0)
@@ -137,6 +169,7 @@ func _build_tiles(rows: Array) -> void:
 	plank.set_collision_polygon_points(0, 0, PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, -h + 8), Vector2(-h, -h + 8)]))
 	plank.set_collision_polygon_one_way(0, 0, true)
 	var layer := TileMapLayer.new()
+	_tiles = layer
 	layer.name = "Ground"
 	layer.tile_set = ts
 	for r in rows.size():
@@ -180,19 +213,55 @@ func _build_decor() -> void:
 		if e.has("modulate"):
 			s.modulate = Color(String(e["modulate"]))
 		add_child(s)
-	for i in def.get("interactables", []):
+	var specials: Array = []
+	for e in def.get("exits", []):
+		specials.append(e.merged({"handler": "exit", "action": "ACT_TRAVEL"}))
+	for c in def.get("chests", []):
+		specials.append(c.merged({"handler": "chest", "action": "ACT_OPEN"}))
+	for pk in def.get("pickups", []):
+		if not GameState.has_event("PICK:%s:%s" % [def["id"], pk["id"]]):
+			specials.append(pk.merged({"handler": "pickup", "action": "ACT_GATHER"}))
+	for i in def.get("interactables", []) + specials:
 		var it := Interactable.new()
 		it.name = "I_" + i["id"]
 		it.action_key = i.get("action", "ACT_EXAMINE")
+		if i.has("label"):
+			it.action_key = i["label"]
 		it.set_meta("def", i)
-		var x := float(i["tile_x"]) * tile + tile / 2.0
-		it.position = Vector2(x, ground_y_at(x))
+		var x := tile_x_pos(float(i["tile_x"]))
+		it.position = Vector2(x, float(i["tile_y"]) * tile if i.has("tile_y") else ground_y_at(x))
 		it.setup(48, 64)
+		if i.has("sprite"):
+			var s := Sprite2D.new()
+			s.texture = load(PLACEHOLDER_DIR + i["sprite"])
+			s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+			it.add_child(s)
 		add_child(it)
 		interactables[i["id"]] = it
+	for ph in def.get("phantoms", []):
+		_spawn_phantom(tile_x_pos(float(ph["tile_x"])))
+
+
+## F02: a translucent figure repeating a hand-raise. Purely visual; it cannot
+## be talked to and changes nothing (limited sensory echo, not a ghost).
+func _spawn_phantom(x: float) -> void:
+	var s := Sprite2D.new()
+	var at := AtlasTexture.new()
+	at.atlas = load(PLACEHOLDER_DIR + "placeholder_npc_townsfolk.png")
+	at.region = Rect2(0, 0, 48, 64)
+	s.texture = at
+	s.modulate = Color(0.7, 0.85, 1.0, 0.35)
+	s.position = Vector2(x, ground_y_at(x) - 32)
+	add_child(s)
+	var tw := s.create_tween().set_loops()
+	tw.tween_property(s, "position:y", s.position.y - 6, 0.6)
+	tw.tween_property(s, "position:y", s.position.y, 0.6)
+	tw.tween_interval(0.8)
 
 
 func _build_triggers() -> void:
+	for cp in def.get("checkpoints", []):
+		def["triggers"].append({"id": "cp_" + cp["id"], "from_tile": cp["tile_x"] - 1, "to_tile": cp["tile_x"] + 1, "handler": "checkpoint", "arg": cp["id"]})
 	for t in def.get("triggers", []):
 		var a := Area2D.new()
 		a.collision_layer = 0
@@ -201,9 +270,10 @@ func _build_triggers() -> void:
 		var rect := RectangleShape2D.new()
 		var x0 := float(t["from_tile"]) * tile
 		var x1 := float(t["to_tile"] + 1) * tile
-		rect.size = Vector2(x1 - x0, size_px.y)
+		var y1: float = (float(t["max_row"]) + 1) * tile if t.has("max_row") else size_px.y
+		rect.size = Vector2(x1 - x0, y1)
 		shape.shape = rect
-		shape.position = Vector2((x0 + x1) / 2.0, size_px.y / 2.0)
+		shape.position = Vector2((x0 + x1) / 2.0, y1 / 2.0)
 		a.add_child(shape)
 		a.body_entered.connect(func(body: Node) -> void:
 			if body is Player:

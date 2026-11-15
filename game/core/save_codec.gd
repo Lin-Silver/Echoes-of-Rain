@@ -35,6 +35,10 @@ static func fresh_state() -> Dictionary:
 			"position": [96, 416],
 			"currency": 0,
 			"inventory": {},
+			"items": [],
+			"equipment": {},
+			"learned_skills": [],
+			"loadout": [],
 		},
 		"world": {
 			"evidence_ids": [],
@@ -48,6 +52,9 @@ static func fresh_state() -> Dictionary:
 			"notes": [],
 			"journal_hints": [],
 			"story_beat": 0,
+			"last_respawn": "",
+			"kills": {},
+			"dropped_currency": null,
 		},
 		"npcs": npcs,
 		"event_ledger": {

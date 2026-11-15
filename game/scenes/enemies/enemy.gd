@@ -31,6 +31,14 @@ var aura_time := 0.0
 var body_size := Vector2(36, 28)
 var color := Color(0.55, 0.6, 0.7)
 
+var loot_table := ""
+var spawn_id := ""
+var last_reaction := ""
+var _slow_mult := 1.0
+var _slow_time := 0.0
+var _armor_break := 0.0
+var _armor_break_time := 0.0
+
 var state := "idle"
 var target: Node2D = null
 var facing := -1
@@ -46,6 +54,7 @@ func configure() -> void:
 
 
 func _ready() -> void:
+	add_to_group("enemies")
 	configure()
 	hp = max_hp
 	_home_x = position.x
@@ -90,7 +99,13 @@ func _shape_points() -> PackedVector2Array:
 
 
 func _physics_process(delta: float) -> void:
-	_t += delta
+	_t += delta * _slow_mult
+	_slow_time -= delta
+	if _slow_time <= 0.0:
+		_slow_mult = 1.0
+	_armor_break_time -= delta
+	if _armor_break_time <= 0.0:
+		_armor_break = 0.0
 	if aura != "":
 		aura_time -= delta
 		if aura_time <= 0.0:
@@ -141,7 +156,9 @@ func _physics_process(delta: float) -> void:
 		"dead":
 			velocity.x = 0.0
 	_body.scale.x = float(facing) * -1.0 if facing != 0 else 1.0
+	velocity.x *= _slow_mult
 	move_and_slide()
+	velocity.x /= _slow_mult
 
 
 func _start_attack() -> void:
@@ -175,13 +192,15 @@ func receive_hit(hit: Hit) -> int:
 		return 0
 	var mult := 1.0
 	var reaction := ""
+	last_reaction = ""
 	if hit.element != "":
 		var r := CombatRules.apply_element(aura, hit.element)
 		aura = r["aura"]
 		aura_time = CombatRules.AURA_DURATION
 		mult = r["mult"]
 		reaction = String(r["reaction"].get("id", ""))
-	var dmg := CombatRules.damage(hit.damage * mult, defense)
+	last_reaction = reaction
+	var dmg := CombatRules.damage(hit.damage * mult, defense * (1.0 - _armor_break))
 	if not immortal:
 		hp = maxi(hp - dmg, 0)
 	velocity += hit.knockback * 0.5
@@ -195,6 +214,16 @@ func receive_hit(hit: Hit) -> int:
 		tw.tween_property(self, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(queue_free)
 	return dmg
+
+
+func apply_slow(amount: float, seconds: float) -> void:
+	_slow_mult = clampf(1.0 - amount, 0.2, 1.0)
+	_slow_time = seconds
+
+
+func apply_armor_break(ratio: float, seconds: float) -> void:
+	_armor_break = clampf(ratio, 0.0, 1.0)
+	_armor_break_time = seconds
 
 
 ## Called by the player's perfect parry.

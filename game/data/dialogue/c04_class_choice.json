@@ -141,6 +141,40 @@
                 "event_id": "C04:GAVE_LOADOUT",
                 "summary": "Gave Lian old stock from the public supply crate (a sword).",
                 "kind": "event"
+               },
+               {
+                "op": "grant_generated",
+                "base": "EQ_SWORD_GUARD",
+                "quality": "common",
+                "seed": "C04:WEAPON",
+                "equip": "weapon"
+               },
+               {
+                "op": "grant_generated",
+                "base": "EQ_COAT_TRAVEL",
+                "quality": "common",
+                "seed": "C04:COAT",
+                "equip": "body"
+               },
+               {
+                "op": "learn_skill",
+                "skill": "W_A01"
+               },
+               {
+                "op": "learn_skill",
+                "skill": "W_A02"
+               },
+               {
+                "op": "init_loadout",
+                "actives": [
+                 "W_A01",
+                 "W_A02"
+                ]
+               },
+               {
+                "op": "activate_node",
+                "id": "CP_TOWN_GATE",
+                "kind": "respawn"
                }
               ]
              }
@@ -200,6 +234,40 @@
                 "event_id": "C04:GAVE_LOADOUT",
                 "summary": "Gave Lian old stock from the public supply crate (a spellbook).",
                 "kind": "event"
+               },
+               {
+                "op": "grant_generated",
+                "base": "EQ_BOOK_NOVICE",
+                "quality": "common",
+                "seed": "C04:WEAPON",
+                "equip": "weapon"
+               },
+               {
+                "op": "grant_generated",
+                "base": "EQ_COAT_TRAVEL",
+                "quality": "common",
+                "seed": "C04:COAT",
+                "equip": "body"
+               },
+               {
+                "op": "learn_skill",
+                "skill": "M_A01"
+               },
+               {
+                "op": "learn_skill",
+                "skill": "M_A03"
+               },
+               {
+                "op": "init_loadout",
+                "actives": [
+                 "M_A01",
+                 "M_A03"
+                ]
+               },
+               {
+                "op": "activate_node",
+                "id": "CP_TOWN_GATE",
+                "kind": "respawn"
                }
               ]
              }

@@ -15,6 +15,8 @@ signal _free_text(text: String)
 const CHARS_PER_SEC := 45.0
 
 var active := false
+## Story host (the World) providing npc_here(id) and dialogue_call(name).
+var host: Node = null
 var _panel: PanelContainer
 var _speaker: Label
 var _text: Label
@@ -131,6 +133,12 @@ func _run_steps(steps: Array) -> void:
 		if step.has("if_flag") and not GameState.has_flag(step["if_flag"]):
 			continue
 		if step.has("unless_flag") and GameState.has_flag(step["unless_flag"]):
+			continue
+		if step.has("if_npc_here") and not (host != null and host.npc_here(String(step["if_npc_here"]))):
+			continue
+		if step.has("call"):
+			if host != null:
+				await host.dialogue_call(String(step["call"]))
 			continue
 		if step.has("say"):
 			await _say(String(step["say"]))

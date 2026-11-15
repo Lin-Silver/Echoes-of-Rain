@@ -3,6 +3,8 @@ extends Node2D
 ## pause menu; routes interactions/triggers to story sequences; keeps NPC
 ## bodies in sync with GameState NPC locations.
 
+signal area_change_requested(area_id: String)
+
 const TITLE := "res://scenes/main/boot.tscn"
 const LOOK_AHEAD := 56.0
 
@@ -16,6 +18,8 @@ var _pause_box: VBoxContainer
 var _pause_status: Label
 var _settings: SettingsMenu
 var _busy := false
+var _menu: GameMenus
+var _coins_marker: Area2D
 
 
 func _ready() -> void:
@@ -34,7 +38,15 @@ func _ready() -> void:
 	player.name = "Player"
 	area.add_child(player)
 	var saved: Array = GameState.data["player"].get("position", [])
-	player.position = Vector2(saved[0], saved[1]) if saved.size() == 2 else area.spawn_point()
+	var spawn_tag := String(GameState.data["player"].get("spawn_tag", ""))
+	GameState.data["player"].erase("spawn_tag")
+	if spawn_tag.begins_with("x:"):
+		var sx := float(spawn_tag.trim_prefix("x:"))
+		player.position = Vector2(sx, area.ground_y_at(sx))
+	elif spawn_tag != "":
+		player.position = area.spawn_point(spawn_tag)
+	else:
+		player.position = Vector2(saved[0], saved[1]) if saved.size() == 2 else area.spawn_point()
 	player.interact_target_changed.connect(_on_target_changed)
 	player.combat.died.connect(_on_player_died)
 	player.combat.parried.connect(func(_a: Node) -> void: hud.show_toast(tr("TOAST_PARRY")))
@@ -57,6 +69,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind_combat(player.combat)
 	dialogue = DialogueBox.new()
+	dialogue.host = self
 	add_child(dialogue)
 	dialogue.finished.connect(func() -> void: player.control_enabled = true)
 	_build_pause_menu()
@@ -68,6 +81,9 @@ func _ready() -> void:
 	NpcDirector.npc_move_requested.connect(_on_npc_move_requested)
 	NpcDirector.active = true
 	GameState.state_changed.connect(func(_e: String) -> void: _sync_npcs())
+	_refresh_coins_marker()
+	if area.def["id"] == "forest":
+		GameState.commit("F:ENTERED", [{"op": "set_flag", "key": "F_ENTERED"}], "story")
 	AiClient.check_status()
 	SaveManager.request_autosave("enter_area")
 
@@ -96,6 +112,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_paused(not get_tree().paused)
 	elif event.is_action_pressed("journal") and not get_tree().paused:
 		hud.toggle_journal()
+	elif event.is_action_pressed("inventory") and not get_tree().paused and not _busy:
+		get_viewport().set_input_as_handled()
+		open_menu("inventory")
 
 
 ## --- Story routing -------------------------------------------------------
@@ -127,8 +146,12 @@ func _show(keys: Array) -> void:
 func _on_trigger(t: Dictionary) -> void:
 	if t.has("unless_flag") and GameState.has_flag(t["unless_flag"]):
 		return
+	if t.has("if_flag") and not GameState.has_flag(t["if_flag"]):
+		return
 	if t.has("sequence"):
 		play_sequence(t["sequence"])
+	elif t.has("handler"):
+		call("_h_" + String(t["handler"]), t)
 
 
 func _on_interactable(it: Interactable, _p: Node) -> void:
@@ -148,6 +171,8 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 				_show(["EXAMINE_CRATE_EMPTY"])
 			else:
 				_choose_class()
+		_:
+			call("_h_" + String(def["handler"]), def)
 
 
 func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
@@ -164,6 +189,11 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 				_show(["C04-04"])
 			else:
 				_choose_class()
+		"NPC_LI":
+			if GameState.has_flag("MEET_LI"):
+				_show(["F00-05"])
+			else:
+				_h_f00({})
 
 
 func _meet_ling() -> void:
@@ -183,6 +213,7 @@ func _choose_class() -> void:
 
 func _hook_enemy(en: Enemy) -> void:
 	en.target = player
+	en.defeated.connect(_on_enemy_defeated)
 	en.damaged.connect(func(amount: int, reaction: String) -> void:
 		_float_text(en.global_position + Vector2(0, -en.body_size.y - 12), str(amount) if reaction == "" else "%s %d" % [tr("REACTION_" + reaction), amount]))
 
@@ -203,11 +234,262 @@ func _float_text(pos: Vector2, text: String) -> void:
 
 
 func _on_player_died() -> void:
-	# Checkpoint respawn. Currency drop/recovery is task T08 (not yet built).
+	# Death rule (decision 28): drop a small, recoverable share of coins at
+	# the spot of death; keep gear, skills, evidence and relationships.
 	hud.show_toast(tr("TOAST_DEFEATED"))
+	var coins := int(GameState.data["player"]["currency"])
+	var drop := int(floor(coins * float(ItemRules.data()["death_drop_ratio"])))
+	if drop > 0:
+		GameState.commit("DEATH:%d" % GameState.story_revision(), [{"op": "drop_currency", "amount": drop,
+			"area": area.def["id"], "x": roundi(player.position.x), "y": roundi(player.position.y)}], "system")
+		hud.show_toast(tr("TOAST_COINS_DROPPED") % drop)
 	player.velocity = Vector2.ZERO
-	player.position = area.spawn_point()
 	player.combat.heal_full()
+	var cp_id := String(GameState.data["world"].get("last_respawn", ""))
+	var cp: Dictionary = WorldRegistry.data().get("checkpoints", {}).get(cp_id, {})
+	if not cp.is_empty() and cp["area"] != area.def["id"]:
+		change_area(cp["area"], "x:%d" % int(area.tile_x_pos(float(cp["tile_x"]))))
+		return
+	var tx: float = float(cp.get("tile_x", area.def["player_spawn_tile"][0]))
+	player.position = Vector2(area.tile_x_pos(tx), area.ground_y_at(area.tile_x_pos(tx)))
+	_refresh_coins_marker()
+
+
+## --- Areas, checkpoints, loot ------------------------------------------------
+
+## Moves to another area. spawn_tag is an area spawn name or "x:<px>".
+func change_area(area_id: String, spawn_tag: String) -> void:
+	GameState.data["player"]["area"] = area_id
+	GameState.data["player"]["spawn_tag"] = spawn_tag
+	GameState.data["player"]["position"] = []
+	SaveManager.save_game("area_change")
+	if get_tree().current_scene == self:
+		get_tree().reload_current_scene.call_deferred()
+	else:
+		area_change_requested.emit(area_id)  # embedded (test harness) world
+
+
+func _h_exit(def: Dictionary) -> void:
+	for req in def.get("requires", []):
+		if not GameState.has_flag(req[0]):
+			_show([req[1]])
+			return
+	if def.has("before_sequence") and not GameState.has_flag(def.get("before_unless", "")):
+		await play_sequence(def["before_sequence"])
+	change_area(def["target_area"], def["target_spawn"])
+
+
+func _h_checkpoint(t: Dictionary) -> void:
+	var id := String(t["arg"])
+	if GameState.data["world"].get("last_respawn", "") == id:
+		return
+	# Respawn checkpoint and fixed travel node are separate records; travel
+	# stays locked until the Boss is defeated (decision 29).
+	if GameState.commit("CP:%s:%d" % [id, GameState.story_revision()], [
+			{"op": "activate_node", "id": id, "kind": "respawn"},
+			{"op": "activate_node", "id": id.replace("CP_", "FT_"), "kind": "travel"}], "system"):
+		player.combat.heal_full()
+		hud.show_toast(tr("TOAST_CHECKPOINT"))
+
+
+func _h_pickup(def: Dictionary) -> void:
+	var ev := "PICK:%s:%s" % [area.def["id"], def["id"]]
+	if GameState.commit(ev, [{"op": "material", "id": def["material"], "amount": int(def["amount"])}], "system"):
+		hud.show_toast(tr("TOAST_PICKUP") % [tr(def["material"]), int(def["amount"])])
+		var it: Node = area.interactables.get(def["id"])
+		if it:
+			area.interactables.erase(def["id"])
+			it.queue_free()
+			player.refresh_interactions.call_deferred()
+
+
+## Exploration guarantee: fixed contents, granted exactly once.
+func _h_chest(def: Dictionary) -> void:
+	var ev := "CHEST:%s:%s" % [area.def["id"], def["id"]]
+	if GameState.has_event(ev):
+		_show(["EXAMINE_CRATE_EMPTY"])
+		return
+	var c: Dictionary = def["contents"]
+	var cls := String(GameState.data["player"]["class_id"])
+	var ops: Array = [{"op": "currency", "amount": int(c.get("coins", 0))}]
+	for m in c.get("materials", {}).keys():
+		ops.append({"op": "material", "id": m, "amount": int(c["materials"][m])})
+	var by: Dictionary = c.get("by_class", {}).get(cls, {})
+	if by.has("record"):
+		ops.append({"op": "material", "id": by["record"], "amount": 1})
+	if by.has("equipment"):
+		ops.append({"op": "grant_generated", "base": by["equipment"][0], "quality": by["equipment"][1], "seed": ev})
+	if GameState.commit(ev, ops, "system"):
+		hud.show_toast(tr("TOAST_COINS") % int(c.get("coins", 0)))
+		if by.has("record"):
+			hud.show_toast(tr("TOAST_PICKUP") % [tr(by["record"]), 1])
+		if by.has("equipment"):
+			hud.show_toast(tr("TOAST_ITEM") % [tr(by["equipment"][0]), tr("Q_" + by["equipment"][1])])
+
+
+func _on_enemy_defeated(en: Enemy) -> void:
+	if en.loot_table == "":
+		return
+	var key := "%s:%s" % [area.def["id"], en.spawn_id]
+	var n := int(GameState.data["world"]["kills"].get(key, 0)) + 1
+	var ev := "LOOT:%s:%d" % [key, n]
+	var loot := ItemRules.roll_loot(en.loot_table, ev)
+	var ops: Array = [{"op": "count_kill", "key": key}, {"op": "currency", "amount": int(loot["coins"])}]
+	for m in loot["materials"].keys():
+		ops.append({"op": "material", "id": m, "amount": int(loot["materials"][m])})
+	for it in loot["equipment"]:
+		ops.append({"op": "grant_item", "item": it})
+	if GameState.commit(ev, ops, "system"):
+		hud.show_toast(tr("TOAST_COINS") % int(loot["coins"]))
+		for it in loot["equipment"]:
+			hud.show_toast(tr("TOAST_ITEM") % [tr(it["base"]), tr("Q_" + it["quality"])])
+
+
+func _refresh_coins_marker() -> void:
+	if is_instance_valid(_coins_marker):
+		_coins_marker.queue_free()
+	var d: Variant = GameState.data["world"].get("dropped_currency")
+	if typeof(d) != TYPE_DICTIONARY or d["area"] != area.def["id"]:
+		return
+	_coins_marker = Area2D.new()
+	_coins_marker.collision_layer = 0
+	_coins_marker.collision_mask = 1
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(28, 40)
+	shape.shape = rect
+	shape.position = Vector2(0, -20)
+	_coins_marker.add_child(shape)
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/placeholder/placeholder_prop_coins.png")
+	s.position = Vector2(0, -6)
+	_coins_marker.add_child(s)
+	_coins_marker.position = Vector2(d["x"], d["y"])
+	_coins_marker.body_entered.connect(_on_coins_touched.bind(int(d["amount"])))
+	area.add_child.call_deferred(_coins_marker)
+
+
+func _on_coins_touched(body: Node, amount: int) -> void:
+	if body is Player and GameState.commit("RECOVER:%d" % GameState.story_revision(), [{"op": "recover_currency"}], "system"):
+		hud.show_toast(tr("TOAST_COINS_RECOVERED") % amount)
+		_coins_marker.queue_free.call_deferred()
+
+
+## --- Menus ---------------------------------------------------------------------
+
+func open_menu(mode: String) -> void:
+	if is_instance_valid(_menu):
+		return
+	_menu = GameMenus.new()
+	add_child(_menu)
+	player.control_enabled = false
+	_menu.closed.connect(func() -> void:
+		player.control_enabled = true
+		player.combat.refresh_stats())
+	_menu.open(mode, String(GameState.data["player"]["location_id"]))
+
+
+func _h_skill_desk(_def: Dictionary) -> void:
+	open_menu("skills")
+
+
+func _h_smith(_def: Dictionary) -> void:
+	open_menu("smith")
+
+
+func _h_sequence(def: Dictionary) -> void:
+	play_sequence(String(def["arg"]))
+
+
+## --- Forest (F00-F04) ------------------------------------------------------------
+
+## "In the scene": the NPC's body is in this area and close to Lian.
+func npc_here(npc_id: String) -> bool:
+	var n: Npc = area.npcs.get(npc_id)
+	return n != null and absf(n.position.x - player.position.x) < 480.0
+
+
+func dialogue_call(name: String) -> void:
+	match name:
+		"respect_li":
+			GameState.commit("F00:LI_RESPONSE", [{"op": "trust", "npc": "NPC_LI", "delta": 5},
+				{"op": "remember", "npc": "NPC_LI", "event_id": "F00:LI_RESPECTED", "summary": "Lian agreed to keep to the patrol paths.", "kind": "promise"}], "story")
+			# Li only goes ahead to watch the collector if she trusts Lian enough.
+			if int(GameState.npc("NPC_LI")["trust_hidden"]) >= 30:
+				await dialogue._say("F00-X-RESPECT.b")
+				GameState.commit("F00:LI_TO_COLLECTOR", [{"op": "npc_location", "npc": "NPC_LI", "location": "FOREST_COLLECTOR"}], "story")
+			else:
+				await dialogue._say("F00-X-RESPECT.c")
+		"li_trust_3", "li_trust_1", "li_trust_m2":
+			var d: int = {"li_trust_3": 3, "li_trust_1": 1, "li_trust_m2": -2}[name]
+			if GameState.npc("NPC_LI")["met"]:
+				GameState.commit("F04:LI_TRUST", [{"op": "trust", "npc": "NPC_LI", "delta": d}], "story")
+
+
+func _h_f00(_t: Dictionary) -> void:
+	if GameState.has_flag("MEET_LI"):
+		return
+	if npc_here("NPC_LI"):
+		play_sequence("F00")
+	else:
+		play_sequence("F00_SIGN")
+
+
+func _h_high_route(_t: Dictionary) -> void:
+	if GameState.commit("F01:HIGH_ROUTE", [{"op": "set_flag", "key": "F_HIGH_ROUTE_OPEN"}], "story"):
+		hud.show_toast(tr("TOAST_HIGH_ROUTE"))
+
+
+func _h_broken_bridge(_def: Dictionary) -> void:
+	if GameState.has_flag("F_BRIDGE_FIXED"):
+		_show(["F01-X-REPAIRED"])
+		return
+	if _busy:
+		return
+	_busy = true
+	hud.set_prompt("")
+	player.control_enabled = false
+	await dialogue._open()
+	await dialogue._say("F01-01")
+	await dialogue._say("F01-02")
+	if npc_here("NPC_LI"):
+		await dialogue._say("F01-03")
+	if int(GameState.data["player"]["inventory"].get("MAT_FIBER", 0)) >= 2:
+		var pick: int = await dialogue._ask_choice([tr("F01-X-OPT-REPAIR"), tr("F01-X-OPT-LEAVE")])
+		if pick == 0 and GameState.commit("F01:BRIDGE_FIXED", [{"op": "material", "id": "MAT_FIBER", "amount": -2},
+				{"op": "set_flag", "key": "F_BRIDGE_FIXED"}], "story"):
+			area.apply_conditional("F_BRIDGE_FIXED")
+			await dialogue._say("F01-X-REPAIRED")
+	else:
+		await dialogue._say("F01-X-NEED-FIBER")
+	dialogue._close()
+	_busy = false
+	player.control_enabled = true
+
+
+func _h_contact(def: Dictionary) -> void:
+	var n := String(def["arg"])
+	GameState.commit("F03:CONTACT_" + n, [{"op": "set_flag", "key": "F03_CONTACT_" + n}], "story")
+	_show(["F03-X-CONTACT-" + n])
+
+
+func _h_collector_panel(_def: Dictionary) -> void:
+	if GameState.has_flag("E_F_VERIFIED"):
+		_show(["F03-X-AFTER"])
+		return
+	for n in ["1", "2", "3"]:
+		if not GameState.has_flag("F03_CONTACT_" + n):
+			_show(["F03-X-NEED-CONTACTS"])
+			return
+	var li_present := npc_here("NPC_LI")
+	await play_sequence("F03")
+	if li_present:
+		GameState.commit("F03:LI_SAW", [{"op": "learn_claim", "npc": "NPC_LI", "claim": "CLAIM_FOREST_REVERSE_LOAD", "claim_type": "fact"},
+			{"op": "remember", "npc": "NPC_LI", "event_id": "F03:LI_SAW", "summary": "Watched Lian compare the collector readings: the load runs toward town.", "kind": "event"}], "story")
+
+
+func _h_f04(_t: Dictionary) -> void:
+	play_sequence("F04")
 
 
 func _library() -> void:

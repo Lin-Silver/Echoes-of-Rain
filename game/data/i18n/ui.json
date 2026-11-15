@@ -496,8 +496,8 @@
   "zh_CN": "法师"
  },
  "HUD_CONTROLS": {
-  "en": "A/D move · Space jump · Shift dodge · J attack · Q block · E interact · L journal · Esc menu",
-  "zh_CN": "A/D 移动 · 空格 跳跃 · Shift 闪避 · J 攻击 · Q 格挡 · E 互动 · L 调查簿 · Esc 菜单"
+  "en": "A/D move · Space jump · Shift dodge · J attack · Q block · 1/2/3 skills · 4 ultimate · E interact · Tab bag · L journal · Esc menu",
+  "zh_CN": "A/D 移动 · 空格 跳跃 · Shift 闪避 · J 攻击 · Q 格挡 · 1/2/3 技能 · 4 终极 · E 互动 · Tab 背包 · L 调查簿 · Esc 菜单"
  },
  "EXAMINE_LEDGER": {
   "en": "A stall ledger. Yesterday's entry is marked \"paid\" in the owner's own hand.",
@@ -562,5 +562,477 @@
  "REACTION_shatter": {
   "en": "Shatter",
   "zh_CN": "碎霜"
+ },
+ "LOC_FOREST_BRIDGE": {
+  "en": "the broken bridge",
+  "zh_CN": "断桥"
+ },
+ "LOC_FOREST_COLLECTOR": {
+  "en": "the collector",
+  "zh_CN": "集流器"
+ },
+ "W_A01": {
+  "en": "Shadowstep Slash",
+  "zh_CN": "迅影斩"
+ },
+ "W_A02": {
+  "en": "Armor Break",
+  "zh_CN": "裂甲击"
+ },
+ "W_A03": {
+  "en": "Whirling Blade Dance",
+  "zh_CN": "回旋剑舞"
+ },
+ "W_A04": {
+  "en": "Counter Break",
+  "zh_CN": "破势反击"
+ },
+ "W_A05": {
+  "en": "Rockbreaker Chain",
+  "zh_CN": "断岩连斩"
+ },
+ "W_A06": {
+  "en": "Rain-Trace Pursuit",
+  "zh_CN": "雨痕追击"
+ },
+ "W_U01": {
+  "en": "Azure Rain Flurry",
+  "zh_CN": "苍雨连斩"
+ },
+ "W_P01": {
+  "en": "Sword Mastery",
+  "zh_CN": "剑术精通"
+ },
+ "W_P02": {
+  "en": "Iron Will",
+  "zh_CN": "坚韧意志"
+ },
+ "M_A01": {
+  "en": "Flame Bolt",
+  "zh_CN": "炽焰弹"
+ },
+ "M_A02": {
+  "en": "Flame Burst",
+  "zh_CN": "炎爆术"
+ },
+ "M_A03": {
+  "en": "Frost Ring",
+  "zh_CN": "寒霜之环"
+ },
+ "M_A04": {
+  "en": "Crystal Rain",
+  "zh_CN": "冰晶雨"
+ },
+ "M_A05": {
+  "en": "Lightning Pierce",
+  "zh_CN": "雷光穿刺"
+ },
+ "M_A06": {
+  "en": "Chain Thunder",
+  "zh_CN": "连锁雷鸣"
+ },
+ "M_U01": {
+  "en": "Elemental Starfall",
+  "zh_CN": "元素星陨"
+ },
+ "M_P01": {
+  "en": "Elemental Affinity",
+  "zh_CN": "元素亲和"
+ },
+ "M_P02": {
+  "en": "Mana Reflux",
+  "zh_CN": "魔力回流"
+ },
+ "EQ_SWORD_GUARD": {
+  "en": "Guard's Sword",
+  "zh_CN": "护卫剑"
+ },
+ "EQ_SWORD_RAINEDGE": {
+  "en": "Rainedge Sword",
+  "zh_CN": "雨刃剑"
+ },
+ "EQ_BOOK_NOVICE": {
+  "en": "Novice Spellbook",
+  "zh_CN": "初学魔法书"
+ },
+ "EQ_BOOK_DRIFTLEAF": {
+  "en": "Driftleaf Grimoire",
+  "zh_CN": "流叶魔典"
+ },
+ "EQ_HOOD_OILCLOTH": {
+  "en": "Oilcloth Hood",
+  "zh_CN": "油布兜帽"
+ },
+ "EQ_COAT_TRAVEL": {
+  "en": "Travel Coat",
+  "zh_CN": "旅行外套"
+ },
+ "EQ_BOOTS_MOSS": {
+  "en": "Moss-tread Boots",
+  "zh_CN": "苔行靴"
+ },
+ "EQ_CHARM_BELL": {
+  "en": "Little Bell Charm",
+  "zh_CN": "小铃挂坠"
+ },
+ "Q_common": {
+  "en": "Common",
+  "zh_CN": "普通"
+ },
+ "Q_fine": {
+  "en": "Fine",
+  "zh_CN": "精良"
+ },
+ "Q_rare": {
+  "en": "Rare",
+  "zh_CN": "稀有"
+ },
+ "Q_unique": {
+  "en": "Unique",
+  "zh_CN": "独特"
+ },
+ "STAT_atk": {
+  "en": "Attack",
+  "zh_CN": "物理攻击"
+ },
+ "STAT_elem_atk": {
+  "en": "Elemental attack",
+  "zh_CN": "元素攻击"
+ },
+ "STAT_def": {
+  "en": "Defense",
+  "zh_CN": "防御"
+ },
+ "STAT_hp": {
+  "en": "Max HP",
+  "zh_CN": "生命上限"
+ },
+ "STAT_crit": {
+  "en": "Crit %",
+  "zh_CN": "暴击率%"
+ },
+ "STAT_resource_eff": {
+  "en": "Rage/Mana efficiency %",
+  "zh_CN": "怒势/魔力效率%"
+ },
+ "SLOT_weapon": {
+  "en": "Weapon",
+  "zh_CN": "武器"
+ },
+ "SLOT_head": {
+  "en": "Head",
+  "zh_CN": "头部"
+ },
+ "SLOT_body": {
+  "en": "Body",
+  "zh_CN": "躯干"
+ },
+ "SLOT_feet": {
+  "en": "Feet",
+  "zh_CN": "鞋子"
+ },
+ "SLOT_accessory_1": {
+  "en": "Accessory 1",
+  "zh_CN": "饰品 1"
+ },
+ "SLOT_accessory_2": {
+  "en": "Accessory 2",
+  "zh_CN": "饰品 2"
+ },
+ "MAT_FIBER": {
+  "en": "Vine Fiber",
+  "zh_CN": "藤纤维"
+ },
+ "MAT_ORE_COMMON": {
+  "en": "Common Ore",
+  "zh_CN": "普通矿石"
+ },
+ "MAT_ECHO_SHARD": {
+  "en": "Echo Shard",
+  "zh_CN": "回声碎片"
+ },
+ "CURRENCY": {
+  "en": "Bell coins",
+  "zh_CN": "铃币"
+ },
+ "MENU_INVENTORY": {
+  "en": "Inventory & Equipment",
+  "zh_CN": "背包与装备"
+ },
+ "MENU_CLOSE": {
+  "en": "Close",
+  "zh_CN": "关闭"
+ },
+ "INV_EQUIP": {
+  "en": "Equip",
+  "zh_CN": "装备"
+ },
+ "INV_UNEQUIP": {
+  "en": "Unequip",
+  "zh_CN": "卸下"
+ },
+ "INV_EQUIPPED": {
+  "en": "[equipped]",
+  "zh_CN": "[已装备]"
+ },
+ "INV_NO_ITEMS": {
+  "en": "No equipment.",
+  "zh_CN": "没有装备。"
+ },
+ "INV_MATERIALS": {
+  "en": "Materials & records",
+  "zh_CN": "材料与记录"
+ },
+ "INV_STATS": {
+  "en": "Total from gear",
+  "zh_CN": "装备合计"
+ },
+ "INV_SKILLS": {
+  "en": "Equipped skills (change at the library)",
+  "zh_CN": "已装备技能（在图书馆更换）"
+ },
+ "SKILL_DESK": {
+  "en": "Skill desk",
+  "zh_CN": "技能学习台"
+ },
+ "SKILL_LEARN": {
+  "en": "Learn %s",
+  "zh_CN": "学习 %s"
+ },
+ "SKILL_SLOT": {
+  "en": "Slot %d: %s",
+  "zh_CN": "槽位 %d：%s"
+ },
+ "SKILL_EMPTY": {
+  "en": "(empty)",
+  "zh_CN": "（空）"
+ },
+ "SKILL_SET": {
+  "en": "Put %s in slot %d",
+  "zh_CN": "将 %s 放入槽位 %d"
+ },
+ "SKILL_LEARNED_TOAST": {
+  "en": "Learned: %s",
+  "zh_CN": "已学会：%s"
+ },
+ "SKILL_ULTIMATE": {
+  "en": "Ultimate",
+  "zh_CN": "终极"
+ },
+ "SKILL_PASSIVES": {
+  "en": "Passives",
+  "zh_CN": "被动"
+ },
+ "SKILL_DESK_HELP": {
+  "en": "Learn skill records you found, then choose up to 3 active skills. Ultimate and passives are slotted automatically.",
+  "zh_CN": "学习探索中获得的技能记录，再选择最多 3 个主动技能。终极与被动会自动装配。"
+ },
+ "SKILL_REFUSED_cooldown": {
+  "en": "Not ready yet",
+  "zh_CN": "尚未冷却"
+ },
+ "SKILL_REFUSED_no_resource": {
+  "en": "Not enough rage/mana",
+  "zh_CN": "怒势/魔力不足"
+ },
+ "SKILL_REFUSED_needs_dodge": {
+  "en": "Use right after a dodge",
+  "zh_CN": "需在闪避后立刻使用"
+ },
+ "SKILL_REFUSED_needs_parry": {
+  "en": "Use right after a perfect parry",
+  "zh_CN": "需在精准格挡后使用"
+ },
+ "SKILL_REFUSED_needs_resonance": {
+  "en": "Needs more resonance",
+  "zh_CN": "共鸣不足"
+ },
+ "SMITH_TITLE": {
+  "en": "Yan's forge — upgrade",
+  "zh_CN": "岩的锻炉——强化"
+ },
+ "SMITH_UPGRADE": {
+  "en": "Upgrade %s (+%d): %d coins, %d %s",
+  "zh_CN": "强化 %s（+%d）：%d 铃币、%d %s"
+ },
+ "SMITH_MAX": {
+  "en": "%s is at max level",
+  "zh_CN": "%s 已满级"
+ },
+ "SMITH_FAIL": {
+  "en": "Not enough coins or materials.",
+  "zh_CN": "铃币或材料不足。"
+ },
+ "SMITH_DONE": {
+  "en": "Upgraded. Existing affixes grew; none were rerolled.",
+  "zh_CN": "强化完成。已有词条提升，未被重置。"
+ },
+ "TOAST_PICKUP": {
+  "en": "Got %s ×%d",
+  "zh_CN": "获得 %s ×%d"
+ },
+ "TOAST_COINS": {
+  "en": "+%d bell coins",
+  "zh_CN": "+%d 铃币"
+ },
+ "TOAST_ITEM": {
+  "en": "Found: %s (%s)",
+  "zh_CN": "获得：%s（%s）"
+ },
+ "TOAST_COINS_DROPPED": {
+  "en": "You dropped %d bell coins where you fell.",
+  "zh_CN": "你在倒下处遗落了 %d 铃币。"
+ },
+ "TOAST_COINS_RECOVERED": {
+  "en": "Recovered %d bell coins.",
+  "zh_CN": "找回了 %d 铃币。"
+ },
+ "TOAST_CHECKPOINT": {
+  "en": "Rest lamp lit — checkpoint saved.",
+  "zh_CN": "休息灯已点亮——检查点已记录。"
+ },
+ "TOAST_HIGH_ROUTE": {
+  "en": "Old patrol route found.",
+  "zh_CN": "发现旧巡护高路。"
+ },
+ "ACT_GATHER": {
+  "en": "Gather",
+  "zh_CN": "采集"
+ },
+ "ACT_OPEN": {
+  "en": "Open",
+  "zh_CN": "打开"
+ },
+ "ACT_USE": {
+  "en": "Use",
+  "zh_CN": "使用"
+ },
+ "ACT_TRAVEL": {
+  "en": "Go",
+  "zh_CN": "前往"
+ },
+ "ACT_REST": {
+  "en": "Light lamp",
+  "zh_CN": "点灯"
+ },
+ "ACT_READ": {
+  "en": "Read",
+  "zh_CN": "阅读"
+ },
+ "EXIT_TO_FOREST": {
+  "en": "To the Sunken Forest",
+  "zh_CN": "前往沉没森林"
+ },
+ "EXIT_TO_TOWN": {
+  "en": "To Rainsleep Town",
+  "zh_CN": "返回雨眠镇"
+ },
+ "EXIT_NEED_CLASS": {
+  "en": "You should take a weapon from the supply crate in the square first.",
+  "zh_CN": "你最好先去广场的公共物资箱拿一件武器。"
+ },
+ "EXIT_NEED_INVESTIGATION": {
+  "en": "Talk with Qi at the library first — she'll explain where to look.",
+  "zh_CN": "先去图书馆和祈谈谈——她会说明该去哪里调查。"
+ },
+ "NOTE_F01_WRITING": {
+  "en": "Old carving at the broken bridge: \"The rain and the readings are out of step.\"",
+  "zh_CN": "断桥旁的旧刻字：“雨声与读数不同步。”"
+ },
+ "NOTE_F02_ECHO": {
+  "en": "Forest echo: a limited sensory echo replaying a past repair. Not a witness — it cannot answer questions.",
+  "zh_CN": "森林回声：重复过去维修动作的受限感官回声，不具备证人资格，也无法回答问题。"
+ },
+ "NOTE_F03_CARVING": {
+  "en": "Carving at the collector: \"It isn't the rain stealing memories.\" Looks like A-Che's hand — unconfirmed.",
+  "zh_CN": "集流器下的刻痕：“不是雨在偷记忆。”笔迹像阿澈的——尚未核实。"
+ },
+ "E_F": {
+  "en": "E_F · Forest collector: load reversed (readings + carving)",
+  "zh_CN": "E_F · 森林集流器：负载反向（读数+刻痕）"
+ },
+ "E_M": {
+  "en": "E_M · Mine prism cracked",
+  "zh_CN": "E_M · 矿坑棱镜开裂"
+ },
+ "E_S": {
+  "en": "E_S · Tower's protective purpose",
+  "zh_CN": "E_S · 钟塔的保护用途"
+ },
+ "E_T": {
+  "en": "E_T · Distress signal",
+  "zh_CN": "E_T · 求救信号"
+ },
+ "QUEST_COLLECTOR": {
+  "en": "Find the collector deep in the Sunken Forest",
+  "zh_CN": "前往沉没森林深处的集流器"
+ },
+ "QUEST_RETURN_TOWN": {
+  "en": "Evidence secured. Return to town, or continue another investigation.",
+  "zh_CN": "物证已取得。回镇，或继续其他调查。"
+ },
+ "REC_W_A03": {
+  "en": "Skill Record: Whirling Blade Dance",
+  "zh_CN": "技能记录：回旋剑舞"
+ },
+ "REC_W_A04": {
+  "en": "Skill Record: Counter Break",
+  "zh_CN": "技能记录：破势反击"
+ },
+ "REC_W_A05": {
+  "en": "Skill Record: Rockbreaker Chain",
+  "zh_CN": "技能记录：断岩连斩"
+ },
+ "REC_W_A06": {
+  "en": "Skill Record: Rain-Trace Pursuit",
+  "zh_CN": "技能记录：雨痕追击"
+ },
+ "REC_W_U01": {
+  "en": "Skill Record: Azure Rain Flurry",
+  "zh_CN": "技能记录：苍雨连斩"
+ },
+ "REC_W_P01": {
+  "en": "Skill Record: Sword Mastery",
+  "zh_CN": "技能记录：剑术精通"
+ },
+ "REC_W_P02": {
+  "en": "Skill Record: Iron Will",
+  "zh_CN": "技能记录：坚韧意志"
+ },
+ "REC_M_A02": {
+  "en": "Skill Record: Flame Burst",
+  "zh_CN": "技能记录：炎爆术"
+ },
+ "REC_M_A04": {
+  "en": "Skill Record: Crystal Rain",
+  "zh_CN": "技能记录：冰晶雨"
+ },
+ "REC_M_A05": {
+  "en": "Skill Record: Lightning Pierce",
+  "zh_CN": "技能记录：雷光穿刺"
+ },
+ "REC_M_A06": {
+  "en": "Skill Record: Chain Thunder",
+  "zh_CN": "技能记录：连锁雷鸣"
+ },
+ "REC_M_U01": {
+  "en": "Skill Record: Elemental Starfall",
+  "zh_CN": "技能记录：元素星陨"
+ },
+ "REC_M_P01": {
+  "en": "Skill Record: Elemental Affinity",
+  "zh_CN": "技能记录：元素亲和"
+ },
+ "REC_M_P02": {
+  "en": "Skill Record: Mana Reflux",
+  "zh_CN": "技能记录：魔力回流"
+ },
+ "JOURNAL_EVIDENCE": {
+  "en": "Verified evidence",
+  "zh_CN": "已核实物证"
+ },
+ "JOURNAL_NOTES": {
+  "en": "Field notes",
+  "zh_CN": "现场笔记"
  }
 }
