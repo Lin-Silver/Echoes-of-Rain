@@ -309,3 +309,17 @@ func test_r5_09_escape_toggles_pause_and_closes_overlays() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_all()
+
+
+func test_r5_09_title_escape_closes_settings() -> void:
+	var menu: Control = load("res://scenes/main/boot.tscn").instantiate()
+	get_tree().root.add_child(menu)
+	await _frames(2)
+	menu._on_settings()
+	await get_tree().process_frame
+	check(not menu._buttons.visible, "settings open")
+	await _key(KEY_ESCAPE)
+	check(menu._settings == null and menu._buttons.visible, "Esc on the title screen closes settings")
+	check(menu._buttons.get_child(3).has_focus(), "focus returns to the Settings button")
+	menu.queue_free()
+	await get_tree().process_frame

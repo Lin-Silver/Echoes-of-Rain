@@ -95,7 +95,7 @@ func _on_new() -> void:
 	h.add_child(yes)
 	var no := Button.new()
 	no.text = "MENU_NO"
-	no.pressed.connect(func() -> void: _confirm.queue_free())
+	no.pressed.connect(close_overlays)
 	h.add_child(no)
 	add_child(_confirm)
 	no.grab_focus.call_deferred()
@@ -125,7 +125,26 @@ func _on_settings() -> void:
 	_buttons.visible = false
 	_settings = SettingsMenu.new()
 	add_child(_settings)
-	_settings.closed.connect(func() -> void:
+	_settings.closed.connect(close_overlays)
+
+
+## Esc backs out of the settings panel or the new-game confirmation.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and not (event is InputEventKey and event.is_echo()):
+		if close_overlays():
+			get_viewport().set_input_as_handled()
+
+
+func close_overlays() -> bool:
+	if is_instance_valid(_settings):
 		_settings.queue_free()
+		_settings = null
 		_buttons.visible = true
-		(_buttons.get_child(0) as Button).grab_focus())
+		(_buttons.get_child(3) as Button).grab_focus()
+		return true
+	if is_instance_valid(_confirm):
+		_confirm.queue_free()
+		_confirm = null
+		(_buttons.get_child(0) as Button).grab_focus()
+		return true
+	return false
