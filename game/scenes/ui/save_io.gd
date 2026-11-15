@@ -33,9 +33,16 @@ static func import_save(host: Node, on_done: Callable) -> void:
 			_finish_import(String(args[0]) if args.size() > 0 else "", on_done))
 		JavaScriptBridge.eval("""
 			window.eorPickSave = function(cb) {
+				// One hidden input kept in the document (not detached) so the
+				// browser treats it normally and test tools can target it.
+				var old = document.getElementById('eor-import-input');
+				if (old) { old.remove(); }
 				var input = document.createElement('input');
 				input.type = 'file';
+				input.id = 'eor-import-input';
 				input.accept = '.json,application/json';
+				input.style.display = 'none';
+				document.body.appendChild(input);
 				input.onchange = function() {
 					var file = input.files && input.files[0];
 					if (!file) { cb(''); return; }
