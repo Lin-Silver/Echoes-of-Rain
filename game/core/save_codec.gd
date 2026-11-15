@@ -120,6 +120,7 @@ static func decode(text: String) -> Dictionary:
 	var err := validate_structure(state)
 	if err != "":
 		return _fail(err)
+	_rename_legacy_ids(state)
 	return {"ok": true, "state": state, "error": "", "migrated_from": migrated_from}
 
 
@@ -151,8 +152,15 @@ static func fill_defaults(state: Dictionary) -> void:
 		for k in fresh["npcs"][npc_id].keys():
 			if not state["npcs"][npc_id].has(k):
 				state["npcs"][npc_id][k] = fresh["npcs"][npc_id][k]
+
+
+## Renames ids from older builds. Runs only AFTER validate_structure, so every
+## inventory here is already a {String: non-negative int} dictionary; a bad
+## container or count is rejected by validation, never coerced.
+static func _rename_legacy_ids(state: Dictionary) -> void:
+	for npc_id in NPC_IDS:
 		# 0.1.0 builds before the mine stored ore as ITEM_ORE_COMMON.
-		var inv: Dictionary = state["npcs"][npc_id].get("inventory", {})
+		var inv: Dictionary = state["npcs"][npc_id]["inventory"]
 		if inv.has("ITEM_ORE_COMMON"):
 			inv["MAT_ORE_COMMON"] = int(inv.get("MAT_ORE_COMMON", 0)) + int(inv["ITEM_ORE_COMMON"])
 			inv.erase("ITEM_ORE_COMMON")
