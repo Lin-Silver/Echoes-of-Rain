@@ -355,3 +355,92 @@ def forest():
 
 forest()
 print("forest placeholders done")
+
+
+# ---- Mine set (added for the M00-M04 slice) ----
+COPPER = (150, 98, 60)
+ROCK_D = (40, 34, 32)
+ROCK_M = (64, 54, 48)
+CRYSTAL = (110, 190, 220)
+
+
+def mine():
+    img = Image.new("RGBA", (32 * 5, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], fill=ROCK_M)
+    d.rectangle([0, 0, 31, 4], fill=(96, 82, 70))
+    for _ in range(12):
+        px(d, rng.randrange(32), 5 + rng.randrange(26), ROCK_D)
+    d.rectangle([32, 0, 63, 31], fill=ROCK_D)
+    for _ in range(25):
+        px(d, 32 + rng.randrange(32), rng.randrange(32), ROCK_M)
+    d.rectangle([64, 0, 95, 7], fill=WOOD_M, outline=WOOD_D)
+    d.rectangle([66, 2, 93, 3], fill=COPPER)
+    img.save(OUT / "placeholder_tiles_mine.png")
+    w, h = 960, 540
+    far = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(far)
+    for y in range(h):
+        t = y / h
+        d.line([0, y, w, y], fill=(int(20 + 10 * t), int(18 + 10 * t), int(22 + 16 * t), 255))
+    for _ in range(40):
+        x, y = rng.randrange(w), rng.randrange(h)
+        d.polygon([(x, y), (x + 4, y - 10), (x + 8, y)], fill=(60, 110, 130))
+    far.save(OUT / "placeholder_bg_mine_far.png")
+    mid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(mid)
+    for x in range(0, w, 160):
+        d.rectangle([x + 20, 0, x + 32, h], fill=(70, 52, 36))
+        d.rectangle([x, 120, x + 150, 132], fill=(70, 52, 36))
+    mid.save(OUT / "placeholder_bg_mine_mid.png")
+    # tool cabinet 40x56
+    img = Image.new("RGBA", (40, 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 39, 55], fill=(70, 86, 74), outline=(36, 44, 38))
+    d.line([20, 2, 20, 53], fill=(36, 44, 38))
+    d.rectangle([6, 20, 14, 26], fill=LAMP)
+    d.rectangle([24, 8, 34, 12], fill=(220, 220, 200))
+    img.save(OUT / "placeholder_prop_cabinet.png")
+    # machine 96x96
+    img = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([10, 20, 86, 95], fill=(78, 70, 64), outline=(40, 34, 30))
+    d.ellipse([28, 30, 68, 70], outline=COPPER, width=4)
+    d.rectangle([40, 0, 56, 22], fill=(60, 54, 50))
+    img.save(OUT / "placeholder_prop_machine.png")
+    # prism 80x112
+    img = Image.new("RGBA", (80, 112), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([10, 96, 70, 111], fill=(70, 60, 56))
+    d.polygon([(40, 4), (68, 52), (40, 96), (12, 52)], fill=CRYSTAL, outline=(40, 80, 100))
+    d.line([(30, 20), (44, 52), (36, 90)], fill=(240, 250, 255), width=2)
+    img.save(OUT / "placeholder_prop_prism.png")
+    # ore node 32x28
+    img = Image.new("RGBA", (32, 28), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(2, 27), (8, 8), (18, 2), (28, 10), (30, 27)], fill=ROCK_M, outline=ROCK_D)
+    for p in [(10, 14), (18, 9), (22, 18)]:
+        d.rectangle([p[0], p[1], p[0] + 3, p[1] + 3], fill=COPPER)
+    img.save(OUT / "placeholder_prop_ore.png")
+    # gear 24x24, fuse 20x14
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([2, 2, 21, 21], fill=(150, 150, 160), outline=(80, 80, 90))
+    d.ellipse([8, 8, 15, 15], fill=(60, 60, 70))
+    img.save(OUT / "placeholder_prop_gear.png")
+    img = Image.new("RGBA", (20, 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 2, 19, 11], fill=(200, 180, 120), outline=(100, 80, 40))
+    d.rectangle([7, 0, 12, 13], fill=(160, 60, 50))
+    img.save(OUT / "placeholder_prop_fuse.png")
+    # lift platform 96x16
+    img = Image.new("RGBA", (96, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 95, 15], fill=(84, 80, 76), outline=(40, 36, 34))
+    for x in range(4, 96, 12):
+        d.rectangle([x, 4, x + 6, 10], fill=(110, 104, 98))
+    img.save(OUT / "placeholder_prop_lift.png")
+
+
+mine()
+print("mine placeholders done")

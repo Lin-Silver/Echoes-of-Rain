@@ -1,0 +1,736 @@
+{
+	"event_ledger": {
+		"applied_event_ids": [
+			"CP:CP_TOWN_GATE:0",
+			"C01:STALL_SEEN",
+			"C01:ARRIVAL_NOTICE_SEEN",
+			"C02:PROMISE_HELP",
+			"C02:MEET_LING",
+			"C03:QI_RECORDS_TESTIMONY",
+			"C03:INVESTIGATIONS_OPEN",
+			"C04:YAN_TO_SQUARE",
+			"C04:CLASS_CHOSEN",
+			"C05:FIRST_BELL_ANOMALY",
+			"F:ENTERED",
+			"CP:CP_FOREST_ENTRANCE:11",
+			"F00:LI_RESPONSE",
+			"F00:LI_TO_COLLECTOR",
+			"F00:MEET_LI",
+			"LOOT:forest:wolf_1:1",
+			"PICK:forest:fiber_1",
+			"PICK:forest:fiber_2",
+			"F01:BRIDGE_FIXED",
+			"LOOT:forest:wolf_2:1",
+			"LOOT:forest:wolf_3:1",
+			"F02:ECHO_SEEN",
+			"LOOT:forest:echo_1:1",
+			"LOOT:forest:wolf_4:1",
+			"CHEST:forest:chest_collector",
+			"F03:CONTACT_1",
+			"F03:CONTACT_2",
+			"F03:CONTACT_3",
+			"F03:E_F",
+			"F03:LI_SAW",
+			"F04:CHOICE",
+			"F04:LI_TRUST",
+			"F04:DONE",
+			"CP:CP_TOWN_GATE:33",
+			"LEARN:W_A06",
+			"LOADOUT:35"
+		],
+		"event_log": [
+			{
+				"event_id": "CP:CP_TOWN_GATE:0",
+				"ops": [
+					"activate_node",
+					"activate_node"
+				],
+				"revision": 1,
+				"source": "system"
+			},
+			{
+				"event_id": "C01:STALL_SEEN",
+				"ops": [
+					"set_flag"
+				],
+				"revision": 2,
+				"source": "story"
+			},
+			{
+				"event_id": "C01:ARRIVAL_NOTICE_SEEN",
+				"ops": [
+					"set_flag",
+					"milestone",
+					"journal_hint"
+				],
+				"revision": 3,
+				"source": "story"
+			},
+			{
+				"event_id": "C02:PROMISE_HELP",
+				"ops": [
+					"set_flag",
+					"remember"
+				],
+				"revision": 4,
+				"source": "story"
+			},
+			{
+				"event_id": "C02:MEET_LING",
+				"ops": [
+					"set_flag",
+					"meet_npc",
+					"remember",
+					"journal_hint",
+					"npc_location"
+				],
+				"revision": 5,
+				"source": "story"
+			},
+			{
+				"event_id": "C03:QI_RECORDS_TESTIMONY",
+				"ops": [
+					"learn_claim"
+				],
+				"revision": 6,
+				"source": "story"
+			},
+			{
+				"event_id": "C03:INVESTIGATIONS_OPEN",
+				"ops": [
+					"set_flag",
+					"set_flag",
+					"meet_npc",
+					"remember",
+					"remember",
+					"npc_location"
+				],
+				"revision": 7,
+				"source": "story"
+			},
+			{
+				"event_id": "C04:YAN_TO_SQUARE",
+				"ops": [
+					"npc_location"
+				],
+				"revision": 8,
+				"source": "story"
+			},
+			{
+				"event_id": "C04:CLASS_CHOSEN",
+				"ops": [
+					"set_player",
+					"milestone",
+					"set_flag",
+					"meet_npc",
+					"remember",
+					"grant_generated",
+					"grant_generated",
+					"learn_skill",
+					"learn_skill",
+					"init_loadout",
+					"activate_node"
+				],
+				"revision": 9,
+				"source": "story"
+			},
+			{
+				"event_id": "C05:FIRST_BELL_ANOMALY",
+				"ops": [
+					"milestone",
+					"journal_hint",
+					"learn_claim",
+					"learn_claim",
+					"remember"
+				],
+				"revision": 10,
+				"source": "story"
+			},
+			{
+				"event_id": "F:ENTERED",
+				"ops": [
+					"set_flag"
+				],
+				"revision": 11,
+				"source": "story"
+			},
+			{
+				"event_id": "CP:CP_FOREST_ENTRANCE:11",
+				"ops": [
+					"activate_node",
+					"activate_node"
+				],
+				"revision": 12,
+				"source": "system"
+			},
+			{
+				"event_id": "F00:LI_RESPONSE",
+				"ops": [
+					"trust",
+					"remember"
+				],
+				"revision": 13,
+				"source": "story"
+			},
+			{
+				"event_id": "F00:LI_TO_COLLECTOR",
+				"ops": [
+					"npc_location"
+				],
+				"revision": 14,
+				"source": "story"
+			},
+			{
+				"event_id": "F00:MEET_LI",
+				"ops": [
+					"meet_npc",
+					"set_flag",
+					"remember"
+				],
+				"revision": 15,
+				"source": "story"
+			},
+			{
+				"event_id": "LOOT:forest:wolf_1:1",
+				"ops": [
+					"count_kill",
+					"currency"
+				],
+				"revision": 16,
+				"source": "system"
+			},
+			{
+				"event_id": "PICK:forest:fiber_1",
+				"ops": [
+					"material"
+				],
+				"revision": 17,
+				"source": "system"
+			},
+			{
+				"event_id": "PICK:forest:fiber_2",
+				"ops": [
+					"material"
+				],
+				"revision": 18,
+				"source": "system"
+			},
+			{
+				"event_id": "F01:BRIDGE_FIXED",
+				"ops": [
+					"material",
+					"set_flag"
+				],
+				"revision": 19,
+				"source": "story"
+			},
+			{
+				"event_id": "LOOT:forest:wolf_2:1",
+				"ops": [
+					"count_kill",
+					"currency",
+					"material"
+				],
+				"revision": 20,
+				"source": "system"
+			},
+			{
+				"event_id": "LOOT:forest:wolf_3:1",
+				"ops": [
+					"count_kill",
+					"currency"
+				],
+				"revision": 21,
+				"source": "system"
+			},
+			{
+				"event_id": "F02:ECHO_SEEN",
+				"ops": [
+					"set_flag",
+					"journal_hint"
+				],
+				"revision": 22,
+				"source": "story"
+			},
+			{
+				"event_id": "LOOT:forest:echo_1:1",
+				"ops": [
+					"count_kill",
+					"currency",
+					"material"
+				],
+				"revision": 23,
+				"source": "system"
+			},
+			{
+				"event_id": "LOOT:forest:wolf_4:1",
+				"ops": [
+					"count_kill",
+					"currency"
+				],
+				"revision": 24,
+				"source": "system"
+			},
+			{
+				"event_id": "CHEST:forest:chest_collector",
+				"ops": [
+					"currency",
+					"material",
+					"material",
+					"grant_generated"
+				],
+				"revision": 25,
+				"source": "system"
+			},
+			{
+				"event_id": "F03:CONTACT_1",
+				"ops": [
+					"set_flag"
+				],
+				"revision": 26,
+				"source": "story"
+			},
+			{
+				"event_id": "F03:CONTACT_2",
+				"ops": [
+					"set_flag"
+				],
+				"revision": 27,
+				"source": "story"
+			},
+			{
+				"event_id": "F03:CONTACT_3",
+				"ops": [
+					"set_flag"
+				],
+				"revision": 28,
+				"source": "story"
+			},
+			{
+				"event_id": "F03:E_F",
+				"ops": [
+					"add_evidence",
+					"set_flag",
+					"journal_hint",
+					"journal_hint"
+				],
+				"revision": 29,
+				"source": "story"
+			},
+			{
+				"event_id": "F03:LI_SAW",
+				"ops": [
+					"learn_claim",
+					"remember"
+				],
+				"revision": 30,
+				"source": "story"
+			},
+			{
+				"event_id": "F04:CHOICE",
+				"ops": [
+					"set_flag"
+				],
+				"revision": 31,
+				"source": "story"
+			},
+			{
+				"event_id": "F04:LI_TRUST",
+				"ops": [
+					"trust"
+				],
+				"revision": 32,
+				"source": "story"
+			},
+			{
+				"event_id": "F04:DONE",
+				"ops": [
+					"set_flag",
+					"set_flag"
+				],
+				"revision": 33,
+				"source": "story"
+			},
+			{
+				"event_id": "CP:CP_TOWN_GATE:33",
+				"ops": [
+					"activate_node",
+					"activate_node"
+				],
+				"revision": 34,
+				"source": "system"
+			},
+			{
+				"event_id": "LEARN:W_A06",
+				"ops": [
+					"material",
+					"learn_skill"
+				],
+				"revision": 35,
+				"source": "system"
+			},
+			{
+				"event_id": "LOADOUT:35",
+				"ops": [
+					"set_loadout"
+				],
+				"revision": 36,
+				"source": "system"
+			}
+		],
+		"processed_request_ids": []
+	},
+	"game_version": "0.1.0-dev",
+	"metadata": {
+		"content_hash": "7985fba5fd2aecb513cf0520445e008160d8066a7e4be9866189d85dc44f8944",
+		"created_at": "2026-11-15T04:20:55",
+		"play_time_sec": 82,
+		"saved_at": "2026-11-15T04:20:57"
+	},
+	"npcs": {
+		"NPC_CHE": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_PRISM_CRACKED",
+				"CLAIM_CHE_IN_MAINTENANCE_BAY"
+			],
+			"location_id": "TOWER_MAINTENANCE_BAY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 45
+		},
+		"NPC_GU": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_GU_SIMPLIFIED_CIRCUIT"
+			],
+			"location_id": "TOWN_SQUARE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 30
+		},
+		"NPC_LI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_FOREST_ANOMALY_SEEN",
+				"CLAIM_FOREST_REVERSE_LOAD"
+			],
+			"location_id": "FOREST_COLLECTOR",
+			"memories": [
+				{
+					"event_id": "F00:LI_RESPECTED",
+					"kind": "promise",
+					"revision": 13,
+					"summary": "Lian agreed to keep to the patrol paths."
+				},
+				{
+					"event_id": "F00:MET_LIAN",
+					"kind": "event",
+					"revision": 15,
+					"summary": "Met Lian at the forest edge; she said she came about the bell and the memory lapses."
+				},
+				{
+					"event_id": "F03:LI_SAW",
+					"kind": "event",
+					"revision": 30,
+					"summary": "Watched Lian compare the collector readings: the load runs toward town."
+				}
+			],
+			"memory_event_ids": [
+				"F00:LI_RESPECTED",
+				"F00:MET_LIAN",
+				"F03:LI_SAW"
+			],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 33
+		},
+		"NPC_LING": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_LING_NOTE": 1
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_CHE_SAID_OLD_TOWER",
+				"CLAIM_BELL_MEMORY_LINK"
+			],
+			"location_id": "TOWN_NOTICE_BOARD",
+			"memories": [
+				{
+					"event_id": "C02:PROMISE_HELP",
+					"kind": "promise",
+					"revision": 4,
+					"summary": "Lian promised to go and look for A-Che, without guaranteeing she would find him."
+				},
+				{
+					"event_id": "C02:MET_LIAN",
+					"kind": "event",
+					"revision": 5,
+					"summary": "Met a traveller from outside town (Lian) at the notice board and told her A-Che is missing."
+				},
+				{
+					"event_id": "C03:LIBRARY_VISIT",
+					"kind": "event",
+					"revision": 7,
+					"summary": "Went to the library with Lian; Qi recorded A-Che's words as testimony and promised not to record him as dead."
+				},
+				{
+					"event_id": "C05:BELL",
+					"kind": "event",
+					"revision": 10,
+					"summary": "The bell rang out of turn; Ling briefly lost track of today's date while Lian was there."
+				}
+			],
+			"memory_event_ids": [
+				"C02:PROMISE_HELP",
+				"C02:MET_LIAN",
+				"C03:LIBRARY_VISIT",
+				"C05:BELL"
+			],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 40
+		},
+		"NPC_QI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_BELL_MEMORY_LINK"
+			],
+			"location_id": "TOWN_LIBRARY",
+			"memories": [
+				{
+					"event_id": "C03:MET_LIAN",
+					"kind": "event",
+					"revision": 7,
+					"summary": "Lian came to the library with Ling. Qi asked her to bring back verifiable evidence from the forest, the mine or the archive."
+				}
+			],
+			"memory_event_ids": [
+				"C03:MET_LIAN"
+			],
+			"met": true,
+			"received_claims": [
+				{
+					"claim": "CLAIM_CHE_SAID_OLD_TOWER",
+					"claim_type": "reported_claim",
+					"disclosure_scope": "public_record",
+					"evidence_id": "",
+					"origin": "NPC_CHE",
+					"revision": 6,
+					"sender": "NPC_LING"
+				}
+			],
+			"trust_hidden": 35
+		},
+		"NPC_YAN": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_ORE_COMMON": 3,
+				"ITEM_REPAIR_KIT": 1
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_MINE_READINGS_ODD"
+			],
+			"location_id": "TOWN_SQUARE",
+			"memories": [
+				{
+					"event_id": "C04:GAVE_LOADOUT",
+					"kind": "event",
+					"revision": 9,
+					"summary": "Gave Lian old stock from the public supply crate (a sword)."
+				}
+			],
+			"memory_event_ids": [
+				"C04:GAVE_LOADOUT"
+			],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 40
+		}
+	},
+	"player": {
+		"area": "town",
+		"class_id": "WARRIOR",
+		"currency": 49,
+		"equipment": {
+			"body": "it_31471f5f544a",
+			"weapon": "it_6846d3f6412d"
+		},
+		"inventory": {
+			"MAT_ECHO_SHARD": 1,
+			"MAT_FIBER": 2,
+			"REC_W_A06": 0
+		},
+		"items": [
+			{
+				"affixes": [
+					{
+						"stat": "resource_eff",
+						"value": 7
+					}
+				],
+				"base": "EQ_SWORD_GUARD",
+				"level": 0,
+				"quality": "common",
+				"uid": "it_6846d3f6412d"
+			},
+			{
+				"affixes": [
+					{
+						"stat": "def",
+						"value": 2
+					}
+				],
+				"base": "EQ_COAT_TRAVEL",
+				"level": 0,
+				"quality": "common",
+				"uid": "it_31471f5f544a"
+			},
+			{
+				"affixes": [
+					{
+						"stat": "crit",
+						"value": 3
+					},
+					{
+						"stat": "atk",
+						"value": 3
+					}
+				],
+				"base": "EQ_SWORD_RAINEDGE",
+				"level": 0,
+				"quality": "fine",
+				"uid": "it_cd9dd68bd21b"
+			}
+		],
+		"learned_skills": [
+			"W_A01",
+			"W_A02",
+			"W_A06"
+		],
+		"loadout": [
+			"W_A01",
+			"W_A02",
+			"W_A06"
+		],
+		"location_id": "TOWN_LIBRARY",
+		"position": [
+			1678,
+			448
+		]
+	},
+	"save_version": 1,
+	"story_revision": 36,
+	"world": {
+		"activated_fast_travel": [
+			"FT_TOWN_GATE",
+			"FT_FOREST_ENTRANCE"
+		],
+		"activated_respawn": [
+			"CP_TOWN_GATE",
+			"CP_FOREST_ENTRANCE"
+		],
+		"boss_defeated": false,
+		"dropped_currency": null,
+		"evidence": {
+			"E_F": {
+				"revision": 29,
+				"source": "collector readings + carving (physical)",
+				"status": "verified"
+			}
+		},
+		"evidence_ids": [
+			"E_F"
+		],
+		"fast_travel_unlocked": false,
+		"flags": {
+			"ARRIVAL_NOTICE_SEEN": true,
+			"ARRIVE_1": true,
+			"C01_STALL_SEEN": true,
+			"CLASS_2": true,
+			"EV_LI_PATROL_READY": true,
+			"E_F_VERIFIED": true,
+			"F02_ECHO_SEEN": true,
+			"F03_CONTACT_1": true,
+			"F03_CONTACT_2": true,
+			"F03_CONTACT_3": true,
+			"F04_DONE": true,
+			"F04_RECORDED": true,
+			"FIRST_BELL_ANOMALY": true,
+			"F_BRIDGE_FIXED": true,
+			"F_ENTERED": true,
+			"F_LOAD_DIRECTION_REVERSED": true,
+			"JOURNAL_UNLOCKED": true,
+			"MEET_LI": true,
+			"MEET_LING": true,
+			"PROMISED_LING_HELP": true,
+			"QUEST_INVESTIGATIONS_OPEN": true,
+			"STARTING_LOADOUT_GRANTED": true
+		},
+		"journal_hints": [
+			"FACT:CLAIM_CHE_MISSING",
+			"CLAIM:NPC_LING:CLAIM_CHE_SAID_OLD_TOWER",
+			"FACT:CLAIM_BELL_MEMORY_LINK",
+			"NOTE_F02_ECHO",
+			"FACT:CLAIM_FOREST_REVERSE_LOAD",
+			"NOTE_F03_CARVING"
+		],
+		"kills": {
+			"forest:echo_1": 1,
+			"forest:wolf_1": 1,
+			"forest:wolf_2": 1,
+			"forest:wolf_3": 1,
+			"forest:wolf_4": 1
+		},
+		"last_respawn": "CP_TOWN_GATE",
+		"milestones": [
+			"ARRIVE_1",
+			"CLASS_2",
+			"FIRST_BELL_ANOMALY"
+		],
+		"notes": [],
+		"story_beat": 23
+	}
+}

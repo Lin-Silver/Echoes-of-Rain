@@ -11,6 +11,8 @@ static func apply(state: Dictionary, op: Dictionary) -> String:
 	match String(op.get("op", "")):
 		"set_flag":
 			state["world"]["flags"][String(op["key"])] = true
+		"clear_flag":
+			state["world"]["flags"].erase(String(op["key"]))
 		"milestone":
 			var id := String(op["id"])
 			if not state["world"]["milestones"].has(id):

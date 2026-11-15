@@ -100,3 +100,24 @@ Bot game time for the slice ≈ 1.4 min each (skips reading, no exploration) —
 15. Gateway E2E under `--fixed-fps` timed out (game-time HTTP timeout) → E2E runs in real time (`tools/run_tests.bat`).
 16. Taps could be lost when a key event landed between physics ticks (`is_action_just_pressed` read in `_physics_process`) → press edges captured in `Player._input` and consumed on the next physics step (jump, dodge, interact, attack, skills, ultimate). Verified with real key events (`tests/test_input_keys.gd`).
 17. Attack pressed during a skill's busy time was silently dropped → buffered until the skill ends.
+
+## Round 4 (2026-11-14) — Old Mine M00–M04 → E_M, route independence, save compatibility
+
+| ID | Status | Evidence / gaps |
+|---|---|---|
+| T12 | PARTIAL | + Old Mine (two levels, placeholder art): camp with public tool cabinet + rest lamp, machine room (gear, ore, rockfall hazard), lift shaft (stuck lift, fuse plate, west climbing niche under a grate), side shaft (hole, pocket, breakable boulder, crystal sentinel), lower corridor, raised maintenance platform, inspection room with heavy guard and console. Town exit to the mine. Tower NOT IMPLEMENTED. |
+| T13 | PARTIAL | + M00–M04 from the script (zh_CN + en, fixed IDs). Tools from Yan (M00) **or** the public cabinet. M01 lift repair (tools + gear + fuse) **or** side shaft. M02 note recorded as a clue only. M03 requires guard cleared (defeat or console), compare old readings → disconnect inspection circuit → observe reverse flow, in that order. M04 gives 2 ore from Yan's existing stock, once. Archive S00–S04, C00, C20+ NOT IMPLEMENTED. |
+| T14 | PARTIAL | `ConvergenceRules`: any two distinct verified of E_F/E_M/E_S commits `GATHER_3` (tested for every pair and single/E_T-only negatives). No tower scene yet. |
+| T15 | PARTIAL | + 采掘构装体, 晶核哨兵 (ranged, exposed core ×2 during recovery), 矿坑重装守卫 elite (frontal armour ×0.5 unless broken / from behind / reaction). Now 5 commons + 1 elite; 1 common (thorn vine, moss beetle — 2 remain), 1 elite (森域盘根者) and the Boss NOT IMPLEMENTED. |
+| T04 | VERIFIED (desktop) | Additive save upgrade (`SaveCodec.fill_defaults`) + Yan ore id migration; a real save written by the `4f0e540` build loads, resumes in town, can enter the mine, and re-saves (`tests/fixtures/save_forest_milestone_4f0e540.json`). |
+| T08 | PARTIAL | Smith UI exercised by the bot: insufficient case (buttons disabled, forced attempt refused with message) and a successful +1 upgrade that grows, not rerolls, the affix. |
+
+Bot playthroughs (`tests/test_playthrough.gd`, scripted, **not human playtests**): Warrior Mine(lift, Yan) → Forest(bridge); Mage Forest(high route) → Mine(side shaft, cabinet, no Yan); Warrior Mine-only with all trust 0, AI disabled, no Yan (cabinet + lift) — all PASS, plus the three forest runs. Bot game time per two-route run ≈ 2.5 min (reads nothing) — not a playtime measurement.
+
+Defects found and fixed this round:
+18. Lift-shaft climbing niche exited on the far side of the open shaft, cutting players off from the lift control → niche moved to the west wall under a walk-over grate.
+19. Players who dropped into the side shaft landed on a plank enclosed by rock with no way down → drop-through one-way platforms (S/↓ + Space), also shown in the controls line.
+20. Cave ceilings: ground lookup returned the ceiling → surface = first solid tile with open air above.
+21. Journal: literal line breaks inside two strings (shell heredoc mangling) caused blank-line runs; long journals overflowed the panel and the HUD skill line drew over it → fixed strings, scroll container, journal drawn on top; regression test added.
+22. The test runner's first test ran inside `_ready`, so adding nodes to the root failed silently and one assertion was skipped → runner now yields a frame first; full log has 0 `SCRIPT ERROR` lines.
+23. `tools/export_web.bat` served the previous build even if export failed → wipes the output, checks exit code and produced files, and refuses to serve on failure (failure path exercised: templates missing → stale file removed, no server).

@@ -1,0 +1,572 @@
+{
+ "_source": "Chapter_01_Full_Script.md M00-M04. Ids with -X- (and YAN_OUT) are engineering text not in the script (tool/cabinet/readings/choices), pending writer review.",
+ "lines": {
+  "M00-01": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "阿澈以前给我打下手，能把拆开的零件装回去，就是不爱等人。",
+   "en": "A-Che used to work under me. He could put any part back together — he just never liked waiting for anyone."
+  },
+  "M00-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "他曾说过矿坑有什么问题吗？",
+   "en": "Did he ever say something was wrong at the mine?"
+  },
+  "M00-03": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "说过设备读数不对。我以为是那台老仪器又犯了毛病。",
+   "en": "He said the readings were off. I thought that old instrument was acting up again."
+  },
+  "M00-04": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "现在想想，我该陪他去看一趟。",
+   "en": "Thinking about it now, I should have gone with him."
+  },
+  "M00-05": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "如果我查到什么，会带回来。",
+   "en": "If I find anything, I'll bring it back."
+  },
+  "M00-06": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "别带着猜测回来。带数值，带零件，哪怕只是一张纸。",
+   "en": "Don't come back with guesses. Bring numbers, bring parts — even just a sheet of paper."
+  },
+  "M00-X-TOOLS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你得到了检修工具（扳手、绝缘钳、备用螺栓）。",
+   "en": "You received a set of maintenance tools (wrench, insulated pliers, spare bolts)."
+  },
+  "M00-X-UPGRADE-HINT": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "要强化装备就拿矿石和铃币来。矿坑里采得到矿。",
+   "en": "If you want gear strengthened, bring ore and bell coins. You can dig ore in the mine."
+  },
+  "M00-X-CABINET": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公共检修柜：镇上规定所有人可借用。你取出一套检修工具。",
+   "en": "Public maintenance cabinet: by town rule anyone may borrow from it. You take out a set of maintenance tools."
+  },
+  "M00-X-CABINET-EMPTY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公共检修柜。你已经带着一套检修工具了。",
+   "en": "Public maintenance cabinet. You already carry a set of maintenance tools."
+  },
+  "M01-01": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "升降梯还想走。它只是被什么东西卡在中间。",
+   "en": "The lift still wants to move. Something has it stuck halfway."
+  },
+  "M01-02": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "保险片坏了就换，别硬顶着开。命不能拿来试齿轮。",
+   "en": "If the fuse plate's blown, replace it — don't force it. Your life isn't something to test gears with."
+  },
+  "M01-03": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "修好后矿坑中层成为可往返区域；侧井入口也标记在已探索地图中。",
+   "en": "With the lift repaired, the mine's lower level can be reached both ways; the side shaft entrance is marked on your explored map too."
+  },
+  "M01-X-NEED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "修理升降梯需要：检修工具、机房齿轮、梯井里的保险片。还缺：%s",
+   "en": "Repairing the lift needs maintenance tools, a gear from the machine room and the fuse plate from the shaft. Still missing: %s"
+  },
+  "M01-X-OPT-REPAIR": {
+   "speaker": "",
+   "zh_CN": "更换齿轮与保险片，修复升降梯",
+   "en": "Replace the gear and fuse plate and repair the lift"
+  },
+  "M01-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "先不修",
+   "en": "Leave it for now"
+  },
+  "M01-X-SIDE-SHAFT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "侧井打通了：这条路更绕，但能往返上下两层。",
+   "en": "The side shaft is open: a longer way round, but it connects both levels in either direction."
+  },
+  "M01-X-RIDE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "升降梯吱呀作响地运行起来。",
+   "en": "The lift creaks into motion."
+  },
+  "M02-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "阿澈的记录（纸本）：检测：回程电流大于隔离设定。先查棱镜，若确认裂损，回塔检索维护日志。",
+   "en": "A-Che's record (paper): \"Test: return current exceeds the isolation setting. Check the prism first; if the crack is confirmed, go back to the tower and search the maintenance log.\""
+  },
+  "M02-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "他是去找原因的，不是想突然消失。",
+   "en": "He went looking for the cause. He didn't mean to just vanish."
+  },
+  "M02-03": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "那个孩子总以为有人会在他回来前把门关上，所以什么都要抢先做完。",
+   "en": "That boy always thinks someone will shut the door before he gets back, so he rushes to finish everything first."
+  },
+  "M02-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "这次门也许真的关上了。",
+   "en": "Maybe this time the door really did shut."
+  },
+  "M02-X-S": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "他打算去钟塔索取维修记录——和档案里的说法对得上。",
+   "en": "He meant to fetch the maintenance records from the tower — that fits what the archive said."
+  },
+  "M02-X-F": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "他的疑虑和森林集流器的反向负载吻合。",
+   "en": "His suspicion matches the reversed load at the forest collector."
+  },
+  "M03-01": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "裂口是真实的。不是记录错位，也不只是那些人忘了维修。",
+   "en": "The crack is real. It isn't a misfiled record, and it isn't just people forgetting maintenance."
+  },
+  "M03-02": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "棱镜裂纹贯穿主分流面；附近安全铭牌仍标着“外部异常隔离”。",
+   "en": "The crack runs straight through the main diversion face; the safety plate beside it still reads \"External anomaly isolation\"."
+  },
+  "M03-03": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "原本隔开的东西，现在沿着保护线路倒灌。",
+   "en": "What used to be kept out is now flowing back in along the protective line."
+  },
+  "M03-04": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "这种裂法，不是昨天一道重击就能造成的。可它究竟什么时候开始扩散，我不知道。",
+   "en": "A crack like this didn't come from one blow yesterday. But when it started spreading — I can't tell you."
+  },
+  "M03-05": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "先把确定的写下来。猜测留到后面。",
+   "en": "Write down what's certain first. Guesses can wait."
+  },
+  "M03-X-GUARD": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "检测间前的重装守卫仍在运转。击败它，或在控制台用检修工具让它停机。",
+   "en": "The heavy guard in front of the inspection room is still running. Defeat it, or use maintenance tools at the control console to power it down."
+  },
+  "M03-X-LEVER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你按维修许可流程切断了守卫的驱动回路。它缓缓停了下来。",
+   "en": "Following the maintenance permit procedure, you cut the guard's drive circuit. It slowly grinds to a halt."
+  },
+  "M03-X-LEVER-NEED-TOOLS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "控制台的盖板用螺栓封着——需要检修工具（营地有公共检修柜）。",
+   "en": "The console cover is bolted shut — you need maintenance tools (there's a public cabinet at the camp)."
+  },
+  "M03-X-PARAMS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "旧参数铭牌：隔离方向“外→封存”，额定回流 0.05。现场表盘：回流 0.41，方向反转。两份数值对不上。",
+   "en": "Old parameter plate: isolation direction \"outside → sealed\", rated return flow 0.05. Live dial: return flow 0.41, direction reversed. The two do not agree."
+  },
+  "M03-X-NEED-PARAMS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "先比对旧参数铭牌和现场表盘，才知道该断开哪一路。",
+   "en": "Compare the old parameter plate with the live dial first, so you know which line to disconnect."
+  },
+  "M03-X-DISCONNECT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你用绝缘钳断开了检查回路。表盘归零，只剩棱镜本身的流向。",
+   "en": "With the insulated pliers you disconnect the inspection circuit. The dial drops to zero; only the prism's own flow remains."
+  },
+  "M03-X-NEED-TOOLS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "检查回路带电，需要检修工具才能安全断开（营地有公共检修柜）。",
+   "en": "The inspection circuit is live; you need maintenance tools to disconnect it safely (there's a public cabinet at the camp)."
+  },
+  "M03-X-NEED-DISCONNECT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "检查回路还连着，看到的流向混着回路电流，判断不了。",
+   "en": "The inspection circuit is still connected; the flow you see is mixed with circuit current and can't be read."
+  },
+  "M03-X-OBSERVE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "断开回路后，裂纹下的光流清楚地朝镇子方向倒流。",
+   "en": "With the circuit off, the light under the crack clearly flows backwards — toward the town."
+  },
+  "M03-X-F": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "这和森林集流器的曲线一致。",
+   "en": "This matches the forest collector's curve."
+  },
+  "M03-X-S": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "档案说这是保护线路——它原本是用来隔开的。",
+   "en": "The archive called this a protective line — it was meant to keep things out."
+  },
+  "M03-X-AFTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "棱镜裂纹与反向流向已记入调查簿（E_M：已核实）。你从检测间的备件架取了一块矿石作修复材料。",
+   "en": "The prism crack and reversed flow are now in your journal (E_M: verified). You take one piece of ore from the inspection room's spares rack as repair material."
+  },
+  "M04-01": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "我以前说“等明天”，阿澈就一个人去了。现在我得学会把“明天”变成今天。",
+   "en": "I used to say \"tomorrow\", and A-Che went alone. Now I have to learn to turn \"tomorrow\" into today."
+  },
+  "M04-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "帮忙不等于替他做决定。",
+   "en": "Helping isn't the same as deciding for him."
+  },
+  "M04-03": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "是。我只是想下次有人要进危险地方时，知道门外有人会接应。",
+   "en": "Right. I just want the next person who walks into danger to know someone's waiting outside the door."
+  },
+  "M04-X-PROMPT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "要请岩做什么？（他只能拿出铺子里现有的东西）",
+   "en": "What will you ask Yan to do? (He can only offer what is already in his shop.)"
+  },
+  "M04-X-OPT-MATERIALS": {
+   "speaker": "",
+   "zh_CN": "请他拿出库存的修复材料",
+   "en": "Ask for repair materials from his stock"
+  },
+  "M04-X-OPT-CHECK": {
+   "speaker": "",
+   "zh_CN": "请他核查棱镜的曲线",
+   "en": "Ask him to check the prism curve"
+  },
+  "M04-X-OPT-GUARD": {
+   "speaker": "",
+   "zh_CN": "请他暂时守着镇里",
+   "en": "Ask him to keep watch over the town"
+  },
+  "M04-X-MATERIALS": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "库存里就剩这些矿石了。拿两块去——这是铺子里有的，不是变出来的。",
+   "en": "This is the last of my ore. Take two pieces — it's what the shop has, not something I can conjure up."
+  },
+  "M04-X-CHECK": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "把读数抄给我。我去公开维修台对一遍，有结果会留条子。",
+   "en": "Copy the readings for me. I'll check them at the public repair bench and leave a note if I find anything."
+  },
+  "M04-X-GUARD": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "行。我守着铺子和镇口。你回来的时候，门开着。",
+   "en": "All right. I'll keep an eye on the shop and the town gate. The door will be open when you get back."
+  },
+  "YAN_OUT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "岩不在铺子里，锻炉暂时没人看。",
+   "en": "Yan isn't at the shop; nobody is tending the forge right now."
+  }
+ },
+ "sequences": {
+  "M00": {
+   "steps": [
+    {
+     "say": "M00-01"
+    },
+    {
+     "say": "M00-02"
+    },
+    {
+     "say": "M00-03"
+    },
+    {
+     "say": "M00-04"
+    },
+    {
+     "say": "M00-05"
+    },
+    {
+     "say": "M00-06"
+    },
+    {
+     "commit": {
+      "event": "M00:YAN_TOOLS",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "M_TOOL_ACCESS"
+       },
+       {
+        "op": "set_flag",
+        "key": "M00_YAN_TALKED"
+       },
+       {
+        "op": "material",
+        "id": "TOOL_MAINTENANCE",
+        "amount": 1
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_YAN",
+        "event_id": "M00:YAN_TOOLS",
+        "summary": "Lent Lian maintenance tools and asked her to bring back numbers or parts from the mine.",
+        "kind": "promise"
+       }
+      ]
+     }
+    },
+    {
+     "say": "M00-X-TOOLS"
+    },
+    {
+     "say": "M00-X-UPGRADE-HINT"
+    }
+   ]
+  },
+  "M00_CABINET": {
+   "steps": [
+    {
+     "say": "M00-X-CABINET"
+    },
+    {
+     "commit": {
+      "event": "M00:CABINET",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "M_TOOL_ACCESS"
+       },
+       {
+        "op": "material",
+        "id": "TOOL_MAINTENANCE",
+        "amount": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "M02": {
+   "steps": [
+    {
+     "say": "M02-01"
+    },
+    {
+     "say": "M02-02"
+    },
+    {
+     "say": "M02-03",
+     "if_npc_here": "NPC_YAN"
+    },
+    {
+     "say": "M02-04"
+    },
+    {
+     "say": "M02-X-S",
+     "if_flag": "E_S_VERIFIED"
+    },
+    {
+     "say": "M02-X-F",
+     "if_flag": "E_F_VERIFIED"
+    },
+    {
+     "commit": {
+      "event": "M02:CHE_NOTE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "M_CHE_NOTE_READ"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_M02_CHE_NOTE"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "M03": {
+   "steps": [
+    {
+     "say": "M03-X-OBSERVE"
+    },
+    {
+     "say": "M03-01"
+    },
+    {
+     "say": "M03-02"
+    },
+    {
+     "say": "M03-03"
+    },
+    {
+     "say": "M03-04",
+     "if_npc_here": "NPC_YAN"
+    },
+    {
+     "say": "M03-05"
+    },
+    {
+     "say": "M03-X-F",
+     "if_flag": "E_F_VERIFIED"
+    },
+    {
+     "say": "M03-X-S",
+     "if_flag": "E_S_VERIFIED"
+    },
+    {
+     "commit": {
+      "event": "M03:E_M",
+      "ops": [
+       {
+        "op": "add_evidence",
+        "id": "E_M",
+        "source": "old parameter plate + live dial + observed reverse flow at the cracked prism (physical)"
+       },
+       {
+        "op": "set_flag",
+        "key": "M_PRISM_REVERSE_OBSERVED"
+       },
+       {
+        "op": "journal_hint",
+        "id": "FACT:CLAIM_PRISM_CRACKED"
+       },
+       {
+        "op": "material",
+        "id": "MAT_ORE_COMMON",
+        "amount": 1
+       }
+      ]
+     }
+    },
+    {
+     "say": "M03-X-AFTER"
+    }
+   ]
+  },
+  "M04": {
+   "steps": [
+    {
+     "say": "M04-01"
+    },
+    {
+     "say": "M04-02"
+    },
+    {
+     "say": "M04-03"
+    },
+    {
+     "say": "M04-X-PROMPT"
+    },
+    {
+     "choice": [
+      {
+       "label": "M04-X-OPT-MATERIALS",
+       "steps": [
+        {
+         "say": "M04-X-MATERIALS"
+        },
+        {
+         "commit": {
+          "event": "M04:CHOICE",
+          "ops": [
+           {
+            "op": "give_item",
+            "npc": "NPC_YAN",
+            "item": "MAT_ORE_COMMON"
+           },
+           {
+            "op": "give_item",
+            "npc": "NPC_YAN",
+            "item": "MAT_ORE_COMMON"
+           },
+           {
+            "op": "set_flag",
+            "key": "M04_MATERIALS_GIVEN"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "M04-X-OPT-CHECK",
+       "steps": [
+        {
+         "say": "M04-X-CHECK"
+        },
+        {
+         "commit": {
+          "event": "M04:CHOICE",
+          "ops": [
+           {
+            "op": "learn_claim",
+            "npc": "NPC_YAN",
+            "claim": "CLAIM_PRISM_CRACKED",
+            "claim_type": "reported_claim",
+            "origin": "PLAYER",
+            "sender": "PLAYER",
+            "scope": "private"
+           },
+           {
+            "op": "set_flag",
+            "key": "M04_YAN_CHECKING"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "M04-X-OPT-GUARD",
+       "steps": [
+        {
+         "say": "M04-X-GUARD"
+        },
+        {
+         "commit": {
+          "event": "M04:CHOICE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "M04_YAN_GUARDS_TOWN"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "commit": {
+      "event": "M04:DONE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "M04_DONE"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_YAN",
+        "event_id": "M04:DONE",
+        "summary": "Lian came back from the mine with the prism readings; Yan decided to help instead of waiting.",
+        "kind": "event"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "YAN_OUT": {
+   "steps": [
+    {
+     "say": "YAN_OUT"
+    }
+   ]
+  },
+  "M03_GUARD_HINT": {
+   "steps": [
+    {
+     "say": "M03-X-GUARD"
+    }
+   ]
+  }
+ }
+}

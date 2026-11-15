@@ -15,6 +15,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--filter="):
 			filter = a.trim_prefix("--filter=")
+	await get_tree().process_frame  # leave _ready so tests may add nodes to the root
 	var files := DirAccess.get_files_at("res://tests")
 	var total := 0
 	var failed: Array[String] = []

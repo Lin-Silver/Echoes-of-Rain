@@ -210,6 +210,139 @@ func tile_x(t: float) -> float:
 	return t * 32.0 + 16.0
 
 
+## Jumps straight up (optionally drifting sideways) and waits to land.
+func jump_up(dir: float = 0.0, hold: int = 30) -> void:
+	_input_set(dir, true, true)
+	for j in hold:
+		await _frames(1)
+		player().input_override["jump_held"] = true
+	_input_set(0.0)
+	for j in 60:
+		await _frames(1)
+		if player().is_on_floor():
+			break
+	await _frames(4)
+
+
+func y() -> float:
+	return player().position.y
+
+
+## --- Old Mine traversal -------------------------------------------------------
+
+## Drop onto the stuck lift, take the fuse plate, climb out via the niche.
+func mine_fetch_fuse() -> bool:
+	await walk_to(tile_x(33.5), 6.0)
+	await _frames(40)
+	if absf(y() - 544.0) > 4.0:
+		say("not on the stuck lift (y=%.0f)" % y())
+		return false
+	if not await use_id("fuse_plate"):
+		return false
+	await walk_to(tile_x(31.5), 4.0)
+	await jump_up()
+	await jump_up()
+	await jump_up(-1.0, 40)
+	await walk_to(tile_x(29.5), 6.0)
+	return absf(y() - 320.0) < 4.0
+
+
+## Running jump over the open lift shaft (x32-34) while the lift is stuck.
+func cross_lift_gap(east: bool) -> bool:
+	var start := tile_x(27) if east else tile_x(39)
+	var edge := 31.6 * 32.0 if east else 35.4 * 32.0
+	await walk_to(start, 6.0)
+	var dir := 1.0 if east else -1.0
+	for i in 240:
+		var p := player()
+		var past: bool = p.position.x >= edge if east else p.position.x <= edge
+		_input_set(dir, past and p.is_on_floor(), past)
+		await _frames(1)
+		if not p.is_on_floor() and past:
+			break
+	for i in 90:
+		player().input_override = {"dir": dir, "jump_held": true}
+		await _frames(1)
+		if player().is_on_floor():
+			break
+	_input_set(0.0)
+	await _frames(5)
+	var ok: bool = absf(y() - 320.0) < 4.0 and ((player().position.x > 35 * 32) if east else (player().position.x < 32 * 32))
+	if not ok:
+		say("gap jump failed at %.0f,%.0f" % [player().position.x, y()])
+	return ok
+
+
+func ride_lift() -> bool:
+	await walk_to(tile_x(33), 6.0)
+	await _frames(10)
+	var ride: Interactable = world.area.lift.get_node("I_lift_ride")
+	for i in 30:
+		if player().interact_target == ride:
+			break
+		await _frames(1)
+	if player().interact_target != ride:
+		say("lift ride not targeted")
+		return false
+	ride.interact(player())
+	await _frames(5)
+	for i in 900:
+		await _frames(1)
+		if not world.area.lift_moving:
+			break
+	await _frames(10)
+	return true
+
+
+## Down the side shaft: hole -> plank -> pocket -> break the boulder -> gap.
+## Down + Jump through a one-way plank; waits to land below.
+func drop_through() -> void:
+	player().input_override = {"dir": 0.0, "jump": true, "jump_held": false, "down": true}
+	await _frames(2)
+	_input_set(0.0)
+	for i in 90:
+		await _frames(1)
+		if player().is_on_floor() and i > 4:
+			break
+	await _frames(4)
+
+
+func side_shaft_down() -> bool:
+	await walk_to(tile_x(45.5), 6.0)
+	await _frames(30)
+	await drop_through()  # plank row 12 -> plank row 14
+	await drop_through()  # plank row 14 -> pocket floor
+	if absf(y() - 544.0) > 4.0:
+		say("not in the side-shaft pocket (y=%.0f)" % y())
+		return false
+	await walk_to(tile_x(55.5), 6.0)  # fights the boulder on the way
+	for i in 600:
+		if not is_instance_valid(world.area.get_node_or_null("Breakable_boulder_side_shaft")):
+			break
+		await fight(200.0)
+		await _frames(1)
+	await walk_to(tile_x(57.5), 6.0)
+	await _frames(40)  # falls through the gap onto plank row 19
+	await drop_through()
+	await drop_through()
+	await walk_to(tile_x(60.5), 6.0)
+	return absf(y() - 800.0) < 4.0
+
+
+## Back up the side shaft: planks under the gap, pocket, planks under the hole.
+func side_shaft_up() -> bool:
+	await walk_to(tile_x(57.5), 4.0)
+	await jump_up()
+	await jump_up()
+	await jump_up(-1.0, 40)
+	await walk_to(tile_x(45.5), 4.0)
+	await jump_up()
+	await jump_up()
+	await jump_up(1.0, 40)
+	await walk_to(tile_x(48.5), 6.0)
+	return absf(y() - 320.0) < 4.0
+
+
 ## Canopy high route over the broken bridge (forest x30-43).
 func take_high_route() -> bool:
 	await walk_to(tile_x(30.5), 6.0)

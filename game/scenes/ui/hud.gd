@@ -60,11 +60,15 @@ func _ready() -> void:
 	_journal.offset_bottom = -60
 	_journal.visible = false
 	_journal.theme = UiTheme.theme
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_journal.add_child(scroll)
 	_journal_text = Label.new()
 	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_journal_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_journal_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_journal_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_journal.add_child(_journal_text)
+	scroll.add_child(_journal_text)
 	add_child(_journal)
 	GameState.state_changed.connect(func(_e: String) -> void: refresh())
 	AiClient.status_changed.connect(func(_s: String) -> void: refresh())
@@ -108,10 +112,15 @@ func _current_quest_key() -> String:
 		return "QUEST_GO_LIBRARY"
 	if not GameState.has_flag("CLASS_2"):
 		return "QUEST_CHOOSE_WEAPON"
-	if GameState.has_flag("E_F_VERIFIED"):
-		return "QUEST_RETURN_TOWN"
-	if String(GameState.data["player"]["area"]) == "forest":
+	if GameState.has_flag("GATHER_3"):
+		return "QUEST_TOWER_READY"
+	var area_id := String(GameState.data["player"]["area"])
+	if area_id == "forest" and not GameState.has_flag("E_F_VERIFIED"):
 		return "QUEST_COLLECTOR"
+	if area_id == "mine" and not GameState.has_flag("E_M_VERIFIED"):
+		return "QUEST_MINE"
+	if not GameState.data["world"]["evidence_ids"].is_empty():
+		return "QUEST_RETURN_TOWN"
 	return "QUEST_INVESTIGATE"
 
 
@@ -196,6 +205,7 @@ func show_toast(text: String) -> void:
 
 func toggle_journal() -> void:
 	_journal.visible = not _journal.visible
+	move_child(_journal, get_child_count() - 1)  # above every HUD label
 	if _journal.visible:
 		_journal_text.text = journal_text()
 
@@ -227,24 +237,16 @@ func journal_text() -> String:
 	if facts.is_empty() and testimony.is_empty() and requests.is_empty():
 		out += tr("JOURNAL_EMPTY")
 	if not evidence.is_empty():
-		out += "[%s]
-%s
-
-" % [tr("JOURNAL_EVIDENCE"), "
-".join(evidence)]
+		out += "[%s]\n%s\n\n" % [tr("JOURNAL_EVIDENCE"), "\n".join(evidence)]
 	if not facts.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_FACTS"), "\n".join(facts)]
 	if not testimony.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_TESTIMONY"), "\n".join(testimony)]
 	if not notes.is_empty():
-		out += "[%s]
-%s
-
-" % [tr("JOURNAL_NOTES"), "
-".join(notes)]
+		out += "[%s]\n%s\n\n" % [tr("JOURNAL_NOTES"), "\n".join(notes)]
 	if not requests.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_REQUESTS"), "\n".join(requests)]
-	return out + "\n" + tr("JOURNAL_CLOSE_HINT")
+	return out.strip_edges(false, true) + "\n\n" + tr("JOURNAL_CLOSE_HINT")
 
 
 func _on_saved(ok: bool, reason: String) -> void:

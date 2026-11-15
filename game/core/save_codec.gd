@@ -111,7 +111,30 @@ static func decode(text: String) -> Dictionary:
 	var err := validate_structure(state)
 	if err != "":
 		return _fail(err)
+	fill_defaults(state)
 	return {"ok": true, "state": state, "error": "", "migrated_from": migrated_from}
+
+
+## Same save_version, newer build: add any keys introduced since the save was
+## written (never overwrites existing values). Runs after integrity checks.
+static func fill_defaults(state: Dictionary) -> void:
+	var fresh := fresh_state()
+	for section in ["player", "world", "event_ledger", "metadata"]:
+		if not state.has(section):
+			state[section] = fresh[section]
+			continue
+		for k in fresh[section].keys():
+			if not state[section].has(k):
+				state[section][k] = fresh[section][k]
+	for npc_id in fresh["npcs"].keys():
+		for k in fresh["npcs"][npc_id].keys():
+			if not state["npcs"][npc_id].has(k):
+				state["npcs"][npc_id][k] = fresh["npcs"][npc_id][k]
+		# 0.1.0 builds before the mine stored ore as ITEM_ORE_COMMON.
+		var inv: Dictionary = state["npcs"][npc_id].get("inventory", {})
+		if inv.has("ITEM_ORE_COMMON"):
+			inv["MAT_ORE_COMMON"] = int(inv.get("MAT_ORE_COMMON", 0)) + int(inv["ITEM_ORE_COMMON"])
+			inv.erase("ITEM_ORE_COMMON")
 
 
 ## Migration from the pre-release v0 layout (flat flags, no ledger split).

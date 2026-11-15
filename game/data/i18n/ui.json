@@ -496,8 +496,8 @@
   "zh_CN": "法师"
  },
  "HUD_CONTROLS": {
-  "en": "A/D move · Space jump · Shift dodge · J attack · Q block · 1/2/3 skills · 4 ultimate · E interact · Tab bag · L journal · Esc menu",
-  "zh_CN": "A/D 移动 · 空格 跳跃 · Shift 闪避 · J 攻击 · Q 格挡 · 1/2/3 技能 · 4 终极 · E 互动 · Tab 背包 · L 调查簿 · Esc 菜单"
+  "en": "A/D move · Space jump · S+Space drop down · Shift dodge · J attack · Q block · 1/2/3 skills · 4 ultimate · E interact · Tab bag · L journal · Esc menu",
+  "zh_CN": "A/D 移动 · 空格 跳跃 · S+空格 下跳 · Shift 闪避 · J 攻击 · Q 格挡 · 1/2/3 技能 · 4 终极 · E 互动 · Tab 背包 · L 调查簿 · Esc 菜单"
  },
  "EXAMINE_LEDGER": {
   "en": "A stall ledger. Yesterday's entry is marked \"paid\" in the owner's own hand.",
@@ -1034,5 +1034,81 @@
  "JOURNAL_NOTES": {
   "en": "Field notes",
   "zh_CN": "现场笔记"
+ },
+ "LOC_MINE_LIFT": {
+  "en": "the mine lift",
+  "zh_CN": "矿坑升降梯"
+ },
+ "LOC_MINE_INSPECTION": {
+  "en": "the inspection room",
+  "zh_CN": "检测间"
+ },
+ "EXIT_TO_MINE": {
+  "en": "To the Old Mine",
+  "zh_CN": "前往旧矿坑"
+ },
+ "ACT_MINE": {
+  "en": "Mine",
+  "zh_CN": "采掘"
+ },
+ "ACT_RIDE": {
+  "en": "Ride the lift",
+  "zh_CN": "乘坐升降梯"
+ },
+ "MAT_GEAR": {
+  "en": "Machine-room gear",
+  "zh_CN": "机房齿轮"
+ },
+ "MAT_FUSE": {
+  "en": "Fuse plate",
+  "zh_CN": "保险片"
+ },
+ "TOOL_MAINTENANCE": {
+  "en": "Maintenance tools",
+  "zh_CN": "检修工具"
+ },
+ "MISSING_TOOLS": {
+  "en": "maintenance tools",
+  "zh_CN": "检修工具"
+ },
+ "MISSING_GEAR": {
+  "en": "gear",
+  "zh_CN": "齿轮"
+ },
+ "MISSING_FUSE": {
+  "en": "fuse plate",
+  "zh_CN": "保险片"
+ },
+ "NOTE_M02_CHE_NOTE": {
+  "en": "A-Che's inspection note (mine platform): return current above the isolation setting; he planned to check the prism, then search the tower's maintenance log. A plan, not proof of where he is.",
+  "zh_CN": "阿澈的检修单（矿坑平台）：回程电流高于隔离设定；他打算先查棱镜，再回塔检索维护日志。这是计划，不是他所在位置的证据。"
+ },
+ "QUEST_MINE": {
+  "en": "Find the diversion prism deep in the Old Mine",
+  "zh_CN": "前往旧矿坑深处的分流棱镜"
+ },
+ "QUEST_TOWER_READY": {
+  "en": "Two independent lines of evidence point to the bell tower. (The tower is not built in this development build.)",
+  "zh_CN": "两类独立物证都指向钟塔。（此开发版本尚未制作钟塔。）"
+ },
+ "TOAST_LIFT_REPAIRED": {
+  "en": "Lift repaired.",
+  "zh_CN": "升降梯已修复。"
+ },
+ "TOAST_SIDE_SHAFT": {
+  "en": "Side shaft route open.",
+  "zh_CN": "侧井路线已打通。"
+ },
+ "TOAST_ROCK_BROKEN": {
+  "en": "The boulder breaks apart.",
+  "zh_CN": "巨石碎裂了。"
+ },
+ "TOAST_GUARD_DOWN": {
+  "en": "The heavy guard powers down.",
+  "zh_CN": "重装守卫停机了。"
+ },
+ "ENEMY_ARMOR": {
+  "en": "Armored",
+  "zh_CN": "护甲"
  }
 }

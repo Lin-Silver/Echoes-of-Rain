@@ -125,9 +125,11 @@ func _physics_process(delta: float) -> void:
 	var want_jump := false
 	var jump_held := false
 	var want_dodge := false
+	var drop_held := false
 	if input_override != null:
 		# Scripted input (automated tests / cutscenes). One-shot keys reset.
 		dir = float(input_override.get("dir", 0.0))
+		drop_held = bool(input_override.get("down", false))
 		want_jump = bool(input_override.get("jump", false))
 		jump_held = bool(input_override.get("jump_held", false))
 		want_dodge = bool(input_override.get("dodge", false))
@@ -138,10 +140,17 @@ func _physics_process(delta: float) -> void:
 	elif control_enabled:
 		dir = Input.get_axis("move_left", "move_right")
 		want_jump = _consume("jump")
+		drop_held = Input.is_action_pressed("move_down")
 		jump_held = Input.is_action_pressed("jump")
 		want_dodge = _consume("dodge")
 		if _consume("interact") and is_instance_valid(interact_target):
 			interact_target.call("interact", self)
+	# Down + Jump on a one-way plank drops through it instead of jumping.
+	if want_jump and drop_held and is_on_floor() and _on_one_way():
+		position.y += 6.0
+		velocity.y = 60.0
+		want_jump = false
+		_coyote = 0.0
 	step(delta, dir, want_jump, jump_held, want_dodge)
 	# Overlapping interactables: keep the nearest one targeted as we move.
 	if _candidates.size() > 1:
@@ -221,6 +230,25 @@ func _consume(action: String) -> bool:
 
 func clear_pressed_edges() -> void:
 	_pressed_edges.clear()
+
+
+## True when standing only on one-way planks ('=') of the current area map.
+func _on_one_way() -> bool:
+	var a := get_parent()
+	if not (a is GameArea):
+		return false
+	var row := int((position.y + 2.0) / a.tile)
+	if row < 0 or row >= a.rows.size():
+		return false
+	var any_plank := false
+	for dx in [-8.0, 8.0]:
+		var col := clampi(int((position.x + dx) / a.tile), 0, a.rows[0].length() - 1)
+		var c: String = a.rows[row][col]
+		if c == "#":
+			return false
+		if c == "=":
+			any_plank = true
+	return any_plank
 
 
 ## Skill movement (no i-frames, unlike a dodge).

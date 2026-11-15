@@ -10,7 +10,7 @@
    "name_key": "AREA_FOREST"
   },
   "mine": {
-   "implemented": false,
+   "implemented": true,
    "name_key": "AREA_MINE"
   },
   "tower": {
@@ -90,6 +90,18 @@
    "anchor": "collector",
    "npc_reachable": true,
    "name_key": "LOC_FOREST_COLLECTOR"
+  },
+  "MINE_LIFT": {
+   "area": "mine",
+   "anchor": "lift",
+   "npc_reachable": true,
+   "name_key": "LOC_MINE_LIFT"
+  },
+  "MINE_INSPECTION": {
+   "area": "mine",
+   "anchor": "inspection",
+   "npc_reachable": false,
+   "name_key": "LOC_MINE_INSPECTION"
   }
  },
  "claims": {
@@ -163,6 +175,9 @@
   },
   "ITEM_LING_NOTE": {
    "name_key": "ITEM_LING_NOTE"
+  },
+  "MAT_ORE_COMMON": {
+   "name_key": "MAT_ORE_COMMON"
   }
  },
  "help_requests": [
@@ -406,7 +421,7 @@
    },
    "inventory": {
     "ITEM_REPAIR_KIT": 1,
-    "ITEM_ORE_COMMON": 3
+    "MAT_ORE_COMMON": 3
    },
    "acquaintances": [
     "NPC_LING",
@@ -523,6 +538,10 @@
   "CP_FOREST_ENTRANCE": {
    "area": "forest",
    "tile_x": 5
+  },
+  "CP_MINE_CAMP": {
+   "area": "mine",
+   "tile_x": 4
   }
  }
 }

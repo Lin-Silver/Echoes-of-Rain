@@ -1,0 +1,318 @@
+{
+ "_note": "Old Mine (development layout, placeholder art). Upper floor surface row 10, lower floor surface row 25. Lift shaft x32-34 is an open 3-tile gap while the lift is stuck at row 17 (fall in -> fuse plate -> climb out via the west niche x31 under a grate). Side shaft via the x44-46 hole, pocket x40-59, boulder plug x57-58 row 17.",
+ "id": "mine",
+ "name_key": "AREA_MINE",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_mine.png",
+ "palette": {
+  "modulate": "9a8f86",
+  "bg_far": "placeholder_bg_mine_far.png",
+  "bg_mid": "placeholder_bg_mine_mid.png"
+ },
+ "ground_row": 25,
+ "no_rain": true,
+ "map": [
+  "##############################################################################################################",
+  "##############################################################################################################",
+  "##############################################################################################################",
+  "#..............................................................###############################################",
+  "#..............................................................###############################################",
+  "#..............................................................###############################################",
+  "#..............................................................###############################################",
+  "#..............................................................###############################################",
+  "#..............................................................###############################################",
+  "#..............................................................###############################################",
+  "###############################=...#########...###############################################################",
+  "###############################....#########...###############################################################",
+  "###############################=...#####....===.............##################################################",
+  "###############################....#####....................##################################################",
+  "###############################=...#####....===.............##################################################",
+  "###############################....#####....................##################################################",
+  "###############################....#####....................##################################################",
+  "################################...######################..###################################################",
+  "##############################...............................................................................#",
+  "##############################...........................==..................................................#",
+  "##############################...............................................................................#",
+  "##############################...............................................................................#",
+  "##############################...........................==.....=====........................................#",
+  "##############################...............................................................................#",
+  "##############################...............................................................................#",
+  "##############################################################################################################",
+  "##############################################################################################################",
+  "##############################################################################################################",
+  "##############################################################################################################",
+  "##############################################################################################################"
+ ],
+ "player_spawn_tile": [
+  3,
+  9
+ ],
+ "spawns": {
+  "from_town": 3
+ },
+ "anchors": {
+  "camp": 8,
+  "lift": 31,
+  "inspection": 92
+ },
+ "npc_offsets": {
+  "NPC_YAN": 24
+ },
+ "npc_ids": [
+  "NPC_YAN"
+ ],
+ "lift": {
+  "id": "mine_lift",
+  "tile_x": 33,
+  "width_tiles": 3,
+  "top_row": 10,
+  "bottom_row": 25,
+  "stuck_row": 17
+ },
+ "decor": [
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 4,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_cabinet.png",
+   "tile_x": 8,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_machine.png",
+   "tile_x": 24,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_prism.png",
+   "tile_x": 103,
+   "tile_y": 25,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 90,
+   "tile_y": 25,
+   "z": -1,
+   "light": true
+  }
+ ],
+ "exits": [
+  {
+   "id": "to_town",
+   "tile_x": 1,
+   "target_area": "town",
+   "target_spawn": "from_mine",
+   "label": "EXIT_TO_TOWN"
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CP_MINE_CAMP",
+   "tile_x": 4
+  }
+ ],
+ "pickups": [
+  {
+   "id": "ore_1",
+   "tile_x": 14,
+   "material": "MAT_ORE_COMMON",
+   "amount": 1,
+   "sprite": "placeholder_prop_ore.png",
+   "action": "ACT_MINE"
+  },
+  {
+   "id": "ore_2",
+   "tile_x": 27,
+   "material": "MAT_ORE_COMMON",
+   "amount": 1,
+   "sprite": "placeholder_prop_ore.png",
+   "action": "ACT_MINE"
+  },
+  {
+   "id": "ore_3",
+   "tile_x": 74,
+   "tile_y": 25,
+   "material": "MAT_ORE_COMMON",
+   "amount": 1,
+   "sprite": "placeholder_prop_ore.png",
+   "action": "ACT_MINE"
+  },
+  {
+   "id": "machine_gear",
+   "tile_x": 25,
+   "material": "MAT_GEAR",
+   "amount": 1,
+   "sprite": "placeholder_prop_gear.png"
+  },
+  {
+   "id": "fuse_plate",
+   "tile_x": 33,
+   "tile_y": 17,
+   "material": "MAT_FUSE",
+   "amount": 1,
+   "sprite": "placeholder_prop_fuse.png"
+  }
+ ],
+ "chests": [
+  {
+   "id": "chest_inspection",
+   "tile_x": 106,
+   "tile_y": 25,
+   "sprite": "placeholder_prop_chest.png",
+   "contents": {
+    "coins": 30,
+    "materials": {
+     "MAT_ORE_COMMON": 1
+    },
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_A04",
+      "equipment": [
+       "EQ_BOOTS_MOSS",
+       "fine"
+      ]
+     },
+     "MAGE": {
+      "record": "REC_M_A02",
+      "equipment": [
+       "EQ_CHARM_BELL",
+       "fine"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "breakables": [
+  {
+   "id": "boulder_side_shaft",
+   "tile_x": 57,
+   "width_tiles": 2,
+   "top_row": 15,
+   "bottom_row": 17,
+   "hp": 40
+  }
+ ],
+ "hazards": [
+  {
+   "id": "rockfall_1",
+   "tile_x": 20,
+   "period": 3.2,
+   "warn": 0.8,
+   "damage": 8
+  }
+ ],
+ "interactables": [
+  {
+   "id": "tool_cabinet",
+   "tile_x": 8,
+   "action": "ACT_OPEN",
+   "handler": "tool_cabinet"
+  },
+  {
+   "id": "lift_control_top",
+   "tile_x": 30,
+   "action": "ACT_USE",
+   "handler": "lift_control"
+  },
+  {
+   "id": "lift_control_bottom",
+   "tile_x": 30,
+   "tile_y": 25,
+   "action": "ACT_USE",
+   "handler": "lift_control"
+  },
+  {
+   "id": "che_note",
+   "tile_x": 66,
+   "tile_y": 22,
+   "action": "ACT_READ",
+   "handler": "sequence_once",
+   "arg": "M02",
+   "flag": "M_CHE_NOTE_READ"
+  },
+  {
+   "id": "guard_console",
+   "tile_x": 80,
+   "tile_y": 25,
+   "action": "ACT_USE",
+   "handler": "guard_console"
+  },
+  {
+   "id": "old_params",
+   "tile_x": 94,
+   "tile_y": 25,
+   "action": "ACT_EXAMINE",
+   "handler": "m03_params"
+  },
+  {
+   "id": "inspection_switch",
+   "tile_x": 98,
+   "tile_y": 25,
+   "action": "ACT_USE",
+   "handler": "m03_switch"
+  },
+  {
+   "id": "prism_view",
+   "tile_x": 102,
+   "tile_y": 25,
+   "action": "ACT_EXAMINE",
+   "handler": "m03_prism"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "side_shaft_done",
+   "from_tile": 55,
+   "to_tile": 60,
+   "min_row": 18,
+   "handler": "side_shaft",
+   "unless_flag": "M_SIDE_SHAFT_OPEN"
+  },
+  {
+   "id": "guard_warning",
+   "from_tile": 82,
+   "to_tile": 84,
+   "min_row": 18,
+   "sequence": "M03_GUARD_HINT",
+   "unless_flag": "M03_GUARD_CLEARED"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "construct_1",
+   "kind": "MINING_CONSTRUCT",
+   "tile_x": 21
+  },
+  {
+   "id": "sentinel_1",
+   "kind": "CRYSTAL_SENTINEL",
+   "tile_x": 50,
+   "tile_y": 17
+  },
+  {
+   "id": "construct_2",
+   "kind": "MINING_CONSTRUCT",
+   "tile_x": 72,
+   "tile_y": 25
+  },
+  {
+   "id": "sentinel_2",
+   "kind": "CRYSTAL_SENTINEL",
+   "tile_x": 77,
+   "tile_y": 25
+  },
+  {
+   "id": "heavy_guard",
+   "kind": "MINE_HEAVY_GUARD",
+   "tile_x": 88,
+   "tile_y": 25,
+   "unless_flag": "M03_GUARD_CLEARED"
+  }
+ ]
+}

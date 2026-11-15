@@ -75,6 +75,10 @@ func commit(event_id: String, ops: Array, source: String = "story", autosave: bo
 	state_changed.emit(event_id)
 	if autosave:
 		SaveManager.request_autosave(event_id)
+	for op in ops:
+		if op.get("op") == "add_evidence" and ConvergenceRules.tower_ready(data):
+			commit("GATHER_3", [{"op": "milestone", "id": "GATHER_3"}, {"op": "journal_hint", "id": "QUEST_TOWER_READY"}], "story", autosave)
+			break
 	return true
 
 

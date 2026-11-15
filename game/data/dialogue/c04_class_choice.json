@@ -93,6 +93,18 @@
     },
     {
      "say": "C04-05"
+    },
+    {
+     "commit": {
+      "event": "C04:YAN_HOME",
+      "ops": [
+       {
+        "op": "npc_location",
+        "npc": "NPC_YAN",
+        "location": "TOWN_SMITHY"
+       }
+      ]
+     }
     }
    ]
   },

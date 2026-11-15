@@ -40,7 +40,11 @@ func load_area(area_id: String) -> void:
 	_build_tiles(rows)
 	_build_decor()
 	_build_triggers()
-	_build_rain()
+	if not def.get("no_rain", false):
+		_build_rain()
+	_build_lift()
+	_build_breakables()
+	_build_hazards()
 	var cm := CanvasModulate.new()
 	var pal: Dictionary = def.get("palette", {})
 	cm.color = Color(String(pal.get("modulate", "9eadcc")))
@@ -83,16 +87,21 @@ func has_location(location_id: String) -> bool:
 	return not loc.is_empty() and loc["area"] == def["id"] and def["anchors"].has(loc["anchor"])
 
 
-## Walkable surface y under x: first solid tile, or a plank at/below the
-## ground line (creek/bridge). Canopy planks are ignored so NPCs stay on paths.
+## Walkable surface y under x: the first solid tile that has open air above
+## it (so cave ceilings are skipped), or a plank at/below the area's ground
+## line (creek/bridge). Canopy planks are ignored so NPCs stay on paths.
 func ground_y_at(x: float) -> float:
 	var col := clampi(int(x / tile), 0, rows[0].length() - 1)
 	if _ground_cache.has(col):
 		return _ground_cache[col]
 	var y := size_px.y
+	var ground_row := int(def.get("ground_row", GROUND_ROW))
 	for r in rows.size():
 		var c: String = rows[r][col]
-		if c == "#" or (c == "=" and r >= GROUND_ROW):
+		var open_above: bool = r == 0 or rows[r - 1][col] != "#"
+		if r == 0 and c == "#":
+			continue
+		if open_above and (c == "#" or (c == "=" and r >= ground_row)):
 			y = r * tile
 			break
 	_ground_cache[col] = y
@@ -125,9 +134,12 @@ func spawn_enemies() -> void:
 		var en := EnemyTypes.create(String(e["kind"]))
 		if en == null:
 			continue
+		if e.has("unless_flag") and GameState.has_flag(e["unless_flag"]):
+			en.free()
+			continue
 		en.spawn_id = String(e.get("id", ""))
 		var x := float(e["tile_x"]) * tile + tile / 2.0
-		en.position = Vector2(x, ground_y_at(x))
+		en.position = Vector2(x, float(e["tile_y"]) * tile if e.has("tile_y") else ground_y_at(x))
 		add_child(en)
 		enemies.append(en)
 
@@ -190,7 +202,8 @@ func _build_decor() -> void:
 		s.texture = load(PLACEHOLDER_DIR + d["sprite"])
 		s.centered = false
 		var x := float(d["tile_x"]) * tile + tile / 2.0
-		s.position = Vector2(x - s.texture.get_width() / 2.0, ground_y_at(x) - s.texture.get_height())
+		var gy := float(d["tile_y"]) * tile if d.has("tile_y") else ground_y_at(x)
+		s.position = Vector2(x - s.texture.get_width() / 2.0, gy - s.texture.get_height())
 		s.z_index = int(d.get("z", -1))
 		add_child(s)
 		if d.get("light", false):
@@ -259,6 +272,92 @@ func _spawn_phantom(x: float) -> void:
 	tw.tween_interval(0.8)
 
 
+## --- Mine machinery ----------------------------------------------------------
+
+## Lift: a moving platform. Stuck between levels until M_LIFT_FIXED; then it
+## rests at the top or bottom (MINE_LIFT_DOWN flag) and rides on request.
+var lift: AnimatableBody2D
+var lift_moving := false
+signal lift_arrived(at_bottom: bool)
+
+
+func lift_y(which: String) -> float:
+	var l: Dictionary = def["lift"]
+	return float(l[which + "_row"]) * tile
+
+
+func _build_lift() -> void:
+	if not def.has("lift"):
+		return
+	var l: Dictionary = def["lift"]
+	lift = AnimatableBody2D.new()
+	lift.name = "Lift"
+	lift.collision_layer = 1
+	lift.sync_to_physics = true
+	var w: float = float(l["width_tiles"]) * tile
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(w, 16)
+	shape.shape = rect
+	shape.position = Vector2(0, 8)
+	lift.add_child(shape)
+	var s := Sprite2D.new()
+	s.texture = load(PLACEHOLDER_DIR + "placeholder_prop_lift.png")
+	s.position = Vector2(0, 8)
+	lift.add_child(s)
+	var which := "stuck"
+	if GameState.has_flag("M_LIFT_FIXED"):
+		which = "bottom" if GameState.has_flag("MINE_LIFT_DOWN") else "top"
+	lift.position = Vector2(tile_x_pos(float(l["tile_x"])), lift_y(which))
+	add_child(lift)
+
+
+## Moves the lift to the other end over a few seconds (physics-synced).
+func ride_lift() -> void:
+	if lift == null or lift_moving:
+		return
+	lift_moving = true
+	var to_bottom: bool = absf(lift.position.y - lift_y("top")) < 2.0
+	var target := lift_y("bottom") if to_bottom else lift_y("top")
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_property(lift, "position:y", target, absf(target - lift.position.y) / 160.0)
+	await tw.finished
+	lift_moving = false
+	lift_arrived.emit(to_bottom)
+
+
+func move_lift_to(which: String) -> void:
+	if lift == null:
+		return
+	lift_moving = true
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_property(lift, "position:y", lift_y(which), 1.2)
+	await tw.finished
+	lift_moving = false
+
+
+## Breakable obstacles (指定障碍): solid until destroyed by any attack.
+func _build_breakables() -> void:
+	for b in def.get("breakables", []):
+		if GameState.has_event("BREAK:%s:%s" % [def["id"], b["id"]]):
+			continue
+		var rock := EnemyTypes.BreakableRock.new()
+		rock.name = "Breakable_" + String(b["id"])
+		rock.configure_from(b, tile)
+		rock.position = Vector2(float(b["tile_x"]) * tile + float(b["width_tiles"]) * tile / 2.0, (float(b["bottom_row"]) + 1) * tile)
+		add_child(rock)
+		enemies.append(rock)
+
+
+## Falling-rock hazards: a visible warning, then a short damage column.
+func _build_hazards() -> void:
+	for h in def.get("hazards", []):
+		var hz := RockfallHazard.new()
+		hz.name = "Hazard_" + String(h["id"])
+		hz.setup(h, tile_x_pos(float(h["tile_x"])), ground_y_at(tile_x_pos(float(h["tile_x"]))))
+		add_child(hz)
+
+
 func _build_triggers() -> void:
 	for cp in def.get("checkpoints", []):
 		def["triggers"].append({"id": "cp_" + cp["id"], "from_tile": cp["tile_x"] - 1, "to_tile": cp["tile_x"] + 1, "handler": "checkpoint", "arg": cp["id"]})
@@ -270,10 +369,11 @@ func _build_triggers() -> void:
 		var rect := RectangleShape2D.new()
 		var x0 := float(t["from_tile"]) * tile
 		var x1 := float(t["to_tile"] + 1) * tile
+		var y0: float = float(t["min_row"]) * tile if t.has("min_row") else 0.0
 		var y1: float = (float(t["max_row"]) + 1) * tile if t.has("max_row") else size_px.y
-		rect.size = Vector2(x1 - x0, y1)
+		rect.size = Vector2(x1 - x0, y1 - y0)
 		shape.shape = rect
-		shape.position = Vector2((x0 + x1) / 2.0, y1 / 2.0)
+		shape.position = Vector2((x0 + x1) / 2.0, (y0 + y1) / 2.0)
 		a.add_child(shape)
 		a.body_entered.connect(func(body: Node) -> void:
 			if body is Player:
@@ -307,6 +407,8 @@ func _build_rain() -> void:
 
 
 func apply_rain_density() -> void:
+	if _rain == null:
+		return
 	var d := float(Settings.get_value("rain_density", 1.0))
 	_rain.emitting = d > 0.01
 	_rain.amount = maxi(int(420 * d), 1)

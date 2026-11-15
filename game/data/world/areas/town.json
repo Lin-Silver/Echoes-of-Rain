@@ -155,7 +155,7 @@
    "id": "smithy_door",
    "tile_x": 69,
    "action": "ACT_USE",
-   "handler": "smith",
+   "handler": "yan",
    "arg": "EXAMINE_SMITHY"
   },
   {
@@ -199,7 +199,8 @@
   }
  ],
  "spawns": {
-  "from_forest": 3
+  "from_forest": 3,
+  "from_mine": 100
  },
  "exits": [
   {
@@ -208,6 +209,25 @@
    "target_area": "forest",
    "target_spawn": "from_town",
    "label": "EXIT_TO_FOREST",
+   "requires": [
+    [
+     "QUEST_INVESTIGATIONS_OPEN",
+     "EXIT_NEED_INVESTIGATION"
+    ],
+    [
+     "CLASS_2",
+     "EXIT_NEED_CLASS"
+    ]
+   ],
+   "before_sequence": "C05",
+   "before_unless": "FIRST_BELL_ANOMALY"
+  },
+  {
+   "id": "to_mine",
+   "tile_x": 101,
+   "target_area": "mine",
+   "target_spawn": "from_town",
+   "label": "EXIT_TO_MINE",
    "requires": [
     [
      "QUEST_INVESTIGATIONS_OPEN",

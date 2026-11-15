@@ -33,6 +33,7 @@ func _ready() -> void:
 		area.interactables[id].handler = _on_interactable
 	for npc_id in area.npcs.keys():
 		area.npcs[npc_id].interactable.handler = _on_npc_interact.bind(npc_id)
+	_attach_lift_ride()
 
 	player = Player.new()
 	player.name = "Player"
@@ -185,10 +186,7 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 		"NPC_QI":
 			_library()
 		"NPC_YAN":
-			if GameState.has_flag("CLASS_2"):
-				_show(["C04-04"])
-			else:
-				_choose_class()
+			yan_talk()
 		"NPC_LI":
 			if GameState.has_flag("MEET_LI"):
 				_show(["F00-05"])
@@ -328,6 +326,12 @@ func _h_chest(def: Dictionary) -> void:
 
 
 func _on_enemy_defeated(en: Enemy) -> void:
+	if en.enemy_id == "BREAKABLE_ROCK":
+		if GameState.commit("BREAK:%s:%s" % [area.def["id"], en.spawn_id], [{"op": "set_flag", "key": "BROKEN_" + en.spawn_id.to_upper()}], "story"):
+			hud.show_toast(tr("TOAST_ROCK_BROKEN"))
+		return
+	if en.enemy_id == "MINE_HEAVY_GUARD":
+		GameState.commit("M03:GUARD_DEFEATED", [{"op": "set_flag", "key": "M03_GUARD_CLEARED"}], "story")
 	if en.loot_table == "":
 		return
 	var key := "%s:%s" % [area.def["id"], en.spawn_id]
@@ -490,6 +494,184 @@ func _h_collector_panel(_def: Dictionary) -> void:
 
 func _h_f04(_t: Dictionary) -> void:
 	play_sequence("F04")
+
+
+## --- Old Mine (M00-M04) -----------------------------------------------------
+
+## Yan at the smithy: C04 before a class is chosen, M00 when the mine is
+## being investigated, M04 after E_M, otherwise the forge (upgrades).
+func _h_yan(_def: Dictionary) -> void:
+	if not GameState.has_flag("CLASS_2"):
+		_choose_class()
+	elif String(GameState.npc("NPC_YAN")["location_id"]) != "TOWN_SMITHY":
+		play_sequence("YAN_OUT")
+	else:
+		yan_talk()
+
+
+func yan_talk() -> void:
+	if not GameState.has_flag("CLASS_2"):
+		_choose_class()
+	elif GameState.has_flag("QUEST_INVESTIGATIONS_OPEN") and not GameState.has_flag("M00_YAN_TALKED"):
+		await play_sequence("M00")
+		open_menu("smith")  # basic upgrade tutorial
+	elif GameState.has_flag("E_M_VERIFIED") and not GameState.has_flag("M04_DONE"):
+		play_sequence("M04")
+	else:
+		open_menu("smith")
+
+
+## Public maintenance cabinet: tools never depend on Yan (M00 fallback).
+func _h_tool_cabinet(_def: Dictionary) -> void:
+	if GameState.has_flag("M_TOOL_ACCESS"):
+		_show(["M00-X-CABINET-EMPTY"])
+	else:
+		play_sequence("M00_CABINET")
+
+
+func _h_sequence_once(def: Dictionary) -> void:
+	play_sequence(String(def["arg"]))
+
+
+func _lift_missing() -> PackedStringArray:
+	var missing: PackedStringArray = []
+	var inv: Dictionary = GameState.data["player"]["inventory"]
+	if not GameState.has_flag("M_TOOL_ACCESS"):
+		missing.append(tr("MISSING_TOOLS"))
+	if int(inv.get("MAT_GEAR", 0)) < 1:
+		missing.append(tr("MISSING_GEAR"))
+	if int(inv.get("MAT_FUSE", 0)) < 1:
+		missing.append(tr("MISSING_FUSE"))
+	return missing
+
+
+## M01: repair (tools + gear + fuse plate) or, once repaired, call the lift.
+func _h_lift_control(_def: Dictionary) -> void:
+	if _busy or area.lift == null:
+		return
+	if GameState.has_flag("M_LIFT_FIXED"):
+		_ride_lift()
+		return
+	_busy = true
+	hud.set_prompt("")
+	player.control_enabled = false
+	await dialogue._open()
+	await dialogue._say("M01-01")
+	if npc_here("NPC_YAN"):
+		await dialogue._say("M01-02")
+	var missing := _lift_missing()
+	if missing.is_empty():
+		var pick: int = await dialogue._ask_choice([tr("M01-X-OPT-REPAIR"), tr("M01-X-OPT-LEAVE")])
+		if pick == 0 and GameState.commit("M01:LIFT_FIXED", [{"op": "material", "id": "MAT_GEAR", "amount": -1},
+				{"op": "material", "id": "MAT_FUSE", "amount": -1}, {"op": "set_flag", "key": "M_LIFT_FIXED"}], "story"):
+			await dialogue._say("M01-03")
+			dialogue._close()
+			hud.show_toast(tr("TOAST_LIFT_REPAIRED"))
+			await area.move_lift_to("top")
+			_busy = false
+			player.control_enabled = true
+			return
+	else:
+		await dialogue._show_text("", tr("M01-X-NEED") % ", ".join(missing), "")
+	dialogue._close()
+	_busy = false
+	player.control_enabled = true
+
+
+func _ride_lift() -> void:
+	if area.lift_moving:
+		return
+	hud.show_toast(tr("M01-X-RIDE"))
+	await area.ride_lift()
+	var down: bool = absf(area.lift.position.y - area.lift_y("bottom")) < 2.0
+	GameState.commit("LIFT:%d" % GameState.story_revision(), [{"op": "set_flag" if down else "clear_flag", "key": "MINE_LIFT_DOWN"}], "system")
+
+
+func _attach_lift_ride() -> void:
+	if area.lift == null:
+		return
+	var it := Interactable.new()
+	it.name = "I_lift_ride"
+	it.action_key = "ACT_RIDE"
+	it.position = Vector2(0, 0)
+	it.setup(80, 48)
+	it.enabled = GameState.has_flag("M_LIFT_FIXED")
+	it.handler = func(_i: Interactable, _p: Node) -> void:
+		if GameState.has_flag("M_LIFT_FIXED"):
+			_ride_lift()
+	area.lift.add_child(it)
+	GameState.state_changed.connect(func(_e: String) -> void:
+		if is_instance_valid(it):
+			it.enabled = GameState.has_flag("M_LIFT_FIXED"))
+
+
+func _h_side_shaft(_t: Dictionary) -> void:
+	if GameState.commit("M01:SIDE_SHAFT", [{"op": "set_flag", "key": "M_SIDE_SHAFT_OPEN"}], "story"):
+		hud.show_toast(tr("TOAST_SIDE_SHAFT"))
+
+
+## M03 gate: defeat the heavy guard, or power it down at the console with tools.
+func _h_guard_console(_def: Dictionary) -> void:
+	if GameState.has_flag("M03_GUARD_CLEARED"):
+		_show(["TOAST_GUARD_DOWN"])
+		return
+	if not GameState.has_flag("M_TOOL_ACCESS"):
+		_show(["M03-X-LEVER-NEED-TOOLS"])
+		return
+	if GameState.commit("M03:GUARD_CONSOLE", [{"op": "set_flag", "key": "M03_GUARD_CLEARED"}], "story"):
+		for en in area.enemies:
+			if is_instance_valid(en) and en.enemy_id == "MINE_HEAVY_GUARD":
+				en.set_physics_process(false)
+				en.remove_from_group("enemies")
+				var tw := en.create_tween()
+				tw.tween_property(en, "modulate", Color(0.3, 0.3, 0.3, 0.0), 1.0)
+				tw.tween_callback(en.queue_free)
+		_show(["M03-X-LEVER"])
+
+
+func _m03_gate() -> String:
+	if not GameState.has_flag("M03_GUARD_CLEARED"):
+		return "M03-X-GUARD"
+	return ""
+
+
+func _h_m03_params(_def: Dictionary) -> void:
+	var gate := _m03_gate()
+	if gate != "":
+		_show([gate])
+		return
+	GameState.commit("M03:PARAMS", [{"op": "set_flag", "key": "M03_PARAMS_COMPARED"}], "story")
+	_show(["M03-X-PARAMS"])
+
+
+func _h_m03_switch(_def: Dictionary) -> void:
+	var gate := _m03_gate()
+	if gate == "" and not GameState.has_flag("M03_PARAMS_COMPARED"):
+		gate = "M03-X-NEED-PARAMS"
+	if gate == "" and not GameState.has_flag("M_TOOL_ACCESS"):
+		gate = "M03-X-NEED-TOOLS"
+	if gate != "":
+		_show([gate])
+		return
+	GameState.commit("M03:CIRCUIT_OFF", [{"op": "set_flag", "key": "M03_CIRCUIT_OFF"}], "story")
+	_show(["M03-X-DISCONNECT"])
+
+
+## Step 3: only with the guard cleared, readings compared and the inspection
+## circuit disconnected does observing the prism grant E_M (once).
+func _h_m03_prism(_def: Dictionary) -> void:
+	if GameState.has_flag("E_M_VERIFIED"):
+		_show(["M03-X-AFTER"])
+		return
+	var gate := _m03_gate()
+	if gate == "" and not GameState.has_flag("M03_PARAMS_COMPARED"):
+		gate = "M03-X-NEED-PARAMS"
+	if gate == "" and not GameState.has_flag("M03_CIRCUIT_OFF"):
+		gate = "M03-X-NEED-DISCONNECT"
+	if gate != "":
+		_show([gate])
+		return
+	play_sequence("M03")
 
 
 func _library() -> void:
