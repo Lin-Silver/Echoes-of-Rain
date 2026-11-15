@@ -98,3 +98,5 @@ Bot game time for the slice ≈ 1.4 min each (skips reading, no exploration) —
 13. Spellbooks could roll physical attack (and swords elemental attack) → class-aware affix pools.
 14. Menu/equipment commits advanced the story beat, which would reset the AI trust budget (farming exploit) → only `story` commits advance it.
 15. Gateway E2E under `--fixed-fps` timed out (game-time HTTP timeout) → E2E runs in real time (`tools/run_tests.bat`).
+16. Taps could be lost when a key event landed between physics ticks (`is_action_just_pressed` read in `_physics_process`) → press edges captured in `Player._input` and consumed on the next physics step (jump, dodge, interact, attack, skills, ultimate). Verified with real key events (`tests/test_input_keys.gd`).
+17. Attack pressed during a skill's busy time was silently dropped → buffered until the skill ends.

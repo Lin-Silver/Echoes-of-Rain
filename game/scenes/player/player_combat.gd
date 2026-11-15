@@ -116,7 +116,11 @@ func _physics_process(delta: float) -> void:
 	if not can_fight():
 		return
 	var inp := _read_input()
-	_attack_buffer = 0.12 if inp["attack"] else maxf(_attack_buffer - delta, 0.0)
+	# An attack pressed during a skill is held until the skill finishes.
+	if inp["attack"]:
+		_attack_buffer = 0.12
+	elif _skill_busy <= 0.0:
+		_attack_buffer = maxf(_attack_buffer - delta, 0.0)
 	_skills(delta, inp)
 	if class_id == "WARRIOR":
 		_warrior(delta, inp["block"])
@@ -135,12 +139,12 @@ func _read_input() -> Dictionary:
 		for k in ["attack", "ultimate"] + SKILL_KEYS:
 			input_override[k] = false
 	elif player.control_enabled:
-		inp["attack"] = Input.is_action_just_pressed("attack")
+		inp["attack"] = player._consume("attack")
 		inp["attack_held"] = Input.is_action_pressed("attack")
 		inp["block"] = Input.is_action_pressed("block")
-		inp["ultimate"] = Input.is_action_just_pressed("ultimate")
+		inp["ultimate"] = player._consume("ultimate")
 		for k in SKILL_KEYS:
-			inp[k] = Input.is_action_just_pressed(k)
+			inp[k] = player._consume(k)
 			inp[k + "_held"] = Input.is_action_pressed(k)
 	return inp
 

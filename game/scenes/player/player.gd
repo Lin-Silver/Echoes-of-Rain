@@ -133,12 +133,14 @@ func _physics_process(delta: float) -> void:
 		want_dodge = bool(input_override.get("dodge", false))
 		input_override["jump"] = false
 		input_override["dodge"] = false
+	elif not control_enabled:
+		_pressed_edges.clear()
 	elif control_enabled:
 		dir = Input.get_axis("move_left", "move_right")
-		want_jump = Input.is_action_just_pressed("jump")
+		want_jump = _consume("jump")
 		jump_held = Input.is_action_pressed("jump")
-		want_dodge = Input.is_action_just_pressed("dodge")
-		if Input.is_action_just_pressed("interact") and is_instance_valid(interact_target):
+		want_dodge = _consume("dodge")
+		if _consume("interact") and is_instance_valid(interact_target):
 			interact_target.call("interact", self)
 	step(delta, dir, want_jump, jump_held, want_dodge)
 	# Overlapping interactables: keep the nearest one targeted as we move.
@@ -195,6 +197,30 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 
 	move_and_slide()
 	_update_anim()
+
+
+## Press edges captured from input events and consumed on the next physics
+## step, so a tap is never lost when it lands between physics ticks.
+const EDGE_ACTIONS := ["jump", "dodge", "interact", "attack", "ultimate", "skill_1", "skill_2", "skill_3"]
+var _pressed_edges := {}
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+	for a in EDGE_ACTIONS:
+		if event.is_action_pressed(a):
+			_pressed_edges[a] = true
+
+
+func _consume(action: String) -> bool:
+	var v: bool = _pressed_edges.get(action, false)
+	_pressed_edges.erase(action)
+	return v
+
+
+func clear_pressed_edges() -> void:
+	_pressed_edges.clear()
 
 
 ## Skill movement (no i-frames, unlike a dodge).
