@@ -40,6 +40,9 @@ export const CLAIMS = {
   CLAIM_PRISM_CRACKED: { en: "The mine prism is cracked.", zh_CN: "矿坑棱镜开裂。" },
   CLAIM_FOREST_REVERSE_LOAD: { en: "The forest collector's load is reversed.", zh_CN: "森林集流器负载反转。" },
   CLAIM_TOWER_PROTECTIVE_PURPOSE: { en: "The tower was built to protect and isolate.", zh_CN: "钟塔原为保护与隔离。" },
+  CLAIM_CHE_ALIVE: { en: "A-Che is alive.", zh_CN: "阿澈还活着。" },
+  CLAIM_MAINTENANCE_LOG_PLANS: { en: "A-Che's maintenance log lists three operating plans; none restores the past completely.", zh_CN: "阿澈的维护日志里有三个操作方案，没有一个能把过去完整还回来。" },
+  CLAIM_GUARDIAN_MISIDENTIFIES: { en: "The Warden can no longer tell repairers from saboteurs.", zh_CN: "守钟者已分不清维修的人和破坏的人。" },
 };
 
 // Phrases that would reveal a secret claim. If the NPC does not hold the

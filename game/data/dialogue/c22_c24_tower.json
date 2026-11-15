@@ -1,0 +1,608 @@
+{
+ "_source": "Chapter_01_Full_Script.md C22-C24. Ids with -X- are engineering text (timing records, receiver tuning, breaker/gates/door, A-Che to safety, Ling's reception, unfinished-core notice), pending writer review.",
+ "lines": {
+  "C22-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "旧接收器的指针在钟声之外，规律地碰撞小小的止挡。",
+   "en": "Between the bell strokes, the old receiver's needle knocks against its little stop in a steady rhythm."
+  },
+  "C22-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "不是钟在自己敲第二遍。有人借它送出了一个信号。",
+   "en": "The bell isn't striking twice on its own. Someone is using it to send a signal."
+  },
+  "C22-03": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "维修纸条：维护舱应急信号每隔固定周期重发；接收位置：塔内值守间。",
+   "en": "Repair note: the maintenance bay's emergency signal repeats at a fixed interval. Receiving point: the watch room inside the tower."
+  },
+  "C22-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "如果是阿澈，他至少在发出信号时还活着。现在必须进去确认。",
+   "en": "If it's A-Che, he was alive at least when he sent it. I have to go in and make sure."
+  },
+  "C22-X-ENTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "塔内比外面安静。值守间的桌上压着两份计时记录，旁边是一台手摇接收器。",
+   "en": "It is quieter inside than out. On the watch room desk lie two timing records, and beside them a hand-cranked receiver."
+  },
+  "C22-X-REC-A": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "计时记录甲（主钟）：钟每十二秒一响——0、12、24、36、48 秒……",
+   "en": "Timing record A (main bell): the bell strikes every twelve seconds — at 0, 12, 24, 36, 48 s…"
+  },
+  "C22-X-REC-B": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "计时记录乙（接收器指针）：指针在钟声之间碰撞止挡——5、6、7、9、10 秒；25、26、27、29、30 秒；45、46、47……",
+   "en": "Timing record B (receiver needle): the needle hits its stop between strokes — at 5, 6, 7, 9, 10 s; 25, 26, 27, 29, 30 s; 45, 46, 47…"
+  },
+  "C22-X-NEED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "先读完计时记录，才知道该把接收器调到哪个周期。还缺：%s",
+   "en": "Read the timing records first, so you know which interval to tune to. Still missing: %s"
+  },
+  "C22-X-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你摇动手柄，指针开始抖动。把调频旋钮对准哪个周期？",
+   "en": "You turn the crank and the needle starts to tremble. Which interval do you tune the dial to?"
+  },
+  "C22-X-OPT-12": {
+   "speaker": "",
+   "zh_CN": "12 秒（与主钟同步）",
+   "en": "12 s (in step with the main bell)"
+  },
+  "C22-X-OPT-20": {
+   "speaker": "",
+   "zh_CN": "20 秒（钟声之外的第二层间隔）",
+   "en": "20 s (the second layer, between the strokes)"
+  },
+  "C22-X-OPT-5": {
+   "speaker": "",
+   "zh_CN": "5 秒",
+   "en": "5 s"
+  },
+  "C22-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "先不调",
+   "en": "Leave it for now"
+  },
+  "C22-X-WRONG-12": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "指示灯只跟着钟声一闪一闪。这是主节拍本身，不是第二层信号。",
+   "en": "The lamp only blinks along with the bell. That's the main beat itself, not a second layer."
+  },
+  "C22-X-WRONG-5": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "指针乱跳，指示灯没有规律。这个周期什么也对不上。",
+   "en": "The needle jumps at random; the lamp has no pattern. Nothing lines up with that interval."
+  },
+  "C22-X-PATTERN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "指示灯：■■■ □ ■■……二十秒后，又是 ■■■ □ ■■。（三下，停顿，两下）",
+   "en": "Lamp: ■■■ □ ■■ … twenty seconds later, again ■■■ □ ■■. (Three, pause, two.)"
+  },
+  "C22-X-F": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "森林集流器上的读数也有这种特征频率——不是雨声能自己凑出来的。",
+   "en": "The forest collector's readings carried this same signature frequency — rain can't make that by itself."
+  },
+  "C22-X-M": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "矿坑里的反向电流，就是顺着钟的线路倒灌回来的。有人沿同一条线发出了信号。",
+   "en": "The reverse current in the mine came back along the bell's own lines. Someone sent a signal down the same wire."
+  },
+  "C22-X-S": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "档案里的值守协议写过：应急信号要避开主钟节拍，按固定周期重发。就是这个。",
+   "en": "The watch protocol in the archive says it: an emergency signal avoids the main beat and repeats at a fixed interval. This is it."
+  },
+  "C22-X-KEY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "维修纸条旁挂着楼梯格栅的钥匙。值守的人本该从这里下到维护舱。",
+   "en": "Next to the repair note hangs the key to the stair grate. Whoever kept watch was meant to go down to the bay from here."
+  },
+  "C22-X-AFTER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "指示灯仍在重复：■■■ □ ■■。发出信号的人那时还活着——现在怎样，只有下去才知道。",
+   "en": "The lamp keeps repeating: ■■■ □ ■■. Whoever sent it was alive then — how they are now, only going down will tell."
+  },
+  "C22-X-GRATE-LOCKED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "通往下层的楼梯格栅锁着，钥匙不在锁上。值守间里也许有线索。",
+   "en": "The stair grate to the lower level is locked, and the key is not in it. The watch room may hold a clue."
+  },
+  "C22-X-GRATE-OPEN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "格栅开着，楼梯向下通往维护舱。",
+   "en": "The grate is open; the stairs lead down to the maintenance bay."
+  },
+  "C23-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "门内传来敲击声：三下，停顿，两下。",
+   "en": "Knocking from behind the door: three, a pause, two."
+  },
+  "C23-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "里面有人。听得见我吗？",
+   "en": "Someone's in there. Can you hear me?"
+  },
+  "C23-03": {
+   "speaker": "SPK_UNKNOWN_VOICE",
+   "zh_CN": "别直接拉外闸！先断开回流，否则会把安全栓卡死！",
+   "en": "Don't pull the outer gates yet! Cut the backflow first, or the safety bolt will jam!"
+  },
+  "C23-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我看到了回流表。你先离门远一点。",
+   "en": "I can see the backflow meter. Stand back from the door."
+  },
+  "C23-05": {
+   "speaker": "SPK_UNKNOWN_VOICE",
+   "zh_CN": "你……你是镇里派来的人？",
+   "en": "Are you… did the town send you?"
+  },
+  "C23-06": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "有人在找你。我只是走得比较远。",
+   "en": "People are looking for you. I just came a little further."
+  },
+  "C23-X-F": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "回流表的读数和森林集流器一样是反着走的。",
+   "en": "The backflow meter runs backwards, just like the forest collector."
+  },
+  "C23-X-M": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "和矿坑一样的反向电流。先断辅助负载，再动闸。",
+   "en": "The same reverse current as in the mine. Cut the auxiliary load first, then the gates."
+  },
+  "C23-X-S": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "档案里的检修顺序：先断辅助负载，再开两道闸。",
+   "en": "The archive's maintenance order: auxiliary load off first, then the two gates."
+  },
+  "C23-X-BREAKER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你拉下辅助负载的断路器。回流表的指针慢慢落回零。",
+   "en": "You pull the auxiliary-load breaker. The backflow needle sinks slowly back to zero."
+  },
+  "C23-X-BREAKER-DONE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "辅助负载已断开，回流表停在零。",
+   "en": "The auxiliary load is off; the backflow meter rests at zero."
+  },
+  "C23-X-GATE-LOWER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "下闸拉开了。安全栓松了一格。",
+   "en": "The lower gate is open. The safety bolt eases by one notch."
+  },
+  "C23-X-GATE-UPPER": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "上闸拉开了。安全栓松了一格。",
+   "en": "The upper gate is open. The safety bolt eases by one notch."
+  },
+  "C23-X-GATE-DONE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "这道闸已经拉开。",
+   "en": "This gate is already open."
+  },
+  "C23-X-RESET": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "闸一动，回流表的指针猛地打满——安全机构咔哒一声，把两道闸都弹回原位。没有人受伤，只是要重来。",
+   "en": "As the gate moves, the backflow needle slams to full — the safety catch clicks and throws both gates back. No one is hurt; you just have to start over."
+  },
+  "C23-X-RESET-VOICE": {
+   "speaker": "SPK_UNKNOWN_VOICE",
+   "zh_CN": "回流还连着！先断辅助负载！",
+   "en": "The backflow's still on! Cut the auxiliary load first!"
+  },
+  "C23-X-DOOR-PLATE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "安全门警示牌：开门前先断开辅助负载，再拉开下闸与上闸。",
+   "en": "Safety door plate: before opening, cut the auxiliary load, then open the lower and upper gates."
+  },
+  "C23-X-DOOR-WAIT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "安全栓还卡着。还没拉开：%s",
+   "en": "The safety bolt is still in. Not yet open: %s"
+  },
+  "C23-X-DOOR-OPEN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "两道闸都拉开了。安全栓退出，维护舱的门缓缓向内打开。",
+   "en": "Both gates are open. The safety bolt withdraws and the bay door swings slowly inward."
+  },
+  "C23-X-DOOR-OPENED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "门开着。",
+   "en": "The door stands open."
+  },
+  "C24-X-ACTION": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "一个年轻人抱着破损的日志本走出来，靠着墙慢慢坐下。你把水壶递给他。",
+   "en": "A young man steps out clutching a battered log book and slides down the wall to sit. You hand him your flask."
+  },
+  "C24-X-NAME-ASK": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你是阿澈吧？",
+   "en": "You're A-Che, aren't you?"
+  },
+  "C24-X-NAME": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "……是我。",
+   "en": "…That's me."
+  },
+  "C24-01": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "……我还以为下一次钟响，我就会忘了该敲什么节拍。",
+   "en": "…I thought the next time the bell rang, I'd forget what beat to knock."
+  },
+  "C24-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你记住了。我们也找到了。",
+   "en": "You remembered. And we found it."
+  },
+  "C24-03": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "铃呢？她……她不会以为我不想回去了吧？",
+   "en": "And Ling? She… she doesn't think I didn't want to come back, does she?"
+  },
+  "C24-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "她每天都在找你，还把日子一页一页记着。",
+   "en": "She's been looking for you every day, writing each one down, page by page."
+  },
+  "C24-05": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "她会生气的。等出去，我自己向她解释。",
+   "en": "She'll be angry. When I'm out, I'll explain it to her myself."
+  },
+  "C24-06": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "棱镜裂了。我想进来核查保护回路的维护日志，门却把我当成了不该在里面的人。",
+   "en": "The prism cracked. I came in to check the protective circuit's maintenance log, and the door decided I was someone who shouldn't be inside."
+  },
+  "C24-07": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你不是故意让它变成这样。",
+   "en": "You didn't mean for it to turn out like this."
+  },
+  "C24-08": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "不是。我也不能假装“不是故意”就等于“没有后果”。我该找人一起进来的。",
+   "en": "No. But I can't pretend 'I didn't mean it' means 'it didn't matter'. I should have brought someone with me."
+  },
+  "C24-09": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "日志里有三个操作方案。它们都能让这镇子暂时安全，却没有一个能把过去完整还回来。",
+   "en": "The log has three operating plans. Each would keep the town safe for now; none of them gives the past back whole."
+  },
+  "C24-10": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "但要碰核心，得先过守钟者。它现在不分得清“维修的人”和“破坏的人”。",
+   "en": "But to touch the core you'd have to get past the Warden. Right now it can't tell someone repairing it from someone breaking it."
+  },
+  "C24-11": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你已经找到出去的路。把剩下的交给能战斗的人。",
+   "en": "You've found your way out. Leave the rest to someone who can fight."
+  },
+  "C24-X-TO-SAFETY": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "我先上去，在值守间歇一会儿——那里碰不到闸门的回流。你……别一个人去碰核心。",
+   "en": "I'll go up and rest in the watch room — the gates' backflow can't reach it there. And you… don't touch the core alone."
+  },
+  "C24-X-CHE-TALK": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "我歇一会儿就好。日志在我这儿——三个方案，哪一个都不能把过去完整还回来。",
+   "en": "I just need a little rest. I have the log — three plans, and not one gives the past back whole."
+  },
+  "C24-X-CHE-LING": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "铃那边……等我能走了，我自己去说。",
+   "en": "As for Ling… once I can walk, I'll tell her myself."
+  },
+  "C24-X-CORE-DOOR": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "维护舱尽头是一扇刻着保护铭文的铜门。门后传来机械臂缓慢转动的声音。",
+   "en": "At the end of the bay stands a copper door engraved with protective script. Behind it, mechanical arms turn slowly."
+  },
+  "C24-X-NOT-IMPLEMENTED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "【开发版本】核心门之后（C25 守钟者入场、C26 Boss、结局与尾声）尚未制作。当前版本到此为止。",
+   "en": "[Development build] Beyond the core door (C25 the Warden's entrance, C26 Boss, endings and epilogue) is not implemented yet. The current build ends here."
+  },
+  "C24-X-LING-1": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你出来了——里面……有人吗？",
+   "en": "You're out — was there… anyone inside?"
+  },
+  "C24-X-LING-2": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "阿澈还活着。他在值守间歇着，说要自己向你解释。",
+   "en": "A-Che is alive. He's resting in the watch room, and says he'll explain it to you himself."
+  },
+  "C24-X-LING-3": {
+   "speaker": "NPC_LING",
+   "zh_CN": "……太好了。那我就在这里等。他能走的时候，我陪他回镇上。",
+   "en": "…Thank goodness. Then I'll wait here. When he can walk, I'll go back to town with him."
+  }
+ },
+ "sequences": {
+  "C22_ENTER": {
+   "steps": [
+    {
+     "say": "C22-X-ENTER"
+    },
+    {
+     "commit": {
+      "event": "C22:ENTERED",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "C22_ENTERED"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C22_DECODED": {
+   "steps": [
+    {
+     "say": "C22-X-PATTERN"
+    },
+    {
+     "say": "C22-01"
+    },
+    {
+     "say": "C22-02"
+    },
+    {
+     "say": "C22-X-F",
+     "if_flag": "E_F_VERIFIED"
+    },
+    {
+     "say": "C22-X-M",
+     "if_flag": "E_M_VERIFIED"
+    },
+    {
+     "say": "C22-X-S",
+     "if_flag": "E_S_VERIFIED"
+    },
+    {
+     "say": "C22-03"
+    },
+    {
+     "say": "C22-X-KEY"
+    },
+    {
+     "say": "C22-04"
+    },
+    {
+     "commit": {
+      "event": "C22:E_T",
+      "ops": [
+       {
+        "op": "add_evidence",
+        "id": "E_T",
+        "source": "watch room receiver: second-layer signal every 20 s (three, pause, two)"
+       },
+       {
+        "op": "set_flag",
+        "key": "C22_DECODED"
+       },
+       {
+        "op": "set_flag",
+        "key": "C22_STAIR_OPEN"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_C22"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C23_ENTER": {
+   "steps": [
+    {
+     "say": "C23-01"
+    },
+    {
+     "say": "C23-02"
+    },
+    {
+     "say": "C23-03"
+    },
+    {
+     "say": "C23-04"
+    },
+    {
+     "say": "C23-05"
+    },
+    {
+     "say": "C23-06"
+    },
+    {
+     "say": "C23-X-F",
+     "if_flag": "E_F_VERIFIED"
+    },
+    {
+     "say": "C23-X-M",
+     "if_flag": "E_M_VERIFIED"
+    },
+    {
+     "say": "C23-X-S",
+     "if_flag": "E_S_VERIFIED"
+    },
+    {
+     "commit": {
+      "event": "C23:STARTED",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "C23_STARTED"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_C23"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "C24": {
+   "steps": [
+    {
+     "say": "C24-X-ACTION"
+    },
+    {
+     "say": "C24-X-NAME-ASK"
+    },
+    {
+     "say": "C24-X-NAME"
+    },
+    {
+     "say": "C24-01"
+    },
+    {
+     "say": "C24-02"
+    },
+    {
+     "say": "C24-03"
+    },
+    {
+     "say": "C24-04"
+    },
+    {
+     "say": "C24-05"
+    },
+    {
+     "say": "C24-06"
+    },
+    {
+     "say": "C24-07"
+    },
+    {
+     "say": "C24-08"
+    },
+    {
+     "say": "C24-09"
+    },
+    {
+     "say": "C24-10"
+    },
+    {
+     "say": "C24-11"
+    },
+    {
+     "commit": {
+      "event": "C24:RESCUE",
+      "ops": [
+       {
+        "op": "milestone",
+        "id": "RESCUE_5"
+       },
+       {
+        "op": "set_flag",
+        "key": "ARCHE_ALIVE_CONFIRMED"
+       },
+       {
+        "op": "set_flag",
+        "key": "TOWER_MAINTENANCE_LOG"
+       },
+       {
+        "op": "meet_npc",
+        "npc": "NPC_CHE"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_CHE",
+        "claim": "CLAIM_CHE_ALIVE",
+        "claim_type": "fact"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_CHE",
+        "claim": "CLAIM_MAINTENANCE_LOG_PLANS",
+        "claim_type": "fact"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_CHE",
+        "claim": "CLAIM_GUARDIAN_MISIDENTIFIES",
+        "claim_type": "fact"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_CHE",
+        "event_id": "C24:RESCUE",
+        "summary": "Lian opened the maintenance bay door from outside and gave me water. Ling has been looking for me every day.",
+        "kind": "relationship"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_C24"
+       }
+      ]
+     }
+    },
+    {
+     "say": "C24-X-TO-SAFETY"
+    }
+   ]
+  },
+  "CHE_TALK": {
+   "steps": [
+    {
+     "say": "C24-X-CHE-TALK"
+    },
+    {
+     "say": "C24-X-CHE-LING"
+    }
+   ]
+  },
+  "C24_LING_RECEIVES": {
+   "steps": [
+    {
+     "say": "C24-X-LING-1"
+    },
+    {
+     "say": "C24-X-LING-2"
+    },
+    {
+     "say": "C24-X-LING-3"
+    },
+    {
+     "commit": {
+      "event": "C24:LING_RECEIVES",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "LING_KNOWS_CHE_ALIVE"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_LING",
+        "claim": "CLAIM_CHE_ALIVE",
+        "claim_type": "reported_claim",
+        "origin": "NPC_CHE",
+        "sender": "PLAYER",
+        "scope": "witnessed"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "C24:LING_RECEIVES",
+        "summary": "Lian came out of the tower and told me A-Che is alive and resting in the watch room. I am waiting at the forecourt to walk him home.",
+        "kind": "relationship"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

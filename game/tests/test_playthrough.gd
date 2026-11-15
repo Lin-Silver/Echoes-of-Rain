@@ -323,7 +323,7 @@ func _s04_library(pick: Array) -> void:
 
 
 ## Tower forecourt (C21). fallback: picks if the S04 fallback is offered.
-func _tower(fallback: Array) -> void:
+func _tower(fallback: Array, wrong_tune: bool = false, wrong_gate: bool = false) -> void:
 	check(GameState.has_flag("C20_LINKED") and GameState.has_flag("TOWER_ACCESS_READY"), "C20 linkage done on return to town")
 	await bot.walk_to(bot.tile_x(104))
 	var offered: bool = not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") \
@@ -346,12 +346,82 @@ func _tower(fallback: Array) -> void:
 	check(await bot.use_id("maint_marks"), "compare the maintenance marks")
 	check(await bot.use_id("outer_gate"), "outer gate sealed")
 	check(await bot.tower_climb_scaffold(), "climb the collapsed scaffold")
+	check(not GameState.has_flag("RESCUE_5") and not GameState.data["world"]["evidence_ids"].has("E_T"), "no rescue or E_T before the interior")
 	check(await bot.use_id("maint_hatch"), "maintenance hatch")
 	check(GameState.has_flag("TOWER_INNER_PATH_FOUND"), "physical way in found")
-	check(not GameState.has_flag("RESCUE_5") and not GameState.data["world"]["evidence_ids"].has("E_T"), "no rescue or E_T claimed")
+	check(await bot.wait_area("tower_inner"), "through the hatch into the tower")
+	await _tower_interior(wrong_tune, wrong_gate)
+	check(await bot.wait_area("tower"), "back out on the forecourt")
 	check(await bot.walk_to(bot.tile_x(3)), "back across the forecourt")
 	check(await bot.use_id("to_town"), "forecourt exit")
 	check(await bot.wait_area("town"), "back in town from the tower")
+	check(not bot.world.area.npcs.has("NPC_CHE"), "A-Che is not teleported to town")
+
+
+## C22 watch room -> E_T; C23 bay (breaker, two gates, door); C24 rescue.
+## wrong_tune: tune to the main beat first. wrong_gate: pull a gate with the
+## auxiliary load still on (safety reset) before doing it right.
+func _tower_interior(wrong_tune: bool, wrong_gate: bool) -> void:
+	check(not GameState.has_flag("E_T_VERIFIED"), "no E_T on entering")
+	check(await bot.use_id("stair_grate"), "stair grate")
+	check(not GameState.has_flag("C22_STAIR_OPEN"), "the grate is locked before decoding")
+	check(await bot.use_id("receiver"), "receiver before reading the records")
+	check(not GameState.has_flag("E_T_VERIFIED"), "no E_T without the timing records")
+	check(await bot.use_id("timing_record_a"), "timing record A")
+	check(await bot.use_id("timing_record_b"), "timing record B")
+	if wrong_tune:
+		check(await bot.use_id("receiver", [0]), "tune to the 12 s main beat")
+		check(not GameState.has_flag("E_T_VERIFIED"), "the main beat is not the signal")
+	check(await bot.use_id("receiver", [1]), "tune to the 20 s second layer")
+	check(GameState.has_flag("E_T_VERIFIED") and GameState.has_flag("C22_STAIR_OPEN"), "E_T verified by decoding; grate unlocked")
+	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C22:E_T"), 1, "E_T committed once")
+	check(not GameState.has_flag("ARCHE_ALIVE_CONFIRMED") and not GameState.has_flag("RESCUE_5"), "E_T does not confirm A-Che is alive (NAR-04)")
+	check(GameState.has_flag("GATHER_3"), "E_T does not disturb the route evidence")
+	check(await bot.walk_to(bot.tile_x(46)), "down the stairs into the bay")
+	await bot.wait_idle()
+	check(GameState.has_flag("C23_STARTED"), "C23: knocking and the voice behind the door")
+	check(not GameState.has_flag("RESCUE_5") and not GameState.has_flag("ARCHE_ALIVE_CONFIRMED"), "a voice is not yet a rescue")
+	if wrong_gate:
+		check(await bot.use_id("gate_lower"), "pull the lower gate with the load still on")
+		check(GameState.has_flag("C23_RESET_SEEN") and not GameState.has_flag("C23_GATE_LOWER"), "safety reset: gate back")
+		check(GameState.has_flag("E_T_VERIFIED") and not GameState.has_flag("RESCUE_DOOR_OPEN"), "evidence kept, door shut, nobody hurt")
+	check(await bot.use_id("safety_door"), "read the safety door plate")
+	check(await bot.use_id("aux_breaker"), "cut the auxiliary load")
+	check(await bot.use_id("gate_lower"), "lower gate")
+	check(not GameState.has_flag("RESCUE_DOOR_OPEN"), "one gate is not enough")
+	check(await bot.bay_climb_upper_gate(), "up the platforms to the upper gate")
+	check(await bot.use_id("gate_upper"), "upper gate")
+	check(GameState.has_flag("RESCUE_DOOR_OPEN"), "both gates: the door opens")
+	check(not GameState.has_flag("RESCUE_5"), "door open, rescue not yet committed")
+	check(await bot.bay_leave_platform(), "down from the platform")
+	check(await bot.walk_to(bot.tile_x(72)), "through the open door")
+	await bot.wait_idle()
+	check(GameState.has_flag("RESCUE_5") and GameState.has_flag("ARCHE_ALIVE_CONFIRMED") and GameState.has_flag("TOWER_MAINTENANCE_LOG"), "C24 committed")
+	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C24:RESCUE"), 1, "rescue committed once")
+	check(bool(GameState.npc("NPC_CHE")["met"]), "A-Che met")
+	for c in ["CLAIM_CHE_ALIVE", "CLAIM_MAINTENANCE_LOG_PLANS", "CLAIM_GUARDIAN_MISIDENTIFIES"]:
+		check(GameState.npc("NPC_CHE")["known_claims"].has(c), "A-Che knows " + c)
+	check(not GameState.npc("NPC_CHE")["known_claims"].has("CLAIM_TOWER_PROTECTIVE_PURPOSE"), "A-Che does not know the wider network origin")
+	eq(GameState.npc("NPC_CHE")["location_id"], "TOWER_WATCH_ROOM", "A-Che moved to a reachable safe place")
+	check(bot.world.area.npcs.has("NPC_CHE"), "A-Che's body is in the tower")
+	var che: Npc = bot.world.area.npcs["NPC_CHE"]
+	check(che.position.x > bot.tile_x(60), "he starts at the bay (no teleport)")
+	check(not bool(GameState.data["world"]["fast_travel_unlocked"]), "travel still locked before the Boss")
+	for h in ["NOTE_C22", "NOTE_C23", "NOTE_C24"]:
+		check(GameState.data["world"]["journal_hints"].has(h), "journal note " + h)
+	check(await bot.use_id("core_door"), "core door (says it is not built)")
+	check(not GameState.has_flag("BOSS_ENCOUNTER_STARTED"), "no Boss flag invented")
+	check(await bot.walk_to(bot.tile_x(20)), "back up to the watch room")
+	var target: float = bot.world.area.location_x("NPC_CHE", "TOWER_WATCH_ROOM")
+	for i in 60 * 60:
+		if absf(che.position.x - target) < 4.0:
+			break
+		await bot._frames(1)
+	check(absf(che.position.x - target) < 4.0, "A-Che walked to the watch room")
+	var rev := GameState.story_revision()
+	check(await bot.use_npc("NPC_CHE"), "talk to A-Che")
+	eq(GameState.story_revision(), rev, "talking to him commits nothing")
+	check(await bot.use_id("to_forecourt"), "out through the hatch")
 
 
 ## True if the tower road already switched the area (world is reloading).
@@ -446,9 +516,9 @@ func test_route_warrior_mine_then_forest() -> void:
 	await _smith_upgrade_success()
 	await _forest(false, "bridge")
 	check(GameState.has_flag("GATHER_3"), "E_M + E_F -> GATHER_3")
-	await _tower([0, 0])  # S04 via the pre-tower fallback, honest answer
+	await _tower([0, 0], true)  # S04 via the pre-tower fallback, honest answer; mistunes first
 	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 attended via the fallback")
-	await _save_reload(["E_M", "E_F"])
+	await _save_reload(["E_M", "E_F", "E_T"])
 	_report("WARRIOR mine->forest", t0)
 	await _end_run()
 
@@ -463,8 +533,8 @@ func test_route_mage_forest_then_mine() -> void:
 	await _s04_library([0, 2])
 	await _mine("side_shaft", false)
 	check(GameState.has_flag("GATHER_3"), "E_F + E_M -> GATHER_3")
-	await _tower([])
-	await _save_reload(["E_F", "E_M"])
+	await _tower([], false, true)
+	await _save_reload(["E_F", "E_M", "E_T"])
 	_report("MAGE forest->mine", t0)
 	await _end_run()
 
@@ -494,7 +564,7 @@ func test_route_warrior_forest_then_archive() -> void:
 	await _gu([0, 0], true)
 	check(GameState.has_flag("S03_DONE") and GameState.has_flag("S03_PUBLIC_NOTICE"), "S03 played with both present")
 	await _tower([])
-	await _save_reload(["E_F", "E_S"])
+	await _save_reload(["E_F", "E_S", "E_T"])
 	_report("WARRIOR forest->archive", t0)
 	await _end_run()
 
@@ -512,9 +582,9 @@ func test_route_mage_archive_then_forest() -> void:
 	check(await bot.use_id("library_door"), "library after declining")
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "declined invitation is not re-offered at the library")
 	await _forest(false, "high")
-	await _tower([0, 1])
+	await _tower([0, 1], true, true)
 	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "fallback offer accepted")
-	await _save_reload(["E_S", "E_F"])
+	await _save_reload(["E_S", "E_F", "E_T"])
 	_report("MAGE archive->forest", t0)
 	await _end_run()
 
@@ -532,9 +602,10 @@ func test_route_mine_then_archive_low_trust_ai_off() -> void:
 	await _archive(false)
 	await _gu([2, 0], false)
 	check(GameState.has_flag("C20_LINKED"), "C20 linkage without Qi (public map)")
-	await _tower([1])
+	await _tower([1], false, true)
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT") and GameState.has_flag("S04_FALLBACK_DECLINED"), "S04 skipped; tower still reached")
-	await _save_reload(["E_M", "E_S"])
+	check(GameState.has_flag("RESCUE_5"), "rescue with low trust, AI off, no Qi, Gu refusing")
+	await _save_reload(["E_M", "E_S", "E_T"])
 	_report("WARRIOR mine->archive low-trust/AI-off/tracker-off", t0)
 	await _end_run()
 
@@ -551,6 +622,7 @@ func test_route_mage_archive_then_mine_gu_refuses() -> void:
 	await _tower([1])
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 never forced")
 	check(GameState.has_flag("TOWER_FORECOURT_REACHED"), "tower reached without the night or a confession")
-	await _save_reload(["E_S", "E_M"])
+	check(GameState.has_flag("RESCUE_5"), "rescue without the night or a confession")
+	await _save_reload(["E_S", "E_M", "E_T"])
 	_report("MAGE archive->mine Gu refuses", t0)
 	await _end_run()

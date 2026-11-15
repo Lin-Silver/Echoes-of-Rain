@@ -12,6 +12,7 @@ const NPC_SHEETS := {
 	"NPC_QI": "placeholder_npc_qi.png",
 	"NPC_YAN": "placeholder_npc_yan.png",
 	"NPC_GU": "placeholder_npc_gu.png",
+	"NPC_CHE": "placeholder_npc_che.png",
 }
 
 var def: Dictionary = {}
@@ -66,6 +67,9 @@ func apply_conditional(flag: String) -> void:
 			for x in range(int(ct["from"]), int(ct["to"]) + 1):
 				if ct["char"] == ".":  # opened passage
 					_tiles.erase_cell(Vector2i(x, int(ct["row"])))
+					var below := int(ct["row"]) + 1
+					if below < rows.size() and rows[below][x] == "#":  # newly exposed floor: surface tile
+						_tiles.set_cell(Vector2i(x, below), 0, Vector2i(0, 0))
 				else:
 					_tiles.set_cell(Vector2i(x, int(ct["row"])), 0, Vector2i(2 if ct["char"] == "=" else 0, 0))
 	_ground_cache.clear()
@@ -118,18 +122,26 @@ func spawn_point(spawn_tag: String = "") -> Vector2:
 
 func spawn_npcs() -> void:
 	for npc_id in def.get("npc_ids", []):
-		var st := GameState.npc(npc_id)
-		if st.is_empty() or not StateOps.npc_available(GameState.data, npc_id):
-			continue
-		if not has_location(st["location_id"]):
-			continue
-		var n := Npc.new()
-		n.name = npc_id
-		add_child(n)
-		n.setup(npc_id, PLACEHOLDER_DIR + NPC_SHEETS.get(npc_id, "placeholder_npc_townsfolk.png"), self)
-		var x := location_x(npc_id, st["location_id"])
-		n.position = Vector2(x, ground_y_at(x))
-		npcs[npc_id] = n
+		spawn_npc(npc_id)
+
+
+## One NPC body at its state location; null if unavailable or elsewhere.
+func spawn_npc(npc_id: String) -> Npc:
+	if npcs.has(npc_id):
+		return npcs[npc_id]
+	var st := GameState.npc(npc_id)
+	if st.is_empty() or not StateOps.npc_available(GameState.data, npc_id):
+		return null
+	if not has_location(st["location_id"]):
+		return null
+	var n := Npc.new()
+	n.name = npc_id
+	add_child(n)
+	n.setup(npc_id, PLACEHOLDER_DIR + NPC_SHEETS.get(npc_id, "placeholder_npc_townsfolk.png"), self)
+	var x := location_x(npc_id, st["location_id"])
+	n.position = Vector2(x, ground_y_at(x))
+	npcs[npc_id] = n
+	return n
 
 
 func spawn_enemies() -> void:

@@ -1160,8 +1160,8 @@
   "zh_CN": "比对档案馆的公开记录"
  },
  "QUEST_TOWER_FORECOURT": {
-  "en": "Find a way into the tower (interior not built yet)",
-  "zh_CN": "寻找进入钟塔的路（塔内尚未制作）"
+  "en": "Find a way into the tower",
+  "zh_CN": "寻找进入钟塔的路"
  },
  "QUEST_LINK_EVIDENCE": {
   "en": "Link two pieces of evidence (return to town)",
@@ -1226,5 +1226,97 @@
  "TOAST_LADDER_SET": {
   "en": "Rolling ladder set.",
   "zh_CN": "滚轮梯已就位。"
+ },
+ "AREA_TOWER_INNER": {
+  "en": "Bell Tower — Interior",
+  "zh_CN": "钟塔内部"
+ },
+ "LOC_TOWER_WATCH_ROOM": {
+  "en": "the watch room",
+  "zh_CN": "值守间"
+ },
+ "EXIT_TO_FORECOURT": {
+  "en": "Back out to the forecourt",
+  "zh_CN": "返回塔前庭"
+ },
+ "QUEST_TOWER_HATCH": {
+  "en": "Enter the tower through the maintenance hatch",
+  "zh_CN": "从检修舱口进入钟塔"
+ },
+ "QUEST_C22": {
+  "en": "Read the timing records and tune the receiver in the watch room",
+  "zh_CN": "在值守间读计时记录，调好接收器"
+ },
+ "QUEST_C23": {
+  "en": "Open the maintenance bay door safely",
+  "zh_CN": "安全地打开维护舱的门"
+ },
+ "QUEST_C24": {
+  "en": "Go through the open door",
+  "zh_CN": "走进打开的门"
+ },
+ "QUEST_AFTER_RESCUE": {
+  "en": "A-Che is safe in the watch room. The core lies beyond (not built yet)",
+  "zh_CN": "阿澈在值守间歇着。核心还在更深处（尚未制作）"
+ },
+ "NOTE_C22": {
+  "en": "E_T: a signal repeating every 20 s (three, pause, two) from the underground maintenance bay. Whoever sent it was alive then — that does not prove they are alive now.",
+  "zh_CN": "E_T：来自地下维护舱、每 20 秒重复一次的信号（三下，停顿，两下）。发出信号的人当时还活着——这不能证明现在仍然活着。"
+ },
+ "NOTE_C23": {
+  "en": "Maintenance bay: cut the auxiliary load first, then open the lower and upper gates.",
+  "zh_CN": "维护舱：先断开辅助负载，再拉开下闸和上闸。"
+ },
+ "NOTE_C24": {
+  "en": "A-Che is alive. His maintenance log lists three operating plans; none gives the past back whole. The Warden can no longer tell repairers from saboteurs.",
+  "zh_CN": "阿澈还活着。他的维护日志里有三个操作方案，没有一个能把过去完整还回来。守钟者已分不清维修的人和破坏的人。"
+ },
+ "MISSING_TIMING_A": {
+  "en": "timing record A",
+  "zh_CN": "计时记录甲"
+ },
+ "MISSING_TIMING_B": {
+  "en": "timing record B",
+  "zh_CN": "计时记录乙"
+ },
+ "GATE_LOWER": {
+  "en": "lower gate",
+  "zh_CN": "下闸"
+ },
+ "GATE_UPPER": {
+  "en": "upper gate",
+  "zh_CN": "上闸"
+ },
+ "TOAST_E_T": {
+  "en": "Evidence verified: E_T",
+  "zh_CN": "物证已核实：E_T"
+ },
+ "TOAST_GRATE_OPEN": {
+  "en": "Stair grate unlocked.",
+  "zh_CN": "楼梯格栅已打开。"
+ },
+ "TOAST_GATES_RESET": {
+  "en": "Safety reset: both gates closed.",
+  "zh_CN": "安全复位：两道闸已回位。"
+ },
+ "TOAST_DOOR_OPEN": {
+  "en": "Maintenance bay door open.",
+  "zh_CN": "维护舱的门打开了。"
+ },
+ "TOAST_CHE_RESCUED": {
+  "en": "A-Che rescued.",
+  "zh_CN": "阿澈获救。"
+ },
+ "CLAIM_CHE_ALIVE": {
+  "en": "A-Che is alive.",
+  "zh_CN": "阿澈还活着。"
+ },
+ "CLAIM_MAINTENANCE_LOG_PLANS": {
+  "en": "A-Che's maintenance log lists three operating plans; none restores the past completely.",
+  "zh_CN": "阿澈的维护日志里有三个操作方案，没有一个能把过去完整还回来。"
+ },
+ "CLAIM_GUARDIAN_MISIDENTIFIES": {
+  "en": "The Warden can no longer tell repairers from saboteurs.",
+  "zh_CN": "守钟者已分不清维修的人和破坏的人。"
  }
 }

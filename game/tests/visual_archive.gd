@@ -1,6 +1,7 @@
 extends Node
 ## Windowed capture of Round 5 content: C00 dream, archive S00-S01, Gu S02/S03,
-## Ling's rainy night S04, C20 linkage and the C21 tower forecourt.
+## Ling's rainy night S04, C20 linkage, the C21 tower forecourt and the
+## C22-C24 tower interior (E_T decoding, maintenance bay, rescue).
 ## Mostly zh_CN, a few English shots. Real World scene + PlaythroughBot.
 ## The second route's evidence (E_M) is set by a labelled capture-setup commit
 ## so the tower can be photographed; route proof is in test_playthrough.gd.
@@ -17,7 +18,7 @@ func _ready() -> void:
 		if a.begins_with("--out="):
 			out_dir = a.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	get_tree().create_timer(900.0).timeout.connect(func() -> void: get_tree().quit(2))
+	get_tree().create_timer(1500.0).timeout.connect(func() -> void: get_tree().quit(2))
 	await get_tree().process_frame
 	await _run()
 	SaveManager.delete_all()
@@ -132,9 +133,38 @@ func _run() -> void:
 	await bot.use_id("maint_marks")
 	await bot.tower_climb_scaffold()
 	await _shot("29_c21_scaffold_zh")
-	bot.shot_lines = {"C21-X-NOT-IMPLEMENTED": "30_c21_interior_not_implemented_zh"}
+	bot.shot_lines = {"C21-X-HATCH": "30_c21_hatch_zh"}
 	await bot.use_id("maint_hatch")
+	await bot.wait_area("tower_inner")
+	# C22 watch room: two timing records, receiver tuning -> E_T
+	bot.shot_lines = {"C22-X-ENTER": "31_c22_watch_room_zh"}
+	await bot.use_id("timing_record_a")
+	bot.shot_lines = {"C22-X-REC-B": "32_c22_timing_record_b_zh"}
+	await bot.use_id("timing_record_b")
+	bot.shot_choices = ["33_c22_tuning_choice_zh"]
+	bot.shot_lines = {"C22-X-PATTERN": "34_c22_lamp_pattern_zh", "C22-04": "35_c22_alive_when_sent_zh"}
+	await bot.use_id("receiver", [1])
+	await _journal("36_journal_E_T_zh")
+	# C23 maintenance bay: knocking, wrong order -> safety reset, breaker, gates
+	bot.shot_lines = {"C23-01": "37_c23_knocking_zh", "C23-03": "38_c23_voice_warning_zh"}
+	await bot.walk_to(bot.tile_x(46))
+	await bot.wait_idle()
+	bot.shot_lines = {"C23-X-RESET": "39_c23_safety_reset_zh"}
+	await bot.use_id("gate_lower")
+	await bot.use_id("aux_breaker")
+	await bot.use_id("gate_lower")
+	await bot.bay_climb_upper_gate()
+	await _shot("40_c23_upper_gate_platform_zh")
+	bot.shot_lines = {"C23-X-DOOR-OPEN": "41_c23_door_open_zh"}
+	await bot.use_id("gate_upper")
+	await bot.bay_leave_platform()
+	# C24 rescue
+	bot.shot_lines = {"C24-X-ACTION": "42_c24_che_steps_out_zh", "C24-06": "43_c24_prism_zh", "C24-10": "44_c24_warden_zh"}
+	await bot.walk_to(bot.tile_x(72))
+	await bot.wait_idle()
+	await bot._frames(120)
+	await _shot("45_c24_che_walks_to_safety_zh")
 	_locale("en")
-	bot.shot_lines = {"C21-X-NOT-IMPLEMENTED": "31_c21_interior_not_implemented_en"}
-	await bot.use_id("maint_hatch")
-	await _journal("32_journal_tower_en")
+	bot.shot_lines = {"C24-X-NOT-IMPLEMENTED": "46_core_door_not_implemented_en"}
+	await bot.use_id("core_door")
+	await _journal("47_journal_rescue_en")

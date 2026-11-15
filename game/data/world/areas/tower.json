@@ -1,5 +1,5 @@
 {
- "_note": "Bell Tower forecourt (development layout, placeholder art). Ground surface row 14. The outer gate (x34) stays sealed; the physical way in is the collapsed scaffold (x45-63) up to the maintenance hatch (x60, row 5). The tower interior (C22-C24) is NOT implemented in this build: the hatch says so.",
+ "_note": "Bell Tower forecourt (development layout, placeholder art). Ground surface row 14. The outer gate (x34) stays sealed; the physical way in is the collapsed scaffold (x45-63) up to the maintenance hatch (x60, row 5). The hatch leads into the tower interior (tower_inner.json, C22-C24); coming back out, Lian climbs down the scaffold (spawn x58).",
  "id": "tower",
  "name_key": "AREA_TOWER",
  "tile_size": 32,
@@ -32,7 +32,8 @@
   13
  ],
  "spawns": {
-  "from_town": 3
+  "from_town": 3,
+  "from_inner": 58
  },
  "anchors": {
   "forecourt": 12,
@@ -101,7 +102,7 @@
    "id": "maint_hatch",
    "tile_x": 60,
    "tile_y": 5,
-   "action": "ACT_EXAMINE",
+   "action": "ACT_TRAVEL",
    "handler": "tower_hatch"
   }
  ],
@@ -112,6 +113,14 @@
    "to_tile": 6,
    "handler": "c21_enter",
    "unless_flag": "TOWER_FORECOURT_REACHED"
+  },
+  {
+   "id": "c24_ling",
+   "from_tile": 10,
+   "to_tile": 18,
+   "handler": "c24_ling",
+   "if_flag": "RESCUE_5",
+   "unless_flag": "LING_KNOWS_CHE_ALIVE"
   }
  ],
  "enemies": [

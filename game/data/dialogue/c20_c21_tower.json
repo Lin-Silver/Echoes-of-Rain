@@ -1,5 +1,5 @@
 {
- "_source": "Chapter_01_Full_Script.md C20-C21. Ids with -X- are engineering text (linkage prompt, public map, node, marks, unfinished-interior notice), pending writer review.",
+ "_source": "Chapter_01_Full_Script.md C20-C21. Ids with -X- are engineering text (linkage prompt, public map, node, marks), pending writer review.",
  "lines": {
   "C20-01": {
    "speaker": "PC_LIAN",
@@ -130,11 +130,6 @@
    "speaker": "SPK_CAPTION",
    "zh_CN": "一扇卡住、半开的检修舱口。里面有台阶向塔内延伸。",
    "en": "A maintenance hatch, jammed half open. Inside, steps lead down into the tower."
-  },
-  "C21-X-NOT-IMPLEMENTED": {
-   "speaker": "SPK_CAPTION",
-   "zh_CN": "【开发版本】钟塔内部（C22–C24：求救频率解码、地下维护舱、救援）尚未制作。当前版本到此为止。",
-   "en": "[Development build] The tower interior (C22–C24: signal decoding, maintenance bay, rescue) is not implemented yet. The current build ends here."
   }
  },
  "sequences": {

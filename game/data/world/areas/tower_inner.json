@@ -1,0 +1,250 @@
+{
+ "_note": "Bell Tower interior (development layout, placeholder art). Ground surface row 14, ceiling rows 0-1. Watch room x2-21 (C22: two timing records + hand-cranked receiver -> E_T). Stair grate col 22 opens after E_T. Stairwell x23-42 (echo remnants). Maintenance bay x43-69 (C23: auxiliary-load breaker x47, lower gate x52, upper gate x62 on the platforms). Safety door col 70 opens with RESCUE_DOOR_OPEN; A-Che behind it (x74, C24). The core door (x77, C25+) is NOT implemented in this build and says so.",
+ "id": "tower_inner",
+ "name_key": "AREA_TOWER_INNER",
+ "tile_size": 32,
+ "tileset": "res://assets/placeholder/placeholder_tiles_town.png",
+ "no_rain": true,
+ "palette": {
+  "modulate": "7f93b8",
+  "bg_far": "placeholder_bg_mine_far.png",
+  "bg_mid": "placeholder_bg_mine_mid.png"
+ },
+ "player_spawn_tile": [
+  3,
+  13
+ ],
+ "spawns": {
+  "from_forecourt": 3
+ },
+ "anchors": {
+  "watch_room": 17,
+  "maintenance_bay": 74
+ },
+ "npc_offsets": {},
+ "npc_ids": [
+  "NPC_CHE"
+ ],
+ "checkpoints": [
+  {
+   "id": "CP_TOWER_INNER",
+   "tile_x": 4
+  }
+ ],
+ "conditional_tiles": [
+  {
+   "flag": "C22_STAIR_OPEN",
+   "row": 11,
+   "from": 22,
+   "to": 22,
+   "char": "."
+  },
+  {
+   "flag": "C22_STAIR_OPEN",
+   "row": 12,
+   "from": 22,
+   "to": 22,
+   "char": "."
+  },
+  {
+   "flag": "C22_STAIR_OPEN",
+   "row": 13,
+   "from": 22,
+   "to": 22,
+   "char": "."
+  },
+  {
+   "flag": "RESCUE_DOOR_OPEN",
+   "row": 11,
+   "from": 70,
+   "to": 70,
+   "char": "."
+  },
+  {
+   "flag": "RESCUE_DOOR_OPEN",
+   "row": 12,
+   "from": 70,
+   "to": 70,
+   "char": "."
+  },
+  {
+   "flag": "RESCUE_DOOR_OPEN",
+   "row": 13,
+   "from": 70,
+   "to": 70,
+   "char": "."
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 5,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_shelf.png",
+   "tile_x": 19,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 30,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_machine.png",
+   "tile_x": 40,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 50,
+   "z": -1,
+   "light": true
+  },
+  {
+   "sprite": "placeholder_prop_safety_door.png",
+   "tile_x": 69,
+   "z": -1
+  },
+  {
+   "sprite": "placeholder_prop_lamp.png",
+   "tile_x": 76,
+   "z": -1,
+   "light": true
+  }
+ ],
+ "exits": [
+  {
+   "id": "to_forecourt",
+   "tile_x": 1,
+   "target_area": "tower",
+   "target_spawn": "from_inner",
+   "label": "EXIT_TO_FORECOURT"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "timing_record_a",
+   "tile_x": 7,
+   "action": "ACT_EXAMINE",
+   "handler": "c22_record",
+   "arg": "A",
+   "sprite": "placeholder_prop_record.png"
+  },
+  {
+   "id": "timing_record_b",
+   "tile_x": 10,
+   "action": "ACT_EXAMINE",
+   "handler": "c22_record",
+   "arg": "B",
+   "sprite": "placeholder_prop_record.png"
+  },
+  {
+   "id": "receiver",
+   "tile_x": 15,
+   "action": "ACT_USE",
+   "handler": "c22_receiver",
+   "sprite": "placeholder_prop_receiver.png"
+  },
+  {
+   "id": "stair_grate",
+   "tile_x": 21,
+   "action": "ACT_EXAMINE",
+   "handler": "c22_grate"
+  },
+  {
+   "id": "aux_breaker",
+   "tile_x": 47,
+   "action": "ACT_USE",
+   "handler": "c23_breaker",
+   "sprite": "placeholder_prop_breaker.png"
+  },
+  {
+   "id": "gate_lower",
+   "tile_x": 52,
+   "action": "ACT_USE",
+   "handler": "c23_gate",
+   "arg": "LOWER",
+   "sprite": "placeholder_prop_lever.png"
+  },
+  {
+   "id": "gate_upper",
+   "tile_x": 62,
+   "tile_y": 8,
+   "action": "ACT_USE",
+   "handler": "c23_gate",
+   "arg": "UPPER",
+   "sprite": "placeholder_prop_lever.png"
+  },
+  {
+   "id": "safety_door",
+   "tile_x": 68,
+   "action": "ACT_EXAMINE",
+   "handler": "c23_door"
+  },
+  {
+   "id": "core_door",
+   "tile_x": 77,
+   "action": "ACT_EXAMINE",
+   "handler": "c24_core_door"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "c22_enter",
+   "from_tile": 4,
+   "to_tile": 6,
+   "handler": "c22_enter",
+   "unless_flag": "C22_ENTERED"
+  },
+  {
+   "id": "c23_enter",
+   "from_tile": 43,
+   "to_tile": 45,
+   "handler": "c23_enter",
+   "unless_flag": "C23_STARTED"
+  },
+  {
+   "id": "c24_rescue",
+   "from_tile": 71,
+   "to_tile": 73,
+   "handler": "c24_rescue",
+   "unless_flag": "RESCUE_5"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "remnant_1",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 30
+  },
+  {
+   "id": "remnant_2",
+   "kind": "ECHO_REMNANT",
+   "tile_x": 37
+  }
+ ],
+ "map": [
+  "################################################################################",
+  "################################################################################",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#....................................======.....#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#................................=====..........#........#",
+  "#.....................#...............................................#........#",
+  "#.....................#...............................................#........#",
+  "################################################################################",
+  "################################################################################",
+  "################################################################################",
+  "################################################################################"
+ ]
+}

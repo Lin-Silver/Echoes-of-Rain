@@ -116,8 +116,14 @@ func _current_quest_key() -> String:
 	var area_id := String(GameState.data["player"]["area"])
 	if area_id == "dream":
 		return "QUEST_DREAM"
+	if GameState.has_flag("RESCUE_5"):
+		return "QUEST_AFTER_RESCUE"
 	if area_id == "tower":
-		return "QUEST_TOWER_FORECOURT"
+		return "QUEST_TOWER_HATCH" if GameState.has_flag("TOWER_INNER_PATH_FOUND") else "QUEST_TOWER_FORECOURT"
+	if area_id == "tower_inner":
+		if not GameState.has_flag("E_T_VERIFIED"):
+			return "QUEST_C22"
+		return "QUEST_C24" if GameState.has_flag("RESCUE_DOOR_OPEN") else "QUEST_C23"
 	if not GameState.has_flag("MEET_LING"):
 		return "QUEST_TALK_LING"
 	if not GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):

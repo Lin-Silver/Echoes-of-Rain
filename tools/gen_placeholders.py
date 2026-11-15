@@ -503,3 +503,55 @@ def archive_tower_dream():
 
 archive_tower_dream()
 print("archive/tower/dream placeholders done")
+
+
+def tower_interior():
+    """Tower interior (C22-C24): A-Che, receiver, levers, breaker, safety door."""
+    npc("che", (88, 92, 70), (60, 44, 34), (150, 98, 60), "notebook")
+    # hand-cranked receiver with needle dial and indicator lamp 48x64
+    img = Image.new("RGBA", (48, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 16, 43, 63], fill=WOOD_D, outline=(36, 24, 18))
+    d.ellipse([10, 22, 37, 49], fill=(220, 214, 196), outline=STONE_D)
+    d.line([24, 36, 32, 26], fill=(150, 40, 40), width=2)
+    d.rectangle([20, 52, 27, 58], fill=COPPER)
+    d.line([43, 40, 47, 40], fill=SILVER_D, width=2)
+    d.rectangle([45, 40, 47, 50], fill=SILVER_D)
+    d.ellipse([18, 4, 29, 15], fill=(60, 50, 40), outline=(30, 26, 22))
+    img.save(OUT / "placeholder_prop_receiver.png")
+    # timing record clipboard 32x48
+    img = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([13, 20, 18, 47], fill=STONE_D)
+    d.rectangle([4, 2, 27, 24], fill=(226, 216, 190), outline=WOOD_D)
+    for y in range(6, 22, 4):
+        d.line([7, y, 24, y], fill=(90, 90, 100))
+    img.save(OUT / "placeholder_prop_record.png")
+    # wall lever 32x48
+    img = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([6, 10, 25, 47], fill=STONE_M, outline=STONE_D)
+    d.line([16, 30, 16, 4], fill=SILVER, width=3)
+    d.ellipse([12, 0, 20, 8], fill=(160, 50, 40))
+    img.save(OUT / "placeholder_prop_lever.png")
+    # breaker panel with backflow meter 48x64
+    img = Image.new("RGBA", (48, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 4, 45, 63], fill=STONE_M, outline=STONE_D)
+    d.pieslice([8, 10, 39, 41], 180, 360, fill=(220, 214, 196), outline=STONE_D)
+    d.line([24, 26, 14, 16], fill=(150, 40, 40), width=2)
+    d.rectangle([14, 42, 33, 56], fill=STONE_D)
+    d.rectangle([21, 44, 26, 54], fill=COPPER)
+    img.save(OUT / "placeholder_prop_breaker.png")
+    # round safety door rim 64x96 (decor beside the door column)
+    img = Image.new("RGBA", (64, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 63, 95], fill=STONE_D)
+    d.ellipse([4, 14, 59, 69], fill=(48, 56, 66), outline=COPPER, width=3)
+    d.line([31, 18, 31, 66], fill=COPPER, width=2)
+    d.line([8, 42, 56, 42], fill=COPPER, width=2)
+    img.save(OUT / "placeholder_prop_safety_door.png")
+
+
+tower_interior()
+print("tower interior placeholders done")

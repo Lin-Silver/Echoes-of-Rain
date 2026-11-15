@@ -24,6 +24,10 @@
   "dream": {
    "implemented": true,
    "name_key": "AREA_DREAM"
+  },
+  "tower_inner": {
+   "implemented": true,
+   "name_key": "AREA_TOWER_INNER"
   }
  },
  "locations": {
@@ -82,7 +86,7 @@
    "name_key": "LOC_TOWER_FORECOURT"
   },
   "TOWER_MAINTENANCE_BAY": {
-   "area": "tower",
+   "area": "tower_inner",
    "anchor": "maintenance_bay",
    "npc_reachable": false,
    "name_key": "LOC_TOWER_MAINTENANCE_BAY"
@@ -140,6 +144,12 @@
    "anchor": "record_room",
    "npc_reachable": false,
    "name_key": "LOC_DREAM_RECORD_ROOM"
+  },
+  "TOWER_WATCH_ROOM": {
+   "area": "tower_inner",
+   "anchor": "watch_room",
+   "npc_reachable": true,
+   "name_key": "LOC_TOWER_WATCH_ROOM"
   }
  },
  "claims": {
@@ -201,6 +211,21 @@
   "CLAIM_TOWER_PROTECTIVE_PURPOSE": {
    "type": "fact",
    "summary_key": "CLAIM_TOWER_PROTECTIVE_PURPOSE",
+   "secret_terms": []
+  },
+  "CLAIM_CHE_ALIVE": {
+   "type": "fact",
+   "summary_key": "CLAIM_CHE_ALIVE",
+   "secret_terms": []
+  },
+  "CLAIM_MAINTENANCE_LOG_PLANS": {
+   "type": "fact",
+   "summary_key": "CLAIM_MAINTENANCE_LOG_PLANS",
+   "secret_terms": []
+  },
+  "CLAIM_GUARDIAN_MISIDENTIFIES": {
+   "type": "fact",
+   "summary_key": "CLAIM_GUARDIAN_MISIDENTIFIES",
    "secret_terms": []
   }
  },
@@ -535,6 +560,7 @@
    "home": "TOWER_MAINTENANCE_BAY",
    "allowed_locations": [
     "TOWER_MAINTENANCE_BAY",
+    "TOWER_WATCH_ROOM",
     "TOWER_FORECOURT",
     "TOWN_SQUARE",
     "TOWN_SMITHY",
@@ -542,13 +568,25 @@
    ],
    "knows": [
     "CLAIM_PRISM_CRACKED",
-    "CLAIM_CHE_IN_MAINTENANCE_BAY"
+    "CLAIM_CHE_IN_MAINTENANCE_BAY",
+    "CLAIM_CHE_ALIVE",
+    "CLAIM_MAINTENANCE_LOG_PLANS",
+    "CLAIM_GUARDIAN_MISIDENTIFIES"
    ],
    "share_policy": {
     "CLAIM_PRISM_CRACKED": {
      "min_trust": 0
     },
     "CLAIM_CHE_IN_MAINTENANCE_BAY": {
+     "min_trust": 0
+    },
+    "CLAIM_CHE_ALIVE": {
+     "min_trust": 0
+    },
+    "CLAIM_MAINTENANCE_LOG_PLANS": {
+     "min_trust": 0
+    },
+    "CLAIM_GUARDIAN_MISIDENTIFIES": {
      "min_trust": 0
     }
    },
@@ -589,6 +627,10 @@
   "CP_TOWER_FORECOURT": {
    "area": "tower",
    "tile_x": 8
+  },
+  "CP_TOWER_INNER": {
+   "area": "tower_inner",
+   "tile_x": 4
   }
  }
 }

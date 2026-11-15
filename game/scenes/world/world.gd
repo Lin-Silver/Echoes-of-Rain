@@ -199,7 +199,9 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 	match npc_id:
 		"NPC_LING":
-			if _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
+			if _ling_receives_pending():
+				play_sequence("C24_LING_RECEIVES")
+			elif _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
 				_s04_offer("S04-X-OFFER", "S04:DECLINED")
 			elif GameState.has_flag("MEET_LING"):
 				play_sequence("LING_TALK")
@@ -211,6 +213,8 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 			yan_talk()
 		"NPC_GU":
 			_gu_talk()
+		"NPC_CHE":
+			play_sequence("CHE_TALK")
 		"NPC_LI":
 			if GameState.has_flag("MEET_LI"):
 				_show(["F00-05"])
@@ -1040,10 +1044,180 @@ func _h_tower_gate(_def: Dictionary) -> void:
 	_show(["C21-X-GATE"])
 
 
-## The real way in is found; the interior itself is not built yet and says so.
+## The real way in: the maintenance hatch on top of the scaffold.
 func _h_tower_hatch(_def: Dictionary) -> void:
-	GameState.commit("C21:HATCH", [{"op": "set_flag", "key": "TOWER_INNER_PATH_FOUND"}, {"op": "journal_hint", "id": "NOTE_C21_HATCH"}], "story")
-	_show(["C21-X-HATCH", "C21-X-NOT-IMPLEMENTED"])
+	if GameState.commit("C21:HATCH", [{"op": "set_flag", "key": "TOWER_INNER_PATH_FOUND"}, {"op": "journal_hint", "id": "NOTE_C21_HATCH"}], "story"):
+		await _show(["C21-X-HATCH"])
+	change_area("tower_inner", "from_forecourt")
+
+
+## --- Tower interior: C22 watch room, C23 maintenance bay, C24 rescue ----------
+
+func _h_c22_enter(_t: Dictionary) -> void:
+	if not GameState.has_flag("C22_ENTERED"):
+		play_sequence("C22_ENTER")
+
+
+const C22_RECORDS := {"A": ["C22-X-REC-A", "MISSING_TIMING_A"], "B": ["C22-X-REC-B", "MISSING_TIMING_B"]}
+const C22_SIGNAL := [1, 1, 1, 0, 1, 1, 0, 0]
+
+
+func _h_c22_record(def: Dictionary) -> void:
+	var which := String(def["arg"])
+	GameState.commit("C22:READ_" + which, [{"op": "set_flag", "key": "C22_RECORD_%s_READ" % which}], "story")
+	_show([C22_RECORDS[which][0]])
+
+
+## C22: tune the receiver to the interval the two timing records imply (a 20 s
+## second layer, not the 12 s main beat). The lamp and the caption carry the
+## rhythm, so hearing is never required. E_T is verified once; it locates the
+## signal's source but does NOT confirm that A-Che is alive now (NAR-04).
+func _h_c22_receiver(_def: Dictionary) -> void:
+	if GameState.has_flag("E_T_VERIFIED"):
+		_blink_receiver(C22_SIGNAL)
+		_show(["C22-X-AFTER"])
+		return
+	var missing: PackedStringArray = []
+	for k in C22_RECORDS.keys():
+		if not GameState.has_flag("C22_RECORD_%s_READ" % k):
+			missing.append(tr(C22_RECORDS[k][1]))
+	if not await _begin_scene():
+		return
+	if not missing.is_empty():
+		await dialogue._show_text("", tr("C22-X-NEED") % ", ".join(missing), "")
+		_end_scene()
+		return
+	await dialogue._say("C22-X-ASK")
+	var pick: int = await dialogue._ask_choice([tr("C22-X-OPT-12"), tr("C22-X-OPT-20"), tr("C22-X-OPT-5"), tr("C22-X-OPT-LEAVE")])
+	match pick:
+		0:
+			_blink_receiver([1, 0, 0, 0, 0, 0])
+			await dialogue._say("C22-X-WRONG-12")
+		1:
+			_blink_receiver(C22_SIGNAL)
+			await dialogue._run_steps(Loc.sequences["C22_DECODED"]["steps"])
+		2:
+			_blink_receiver([1, 0, 1, 1, 0, 0, 1])
+			await dialogue._say("C22-X-WRONG-5")
+	_end_scene()
+	if pick == 1 and GameState.has_flag("C22_STAIR_OPEN"):
+		area.apply_conditional("C22_STAIR_OPEN")
+		hud.show_toast(tr("TOAST_E_T"))
+
+
+## Visual rhythm on the receiver's indicator lamp (1 = lit beat, 0 = rest).
+func _blink_receiver(pattern: Array) -> void:
+	var it: Node = area.interactables.get("receiver")
+	if it == null:
+		return
+	var lamp: ColorRect = it.get_node_or_null("Lamp")
+	if lamp == null:
+		lamp = ColorRect.new()
+		lamp.name = "Lamp"
+		lamp.size = Vector2(10, 10)
+		lamp.position = Vector2(-5, -80)
+		lamp.color = Color(1.0, 0.78, 0.35)
+		it.add_child(lamp)
+	var tw := lamp.create_tween()
+	for cycle in 3:
+		for beat in pattern:
+			tw.tween_property(lamp, "modulate:a", 1.0 if beat == 1 else 0.12, 0.0)
+			tw.tween_interval(0.28)
+			tw.tween_property(lamp, "modulate:a", 0.12, 0.0)
+			tw.tween_interval(0.16)
+		tw.tween_interval(0.9)
+
+
+func _h_c22_grate(_def: Dictionary) -> void:
+	_show(["C22-X-GRATE-OPEN" if GameState.has_flag("C22_STAIR_OPEN") else "C22-X-GRATE-LOCKED"])
+
+
+func _h_c23_enter(_t: Dictionary) -> void:
+	if GameState.has_flag("E_T_VERIFIED") and not GameState.has_flag("C23_STARTED"):
+		play_sequence("C23_ENTER")
+
+
+func _h_c23_breaker(_def: Dictionary) -> void:
+	if GameState.commit("C23:AUX_OFF", [{"op": "set_flag", "key": "C23_AUX_OFF"}], "story"):
+		_show(["C23-X-BREAKER"])
+	else:
+		_show(["C23-X-BREAKER-DONE"])
+
+
+## C23 gates: pulled while the auxiliary load is still on, a gate trips the
+## safety reset (both gates back, a warning from behind the door). Nobody is
+## hurt and no evidence is lost; retry as often as needed.
+func _h_c23_gate(def: Dictionary) -> void:
+	if GameState.has_flag("RESCUE_DOOR_OPEN"):
+		_show(["C23-X-DOOR-OPENED"])
+		return
+	var which := String(def["arg"])
+	if GameState.has_flag("C23_GATE_" + which):
+		_show(["C23-X-GATE-DONE"])
+		return
+	if not GameState.has_flag("C23_AUX_OFF"):
+		GameState.commit("C23:RESET:%d" % GameState.story_revision(), [{"op": "clear_flag", "key": "C23_GATE_LOWER"},
+			{"op": "clear_flag", "key": "C23_GATE_UPPER"}, {"op": "set_flag", "key": "C23_RESET_SEEN"}], "story")
+		hud.show_toast(tr("TOAST_GATES_RESET"))
+		_show(["C23-X-RESET", "C23-X-RESET-VOICE"])
+		return
+	GameState.commit("C23:GATE_" + which, [{"op": "set_flag", "key": "C23_GATE_" + which}], "story")
+	if GameState.has_flag("C23_GATE_LOWER") and GameState.has_flag("C23_GATE_UPPER"):
+		if GameState.commit("C23:DOOR_OPEN", [{"op": "set_flag", "key": "RESCUE_DOOR_OPEN"}], "story"):
+			area.apply_conditional("RESCUE_DOOR_OPEN")
+			hud.show_toast(tr("TOAST_DOOR_OPEN"))
+		_show(["C23-X-GATE-" + which, "C23-X-DOOR-OPEN"])
+	else:
+		_show(["C23-X-GATE-" + which])
+
+
+func _h_c23_door(_def: Dictionary) -> void:
+	if GameState.has_flag("RESCUE_DOOR_OPEN"):
+		_show(["C23-X-DOOR-OPENED"])
+		return
+	if not GameState.has_flag("C23_AUX_OFF"):
+		_show(["C23-X-DOOR-PLATE"])
+		return
+	var left: PackedStringArray = []
+	for g in ["LOWER", "UPPER"]:
+		if not GameState.has_flag("C23_GATE_" + g):
+			left.append(tr("GATE_" + g))
+	if not await _begin_scene():
+		return
+	await dialogue._show_text("", tr("C23-X-DOOR-WAIT") % ", ".join(left), "")
+	_end_scene()
+
+
+## C24 only once the door has actually opened (NAR-04). A-Che's body appears
+## at the bay, then walks (visibly, no teleport) up to the watch room.
+func _h_c24_rescue(_t: Dictionary) -> void:
+	if GameState.has_flag("RESCUE_5") or not GameState.has_flag("RESCUE_DOOR_OPEN"):
+		return
+	await play_sequence("C24")
+	if not GameState.has_flag("RESCUE_5"):
+		return
+	hud.show_toast(tr("TOAST_CHE_RESCUED"))
+	var n := area.spawn_npc("NPC_CHE")
+	if n != null:
+		n.interactable.handler = _on_npc_interact.bind("NPC_CHE")
+		NpcDirector.present_npcs["NPC_CHE"] = true
+	GameState.commit("C24:CHE_TO_WATCH_ROOM", [{"op": "npc_location", "npc": "NPC_CHE", "location": "TOWER_WATCH_ROOM"}], "story")
+
+
+func _h_c24_core_door(_def: Dictionary) -> void:
+	_show(["C24-X-CORE-DOOR", "C24-X-NOT-IMPLEMENTED"])
+
+
+## Ling, legitimately at the forecourt by her own plan (never moved there for
+## the drama), hears the news when Lian comes back out. Replaces no later scene.
+func _ling_receives_pending() -> bool:
+	return GameState.has_flag("RESCUE_5") and not GameState.has_flag("LING_KNOWS_CHE_ALIVE") \
+		and String(GameState.npc("NPC_LING")["location_id"]) == "TOWER_FORECOURT" and area.def["id"] == "tower"
+
+
+func _h_c24_ling(_t: Dictionary) -> void:
+	if _ling_receives_pending() and npc_here("NPC_LING"):
+		play_sequence("C24_LING_RECEIVES")
 
 
 ## --- Dream (C00) ---------------------------------------------------------------

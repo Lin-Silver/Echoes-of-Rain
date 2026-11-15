@@ -418,3 +418,22 @@ func tower_climb_scaffold() -> bool:
 			return false
 	await walk_to(tile_x(57), 4.0)
 	return absf(y() - 160.0) < 4.0
+
+
+## Tower maintenance bay: up to the upper gate (rows 11 -> 8), straight jumps.
+func bay_climb_upper_gate() -> bool:
+	for step in [[55.5, 352.0], [59.5, 256.0]]:
+		await walk_to(tile_x(step[0]), 4.0)
+		await jump_up()
+		if absf(y() - step[1]) > 4.0:
+			say("bay platform step at x%.1f failed (y=%.0f)" % [step[0], y()])
+			return false
+	await walk_to(tile_x(62), 4.0)
+	return absf(y() - 256.0) < 4.0
+
+
+## Off the east end of the upper platform back to the bay floor.
+func bay_leave_platform() -> bool:
+	await walk_to(tile_x(66), 8.0)
+	await _frames(30)
+	return absf(y() - 448.0) < 4.0

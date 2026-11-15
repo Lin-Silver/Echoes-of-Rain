@@ -2,6 +2,7 @@
 
 Usage (from the project root):
     python -I tools/web_browser_check.py --build build/<web-dir> --out build/<new-evidence-dir> [--browser chrome|edge]
+        [--fixtures build/<dir with make_route_fixture outputs>]
 
 * Serves the build itself on http://127.0.0.1:8060 (an origin the dev gateway allows).
 * Every run uses a NEW browser profile under --out; nothing touches the player's
@@ -23,8 +24,11 @@ URL = "http://127.0.0.1:8060/"
 GATEWAY = "http://127.0.0.1:8787"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.join(ROOT, "game", "tests", "fixtures", "save_forest_milestone_4f0e540.json")
-# Produced by a real scripted route: godot ... res://tests/make_route_fixture.tscn -- --out=<this file>
-ROUTE_FIXTURE = os.path.join(ROOT, "build", "r5-evidence", "web-fixture", "route_forest_archive_warrior.json")
+# Produced by a real scripted route (res://tests/make_route_fixture.tscn): --out, --tower-out,
+# --door-out and --bad-out write these four files into the --fixtures directory.
+FIXTURE_NAMES = {"route": "route_forest_archive_warrior.json", "tower": "route_tower_inner_entry.json",
+                 "door": "route_tower_door_open.json", "bad_inventory": "bad_npc_inventory.json"}
+FIXTURES = {}
 # Title screen buttons (y) and pause-menu buttons (y) at 960x540.
 TITLE = {"new": 252, "continue": 302, "import": 352, "settings": 404}
 PAUSE = {"resume": 192, "save": 244, "export": 296, "import": 348, "settings": 400, "title": 452}
@@ -120,6 +124,49 @@ class Game:
     def close(self):
         self.ctx.close()
 
+    def pos(self, tag):
+        """Player x from a real export (pause, export, resume)."""
+        self.key("Escape")
+        s, _ = self.export("pos-" + tag)
+        self.click(PAUSE["resume"])
+        return s["player"]["position"][0]
+
+    def goto(self, x, tag, tol=18):
+        """Walks with held A/D (210 px/s run speed) until a real export says x is reached."""
+        cur = self.pos(tag + "-0")
+        for i in range(1, 5):
+            if abs(x - cur) <= tol:
+                break
+            self.key("d" if x > cur else "a", int(abs(x - cur) / 210.0 * 1000) + 40)
+            self.wait(200)
+            cur = self.pos("%s-%d" % (tag, i))
+        return cur
+
+    def enters(self, n, gap=250):
+        for _ in range(n):
+            self.p.keyboard.press("Enter")
+            self.wait(gap)
+
+    def slot_hashes(self):
+        """SHA-256 of every save file the game persisted to IndexedDB (main slot, backup)."""
+        return self.p.evaluate("""async () => {
+          const out = {};
+          for (const d of await indexedDB.databases()) {
+            const db = await new Promise((ok, no) => { const r = indexedDB.open(d.name); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+            if (!db.objectStoreNames.contains('FILE_DATA')) { db.close(); continue; }
+            const st = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA');
+            const keys = await new Promise(ok => { const r = st.getAllKeys(); r.onsuccess = () => ok(r.result); });
+            for (const k of keys) {
+              if (!String(k).includes('/saves/')) continue;
+              const v = await new Promise(ok => { const r = st.get(k); r.onsuccess = () => ok(r.result); });
+              if (!v || !v.contents) continue;
+              const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(v.contents)));
+              out[String(k).split('/').pop()] = Array.from(h).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            db.close();
+          }
+          return out; }""")
+
 
 def core(s):
     """The parts of a save that must not change when an import is rejected."""
@@ -131,7 +178,10 @@ def main():
     ap.add_argument("--build", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--browser", default="chrome", choices=sorted(EXES))
+    ap.add_argument("--fixtures", default=os.path.join("build", "r6-evidence", "web-fixture"))
     a = ap.parse_args()
+    for k, n in FIXTURE_NAMES.items():
+        FIXTURES[k] = os.path.join(os.path.abspath(a.fixtures), n)
     out = os.path.abspath(os.path.join(a.out, a.browser))
     os.makedirs(out, exist_ok=False)
     srv = subprocess.Popen([sys.executable, "-m", "http.server", "8060", "--bind", "127.0.0.1",
@@ -144,11 +194,12 @@ def main():
     profile = tempfile.mkdtemp(prefix="profile-", dir=out)
     try:
         with sync_playwright() as pw:
+            missing = [p for p in FIXTURES.values() if not os.path.exists(p)]
+            check(not missing, "route fixtures present (run tests/make_route_fixture.tscn first)", str(missing))
             run(pw, EXES[a.browser], profile, out)
-            if os.path.exists(ROUTE_FIXTURE):
+            if not missing:
                 run_route(pw, EXES[a.browser], tempfile.mkdtemp(prefix="profile-route-", dir=out), out)
-            else:
-                check(False, "route fixture present (run tests/make_route_fixture.tscn first)", ROUTE_FIXTURE)
+                run_tower(pw, EXES[a.browser], tempfile.mkdtemp(prefix="profile-tower-", dir=out), out)
     except Exception as e:  # a crash is a failure, never a pass
         check(False, "script completed", repr(e))
     finally:
@@ -164,7 +215,7 @@ def main():
 
 def run_route(pw, exe, profile, out):
     """Real-route save (forest + archive, made by tests/make_route_fixture) -> archive -> tower forecourt."""
-    with open(ROUTE_FIXTURE, "rb") as f:
+    with open(FIXTURES["route"], "rb") as f:
         payload = f.read()
     g = Game(pw, exe, profile, out)
     g.boot()
@@ -213,6 +264,79 @@ def run_route(pw, exe, profile, out):
     check(tw["player"]["area"] == "tower", "reached the tower forecourt in the browser", tw["player"]["area"])
     check(tw["world"]["flags"].get("TOWER_FORECOURT_REACHED") is True, "C21 committed in the browser")
     check(tw["world"]["fast_travel_unlocked"] is False, "travel still locked")
+    g.close()
+
+
+def run_tower(pw, exe, profile, out):
+    """C22 decoded by keyboard in the browser; save + refresh + Continue inside the
+    tower; C24 from a bot-opened bay door (tests/make_route_fixture --door-out)."""
+    g = Game(pw, exe, profile, out)
+    g.boot()
+    g.import_file(TITLE["import"], "tower.json", open(FIXTURES["tower"], "rb").read())
+    g.wait(2500)
+    g.key("Escape")
+    s0, _ = g.export("save-20-tower-entry")
+    check(s0["player"]["area"] == "tower_inner" and "E_T" not in s0["world"]["evidence_ids"],
+          "real-route save inside the tower imported (no E_T yet)", s0["player"]["area"])
+    g.click(PAUSE["resume"])
+    g.key("d", 150)                 # the C22 entry caption
+    g.wait(800)
+    g.enters(3)
+    g.shot("20-c22-watch-room-web")
+    for x, tag in [(240, "record-a"), (336, "record-b")]:
+        g.goto(x, tag)
+        g.key("e")
+        g.wait(1200)
+        g.enters(2)
+    g.goto(496, "receiver")
+    g.key("e")
+    g.wait(3500)                    # let the question finish typing (45 chars/s), else Enter only completes it
+    g.enters(1)                     # the question -> choices
+    g.wait(400)
+    g.key("ArrowDown")              # 20 s (second layer)
+    g.shot("21-c22-tuning-web")
+    g.key("Enter")
+    g.wait(600)
+    g.shot("21b-c22-lamp-web")
+    g.enters(24, 300)
+    g.shot("22-c22-decoded-web")
+    g.key("Escape")
+    s1, _ = g.export("save-21-c22")
+    check(s1["world"]["evidence"].get("E_T", {}).get("status") == "verified", "C22: E_T decoded by keyboard in the browser")
+    check(s1["world"]["flags"].get("C22_STAIR_OPEN") is True, "stair grate unlocked")
+    check(not s1["world"]["flags"].get("ARCHE_ALIVE_CONFIRMED") and not s1["world"]["flags"].get("RESCUE_5"),
+          "E_T does not confirm A-Che alive")
+    g.click(PAUSE["save"])
+    g.wait(800)
+    g.p.reload()
+    g.p.locator("#start").click(timeout=15000)
+    g.p.locator("#status").wait_for(state="hidden", timeout=60000)
+    g.wait(1200)
+    g.click(TITLE["continue"])
+    g.wait(2500)
+    g.shot("23-tower-after-refresh-web")
+    g.key("Escape")
+    s2, _ = g.export("save-22-tower-continued")
+    check(s2["player"]["area"] == "tower_inner" and core(s2) == core(s1), "refresh + Continue inside the tower restores the state")
+    # C24: the bay door was opened by the bot route (C23); walk through it here.
+    g.import_file(PAUSE["import"], "door.json", open(FIXTURES["door"], "rb").read())
+    g.wait(2500)
+    g.key("d", 900)
+    g.wait(800)
+    g.shot("24-c24-rescue-web")
+    g.enters(40, 300)
+    g.wait(1500)
+    g.shot("25-c24-after-web")
+    g.key("Escape")
+    s3, _ = g.export("save-23-rescued")
+    f = s3["world"]["flags"]
+    check(f.get("RESCUE_5") is True and f.get("ARCHE_ALIVE_CONFIRMED") is True, "C24: rescue committed in the browser")
+    check(s3["event_ledger"]["applied_event_ids"].count("C24:RESCUE") == 1, "rescue committed once")
+    check(s3["npcs"]["NPC_CHE"]["location_id"] == "TOWER_WATCH_ROOM", "A-Che moved to the watch room",
+          s3["npcs"]["NPC_CHE"]["location_id"])
+    check(s3["world"]["fast_travel_unlocked"] is False, "travel still locked after the rescue")
+    script_err = [e for e in events if e[0] == "console" and ("SCRIPT ERROR" in e[2] or "USER SCRIPT ERROR" in e[2])]
+    check(not script_err, "no Godot script errors in the tower run", str(script_err[:3]))
     g.close()
 
 
@@ -270,17 +394,24 @@ def run(pw, exe, profile, out):
     cont, _ = g.export("save-03-continued")
     check(abs(cont["player"]["position"][0] - moved["player"]["position"][0]) < 6,
           "refresh + Continue restores the saved position")
-    # Rejected imports must not change the running game or the stored slot.
+    # Rejected imports must not change the running game or the stored slot/backup.
+    g.click(PAUSE["save"])  # a second save, so a backup exists next to the main slot
+    g.wait(800)
+    stored = g.slot_hashes()
+    check("slot_1.json" in stored and "slot_1.bak.json" in stored, "main slot and backup persisted in IndexedDB", str(sorted(stored)))
     bad = {
         "bad-v0-trust.json": b'{"save_version":0,"trust":[]}',
         "not-json.json": b"{ definitely not json",
         "tampered-hash.json": json.dumps(dict(cont, revision=cont.get("revision", 0) + 5)).encode(),
+        # R6-01: valid hash from the production encoder, NPC_LING.inventory = []
+        "bad-npc-inventory.json": open(FIXTURES["bad_inventory"], "rb").read() if os.path.exists(FIXTURES["bad_inventory"]) else b"",
     }
     for name, payload in bad.items():
         g.import_file(PAUSE["import"], name, payload)
         g.shot("08-import-rejected-" + name.split(".")[0])
         after, _ = g.export("save-04-after-" + name.split(".")[0])
         check(core(after) == core(cont), "rejected import %s left the game unchanged" % name)
+        check(g.slot_hashes() == stored, "rejected import %s left the main slot and backup unchanged" % name)
     g.click(PAUSE["resume"])
     # Valid legacy import (file picker) migrates and replaces the game.
     g.key("Escape")
