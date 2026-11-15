@@ -114,6 +114,33 @@ func _physics_process(_delta: float) -> void:
 	GameState.data["player"]["location_id"] = _nearest_location(player.position.x)
 	camera.offset.x = move_toward(camera.offset.x, LOOK_AHEAD * player.facing, 4.0)
 	area.follow_camera(camera.get_screen_center_position())
+	if _qa_observe and Engine.get_physics_frames() % 2 == 0:
+		_publish_qa()
+
+
+## --- Read-only QA observation (Web, opt-in) -----------------------------------
+## Only when the page URL carries ?qa_observe=1 (scripted browser checks). It
+## publishes what a player can SEE (positions, visible warnings, enemies) to
+## window.__eor_qa. It accepts no input and changes nothing; off by default.
+
+var _qa_observe := OS.has_feature("web") and int(JavaScriptBridge.eval("new URLSearchParams(location.search).has('qa_observe') ? 1 : 0", true)) == 1
+
+
+func _publish_qa() -> void:
+	var o := {"area": area.def["id"], "x": player.position.x, "y": player.position.y, "floor": player.is_on_floor(),
+		"hp": player.combat.hp, "busy": _busy or dialogue.active, "enemies": []}
+	for en in area.enemies:
+		if is_instance_valid(en) and en.state != "dead" and not en is WardenBoss and not en.immortal:
+			o["enemies"].append([en.position.x, en.position.y])
+	if boss != null and is_instance_valid(boss):
+		var rip: Array = []
+		for r in boss.ripples:
+			if is_instance_valid(r):
+				rip.append([r.position.x, r.speed])
+		o["boss"] = {"x": boss.position.x, "stage": boss.stage, "attack": boss.attack, "phase": boss.phase, "exposed": boss.exposed,
+			"t": boss.stage_time, "len": boss.stage_len, "wave": boss._wave, "zones": boss.zones, "ripples": rip,
+			"left": boss.arena_left, "right": boss.arena_right, "idx": boss._idx}
+	JavaScriptBridge.eval("window.__eor_qa = " + JSON.stringify(o) + ";", true)
 
 
 ## Called by PauseInput (runs even while paused). Precedence for Esc:
@@ -304,7 +331,7 @@ func change_area(area_id: String, spawn_tag: String) -> void:
 
 func _h_exit(def: Dictionary) -> void:
 	if def.get("lock_in_boss", false) and boss_fighting():
-		_show(["C25-X-NO-RETREAT"])
+		hud.show_caption(_caption_line("C25-X-NO-RETREAT"))
 		return
 	for req in def.get("requires", []):
 		if not GameState.has_flag(req[0]):
@@ -321,11 +348,10 @@ func _h_checkpoint(t: Dictionary) -> void:
 	var id := String(t["arg"])
 	if GameState.data["world"].get("last_respawn", "") == id:
 		return
-	# Respawn checkpoint and fixed travel node are separate records; travel
-	# stays locked until the Boss is defeated (decision 29).
+	# A respawn checkpoint is NOT a travel node (GDD §5): travel nodes are
+	# registered only by reaching their pillar (_h_node_reach / _h_travel_node).
 	if GameState.commit("CP:%s:%d" % [id, GameState.story_revision()], [
-			{"op": "activate_node", "id": id, "kind": "respawn"},
-			{"op": "activate_node", "id": id.replace("CP_", "FT_"), "kind": "travel"}], "system"):
+			{"op": "activate_node", "id": id, "kind": "respawn"}], "system"):
 		player.combat.heal_full()
 		hud.show_toast(tr("TOAST_CHECKPOINT"))
 
@@ -1074,7 +1100,12 @@ func _h_c22_enter(_t: Dictionary) -> void:
 
 
 const C22_RECORDS := {"A": ["C22-X-REC-A", "MISSING_TIMING_A"], "B": ["C22-X-REC-B", "MISSING_TIMING_B"]}
-const C22_SIGNAL := [1, 1, 1, 0, 1, 1, 0, 0]
+## Lamp schedules in REAL seconds, matching the timing records: the signal hits
+## at 5/6/7/9/10 s and repeats every 20 s (record B, caption C22-X-PATTERN);
+## the 12 s main beat; the 5 s setting has no repeating pattern.
+const C22_SIGNAL := {"beats": [5.0, 6.0, 7.0, 9.0, 10.0], "period": 20.0, "cycles": 3}
+const C22_MAIN_BEAT := {"beats": [0.0], "period": 12.0, "cycles": 3}
+const C22_NOISE := {"beats": [0.4, 1.7, 2.1, 4.6], "period": 5.0, "cycles": 3}
 
 
 func _h_c22_record(def: Dictionary) -> void:
@@ -1106,13 +1137,13 @@ func _h_c22_receiver(_def: Dictionary) -> void:
 	var pick: int = await dialogue._ask_choice([tr("C22-X-OPT-12"), tr("C22-X-OPT-20"), tr("C22-X-OPT-5"), tr("C22-X-OPT-LEAVE")])
 	match pick:
 		0:
-			_blink_receiver([1, 0, 0, 0, 0, 0])
+			_blink_receiver(C22_MAIN_BEAT)
 			await dialogue._say("C22-X-WRONG-12")
 		1:
 			_blink_receiver(C22_SIGNAL)
 			await dialogue._run_steps(Loc.sequences["C22_DECODED"]["steps"])
 		2:
-			_blink_receiver([1, 0, 1, 1, 0, 0, 1])
+			_blink_receiver(C22_NOISE)
 			await dialogue._say("C22-X-WRONG-5")
 	_end_scene()
 	if pick == 1 and GameState.has_flag("C22_STAIR_OPEN"):
@@ -1120,8 +1151,9 @@ func _h_c22_receiver(_def: Dictionary) -> void:
 		hud.show_toast(tr("TOAST_E_T"))
 
 
-## Visual rhythm on the receiver's indicator lamp (1 = lit beat, 0 = rest).
-func _blink_receiver(pattern: Array) -> void:
+## The receiver's indicator lamp flashes on the schedule's beats in real time
+## (0.3 s each). A new demonstration replaces a running one.
+func _blink_receiver(schedule: Dictionary) -> void:
 	var it: Node = area.interactables.get("receiver")
 	if it == null:
 		return
@@ -1133,14 +1165,22 @@ func _blink_receiver(pattern: Array) -> void:
 		lamp.position = Vector2(-5, -80)
 		lamp.color = Color(1.0, 0.78, 0.35)
 		it.add_child(lamp)
+	if lamp.has_meta("tween"):
+		var old: Tween = lamp.get_meta("tween")
+		if old.is_valid():
+			old.kill()
+	lamp.modulate.a = 0.12
 	var tw := lamp.create_tween()
-	for cycle in 3:
-		for beat in pattern:
-			tw.tween_property(lamp, "modulate:a", 1.0 if beat == 1 else 0.12, 0.0)
-			tw.tween_interval(0.28)
+	lamp.set_meta("tween", tw)
+	var now := 0.0
+	for cycle in int(schedule["cycles"]):
+		for b in schedule["beats"]:
+			var at: float = float(cycle) * float(schedule["period"]) + float(b)
+			tw.tween_interval(maxf(at - now, 0.0))
+			tw.tween_property(lamp, "modulate:a", 1.0, 0.0)
+			tw.tween_interval(0.3)
 			tw.tween_property(lamp, "modulate:a", 0.12, 0.0)
-			tw.tween_interval(0.16)
-		tw.tween_interval(0.9)
+			now = at + 0.3
 
 
 func _h_c22_grate(_def: Dictionary) -> void:
@@ -1474,7 +1514,7 @@ func _h_core_console(_def: Dictionary) -> void:
 		_show(["C26-X-AFTER", "C27-X-NOT-IMPLEMENTED"])
 		return
 	if boss_fighting():
-		_show(["C25-X-FIGHTING"])
+		hud.show_caption(_caption_line("C25-X-FIGHTING"))
 		return
 	if boss == null or not await _begin_scene():
 		return
@@ -1503,20 +1543,51 @@ func _boss_victory(b: WardenBoss) -> void:
 	if b.hp != 0 or b.phase != 2:
 		return
 	var ok := GameState.commit("C26:WARDEN_DEFEATED", [{"op": "boss_victory"}, {"op": "milestone", "id": "WARDEN_6"},
+		{"op": "currency", "amount": VICTORY_COINS}, {"op": "material", "id": "MAT_ECHO_SHARD", "amount": VICTORY_SHARDS},
 		{"op": "journal_hint", "id": "NOTE_C26"}], "story", false)
 	hud.hide_boss()
 	if not ok:
+		return  # a repeated callback commits nothing
+	if not await _persist_victory():
 		return
-	SaveManager.save_game("boss_victory")
 	hud.show_toast(tr("TOAST_BOSS_DEFEATED"))
 	hud.show_toast(tr("TOAST_TRAVEL_OPEN"))
+	hud.show_toast(tr("TOAST_COINS") % VICTORY_COINS)
 	play_sequence("C26_VICTORY")
+
+
+## Deterministic victory reward (implementation parameter, not a confirmed value).
+const VICTORY_COINS := 200
+const VICTORY_SHARDS := 3
+
+
+## The victory must reach the save slot before the game moves on. On a failed
+## write the player retries, or returns to the title, which discards the
+## unsaved win: the slot never holds half a victory.
+func _persist_victory() -> bool:
+	while not SaveManager.save_game("boss_victory"):
+		if not await _begin_scene():
+			return false
+		await dialogue._say("C26-X-SAVE-FAILED")
+		var pick: int = await dialogue._ask_choice([tr("C26-X-OPT-RETRY"), tr("C26-X-OPT-TITLE")])
+		_end_scene()
+		if pick != 0:
+			# Leave WITHOUT saving: the slot keeps its last good (pre-victory) state.
+			get_tree().paused = false
+			get_tree().change_scene_to_file(TITLE)
+			return false
+	return true
 
 
 ## --- Fixed-node travel (decision 29) -----------------------------------------
 
 ## Using a node pillar registers it. After the Boss, it lists the OTHER
 ## registered fixed nodes; travel starts only here, never from anywhere else.
+func _h_node_reach(t: Dictionary) -> void:
+	if GameState.commit("FT:" + String(t["arg"]), [{"op": "activate_node", "id": String(t["arg"]), "kind": "travel"}], "story"):
+		hud.show_toast(tr("TOAST_NODE_REGISTERED"))
+
+
 func _h_travel_node(def: Dictionary) -> void:
 	_use_travel_node(String(def["arg"]))
 

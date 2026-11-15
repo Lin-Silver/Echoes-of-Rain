@@ -214,3 +214,98 @@ func test_arena_covers_the_whole_floor() -> void:
 	check(b.arena_left <= first * 32.0 and b.arena_right >= (last + 1) * 32.0,
 		"arena %.0f-%.0f covers the floor %d-%d" % [b.arena_left, b.arena_right, first * 32, (last + 1) * 32])
 	await _stop()
+
+
+## Victory with a failing first write: nothing advances until the retry
+## succeeds; a repeated defeat callback commits nothing (rewards once).
+func test_victory_save_failure_retry_and_duplicate_callback() -> void:
+	await _core_state("MAGE")
+	await _start_fight()
+	var b := _warden()
+	var coins := int(GameState.data["player"]["currency"])
+	b.phase = 2  # rule setup: last phase, then real damage to zero while exposed
+	b.hp = 10
+	b.exposed = true
+	SaveManager.fail_next = "write"
+	_seen.clear()
+	bot.shot_lines = {"C26-X-SAVE-FAILED": "save_failed", "C26-P3-03": "victory_scene"}
+	bot.choices = [0]  # "retry saving"
+	b.receive_hit(Hit.make(500.0, null))
+	await bot.wait_idle()
+	check(GameState.has_flag("BOSS_DEFEATED"), "victory committed")
+	check(_seen.has("save_failed"), "the failed write was reported to the player")
+	check(_seen.find("save_failed") < _seen.find("victory_scene"), "the victory scene came only after the retry saved")
+	var d := SaveCodec.decode(FileAccess.open(SaveManager.main_path, FileAccess.READ).get_as_text())
+	check(d["ok"] and bool(d["state"]["world"]["boss_defeated"]), "the retry wrote the victory to the slot")
+	eq(int(GameState.data["player"]["currency"]), coins + 200, "victory coins once")
+	eq(int(GameState.data["player"]["inventory"].get("MAT_ECHO_SHARD", 0)) >= 3, true, "victory shards")
+	bot.world._boss_victory(b)  # a duplicate callback
+	await bot._frames(5)
+	eq(int(GameState.data["player"]["currency"]), coins + 200, "duplicate callback: no second reward")
+	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C26:WARDEN_DEFEATED"), 1, "one victory event")
+	await _stop()
+
+
+## No control-locking scene while the Warden attacks: messages become captions.
+func test_messages_during_the_fight_do_not_lock_control() -> void:
+	await _core_state("WARRIOR")
+	await _start_fight()
+	bot.world._h_exit({"id": "to_bay", "lock_in_boss": true, "target_area": "tower_inner", "target_spawn": "from_core"})
+	bot.world._h_core_console({})
+	await bot._frames(3)
+	check(not bot.world._busy and not bot.world.dialogue.active, "no dialogue box during the fight")
+	check(bot.world.player.control_enabled, "the player keeps control")
+	check(bot.world.hud.caption_text() != "", "the message is shown as a caption")
+	eq(String(bot.world.area.def["id"]), "tower_core", "still sealed in")
+	await _stop()
+
+
+## Respawn checkpoints never register travel nodes; reaching a pillar does.
+func test_checkpoints_are_not_travel_nodes() -> void:
+	GameState.new_game()
+	Settings.values["gateway_url"] = "http://127.0.0.1:9"
+	GameState.commit("SETUP", [{"op": "set_flag", "key": "MEET_LING"}, {"op": "set_flag", "key": "ARRIVAL_NOTICE_SEEN"},
+		{"op": "set_flag", "key": "C01_STALL_SEEN"}], "story", false)
+	GameState.data["player"]["spawn_tag"] = "x:48"
+	bot = PlaythroughBot.new()
+	add_child(bot)
+	await bot.start_world()
+	await bot.wait_idle()
+	check(await bot.walk_to(bot.tile_x(4)), "onto the town checkpoint")
+	await bot._frames(10)
+	eq(GameState.data["world"]["last_respawn"], "CP_TOWN_GATE", "respawn point recorded")
+	check(not GameState.data["world"]["activated_fast_travel"].has("FT_TOWN_GATE"), "the checkpoint did not register a travel node")
+	check(await bot.walk_to(bot.tile_x(6)), "to the node pillar")
+	await bot._frames(10)
+	check(GameState.data["world"]["activated_fast_travel"].has("FT_TOWN_GATE"), "reaching the pillar registers the node")
+	await _stop()
+
+
+## R7-01: the receiver lamp follows the timing records in real seconds
+## (beats 5/6/7/9/10 s, period 20 s) and a replay replaces the running one.
+func test_receiver_lamp_matches_the_timing_records() -> void:
+	var W := load("res://scenes/world/world.gd")
+	eq(W.C22_SIGNAL["beats"], [5.0, 6.0, 7.0, 9.0, 10.0], "beats from timing record B")
+	eq(W.C22_SIGNAL["period"], 20.0, "repeats every 20 s, as the caption says")
+	eq(W.C22_MAIN_BEAT["period"], 12.0, "main bell every 12 s (record A)")
+	SaveManager.delete_all()
+	GameState.new_game()
+	GameState.data["player"]["area"] = "tower_inner"
+	GameState.data["player"]["spawn_tag"] = "from_forecourt"
+	bot = PlaythroughBot.new()
+	add_child(bot)
+	await bot.start_world()
+	bot.world._blink_receiver(W.C22_SIGNAL)
+	var lamp: ColorRect = bot.world.area.interactables["receiver"].get_node("Lamp")
+	var first: Tween = lamp.get_meta("tween")
+	bot.world._blink_receiver(W.C22_SIGNAL)
+	check(not first.is_valid(), "the earlier demonstration was stopped")
+	await bot._frames(60 * 4)
+	check(lamp.modulate.a < 0.5, "dark before the first beat (5 s)")
+	await bot._frames(60 * 1 + 6)
+	check(lamp.modulate.a > 0.9, "lit at 5 s")
+	await bot._frames(60 * 3)
+	check(lamp.modulate.a < 0.5, "dark at 8 s (the pause)")
+	await bot._frames(60 * 17)
+	check(lamp.modulate.a > 0.9, "lit again at 25 s (20 s later)")
+	await _stop()

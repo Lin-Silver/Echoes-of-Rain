@@ -1,6 +1,6 @@
 extends Node
 ## Produces saves from a REAL scripted route (no injected evidence) for Web
-## import tests: Warrior, C01-C04 -> Forest (bridge) -> S04 -> Archive with Qi.
+## import tests: Warrior (or --class=MAGE), C01-C04 -> Forest (bridge) -> S04 -> Archive with Qi.
 ##   --out=        town at the archive door, E_F + E_S verified, C20 linkage done
 ##   --tower-out=  (optional) continues: forecourt (C21), scaffold, hatch; stands
 ##                 inside the tower at the hatch, nothing decoded yet
@@ -31,14 +31,14 @@ func _ready() -> void:
 	SaveManager.use_sandbox()  # never touch the player's slot or settings
 	Settings.use_sandbox()
 	for a in OS.get_cmdline_user_args():
-		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--travel-out", "--bad-out"]:
+		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--travel-out", "--bad-out", "--class"]:
 			if a.begins_with(k + "="):
 				_args[k] = a.trim_prefix(k + "=")
 	await get_tree().process_frame
 	var t: Node = load("res://tests/test_playthrough.gd").new()
 	add_child(t)
 	await t._new_run(false)
-	await t._town_intro("WARRIOR", false)
+	await t._town_intro(String(_args.get("--class", "WARRIOR")), false)
 	await t._forest(false, "bridge")
 	await t._s04_library([0, 0])
 	await t._archive(true)

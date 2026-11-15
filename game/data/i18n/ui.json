@@ -1256,8 +1256,8 @@
   "zh_CN": "走进打开的门"
  },
  "QUEST_AFTER_RESCUE": {
-  "en": "A-Che is safe in the watch room. The core door is at the end of the bay",
-  "zh_CN": "阿澈在值守间歇着。核心门在维护舱尽头"
+  "en": "A-Che is rescued and heading to the watch room to rest. The core door is at the end of the bay",
+  "zh_CN": "阿澈已获救，正前往值守间休息。核心门在维护舱尽头"
  },
  "NOTE_C22": {
   "en": "E_T: a signal repeating every 20 s (three, pause, two) from the underground maintenance bay. Whoever sent it was alive then — that does not prove they are alive now.",

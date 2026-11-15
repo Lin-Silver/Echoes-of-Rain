@@ -205,6 +205,13 @@
    "to_tile": 54,
    "handler": "s03",
    "unless_flag": "S03_DONE"
+  },
+  {
+   "id": "node_reach",
+   "from_tile": 5,
+   "to_tile": 7,
+   "handler": "node_reach",
+   "arg": "FT_TOWN_GATE"
   }
  ],
  "npc_ids": [

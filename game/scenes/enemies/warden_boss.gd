@@ -37,6 +37,7 @@ const IDLE_GAP := 0.6
 const STAGGER := 1.0
 const TRANSITION := 2.4
 const SEGMENTS := 7
+const CRYSTAL_FIRST_HOLD := 0.25   # wave 1 strikes this long, then wave 2 is the coming danger
 const CRYSTAL_SECOND_WAVE := 0.9
 const ECHO_REPEAT := 3
 const ECHO_DELAY := 1.0
@@ -59,7 +60,8 @@ var stage_len := 0.0
 
 var _idx := 0
 var _cycles_done := 0
-var _wave := 0
+var _wave := 0             # the wave that strikes next (or is striking)
+var _wave2_fired := false
 var _echo_left := 0
 var _second_ripple := false
 var _hit_landed := false
@@ -188,6 +190,7 @@ func _begin_attack() -> void:
 		_cycles_done += 1
 	_clear_fx()
 	_wave = 0
+	_wave2_fired = false
 	_hit_landed = false
 	var gy := position.y
 	match attack:
@@ -242,9 +245,17 @@ func _activate() -> void:
 
 
 func _tick_act() -> void:
-	if attack == "CRYSTALS" and _wave == 0 and stage_time >= CRYSTAL_SECOND_WAVE:
+	if attack == "CRYSTALS" and _wave == 0 and stage_time >= CRYSTAL_FIRST_HOLD:
+		# Wave 1 is over; wave 2's segments become the solid warning now.
 		_clear_boxes()
 		_wave = 1
+		_clear_fx()
+		var gy := position.y
+		for z in zones:
+			if int(z[2]) == 1:
+				_fx_rect(float(z[0]), float(z[1]), gy - 260.0, gy, false)
+	elif attack == "CRYSTALS" and _wave == 1 and not _wave2_fired and stage_time >= CRYSTAL_SECOND_WAVE:
+		_wave2_fired = true
 		var hit := Hit.make(float(ATTACKS["CRYSTALS"]["dmg"]), self, Vector2(0, -160.0))
 		hit.parryable = false
 		_fire_wave(1, hit)
@@ -400,6 +411,10 @@ func _begin_transition() -> void:
 func _die() -> void:
 	_clear_boxes()
 	_clear_fx()
+	for r in ripples:
+		if is_instance_valid(r):
+			r.queue_free()
+	ripples.clear()
 	zones = []
 	exposed = false
 	stage = "dead"

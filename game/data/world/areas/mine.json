@@ -289,6 +289,13 @@
    "min_row": 18,
    "sequence": "M03_GUARD_HINT",
    "unless_flag": "M03_GUARD_CLEARED"
+  },
+  {
+   "id": "node_reach",
+   "from_tile": 5,
+   "to_tile": 7,
+   "handler": "node_reach",
+   "arg": "FT_MINE_CAMP"
   }
  ],
  "enemies": [

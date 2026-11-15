@@ -1,0 +1,436 @@
+"""Scripted real-browser KEYBOARD play of the tower: C22 -> C23 (real platform
+jumps and gates) -> C24, the Warden (C25-C26) for both classes, refresh +
+Continue after the victory, and a genuine window-focus loss with a held key.
+
+Usage (from the project root):
+    python -I tools/web_boss_check.py --build build/<web-dir> --out build/<new-evidence-dir>
+        [--browser chrome|edge] [--fixtures build/r7-evidence/web-fixture]
+        [--mage-fixtures build/r7-evidence/web-fixture-mage] [--focus]
+
+* All input is real keyboard events (A/D, Space, J, E, Enter, arrows) sent to
+  the page. The page is opened with ?qa_observe=1, which makes the game publish
+  a READ-ONLY snapshot of what a player can see (positions, visible warnings,
+  enemies) to window.__eor_qa; the script reads it to react like a player
+  watching the screen. No state is injected; nothing is healed or skipped.
+* Starting points are real-route saves made by tests/make_route_fixture.tscn.
+* --focus opens a VISIBLE (headed) browser window briefly to produce a real
+  blur; without an observed blur event the focus check is reported NOT TESTED.
+* New profiles under --out; never the player's real browser or saves.
+This is scripted automation, not a human playtest.
+"""
+import argparse, json, os, subprocess, sys, tempfile, time
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import web_browser_check as w  # noqa: E402
+
+QA_URL = w.URL + "?qa_observe=1"
+results, events = w.results, w.events
+check = w.check
+
+
+class QaGame(w.Game):
+    def __init__(self, pw, exe, profile, out, headless=True):
+        if headless:
+            super().__init__(pw, exe, profile, out)
+        else:
+            self.out = out
+            self.ctx = pw.chromium.launch_persistent_context(profile, executable_path=exe, headless=False,
+                                                             viewport={"width": 960, "height": 540}, accept_downloads=True)
+            self.p = self.ctx.pages[0]
+            self.pending_file = None
+            self.chooser_ids = []
+            self.p.on("filechooser", self._on_chooser)
+            self.p.on("console", lambda m: events.append(["console", m.type, m.text]))
+            self.p.on("pageerror", lambda e: events.append(["pageerror", str(e)]))
+        self.down = set()
+        self.facing = 1
+        self.hits = []
+
+    def boot(self):
+        self.p.goto(QA_URL)
+        self.p.locator("#start").click(timeout=15000)
+        self.p.locator("#status").wait_for(state="hidden", timeout=60000)
+        self.wait(1200)
+
+    def qa(self):
+        return self.p.evaluate("window.__eor_qa || null")
+
+    def hold(self, key, on):
+        if on and key not in self.down:
+            self.p.keyboard.down(key)
+            self.down.add(key)
+            if key in ("a", "d"):
+                self.facing = -1 if key == "a" else 1
+        elif not on and key in self.down:
+            self.p.keyboard.up(key)
+            self.down.discard(key)
+
+    def release_all(self):
+        for k in list(self.down):
+            self.hold(k, False)
+
+    def advance(self, limit=60):
+        """Presses Enter while a dialogue is open."""
+        for _ in range(limit):
+            s = self.qa()
+            if not s or not s["busy"]:
+                return
+            self.p.keyboard.press("Enter")
+            self.wait(260)
+
+    def jump(self, ms=420):
+        self.p.keyboard.down("Space")
+        self.wait(ms)
+        self.p.keyboard.up("Space")
+
+    def walk_to(self, x, tol=10, seconds=60, fight=True):
+        """Walks with A/D; fights enemies in the way with J; jumps when stuck."""
+        t0 = time.time()
+        last, still = None, 0
+        while time.time() - t0 < seconds:
+            s = self.qa()
+            if not s:
+                self.wait(100)
+                continue
+            if s["busy"]:
+                self.release_all()
+                self.advance()
+                continue
+            px = s["x"]
+            if abs(x - px) <= tol:
+                self.release_all()
+                self.wait(120)
+                return True
+            near = [e for e in s["enemies"] if abs(e[0] - px) < 110 and abs(e[1] - s["y"]) < 80] if fight else []
+            if near:
+                d = 1 if near[0][0] > px else -1
+                self.hold("d", d > 0)
+                self.hold("a", d < 0)
+                self.wait(30)
+                self.release_all()
+                self.p.keyboard.press("j")
+                self.wait(120)
+                continue
+            self.hold("d", x > px)
+            self.hold("a", x < px)
+            self.wait(40)
+            still = still + 1 if last is not None and abs(px - last) < 1 else 0
+            last = px
+            if still > 15:
+                self.jump(300)
+                still = 0
+        self.release_all()
+        return False
+
+    def fight_warden(self, seconds=420):
+        """Reads the visible warnings like a player and answers with the keyboard."""
+        t0 = time.time()
+        jump_until = 0.0
+        last_attack = 0.0
+        escape, seen = None, ""
+        deaths = 0
+        last_hp = None
+        while time.time() - t0 < seconds:
+            s = self.qa()
+            if not s or s["area"] != "tower_core":
+                self.wait(100)
+                continue
+            b = s.get("boss")
+            if b is None:
+                self.release_all()
+                return True, deaths
+            if b["stage"] == "dead":
+                self.release_all()
+                self.wait(1500)
+                return True, deaths
+            if b["stage"] == "dormant":  # reloaded after a defeat: start again at the console
+                self.release_all()
+                deaths += 1
+                self.walk_to(208, fight=False)
+                self.p.keyboard.press("e")
+                self.wait(2500)
+                self.p.keyboard.press("Enter")
+                self.wait(400)
+                self.p.keyboard.press("Enter")
+                self.wait(600)
+                self.advance()
+                continue
+            now = time.time()
+            if last_hp is not None and s["hp"] < last_hp:
+                self.hits.append([b["phase"], b["attack"], b["stage"], round(b["t"], 2), round(s["x"]), round(s["y"]), last_hp - s["hp"]])
+            last_hp = s["hp"]
+            px, mage = s["x"], self.mage
+            dir_, jump, threatened = 0, False, False
+            if b["stage"] in ("warn", "act"):
+                left = b["len"] - b["t"]
+                if b["attack"] == "SWEEP":
+                    threatened = True
+                    jump = b["stage"] == "warn" and left <= 0.2
+                elif b["attack"] in ("RIPPLE", "RIPPLE2"):
+                    if abs(px - b["x"]) < 150:
+                        threatened = True
+                        jump = (b["stage"] == "warn" and left <= 0.18) or (
+                            b["attack"] == "RIPPLE2" and b["stage"] == "act" and 0.54 <= b["t"] <= 0.66)
+                else:
+                    key = "%s/%s/%s/%s" % (b["attack"], b["idx"], b["wave"], b["zones"])
+                    if key != seen:
+                        seen, escape = key, None
+                    if escape is None and danger(b, px):
+                        escape = escape_x(b, px)
+                    if escape is not None:
+                        threatened = True
+                        if abs(escape - px) > 6:
+                            dir_ = 1 if escape > px else -1
+            for r in b["ripples"]:
+                d = r[0] - px
+                if (d > 0) == (r[1] < 0) and 26 < abs(d) < 72:
+                    jump, threatened = True, True
+            hurtable = b["stage"] not in ("transition",) and (b["phase"] < 2 or b["exposed"])
+            if not threatened:
+                want = b["x"] - (190 if mage else 70)
+                if abs(want - px) > 12:
+                    dir_ = 1 if want > px else -1
+            if jump and s["floor"] and now > jump_until:
+                self.p.keyboard.down("Space")
+                self.down.add("Space")
+                jump_until = now + 0.36
+            if "Space" in self.down and now > jump_until:
+                self.hold("Space", False)
+            self.hold("d", dir_ > 0)
+            self.hold("a", dir_ < 0)
+            if not threatened and hurtable and dir_ == 0 and now - last_attack > (0.3 if mage else 0.2):
+                want_face = 1 if b["x"] > px else -1
+                if self.facing != want_face:  # turn to face the Warden first
+                    self.p.keyboard.press("d" if want_face > 0 else "a")
+                    self.facing = want_face
+                self.p.keyboard.press("j")
+                last_attack = now
+            self.wait(16)
+        self.release_all()
+        return False, deaths
+
+
+def danger(b, x):
+    for z in b["zones"]:
+        if int(z[2]) == b["wave"] and z[0] - 12 <= x <= z[1] + 12:
+            return True
+    return False
+
+
+def escape_x(b, px):
+    best, best_d = px, 1e9
+    x = b["left"] + 20
+    while x < b["right"] - 20:
+        if not danger(b, x) and not danger(b, x - 14) and not danger(b, x + 14) and abs(x - b["x"]) > 60 and abs(x - px) < best_d:
+            best, best_d = x, abs(x - px)
+        x += 8
+    return best
+
+
+def run_c23(pw, exe, profile, out, fixtures):
+    """From the real-route tower entry save: C22, C23 with real jumps/gates, C24."""
+    g = QaGame(pw, exe, profile, out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "tower.json", open(os.path.join(fixtures, "route_tower_inner_entry.json"), "rb").read())
+    g.wait(2500)
+    g.key("d", 150)
+    g.wait(600)
+    g.advance()
+    for x in (240, 336):
+        g.walk_to(x)
+        g.p.keyboard.press("e")
+        g.wait(1500)
+        g.advance()
+    g.walk_to(496)
+    g.p.keyboard.press("e")
+    g.wait(3500)
+    g.p.keyboard.press("Enter")
+    g.wait(400)
+    g.p.keyboard.press("ArrowDown")
+    g.p.keyboard.press("Enter")
+    g.wait(600)
+    g.advance()
+    g.walk_to(1472)                      # through the grate, past the echoes, C23 scene
+    g.advance()
+    for x in (1520, 1680):               # breaker, lower gate
+        g.walk_to(x)
+        g.p.keyboard.press("e")
+        g.wait(1500)
+        g.advance()
+    g.walk_to(1776, tol=6)
+    g.jump()
+    g.wait(500)
+    s1 = g.qa()
+    check(abs(s1["y"] - 352) < 6, "keyboard: first platform reached", "y=%s" % s1["y"])
+    g.walk_to(1904, tol=6)
+    g.jump()
+    g.wait(500)
+    s2 = g.qa()
+    check(abs(s2["y"] - 256) < 6, "keyboard: upper platform reached", "y=%s" % s2["y"])
+    g.walk_to(2000)
+    g.shot("40-c23-upper-gate-keyboard")
+    g.p.keyboard.press("e")
+    g.wait(1500)
+    g.advance()
+    g.key("Escape")
+    s3, _ = g.export("save-40-door-open")
+    check(s3["world"]["flags"].get("RESCUE_DOOR_OPEN") is True and not s3["world"]["flags"].get("RESCUE_5"),
+          "C23 by keyboard: door open, not yet rescued")
+    g.click(w.PAUSE["resume"])
+    g.walk_to(2112)
+    g.walk_to(2304)                      # through the door: C24
+    g.advance(90)
+    g.shot("41-c24-keyboard")
+    g.key("Escape")
+    s4, _ = g.export("save-41-rescued")
+    f = s4["world"]["flags"]
+    check(f.get("RESCUE_5") is True and s4["event_ledger"]["applied_event_ids"].count("C24:RESCUE") == 1,
+          "C22->C23->C24 by keyboard from the pre-decoding save: rescued once")
+    check(s4["world"]["fast_travel_unlocked"] is False, "travel locked after the rescue")
+    g.close()
+
+
+def run_boss(pw, exe, profile, out, fixtures, label):
+    """C25 at the console and the whole Warden fight by keyboard."""
+    g = QaGame(pw, exe, profile, out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "core.json", open(os.path.join(fixtures, "route_core_before_console.json"), "rb").read())
+    g.wait(2500)
+    g.key("Escape")
+    s0, _ = g.export("save-50-%s-before" % label)
+    g.click(w.PAUSE["resume"])
+    g.mage = s0["player"]["class_id"] == "MAGE"
+    coins0 = s0["player"]["currency"]
+    g.walk_to(208, fight=False)
+    g.p.keyboard.press("e")
+    g.wait(2500)
+    g.p.keyboard.press("Enter")
+    g.wait(400)
+    g.p.keyboard.press("Enter")
+    g.wait(600)
+    g.advance()
+    g.shot("50-%s-fight-start" % label)
+    t0 = time.time()
+    won, deaths = g.fight_warden()
+    secs = time.time() - t0
+    g.shot("51-%s-after-fight" % label)
+    g.advance()
+    g.wait(800)
+    g.key("Escape")
+    s1, _ = g.export("save-51-%s-victory" % label)
+    wd = s1["world"]
+    check(won and wd["boss_defeated"] is True and wd["fast_travel_unlocked"] is True,
+          "%s (%s) defeats the Warden by keyboard in the browser" % (label, s0["player"]["class_id"]),
+          "%.0f s real time, %d defeat(s) retried" % (secs, deaths))
+    check(s1["event_ledger"]["applied_event_ids"].count("C26:WARDEN_DEFEATED") == 1, "%s: one victory event" % label)
+    check(won and s1["player"]["currency"] >= coins0 + 200 - coins0 // 2, "%s: victory coins granted" % label,
+          "%s -> %s (a defeat may drop some coins first)" % (coins0, s1["player"]["currency"]))
+    with open(os.path.join(out, "hits-%s.json" % label), "w", encoding="utf-8") as f:
+        json.dump(g.hits, f)
+    # Refresh + Continue: the victory was persisted before anything advanced.
+    g.p.reload()
+    g.p.locator("#start").click(timeout=15000)
+    g.p.locator("#status").wait_for(state="hidden", timeout=60000)
+    g.wait(1200)
+    g.click(w.TITLE["continue"])
+    g.wait(2500)
+    s = g.qa()
+    check(s is not None and s["area"] == "tower_core" and "boss" not in s, "%s: after refresh the Warden stays defeated" % label)
+    g.key("Escape")
+    s2, _ = g.export("save-52-%s-reloaded" % label)
+    check(s2["world"]["boss_defeated"] is True and s2["world"]["fast_travel_unlocked"] is True, "%s: victory persisted" % label)
+    g.close()
+
+
+def run_focus(pw, exe, profile, out, fixtures):
+    """Headed: hold D, switch to another tab (real blur), come back; no stuck key."""
+    g = QaGame(pw, exe, profile, out, headless=False)
+    g.ctx.add_init_script("""(() => { window.__qa_focus = [];
+        addEventListener('blur', () => __qa_focus.push('blur'));
+        addEventListener('focus', () => __qa_focus.push('focus'));
+        document.addEventListener('visibilitychange', () => __qa_focus.push('vis:' + document.visibilityState)); })();""")
+    # Playwright emulates focus by default (every page stays "focused"); turn
+    # that off so switching tabs produces the browser's real blur events.
+    g.ctx.new_cdp_session(g.p).send("Emulation.setFocusEmulationEnabled", {"enabled": False})
+    g.boot()
+    g.import_file(w.TITLE["import"], "route.json", open(os.path.join(fixtures, "route_forest_archive_warrior.json"), "rb").read())
+    g.wait(2500)
+    g.p.bring_to_front()
+    g.p.mouse.click(480, 300)  # a real click gives the canvas focus
+    g.wait(300)
+    x0 = g.qa()["x"]
+    g.p.keyboard.down("a")
+    g.wait(500)
+    # A second, separate browser window takes the OS focus (a real switch).
+    other_browser = pw.chromium.launch(executable_path=exe, headless=False)
+    other = other_browser.new_page()
+    other.goto("about:blank")
+    other.bring_to_front()
+    g.wait(1500)
+    other_browser.close()
+    g.p.bring_to_front()
+    g.p.mouse.click(480, 300)
+    g.wait(800)
+    focus_log = g.p.evaluate("window.__qa_focus")
+    blur_seen = "blur" in focus_log or "vis:hidden" in focus_log
+    x1 = g.qa()["x"]
+    g.wait(1200)
+    x2 = g.qa()["x"]
+    g.p.keyboard.up("a")
+    results.append({"ok": True, "info": True, "check": "focus: page events observed", "detail": str(focus_log)})
+    if blur_seen:
+        check(x1 < x0 - 20, "held A moved Lian before the switch", "%s -> %s" % (x0, x1))
+        check(abs(x2 - x1) < 4, "after a real focus loss the held key does not keep Lian walking", "%s -> %s" % (x1, x2))
+    else:
+        results.append({"ok": True, "not_tested": True, "check": "focus loss with a held key (no real blur/visibility event could be produced)",
+                        "detail": "headed Chrome, focus emulation off, tab switch + second browser window; events: " + str(focus_log)})
+    g.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--build", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--browser", default="chrome", choices=sorted(w.EXES))
+    ap.add_argument("--fixtures", default=os.path.join("build", "r7-evidence", "web-fixture"))
+    ap.add_argument("--mage-fixtures", default=os.path.join("build", "r7-evidence", "web-fixture-mage"))
+    ap.add_argument("--focus", action="store_true")
+    ap.add_argument("--focus-only", action="store_true", help="run only the headed focus-loss check")
+    a = ap.parse_args()
+    out = os.path.abspath(os.path.join(a.out, a.browser))
+    os.makedirs(out, exist_ok=False)
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", "8060", "--bind", "127.0.0.1",
+                            "--directory", os.path.abspath(a.build)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1.5)
+    exe = w.EXES[a.browser]
+    try:
+        with sync_playwright() as pw:
+            if not a.focus_only:
+                run_c23(pw, exe, tempfile.mkdtemp(prefix="profile-c23-", dir=out), out, os.path.abspath(a.fixtures))
+                run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-w-", dir=out), out, os.path.abspath(a.fixtures), "warrior")
+                run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-m-", dir=out), out, os.path.abspath(a.mage_fixtures), "mage")
+            if a.focus or a.focus_only:
+                run_focus(pw, exe, tempfile.mkdtemp(prefix="profile-focus-", dir=out), out, os.path.abspath(a.fixtures))
+    except Exception as e:  # a crash is a failure, never a pass
+        check(False, "script completed", repr(e))
+    finally:
+        srv.terminate()
+    pageerrors = [e for e in events if e[0] == "pageerror"]
+    check(not pageerrors, "no uncaught page errors", str(pageerrors[:3]))
+    script_err = [e for e in events if e[0] == "console" and ("SCRIPT ERROR" in e[2] or "USER SCRIPT ERROR" in e[2])]
+    check(not script_err, "no Godot script errors", str(script_err[:3]))
+    with open(os.path.join(out, "results.json"), "w", encoding="utf-8") as f:
+        json.dump({"browser": a.browser, "build": a.build, "results": results, "events": events}, f, ensure_ascii=False, indent=1)
+    failed = [r for r in results if not r["ok"]]
+    nt = [r for r in results if r.get("not_tested") or r.get("info")]
+    for r in results:
+        tag = "NOT TESTED " if r.get("not_tested") else ("INFO " if r.get("info") else ("PASS " if r["ok"] else "FAIL "))
+        print(tag + r["check"] + (("  [" + r["detail"] + "]") if r.get("detail") else ""))
+    print("BOSS BROWSER CHECKS: %d run, %d passed, %d failed, %d not tested/info"
+          % (len(results) - len(nt), len(results) - len(failed) - len(nt), len(failed), len(nt)))
+    return 1 if failed or not results else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

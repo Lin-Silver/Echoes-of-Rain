@@ -121,6 +121,13 @@
    "handler": "c24_ling",
    "if_flag": "RESCUE_5",
    "unless_flag": "LING_KNOWS_CHE_ALIVE"
+  },
+  {
+   "id": "node_reach",
+   "from_tile": 7,
+   "to_tile": 9,
+   "handler": "node_reach",
+   "arg": "FT_TOWER_FORECOURT"
   }
  ],
  "enemies": [

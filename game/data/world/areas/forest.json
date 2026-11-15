@@ -255,6 +255,13 @@
    "handler": "f04",
    "unless_flag": "F04_DONE",
    "if_flag": "E_F_VERIFIED"
+  },
+  {
+   "id": "node_reach",
+   "from_tile": 5,
+   "to_tile": 7,
+   "handler": "node_reach",
+   "arg": "FT_FOREST_ENTRANCE"
   }
  ],
  "enemies": [

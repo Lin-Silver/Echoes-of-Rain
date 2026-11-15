@@ -479,7 +479,7 @@ func fight_warden(b: WardenBoss, max_seconds: float = 420.0) -> bool:
 					if born and p.is_on_floor():
 						jump = true
 			else:
-				var key := "%s/%d/%d" % [b.attack, b._idx, b._wave]
+				var key := "%s/%d/%d/%s" % [b.attack, b._idx, b._wave, str(b.zones)]
 				if key != seen:
 					seen = key
 					escape = NAN

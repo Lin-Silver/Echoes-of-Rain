@@ -160,6 +160,21 @@
    "speaker": "",
    "zh_CN": "留在这里",
    "en": "Stay here"
+  },
+  "C26-X-SAVE-FAILED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "【存档失败】胜利还没有写入存档。现在离开会丢失这次胜利。",
+   "en": "[Save failed] The victory has not been written to your save yet. Leaving now would lose it."
+  },
+  "C26-X-OPT-RETRY": {
+   "speaker": "",
+   "zh_CN": "重试存档",
+   "en": "Retry saving"
+  },
+  "C26-X-OPT-TITLE": {
+   "speaker": "",
+   "zh_CN": "返回标题（需要重新挑战）",
+   "en": "Back to title (the fight must be won again)"
   }
  },
  "sequences": {
