@@ -21,6 +21,7 @@ This is scripted automation, not a human playtest.
 import argparse, json, os, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 
+sys.dont_write_bytecode = True  # no __pycache__ in tools/
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import web_browser_check as w  # noqa: E402
 
