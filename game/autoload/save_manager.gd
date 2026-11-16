@@ -22,6 +22,7 @@ var last_error := ""
 var fail_next := ""
 var _pending_reason := ""
 var _last_save_time := -100.0
+var _held := false
 
 
 func _ready() -> void:
@@ -47,6 +48,8 @@ func _set_dir(d: String) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _held:
+		return
 	if _pending_reason != "" and _now() - _last_save_time >= AUTOSAVE_MIN_INTERVAL:
 		var r := _pending_reason
 		_pending_reason = ""
@@ -54,8 +57,30 @@ func _process(_delta: float) -> void:
 
 
 func request_autosave(reason: String) -> void:
-	if autosave_enabled:
+	if autosave_enabled and not _held:
 		_pending_reason = reason
+
+
+## Decisive saves (Boss victory, resolution): drop any queued autosave and
+## block new ones until released, so only the decisive save itself (or, if the
+## player abandons, nothing) reaches the disk. Waiting at the failure prompt
+## can then never change what retry or "title without saving" means.
+func hold_autosaves() -> void:
+	_held = true
+	_pending_reason = ""
+
+
+func release_autosaves() -> void:
+	_held = false
+	_pending_reason = ""
+
+
+func autosaves_held() -> bool:
+	return _held
+
+
+func pending_autosave() -> String:
+	return _pending_reason
 
 
 func has_save() -> bool:

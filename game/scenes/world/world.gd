@@ -3,6 +3,7 @@ extends Node2D
 ## pause menu; routes interactions/triggers to story sequences; keeps NPC
 ## bodies in sync with GameState NPC locations.
 
+signal title_requested
 signal area_change_requested(area_id: String)
 
 const TITLE := "res://scenes/main/boot.tscn"
@@ -1581,6 +1582,7 @@ const VICTORY_SHARDS := 3
 ## game moves on. On a failed write the player retries, or returns to the title
 ## WITHOUT saving: the slot keeps its last good state, never half a result.
 func _persist_or_title() -> bool:
+	SaveManager.hold_autosaves()  # R9-03: no queued autosave may write behind the failure prompt
 	while not SaveManager.save_game("decisive"):
 		if not await _begin_scene():
 			return false
@@ -1588,10 +1590,15 @@ func _persist_or_title() -> bool:
 		var pick: int = await dialogue._ask_choice([tr("SAVE-X-OPT-RETRY"), tr("SAVE-X-OPT-TITLE")])
 		_end_scene()
 		if pick != 0:
-			# Leave WITHOUT saving: the slot keeps its last good (pre-victory) state.
+			# Leave WITHOUT saving: the slot keeps its last good state.
+			SaveManager.release_autosaves()  # also drops anything queued meanwhile
 			get_tree().paused = false
-			get_tree().change_scene_to_file(TITLE)
+			if get_tree().current_scene == self:
+				get_tree().change_scene_to_file(TITLE)
+			else:
+				title_requested.emit()  # embedded (test harness) world
 			return false
+	SaveManager.release_autosaves()
 	return true
 
 
@@ -1709,6 +1716,10 @@ func _c27_console() -> void:
 			await dialogue._say(k)
 		GameState.commit("C27:SEEN", [{"op": "set_flag", "key": "C27_SEEN"}], "story")
 	var plan := current_plan()
+	if plan != "" and plan_complete(plan):
+		_end_scene()
+		await _finish_resolution(plan)
+		return
 	if plan != "":
 		await dialogue._show_text("", tr("C27-X-CURRENT") % tr("PLAN_" + plan), "")
 		var c: int = await dialogue._ask_choice([tr("C27-X-OPT-CONTINUE"), tr("C27-X-OPT-CHANGE"), tr("C27-X-OPT-LEAVE")])
@@ -1764,9 +1775,25 @@ func _station_ok(plans: Array, done_flag: String) -> bool:
 		_show(["C27-X-NOT-THIS-PLAN"])
 		return false
 	if done_flag != "" and GameState.has_flag(done_flag):
-		_show(["C27-X-DONE-PART"])
+		if plan_complete(plan):  # a save from a build that stored the last step separately: finish now
+			_finish_resolution(plan)
+		else:
+			_show(["C27-X-DONE-PART"])
 		return false
 	return true
+
+
+## True when every step of the plan is done (`assume` counts as done too).
+static func plan_complete(plan: String, assume: String = "") -> bool:
+	var has := func(f: String) -> bool: return f == assume or GameState.has_flag(f)
+	match plan:
+		"STABILIZE":
+			return has.call("LINE_A_SET") and has.call("LINE_B_SET")
+		"ISOLATE":
+			return has.call("BRIDGE_REMOVED") and has.call("BOLT_LOCKED")
+		"PRESERVE":
+			return has.call("LINE_A_SET") and has.call("LINE_B_SET") and has.call("RING_3")
+	return false
 
 
 func _h_e_line(def: Dictionary) -> void:
@@ -1778,14 +1805,17 @@ func _h_e_line(def: Dictionary) -> void:
 		return
 	await dialogue._show_text("", tr("C27-X-LINE-ASK") % tr("LINE_" + which), "")
 	var pick: int = await dialogue._ask_choice([tr("C27-X-NOTCH-1"), tr("C27-X-NOTCH-2"), tr("C27-X-NOTCH-3"), tr("C27-X-OPT-NOT-NOW")])
+	var final_step := false
 	if pick == int(LINE_TARGET[plan][which]) - 1:
-		GameState.commit("E:%s:LINE_%s:%d" % [plan, which, GameState.story_revision()], [{"op": "set_flag", "key": "LINE_%s_SET" % which}], "story")
+		final_step = plan == "STABILIZE" and plan_complete(plan, "LINE_%s_SET" % which)
+		if not final_step:  # the plan's last step is committed WITH the resolution (R9-01)
+			GameState.commit("E:%s:LINE_%s:%d" % [plan, which, GameState.story_revision()], [{"op": "set_flag", "key": "LINE_%s_SET" % which}], "story")
 		await dialogue._show_text("", tr("C27-X-LINE-OK") % tr("LINE_" + which), "")
 	elif pick < 3:
 		await dialogue._say("C27-X-LINE-WRONG")
 	_end_scene()
-	if plan == "STABILIZE" and GameState.has_flag("LINE_A_SET") and GameState.has_flag("LINE_B_SET"):
-		await _finish_resolution("STABILIZE")
+	if final_step:
+		await _finish_resolution("STABILIZE", "LINE_%s_SET" % which)
 
 
 func _h_e_bridge(_def: Dictionary) -> void:
@@ -1801,9 +1831,8 @@ func _h_e_bolt(_def: Dictionary) -> void:
 	if not GameState.has_flag("BRIDGE_REMOVED"):
 		_show(["C27-X-BOLT-BLOCKED"])
 		return
-	GameState.commit("E:ISOLATE:BOLT:%d" % GameState.story_revision(), [{"op": "set_flag", "key": "BOLT_LOCKED"}], "story")
 	await _show(["C27-X-BOLT-OK"])
-	await _finish_resolution("ISOLATE")
+	await _finish_resolution("ISOLATE", "BOLT_LOCKED")  # the last step commits with the resolution
 
 
 ## PRESERVE's high-risk step: lock the rings outer -> middle -> inner. A wrong
@@ -1816,6 +1845,7 @@ func _h_e_ring(_def: Dictionary) -> void:
 		return
 	if not await _begin_scene():
 		return
+	var final_ring := false
 	while not GameState.has_flag("RING_3"):
 		await dialogue._say("C27-X-RING-ASK")
 		var pick: int = await dialogue._ask_choice([tr("C27-X-RING-OUTER"), tr("C27-X-RING-MIDDLE"), tr("C27-X-RING-INNER"), tr("C27-X-OPT-NOT-NOW")])
@@ -1825,6 +1855,10 @@ func _h_e_ring(_def: Dictionary) -> void:
 		for i in 3:
 			if GameState.has_flag("RING_%d" % (i + 1)):
 				n = i + 1
+		if pick == n and n == 2:
+			await dialogue._say("C27-X-RING-OK")  # the inner ring commits with the resolution
+			final_ring = true
+			break
 		if pick == n:
 			GameState.commit("E:PRESERVE:RING_%d:%d" % [n + 1, GameState.story_revision()], [{"op": "set_flag", "key": "RING_%d" % (n + 1)}], "story")
 			await dialogue._say("C27-X-RING-OK")
@@ -1834,8 +1868,8 @@ func _h_e_ring(_def: Dictionary) -> void:
 			await dialogue._say("C27-X-RING-RESET")
 			break
 	_end_scene()
-	if GameState.has_flag("RING_3"):
-		await _finish_resolution("PRESERVE")
+	if final_ring or GameState.has_flag("RING_3"):
+		await _finish_resolution("PRESERVE", "RING_3")
 
 
 const OUTCOME_FLAGS := {"STABILIZE": ["BELL_RHYTHM_RESTORED"], "ISOLATE": ["LOCAL_NODE_ISOLATED"],
@@ -1845,8 +1879,8 @@ const ENDING_SCENE := {"STABILIZE": "E01_CORE", "ISOLATE": "E02_CORE", "PRESERVE
 
 ## One fixed event id for every plan: the first finished plan is the only one.
 ## Saved before the ending scene; then the chamber reloads to show the outcome.
-func _finish_resolution(plan: String) -> void:
-	if current_plan() != plan or resolution() != "":
+func _finish_resolution(plan: String, final_step: String = "") -> void:
+	if current_plan() != plan or resolution() != "" or not plan_complete(plan, final_step):
 		return
 	var ops: Array = [{"op": "milestone", "id": "RESOLUTION_7"}, {"op": "set_flag", "key": "RESOLUTION_" + plan},
 		{"op": "journal_hint", "id": "NOTE_E_" + plan}]

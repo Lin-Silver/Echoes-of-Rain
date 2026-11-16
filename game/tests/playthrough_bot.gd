@@ -9,6 +9,8 @@ signal log_line(text: String)
 
 var world: Node = null
 var choices: Array = []
+## false: leave open choices unanswered (a test answers them itself).
+var auto_answer := true
 var deaths := 0
 var frames := 0
 var shot_cb: Callable          # optional: await shot_cb.call(name) for captures
@@ -77,13 +79,16 @@ func _autopilot_dialogue() -> void:
 			box._text.visible_ratio = 1.0
 		if shot_cb.is_valid():
 			for key in shot_lines.keys():
-				if box._text.text == Loc.line_text(key):
+				var lt: String = Loc.line_text(key)
+				if box._text.text == lt or (lt.contains("%s") and box._text.text.begins_with(lt.split("%s")[0])):
 					var name: String = shot_lines[key]
 					shot_lines.erase(key)
 					await shot_cb.call(name)
 					break
 		box._advance.emit()
 	elif box._mode == "choice":
+		if not auto_answer:
+			return
 		if shot_cb.is_valid() and not shot_choices.is_empty():
 			var cname: String = shot_choices.pop_front()
 			if cname != "":
