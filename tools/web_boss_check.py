@@ -436,7 +436,9 @@ def run_endings(pw, exe, profile_root, out, fx_w, fx_m, fx_3):
     g.choose(2)              # line B notch 3 -> resolution
     g.wait(800)
     g.advance(80)
-    g.wait(2500)
+    g.wait(3000)
+    g.choose(1)              # Round 9: the chamber reloads into the C29 pendant prompt (do not touch)
+    g.advance(40)
     g.shot("60-e01-keyboard")
     g.key("Escape")
     s, _ = g.export("save-60-e01")
@@ -464,7 +466,9 @@ def run_endings(pw, exe, profile_root, out, fx_w, fx_m, fx_3):
     g.use(592)               # bolt -> resolution
     g.wait(800)
     g.advance(80)
-    g.wait(2500)
+    g.wait(3000)
+    g.choose(1)              # Round 9: the chamber reloads into the C29 pendant prompt (do not touch)
+    g.advance(40)
     g.shot("62-e02-keyboard")
     g.key("Escape")
     s, _ = g.export("save-62-e02")
@@ -527,7 +531,9 @@ def run_endings(pw, exe, profile_root, out, fx_w, fx_m, fx_3):
     g.choose(2)              # outer, middle, inner -> resolution
     g.wait(800)
     g.advance(80)
-    g.wait(2500)
+    g.wait(3000)
+    g.choose(1)              # Round 9: the chamber reloads into the C29 pendant prompt (do not touch)
+    g.advance(40)
     g.shot("65-e03-keyboard")
     g.key("Escape")
     s, _ = g.export("save-65-e03")
@@ -768,6 +774,7 @@ def main():
     ap.add_argument("--three-fixtures", default=os.path.join("build", "r8-evidence", "web-fixture-three"))
     ap.add_argument("--endings-only", action="store_true")
     ap.add_argument("--epilogue-only", action="store_true")
+    ap.add_argument("--skip-epilogue", action="store_true")
     ap.add_argument("--companion-fixture", default=os.path.join("build", "r9-evidence", "web-fixture-companion", "route_companion.json"))
     ap.add_argument("--focus", action="store_true")
     ap.add_argument("--focus-only", action="store_true", help="run only the headed focus-loss check")
@@ -780,7 +787,7 @@ def main():
     exe = w.EXES[a.browser]
     try:
         with sync_playwright() as pw:
-            if not a.focus_only:
+            if not a.focus_only and not a.skip_epilogue:
                 run_last_step(pw, exe, out, out, os.path.abspath(a.fixtures))
                 run_epilogue(pw, exe, out, out, os.path.join(os.path.abspath(a.fixtures), "route_core_won.json"), "solo", True)
                 run_epilogue(pw, exe, out, out, os.path.abspath(a.companion_fixture), "companion", False)
