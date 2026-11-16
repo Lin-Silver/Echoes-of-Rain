@@ -143,7 +143,8 @@ var _qa_observe := OS.has_feature("web") and int(JavaScriptBridge.eval("new URLS
 
 func _publish_qa() -> void:
 	var o := {"area": area.def["id"], "x": player.position.x, "y": player.position.y, "floor": player.is_on_floor(),
-		"hp": player.combat.hp, "busy": _busy or dialogue.active, "mode": dialogue._mode, "enemies": []}
+		"hp": player.combat.hp, "busy": _busy or dialogue.active, "mode": dialogue._mode, "line": dialogue.current_line if dialogue._mode == "line" else "",
+		"enemies": []}
 	for en in area.enemies:
 		if is_instance_valid(en) and en.state != "dead" and not en is WardenBoss and not en.immortal:
 			o["enemies"].append([en.position.x, en.position.y])
@@ -251,7 +252,12 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 
 
 func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
-	if _busy or await _ending_reaction(npc_id):
+	if _busy:
+		return
+	if npc_id == "NPC_LING" and _ling_told_pending():  # the news she waited for comes first
+		play_sequence("C24_LING_TOLD_IN_TOWN")
+		return
+	if await _ending_reaction(npc_id):
 		return
 	if await _c30_line(npc_id):
 		return
@@ -541,6 +547,10 @@ func dialogue_call(name: String) -> void:
 					{"op": "remember", "npc": "NPC_QI", "event_id": "S01:QI_WITNESS", "summary": "Watched Lian cross-check the rubbing, duty log and maintenance summary: the tower was built to isolate.", "kind": "event"}], "story")
 		"gu_disclosure":
 			await _gu_disclosure()
+		"ling_promise_kept":
+			_ling_promise_kept()
+		"s04_own_words":
+			await _s04_own_words()
 		"s03_confession":
 			if npc_has_claim("NPC_QI", "CLAIM_GU_SIMPLIFIED_CIRCUIT"):
 				await dialogue._say("S03-X-CONFESSED")
@@ -1008,6 +1018,11 @@ func _town_arrival() -> void:
 	await get_tree().physics_frame
 	if not is_inside_tree():
 		return
+	if not GameState.has_flag("S04_INVITED") and not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_LING_AWAY") \
+			and not ConvergenceRules.verified_routes(GameState.data).is_empty() and GameState.has_flag("MEET_LING") and not _ling_in_town():
+		# Truthful: she is simply not here. The invitation waits for her return.
+		if GameState.commit("S04:LING_AWAY", [{"op": "set_flag", "key": "S04_LING_AWAY"}, {"op": "journal_hint", "id": "NOTE_S04_LING_AWAY"}], "story"):
+			hud.show_caption(tr("S04-X-AWAY"), 5.0)
 	if not GameState.has_flag("S04_INVITED") and not GameState.has_flag("LING_LIBRARY_NIGHT") \
 			and not ConvergenceRules.verified_routes(GameState.data).is_empty() and _ling_in_town():
 		var here := npc_here("NPC_LING")
@@ -1040,6 +1055,69 @@ func _s04_offer(prompt_line: String, decline_event: String) -> void:
 		var key := "S04_DECLINED" if decline_event == "S04:DECLINED" else "S04_FALLBACK_DECLINED"
 		GameState.commit(decline_event, [{"op": "set_flag", "key": key}], "story")
 	_end_scene()
+
+
+## S04 "answer in your own words": a local, deterministic matcher maps the text
+## to one of the four authored attitudes; the player confirms, then the authored
+## branch plays (same lines, same single S04:RESPONSE commit). No AI is involved
+## and nothing claims otherwise; Esc / no match returns to the four choices.
+const S04_INTENTS := {
+	"A": ["afraid", "scared", "fear", "frighten", "worried", "i am too", "yes", "害怕", "怕", "恐惧", "担心", "会的", "我也会"],
+	"B": ["stay", "with you", "here with", "lamp", "keep you company", "sit with", "陪", "留下", "留到", "在这里", "一起待"],
+	"C": ["write", "record", "note", "source", "plan", "list", "time and", "记录", "记下", "写下", "来源", "计划", "线索", "时间"],
+	"D": ["can't promise", "cannot promise", "not my problem", "don't want", "leave it", "whatever", "no.", "不能保证", "不想", "别问", "与我无关", "算了", "无所谓"],
+}
+const S04_NEGATED_FEAR := ["not afraid", "not scared", "never afraid", "不怕", "不害怕", "没什么好怕"]
+
+
+static func s04_intent(text: String) -> String:
+	var t := text.to_lower().strip_edges()
+	if t == "":
+		return ""
+	for n in S04_NEGATED_FEAR:
+		if t.contains(n):
+			return "D"
+	var best := ""
+	var best_n := 0
+	var tie := false
+	for k in ["A", "B", "C", "D"]:
+		var n := 0
+		for w in S04_INTENTS[k]:
+			if t.contains(w):
+				n += 1
+		if n > best_n:
+			best = k
+			best_n = n
+			tie = false
+		elif n == best_n and n > 0:
+			tie = true
+	return "" if tie else best
+
+
+func _s04_own_words() -> void:
+	var opts: Array = []
+	for st in Loc.sequences["S04"]["steps"]:
+		if st.has("choice"):
+			opts = st["choice"]
+	await dialogue._say("S04-X-OWN-PROMPT")
+	var said: String = await dialogue._ask_text(tr("S04_OWN_PLACEHOLDER"))
+	var k := s04_intent(said)
+	var idx := -1
+	if k != "":
+		idx = "ABCD".find(k)
+		await dialogue._show_text("", tr("S04-X-OWN-MATCH") % tr(String(opts[idx]["label"])), tr("S04_LOCAL_MATCH_TAG"))
+		if await dialogue._ask_choice([tr("S04-X-OWN-YES"), tr("S04-X-OWN-NO")]) != 0:
+			idx = -1
+	elif said.strip_edges() != "":
+		await dialogue._say("S04-X-OWN-NOMATCH")
+	if idx < 0:
+		var labels: Array = []
+		for i in 4:
+			labels.append(tr(String(opts[i]["label"])))
+		idx = await dialogue._ask_choice(labels)
+	else:
+		GameState.commit("S04:OWN_WORDS", [{"op": "set_flag", "key": "S04_OWN_WORDS"}], "story")
+	await dialogue._run_steps(opts[idx]["steps"])
 
 
 ## --- Convergence (C20) and the tower forecourt (C21) ------------------------------
@@ -1089,6 +1167,10 @@ func _h_tower_road(_def: Dictionary) -> void:
 		await _s04_offer("S04-X-FALLBACK", "S04:FALLBACK_DECLINED")
 		if GameState.has_flag("LING_LIBRARY_NIGHT"):
 			return  # Lian is at the library now; she walks back when ready
+	elif not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") and not GameState.has_flag("S04_FALLBACK_AWAY") 			and GameState.has_flag("MEET_LING"):
+		# Ling is away: no offer (nobody to offer it); say so once and go on.
+		GameState.commit("S04:FALLBACK_AWAY", [{"op": "set_flag", "key": "S04_FALLBACK_AWAY"}], "story")
+		await _show(["S04-X-AWAY-FALLBACK"])
 	change_area("tower", "from_town")
 
 
@@ -1310,6 +1392,22 @@ func _h_c24_core_door(_def: Dictionary) -> void:
 func _ling_receives_pending() -> bool:
 	return GameState.has_flag("RESCUE_5") and not GameState.has_flag("LING_KNOWS_CHE_ALIVE") \
 		and String(GameState.npc("NPC_LING")["location_id"]) == "TOWER_FORECOURT" and area.def["id"] == "tower"
+
+
+## Back in town after the rescue, Lian can tell Ling herself (Ling really in
+## town and in the scene). One telling, whichever place it happens.
+func _ling_told_pending() -> bool:
+	return GameState.has_flag("RESCUE_5") and not GameState.has_flag("LING_KNOWS_CHE_ALIVE") \
+		and _ling_in_town() and npc_here("NPC_LING") and not GameState.has_flag("EV_CHE_REUNION")
+
+
+## Relationship growth from a kept promise: Lian said she would look for A-Che
+## (C02) and came back to tell Ling he is alive. Once per save (proposal: +6
+## after the C02 promise, +3 for the news alone; GDD 7.2 values unconfirmed).
+func _ling_promise_kept() -> void:
+	var kept := GameState.has_flag("PROMISED_LING_HELP")
+	GameState.commit("LING:PROMISE_KEPT", [{"op": "trust", "npc": "NPC_LING", "delta": 6 if kept else 3},
+		{"op": "set_flag", "key": "LING_PROMISE_KEPT" if kept else "LING_TOLD_CHE_ALIVE"}], "story")
 
 
 func _h_c24_ling(_t: Dictionary) -> void:
@@ -1947,10 +2045,13 @@ func _ending_reaction(npc_id: String) -> bool:
 
 const CHE_JOURNEY := ["TOWER_FORECOURT", "TOWN_BELL_TOWER_ROAD", "TOWN_SQUARE"]
 ## Implementation proposals (not user-confirmed): Ling's own willingness.
+## Offline, authored sources only: start 40, S04 answer +3, the kept promise +6
+## (Lian tells her A-Che is alive), attending the reunion +6 -> 55 at most.
 const LING_WILLING_TRUST := 55
 const LING_WILLING_TRUST_WITHOUT_NIGHT := 70
-const LING_PROPOSES_TRUST := 70
-const LING_TENDER_TRUST := 75
+const LING_PROPOSES_TRUST := 55
+const LING_TENDER_TRUST := 55
+const LING_REUNION_ATTENDED_TRUST := 6
 
 var _companion: Npc = null
 
@@ -2185,6 +2286,9 @@ func _reunion_commit(attended: bool) -> void:
 		{"op": "learn_claim", "npc": "NPC_LING", "claim": "CLAIM_CHE_ALIVE", "claim_type": "fact"},
 		{"op": "remember", "npc": "NPC_LING", "event_id": "C28:REUNION", "summary": "A-Che came home safely; we met in the square. Next time he writes where he goes and with whom.", "kind": "relationship"},
 		{"op": "remember", "npc": "NPC_CHE", "event_id": "C28:REUNION", "summary": "Ling met me in the square. I promised to write down where I go, and to do it. I take the tower watch back.", "kind": "relationship"}]
+	if attended:  # Lian stood by them; Ling saw it (once, inside the reunion's own event)
+		ops.append({"op": "trust", "npc": "NPC_LING", "delta": LING_REUNION_ATTENDED_TRUST})
+		ops.append({"op": "remember", "npc": "NPC_LING", "event_id": "C28:LIAN_THERE", "summary": "Lian came to the square and stood with us while A-Che and I talked.", "kind": "relationship"})
 	if not GameState.commit("C28:REUNION", ops, "story"):
 		return
 	if not attended:
@@ -2305,12 +2409,18 @@ static func ling_duties_done() -> bool:
 	return GameState.has_flag("LING_RECORDS_HANDED") and GameState.has_flag("CHE_TAKES_WATCH")
 
 
+## She offers herself only when she saw Lian stand by her and A-Che (the
+## reunion attended) on top of being willing with her duties done.
 static func ling_proposes() -> bool:
-	return int(GameState.npc("NPC_LING")["trust_hidden"]) >= LING_PROPOSES_TRUST and ling_duties_done() and ling_willing()
+	return int(GameState.npc("NPC_LING")["trust_hidden"]) >= LING_PROPOSES_TRUST and ling_duties_done() and ling_willing() \
+		and GameState.has_flag("C28_ATTENDED")
 
 
+## Optional tenderness needs shared feeling: the rainy night answered honestly
+## or by staying with her (S04 A/B), not just a number.
 static func tender_context() -> bool:
-	return int(GameState.npc("NPC_LING")["trust_hidden"]) >= LING_TENDER_TRUST and GameState.has_flag("LING_LIBRARY_NIGHT")
+	return int(GameState.npc("NPC_LING")["trust_hidden"]) >= LING_TENDER_TRUST and GameState.has_flag("LING_LIBRARY_NIGHT") \
+		and (GameState.has_flag("S04_RESPONSE_A") or GameState.has_flag("S04_RESPONSE_B"))
 
 
 func _c31() -> void:

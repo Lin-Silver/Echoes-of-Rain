@@ -129,8 +129,9 @@ class QaGame(w.Game):
         self.wait(ms)
         self.p.keyboard.up("Space")
 
-    def walk_to(self, x, tol=10, seconds=60, fight=True):
-        """Walks with A/D; fights enemies in the way with J; jumps when stuck."""
+    def walk_to(self, x, tol=10, seconds=60, fight=True, answer_choices=True):
+        """Walks with A/D; fights enemies in the way with J; jumps when stuck.
+        answer_choices=False: stop (return False) at a choice instead of answering it."""
         t0 = time.time()
         last, still = None, 0
         while time.time() - t0 < seconds:
@@ -140,6 +141,8 @@ class QaGame(w.Game):
                 continue
             if s["busy"]:
                 self.release_all()
+                if s.get("mode") == "choice" and not answer_choices:
+                    return False
                 if s.get("mode") == "choice":  # an incidental scene on the way: first option
                     self.wait(300)
                     self.p.keyboard.press("Enter")
@@ -594,17 +597,52 @@ def run_last_step(pw, exe, profile_root, out, fx):
     g.close()
 
 
-def _archive_round_trip(g, choose_on_return=None):
-    g.walk_to(1840, seconds=90)
-    g.p.keyboard.press("e")      # archive door
-    g.wait(3000)
+class Abort(Exception):
+    """A prerequisite failed: later checks of this run would be meaningless."""
+
+
+def need(ok, label, detail=""):
+    check(ok, label, detail)
+    if not ok:
+        raise Abort(label)
+
+
+def _area(g):
+    s = g.qa()
+    return s["area"] if s else ""
+
+
+def _wait_until(g, cond, seconds, step=250):
+    """Polls the read-only snapshot; advances plain lines meanwhile (never a choice)."""
+    t0 = time.time()
+    while time.time() - t0 < seconds:
+        s = g.qa()
+        if s and cond(s):
+            return True
+        if s and s["busy"] and s.get("mode") == "line":
+            g.p.keyboard.press("Enter")
+        g.wait(step)
+    s = g.qa()
+    return bool(s and cond(s))
+
+
+def _walking(s, npc):
+    return any(f.startswith("EN_ROUTE:%s:" % npc) for f in s.get("flags", []))
+
+
+def _archive_round_trip(g, label, choice_on_return=False):
+    """Into the archive and back: both area changes are asserted. With
+    choice_on_return the run stops at the open choice (the caller answers)."""
+    need(g.walk_to(1840, seconds=90, answer_choices=False), "%s: walk to the archive door" % label)
+    g.p.keyboard.press("e")
+    need(_wait_until(g, lambda s: s["area"] == "archive", 15), "%s: entered the archive" % label, _area(g))
     g.advance()
-    g.walk_to(48, seconds=90)
-    g.p.keyboard.press("e")      # back to town
-    g.wait(3000)
-    if choose_on_return is not None:
-        g.choose(choose_on_return)
-    g.advance(80)
+    need(g.walk_to(48, seconds=90, answer_choices=False), "%s: walk back to the archive exit" % label)
+    g.p.keyboard.press("e")
+    need(_wait_until(g, lambda s: s["area"] == "town", 15), "%s: back in town" % label, _area(g))
+    g.wait(800)
+    if not choice_on_return:
+        g.advance(80)
 
 
 def _companion_near(g):
@@ -613,9 +651,20 @@ def _companion_near(g):
     return x is not None and abs(x - s["x"]) < 160
 
 
-def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve):
-    """C28-C32 by keyboard from a real-route save (companion run: labelled fixture)."""
+def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve, tell_ling=False, c31_picks=(0,), expect_path=None, interrupt_c32=False):
+    """C28-C32 by keyboard from a real-route save. Every prerequisite is asserted
+    and a failed one ends this run (recorded), never silently continues."""
     g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-epi-%s-" % label, dir=profile_root), out)
+    path = ""
+    try:
+        path = _epilogue_steps(g, label, fixture, resolve, tell_ling, c31_picks, expect_path, interrupt_c32)
+    except Abort as e:
+        results.append({"ok": False, "check": "%s: run stopped after a failed prerequisite" % label, "detail": str(e)})
+    g.close()
+    return path
+
+
+def _epilogue_steps(g, label, fixture, resolve, tell_ling, c31_picks, expect_path, interrupt_c32):
     g.boot()
     g.import_file(w.TITLE["import"], "save.json", open(fixture, "rb").read())
     g.wait(2500)
@@ -630,15 +679,19 @@ def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve):
         g.choose(1)              # C29: do not touch the crystal (near-field echo)
         g.advance(40)
     p = _export(g, "save-82-%s-pendant" % label)
-    check(_flags(p).get("PENDANT_8") is True, "%s: C29 pendant once after the resolution" % label)
+    need(_flags(p).get("PENDANT_8") is True, "%s: C29 pendant once after the resolution" % label)
     g.use(48)                    # to the bay
-    g.wait(2500)
-    g.walk_to(48, seconds=120)
+    need(_wait_until(g, lambda s: s["area"] == "tower_inner", 15), "%s: into the bay" % label, _area(g))
+    need(g.walk_to(48, seconds=120, answer_choices=False), "%s: to the hatch" % label)
     g.p.keyboard.press("e")      # out through the hatch
-    g.wait(3000)
-    g.use(272)                   # forecourt pillar
-    g.choose(0)                  # town gate
-    g.wait(3500)
+    need(_wait_until(g, lambda s: s["area"] == "tower", 15), "%s: out on the forecourt" % label, _area(g))
+    g.advance(40)
+    need(g.walk_to(272, answer_choices=False), "%s: to the forecourt pillar" % label)
+    g.p.keyboard.press("e")
+    need(g.choose(0), "%s: travel menu" % label)  # town gate
+    need(_wait_until(g, lambda s: s["area"] == "town", 15), "%s: travelled to the town gate" % label, _area(g))
+    g.wait(1500)
+    g.advance(40)
     a = _export(g, "save-83-%s-journey" % label)
     che = a["npcs"]["NPC_CHE"]["location_id"]
     check(che == "TOWN_BELL_TOWER_ROAD", "%s: A-Che walking home, now on the tower road" % label, che)
@@ -646,13 +699,33 @@ def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve):
     b = _export(g, "save-84-%s-journey-reloaded" % label)
     check(b["npcs"]["NPC_CHE"]["location_id"] == che and b["event_ledger"]["applied_event_ids"] == a["event_ledger"]["applied_event_ids"],
           "%s: refresh + Continue neither advances nor restarts the journey" % label)
-    _archive_round_trip(g, 0)    # A-Che arrives meanwhile; back in town: attend
+    if tell_ling:
+        s = g.qa()
+        lx = s.get("npcs", {}).get("NPC_LING") if s else None
+        need(lx is not None, "%s: Ling is in town" % label)
+        need(g.walk_to(lx, tol=4, seconds=90, answer_choices=False), "%s: walk to Ling" % label)
+        g.p.keyboard.press("e")
+        g.wait(600)
+        g.advance(40)
+        need(g.flag("LING_KNOWS_CHE_ALIVE") and g.flag("LING_PROMISE_KEPT"), "%s: told Ling in person (the C02 promise kept)" % label)
+    _archive_round_trip(g, label, choice_on_return=True)   # A-Che's last leg starts as Lian returns
+    ok = _wait_until(g, lambda s: s.get("mode") == "choice" or "EV_CHE_REUNION" in s.get("flags", []), 60)
+    s = g.qa()
+    che_x, ling_x = s.get("npcs", {}).get("NPC_CHE"), s.get("npcs", {}).get("NPC_LING")
+    need(ok and s.get("mode") == "choice" and not _walking(s, "NPC_CHE") and not _walking(s, "NPC_LING"),
+         "%s: the reunion prompt waits until both have really arrived" % label, "che=%s ling=%s" % (che_x, ling_x))
+    check(che_x is not None and ling_x is not None and abs(che_x - ling_x) < 160, "%s: both stand in the square at the prompt" % label,
+          "che=%s ling=%s" % (che_x, ling_x))
+    g.choose(0)                  # attend
+    g.advance(80)
     c = _export(g, "save-85-%s-reunion" % label)
-    check(_flags(c).get("EV_CHE_REUNION") is True and _flags(c).get("C28_ATTENDED") is True, "%s: C28 reunion attended by keyboard" % label)
+    need(_flags(c).get("EV_CHE_REUNION") is True and _flags(c).get("C28_ATTENDED") is True, "%s: C28 reunion attended by keyboard" % label)
+    # Ling takes the records to Qi in real time (no area change needed).
+    need(_wait_until(g, lambda s: "LING_RECORDS_HANDED" in s.get("flags", []), 60), "%s: Ling handed the records to Qi after arriving" % label)
     for _ in range(4):
         if g.flag("C30_DONE"):
             break
-        g.walk_to(55 * 32 + 16, tol=6, seconds=60)   # the library door (Qi's library)
+        g.walk_to(55 * 32 + 16, tol=6, seconds=60, answer_choices=False)   # the library door (Qi's library)
         g.p.keyboard.press("e")
         g.wait(800)
         g.advance(40)
@@ -663,44 +736,70 @@ def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve):
             if g.qa() is not None:
                 g.p.keyboard.press("Escape")
                 g.wait(300)
-    _archive_round_trip(g)
-    g.walk_to(208, seconds=90)   # town gate bridge: C31
-    g.wait(800)
-    g.choose(0)                  # invite
-    g.wait(400)
-    for _ in range(30):          # lines; a tender option (if offered) -> "say nothing"
+    need(g.flag("C30_DONE"), "%s: C30 last public record" % label)
+    need(_wait_until(g, lambda s: not _walking(s, "NPC_LING") and abs((s.get("npcs", {}).get("NPC_LING") or -999) - (4 * 32 + 16)) < 120, 90),
+         "%s: Ling has really arrived at the town gate" % label, str(g.qa().get("npcs")))
+    need(not g.flag("PROMISE_9"), "%s: C31 not started before Lian comes" % label)
+    g.walk_to(208, seconds=90, answer_choices=False)   # stops at C31's first choice
+    need(_wait_until(g, lambda s: s.get("mode") == "choice", 30), "%s: C31 asks at the bridge" % label)
+    picks = list(c31_picks)
+    interrupted = False
+    for _ in range(60):          # answer C31's choices with the planned picks; lines with Enter
         s = g.qa()
-        if s and s.get("mode") == "choice":
-            g.choose(1)
-        elif s and s["busy"]:
-            g.p.keyboard.press("Enter")
-        else:
+        if not s or not s["busy"]:
             break
-        g.wait(300)
+        if interrupt_c32 and not interrupted and s.get("line") == "C32-01":
+            interrupted = True
+            g.wait(3500)         # the production autosave fires during C32-01
+            g.shot("86-%s-c32-interrupted" % label)
+            g.p.reload()
+            g.p.locator("#start").click(timeout=15000)
+            g.p.locator("#status").wait_for(state="hidden", timeout=60000)
+            g.wait(1200)
+            g.click(w.TITLE["continue"])
+            g.wait(1500)
+            s2 = g.qa()
+            check(s2 is not None and s2.get("line") in ("C32-01", "C31-X-COMPANION") and "PROMISE_9" in s2.get("flags", [])
+                  and "FREE_EXPLORE_10" not in s2.get("flags", []),
+                  "R10-01 %s: after refresh + Continue the pending C32 resumes by itself" % label, str(s2 and s2.get("line")))
+            continue
+        if s.get("mode") == "choice":
+            g.choose(picks.pop(0) if picks else 1)
+        else:
+            g.p.keyboard.press("Enter")
+            g.wait(300)
     g.wait(1500)
     g.shot("87-%s-c32" % label)
     d = _export(g, "save-87-%s-promise" % label)
     f = _flags(d)
     path = next((k for k in ["P", "R", "I_ACCEPT", "I_DECLINE", "N"] if f.get("PROMISE_PATH_" + k)), "")
-    check(f.get("PROMISE_9") is True and f.get("FREE_EXPLORE_10") is True and path != "",
-          "%s: C31 by keyboard (path %s) then C32 free exploration" % (label, path))
+    ledger = d["event_ledger"]["applied_event_ids"]
+    need(f.get("C30_DONE") is True and f.get("PROMISE_9") is True and f.get("FREE_EXPLORE_10") is True and path != ""
+         and ledger.count("C31:PROMISE") == 1 and ledger.count("C32:FREE") == 1,
+         "%s: C31 by keyboard (path %s) then C32 free exploration, each once" % (label, path))
+    if interrupt_c32:
+        check(interrupted, "R10-01 %s: the refresh happened at C32-01" % label)
+    if expect_path:
+        check(path == expect_path, "%s: C31 path %s as these choices earn" % (label, expect_path), path)
+    check(not any(e.startswith("FIXTURE:") for e in ledger) or label == "companion-rule",
+          "%s: no rule-setup event in this save" % label)
+    print("  [web epilogue %s] path=%s trust_ling=%s companion=%s" % (label, path, d["npcs"]["NPC_LING"]["trust_hidden"], f.get("COMPANION_JOINED")))
     if f.get("COMPANION_JOINED"):
         check(_companion_near(g), "%s: the companion stands beside Lian" % label)
-        _archive_round_trip(g)
+        _archive_round_trip(g, label)
         check(_companion_near(g), "%s: she came to the archive and back" % label)
         g.save_refresh_continue()
         g.wait(800)
         check(_companion_near(g), "%s: after refresh + Continue she is beside Lian" % label)
-    g.walk_to(208, seconds=60)
+    need(g.walk_to(208, seconds=60, answer_choices=False), "%s: to the town gate pillar" % label)
     g.p.keyboard.press("e")      # town gate pillar: travel on
     g.wait(800)
-    g.choose(0)
-    g.wait(3500)
+    need(g.choose(0), "%s: travel menu after the epilogue" % label)
+    need(_wait_until(g, lambda s: s["area"] != "town", 15), "%s: post-epilogue travel works" % label, _area(g))
     t = _export(g, "save-88-%s-explore" % label)
-    check(t["player"]["area"] != "town" and t["world"]["fast_travel_unlocked"] is True, "%s: post-epilogue travel works" % label, t["player"]["area"])
+    check(_flags(t).get("FREE_EXPLORE_10") is True and t["world"]["fast_travel_unlocked"] is True, "%s: travelled with the chapter complete" % label, t["player"]["area"])
     if f.get("COMPANION_JOINED"):
         check(_companion_near(g), "%s: she travelled too" % label)
-    g.close()
     return path
 
 
@@ -776,6 +875,7 @@ def main():
     ap.add_argument("--epilogue-only", action="store_true")
     ap.add_argument("--skip-epilogue", action="store_true")
     ap.add_argument("--companion-fixture", default=os.path.join("build", "r9-evidence", "web-fixture-companion", "route_companion.json"))
+    ap.add_argument("--natural-fixture", default=os.path.join("build", "r10-evidence", "web-fixture-natural", "route_natural.json"))
     ap.add_argument("--focus", action="store_true")
     ap.add_argument("--focus-only", action="store_true", help="run only the headed focus-loss check")
     a = ap.parse_args()
@@ -789,8 +889,13 @@ def main():
         with sync_playwright() as pw:
             if not a.focus_only and not a.skip_epilogue:
                 run_last_step(pw, exe, out, out, os.path.abspath(a.fixtures))
-                run_epilogue(pw, exe, out, out, os.path.join(os.path.abspath(a.fixtures), "route_core_won.json"), "solo", True)
-                run_epilogue(pw, exe, out, out, os.path.abspath(a.companion_fixture), "companion", False)
+                run_epilogue(pw, exe, out, out, os.path.join(os.path.abspath(a.fixtures), "route_core_won.json"), "solo", True,
+                             c31_picks=(0,), expect_path="R", interrupt_c32=True)
+                run_epilogue(pw, exe, out, out, os.path.abspath(a.natural_fixture), "natural", False, tell_ling=True,
+                             c31_picks=(0, 1), expect_path="P", interrupt_c32=True)
+                run_epilogue(pw, exe, out, out, os.path.abspath(a.natural_fixture), "natural-proposal", False, tell_ling=True,
+                             c31_picks=(1, 0, 1), expect_path="I_ACCEPT")
+                run_epilogue(pw, exe, out, out, os.path.abspath(a.companion_fixture), "companion-rule", False, c31_picks=(0, 1), expect_path="P")
                 run_old_ending_import(pw, exe, out, out, os.path.join(os.getcwd(), "game", "tests", "fixtures", "save_ending_e01_a36e813.json"))
             if not a.focus_only and not a.epilogue_only:
                 run_flag(pw, exe, out, out, os.path.abspath(a.fixtures))

@@ -63,3 +63,49 @@ func test_filtered_request_passes_the_contract_shape() -> void:
 	var req := AiClient.build_request("NPC_QI", "hello")
 	check(req["context"]["world_event_ids"].size() <= 48 and req["context"]["evidence_ids"].size() <= 4, "within contract limits")
 	check(req["context"].has("known_claim_ids") and req["context"].has("allowed_template_ids"), "fields present")
+
+
+## --- Memory/action closure (local rules; the mock/real model is not involved) --
+
+func _plan_response(req: Dictionary, eid: String) -> Dictionary:
+	return {"schema_version": 1, "request_id": req["request_id"], "reference_revision": req["context"]["story_revision"], "speech": "...",
+		"proposals": [{"kind": "action_plan", "event_id": eid, "template_id": "EV_CHE_REUNION",
+			"steps": [{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY"}]}]}
+
+
+## A result that arrives after the story moved on, or arrives twice, changes nothing.
+func test_delayed_and_duplicate_ai_results_do_nothing() -> void:
+	GameState.new_game()
+	GameState.commit("T", [{"op": "milestone", "id": "RESCUE_5"}, {"op": "npc_location", "npc": "NPC_CHE", "location": "TOWER_WATCH_ROOM"}], "story", false)
+	var req := AiClient.build_request("NPC_CHE", "hello")
+	var resp := _plan_response(req, "T:DELAYED_PLAN")
+	GameState.commit("T:RES", [{"op": "milestone", "id": "RESOLUTION_7"}], "story", false)  # the story moves on meanwhile
+	var r := GameState.apply_ai_response("NPC_CHE", req, resp)
+	eq(r["reason"], "stale_revision", "a delayed result is refused")
+	check(GameState.npc("NPC_CHE")["action_plan"] == null or typeof(GameState.npc("NPC_CHE")["action_plan"]) != TYPE_DICTIONARY, "no plan stored")
+	var req2 := AiClient.build_request("NPC_QI", "hello")
+	var resp2 := {"schema_version": 1, "request_id": req2["request_id"], "reference_revision": req2["context"]["story_revision"], "speech": "...",
+		"proposals": [{"kind": "remember_event", "event_id": "T:QI_MEM", "summary": "Lian came by the library."}]}
+	var a := GameState.apply_ai_response("NPC_QI", req2, resp2)
+	check(a["accepted"], "first delivery accepted")
+	var b := GameState.apply_ai_response("NPC_QI", req2, resp2)
+	eq(b["reason"], "duplicate_request", "the same result again is refused")
+	eq(GameState.npc("NPC_QI")["memory_event_ids"].count("T:QI_MEM"), 1, "one memory")
+
+
+## Important memories, sourced claims and plan outcomes survive export/import.
+func test_memories_and_sources_survive_export_import() -> void:
+	_load_qa_save()
+	GameState.commit("T:CLAIM", [{"op": "learn_claim", "npc": "NPC_YAN", "claim": "CLAIM_CHE_ALIVE", "claim_type": "reported_claim",
+		"origin": "NPC_CHE", "sender": "NPC_LING", "scope": "private"}], "story", false)
+	var before := {}
+	for n in SaveCodec.NPC_IDS:
+		before[n] = [GameState.npc(n)["memory_event_ids"].duplicate(), GameState.npc(n)["received_claims"].duplicate(true), GameState.npc(n)["known_claims"].duplicate()]
+	var text := SaveManager.export_text()
+	GameState.new_game()
+	check(SaveManager.import_text(text)["ok"], "round trip")
+	for n in SaveCodec.NPC_IDS:
+		eq([GameState.npc(n)["memory_event_ids"], GameState.npc(n)["received_claims"], GameState.npc(n)["known_claims"]], before[n], n + ": memories and claim sources kept")
+	var rc: Dictionary = GameState.npc("NPC_YAN")["received_claims"][0]
+	check(rc["sender"] == "NPC_LING" and rc["origin"] == "NPC_CHE" and rc["claim_type"] == "reported_claim", "speaker, origin and claim type kept")
+	check(not GameState.npc("NPC_YAN")["known_claims"].has("CLAIM_CHE_ALIVE"), "a report is never promoted to a fact")

@@ -35,7 +35,7 @@ func _path_flags() -> Array:
 ## C31 by real play from the gate, saving (production autosave) at each line of
 ## the tail; then every one of those saves is loaded and must finish by itself.
 func _interrupt_and_resume(path: String, trust: int, night: bool, choices: Array) -> void:
-	var f: Array = ["PENDANT_8", "EV_CHE_REUNION", "CHE_ARRIVED_TOWN", "CHE_TAKES_WATCH", "LING_RECORDS_HANDED", "C30_DONE", "END_HEARD_NPC_LING"]
+	var f: Array = ["PENDANT_8", "EV_CHE_REUNION", "CHE_ARRIVED_TOWN", "CHE_TAKES_WATCH", "LING_RECORDS_HANDED", "C30_DONE", "END_HEARD_NPC_LING", "C28_ATTENDED"]
 	if night:
 		f.append("LING_LIBRARY_NIGHT")
 	await _resolved("STABILIZE", "TOWN_GATE", trust, f)

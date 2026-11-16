@@ -500,6 +500,46 @@
    "speaker": "NPC_LING",
    "zh_CN": "不管之后有没有答案，今天这场雨，我们都确实待在这里。",
    "en": "Whether or not we ever get answers — tonight, in this rain, we really were here."
+  },
+  "S04-X-OPT-OWN": {
+   "speaker": "",
+   "zh_CN": "用自己的话回答……",
+   "en": "In my own words…"
+  },
+  "S04-X-OWN-PROMPT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "输入璃安的回答。游戏会把它对应到四种回答之一，并请你确认。",
+   "en": "Type what Lian answers. The game matches it to one of the four answers and asks you to confirm."
+  },
+  "S04-X-OWN-MATCH": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你的话被理解为：%s",
+   "en": "Your words read as: %s"
+  },
+  "S04-X-OWN-YES": {
+   "speaker": "",
+   "zh_CN": "对，就是这个意思",
+   "en": "Yes, that's what I mean"
+  },
+  "S04-X-OWN-NO": {
+   "speaker": "",
+   "zh_CN": "不是，我自己选",
+   "en": "No — let me choose"
+  },
+  "S04-X-OWN-NOMATCH": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "游戏无法判断这句话对应哪种回答。请从四项中选择。",
+   "en": "The game couldn't tell which answer that is. Choose one of the four."
+  },
+  "S04-X-AWAY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "图书馆的灯没亮。铃现在不在镇上；雨夜之约只能等她回来再说。",
+   "en": "The library lamp is dark. Ling isn't in town right now; the rainy night will have to wait until she's back."
+  },
+  "S04-X-AWAY-FALLBACK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "铃还没有回到镇上。你没有等到图书馆那一夜，便动身前往钟塔。",
+   "en": "Ling still isn't back in town. You set out for the tower without the library night."
   }
  },
  "sequences": {
@@ -953,6 +993,10 @@
             "op": "trust",
             "npc": "NPC_LING",
             "delta": 3
+           },
+           {
+            "op": "set_flag",
+            "key": "S04_RESPONSE_A"
            }
           ]
          }
@@ -983,6 +1027,10 @@
             "op": "trust",
             "npc": "NPC_LING",
             "delta": 3
+           },
+           {
+            "op": "set_flag",
+            "key": "S04_RESPONSE_B"
            }
           ]
          }
@@ -1013,6 +1061,10 @@
             "op": "trust",
             "npc": "NPC_LING",
             "delta": 3
+           },
+           {
+            "op": "set_flag",
+            "key": "S04_RESPONSE_C"
            }
           ]
          }
@@ -1038,9 +1090,21 @@
             "event_id": "S04:RESPONSE",
             "summary": "Lian would not promise to help Ling remember; Ling said she had only asked a question.",
             "kind": "event"
+           },
+           {
+            "op": "set_flag",
+            "key": "S04_RESPONSE_D"
            }
           ]
          }
+        }
+       ]
+      },
+      {
+       "label": "S04-X-OPT-OWN",
+       "steps": [
+        {
+         "call": "s04_own_words"
         }
        ]
       }

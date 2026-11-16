@@ -9,6 +9,7 @@ signal log_line(text: String)
 
 var world: Node = null
 var choices: Array = []
+var text_answers: Array = []     # typed answers for text prompts (S04 own words)
 ## false: leave open choices unanswered (a test answers them itself).
 var auto_answer := true
 var deaths := 0
@@ -86,6 +87,9 @@ func _autopilot_dialogue() -> void:
 					await shot_cb.call(name)
 					break
 		box._advance.emit()
+	elif box._mode == "input":
+		if box.awaiting_text and auto_answer:  # a text answer (S04 own words): next queued text, else Esc
+			box._free_text.emit(String(text_answers.pop_front()) if not text_answers.is_empty() else "")
 	elif box._mode == "choice":
 		if not auto_answer or not box.awaiting_choice:
 			return  # answer only once the choice is really listening

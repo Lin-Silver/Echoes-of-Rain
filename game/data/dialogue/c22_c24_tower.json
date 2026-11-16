@@ -320,6 +320,26 @@
    "speaker": "NPC_LING",
    "zh_CN": "……太好了。那我就在这里等。他能走的时候，我陪他回镇上。",
    "en": "…Thank goodness. Then I'll wait here. When he can walk, I'll go back to town with him."
+  },
+  "C24-X-TELL-1": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你从钟塔回来了。有没有……找到什么？",
+   "en": "You're back from the tower. Did you… find anything?"
+  },
+  "C24-X-TELL-2": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "阿澈还活着。他在钟塔的值守间歇着，说要自己向你解释。",
+   "en": "A-Che is alive. He's resting in the tower's watch room, and says he'll explain it to you himself."
+  },
+  "C24-X-TELL-KEPT": {
+   "speaker": "NPC_LING",
+   "zh_CN": "……你说过会去找，也真的去了。谢谢你先来告诉我。",
+   "en": "…You said you'd look, and you did. Thank you for coming to tell me first."
+  },
+  "C24-X-TELL-THANKS": {
+   "speaker": "NPC_LING",
+   "zh_CN": "……谢谢你告诉我。我在这里等他；他会想自己走回来的。",
+   "en": "…Thank you for telling me. I'll wait for him here; he'll want to walk home on his own feet."
   }
  },
  "sequences": {
@@ -596,6 +616,57 @@
        }
       ]
      }
+    },
+    {
+     "call": "ling_promise_kept"
+    }
+   ]
+  },
+  "C24_LING_TOLD_IN_TOWN": {
+   "steps": [
+    {
+     "say": "C24-X-TELL-1"
+    },
+    {
+     "say": "C24-X-TELL-2"
+    },
+    {
+     "say": "C24-X-TELL-KEPT",
+     "if_flag": "PROMISED_LING_HELP"
+    },
+    {
+     "say": "C24-X-TELL-THANKS",
+     "unless_flag": "PROMISED_LING_HELP"
+    },
+    {
+     "commit": {
+      "event": "C24:LING_TOLD_IN_TOWN",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "LING_KNOWS_CHE_ALIVE"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_LING",
+        "claim": "CLAIM_CHE_ALIVE",
+        "claim_type": "reported_claim",
+        "origin": "NPC_CHE",
+        "sender": "PLAYER",
+        "scope": "private"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "C24:LING_TOLD_IN_TOWN",
+        "summary": "Lian came back from the tower and told me in person that A-Che is alive and resting in the watch room.",
+        "kind": "relationship"
+       }
+      ]
+     }
+    },
+    {
+     "call": "ling_promise_kept"
     }
    ]
   }

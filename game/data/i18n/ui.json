@@ -1546,5 +1546,17 @@
  "TOAST_CHAPTER_DONE": {
   "en": "Chapter 1 complete.",
   "zh_CN": "第一章完成。"
+ },
+ "S04_LOCAL_MATCH_TAG": {
+  "en": "[local match]",
+  "zh_CN": "[本地匹配]"
+ },
+ "S04_OWN_PLACEHOLDER": {
+  "en": "Type Lian's answer, then press Enter (Esc: back to the choices)…",
+  "zh_CN": "输入璃安的回答，按回车（Esc 返回选项）……"
+ },
+ "NOTE_S04_LING_AWAY": {
+  "en": "Ling wasn't in town when I came back. The library night can wait for her return; it doesn't hold up the investigation.",
+  "zh_CN": "我回来时铃不在镇上。图书馆那一夜可以等她回来，不会耽误调查。"
  }
 }

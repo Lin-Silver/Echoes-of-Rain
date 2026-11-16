@@ -159,9 +159,10 @@ func test_c30_needs_reunion_and_pendant() -> void:
 ## C31: at the gate with Ling really there. choices = the player's answers.
 func _c31(trust: int, night: bool, choices: Array) -> void:
 	var f: Array = ["PENDANT_8", "EV_CHE_REUNION", "CHE_ARRIVED_TOWN", "CHE_TAKES_WATCH", "LING_RECORDS_HANDED", "C30_DONE",
-		"END_HEARD_NPC_LING"]
+		"END_HEARD_NPC_LING", "C28_ATTENDED"]
 	if night:
 		f.append("LING_LIBRARY_NIGHT")
+		f.append("S04_RESPONSE_A")  # (rule setup) the night answered honestly
 	await _resolved("STABILIZE", "TOWN_GATE", trust, f)
 	GameState.data["player"]["area"] = "town"
 	GameState.data["player"]["spawn_tag"] = "x:600"

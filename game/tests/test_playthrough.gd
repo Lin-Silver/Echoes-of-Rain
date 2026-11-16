@@ -372,6 +372,10 @@ var ending_plan := ""
 ## Epilogue choices per route: attend the reunion (0) or not (1); C31 answers.
 var reunion_choice := 0
 var c31_choices: Array = [0]
+## Back in town after the rescue, Lian tells Ling herself (natural relationship
+## source); expect_path = the C31 outcome these authored choices must reach.
+var tell_ling := false
+var expect_path := ""
 
 
 ## Waits with the dialogue autopilot running; false on timeout.
@@ -403,6 +407,12 @@ func _archive_round_trip(choices_on_return: Array) -> void:
 func _epilogue() -> void:
 	check(GameState.has_flag("PENDANT_8"), "C29: the pendant moment happened after the resolution")
 	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C29:PENDANT"), 1, "pendant once")
+	check(not GameState.data["event_ledger"]["applied_event_ids"].any(func(e: String) -> bool: return e.begins_with("FIXTURE:") or e.begins_with("TEST:")),
+		"no fixture or test setup event in this save: real route play only")
+	if tell_ling:
+		check(await bot.use_npc("NPC_LING"), "find Ling in town")
+		check(GameState.has_flag("LING_KNOWS_CHE_ALIVE"), "Lian told Ling in person that A-Che is alive")
+		eq(GameState.data["event_ledger"]["applied_event_ids"].count("LING:PROMISE_KEPT"), 1, "the kept promise counts once")
 	await _archive_round_trip([reunion_choice])
 	check(GameState.has_flag("CHE_ARRIVED_TOWN"), "A-Che arrived in town by the tower road")
 	# No more area changes: they walk to the square, the reunion follows arrival.
@@ -429,6 +439,8 @@ func _epilogue() -> void:
 		if GameState.has_flag("PROMISE_PATH_" + k):
 			path = k
 	check(path != "", "one C31 path")
+	if expect_path != "":
+		eq(path, expect_path, "C31 path reached by these authored choices")
 	print("  [epilogue] reunion=%s path=%s companion=%s trust_ling=%d" % ["attended" if reunion_choice == 0 else "skipped", path,
 		GameState.has_flag("COMPANION_JOINED"), int(GameState.npc("NPC_LING")["trust_hidden"])])
 	if GameState.has_flag("COMPANION_JOINED"):
@@ -653,7 +665,9 @@ func test_route_warrior_mine_then_forest() -> void:
 	await _forest(false, "bridge")
 	check(GameState.has_flag("GATHER_3"), "E_M + E_F -> GATHER_3")
 	reunion_choice = 0
-	c31_choices = [0]  # invite
+	c31_choices = [0, 1]  # invite; keep the optional tender line unsaid
+	tell_ling = true
+	expect_path = "P"
 	await _tower([0, 0], true)  # S04 via the pre-tower fallback, honest answer; mistunes first
 	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 attended via the fallback")
 	await _save_reload(["E_M", "E_F", "E_T"])
@@ -673,6 +687,8 @@ func test_route_mage_forest_then_mine() -> void:
 	check(GameState.has_flag("GATHER_3"), "E_F + E_M -> GATHER_3")
 	reunion_choice = 1
 	c31_choices = [1, 1]  # goodbye; decline if she proposes
+	tell_ling = true
+	expect_path = "N"
 	await _tower([], false, true)
 	await _save_reload(["E_F", "E_M", "E_T"])
 	_report("MAGE forest->mine", t0)
@@ -695,6 +711,7 @@ func test_route_mine_low_trust_ai_off_no_yan() -> void:
 ## Warrior: Forest -> S04 (honest) -> Archive with Qi -> Gu confesses -> tower.
 func test_route_warrior_forest_then_archive() -> void:
 	await _new_run(false)
+	Settings.values["ai_enabled"] = false  # AI off, normal starting trust: the natural companion route
 	var t0 := bot.frames
 	await _town_intro("WARRIOR", false)
 	await _forest(false, "bridge")
@@ -704,8 +721,12 @@ func test_route_warrior_forest_then_archive() -> void:
 	await _gu([0, 0], true)
 	check(GameState.has_flag("S03_DONE") and GameState.has_flag("S03_PUBLIC_NOTICE"), "S03 played with both present")
 	reunion_choice = 0
-	c31_choices = [0]
+	c31_choices = [0, 0]  # invite; take the tender line (honest S04 answer: shared context)
+	tell_ling = true
+	expect_path = "P"
 	await _tower([])
+	check(not bool(Settings.values["ai_enabled"]) and GameState.has_flag("COMPANION_JOINED"), "AI off: Ling chose to come along")
+	eq(int(GameState.npc("NPC_LING")["trust_hidden"]), 55, "trust 40 + S04 3 + kept promise 6 + reunion 6, nothing injected")
 	await _save_reload(["E_F", "E_S", "E_T"])
 	_report("WARRIOR forest->archive", t0)
 	await _end_run()
@@ -725,7 +746,9 @@ func test_route_mage_archive_then_forest() -> void:
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "declined invitation is not re-offered at the library")
 	await _forest(false, "high")
 	reunion_choice = 0
-	c31_choices = [1, 0]  # goodbye; accept if she proposes
+	c31_choices = [1, 0, 1]  # goodbye; she proposes, accept; tender line left unsaid
+	tell_ling = true
+	expect_path = "I_ACCEPT"
 	await _tower([0, 1], true, true)
 	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "fallback offer accepted")
 	await _save_reload(["E_S", "E_F", "E_T"])
@@ -749,6 +772,8 @@ func test_route_mine_then_archive_low_trust_ai_off() -> void:
 	ending_plan = "ISOLATE"
 	reunion_choice = 1
 	c31_choices = [0]  # invite at low trust
+	tell_ling = false
+	expect_path = "R"
 	await _tower([1], false, true)
 	ending_plan = ""
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT") and GameState.has_flag("S04_FALLBACK_DECLINED"), "S04 skipped; tower still reached")
@@ -769,6 +794,8 @@ func test_route_mage_archive_then_mine_gu_refuses() -> void:
 	await _mine("side_shaft", true)
 	reunion_choice = 0
 	c31_choices = [0]
+	tell_ling = true
+	expect_path = "R"  # no rainy night: 52 < 70, she chooses to stay
 	await _tower([1])
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 never forced")
 	check(GameState.has_flag("TOWER_FORECOURT_REACHED"), "tower reached without the night or a confession")

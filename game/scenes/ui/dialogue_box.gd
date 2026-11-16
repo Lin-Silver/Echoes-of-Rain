@@ -24,6 +24,10 @@ var _tag: Label
 var _more: Label
 var _choices: VBoxContainer
 var _input: LineEdit
+## True only while a text answer is really awaited (tests and QA wait for it).
+var awaiting_text := false
+## Id of the authored line on screen ("" for other text); read-only QA observation.
+var current_line := ""
 var _typing_tween: Tween
 var _accept_after := 0
 ## True only while a choice is actually waiting for its answer.
@@ -162,7 +166,7 @@ func _run_steps(steps: Array) -> void:
 
 
 func _say(line_id: String) -> void:
-	await _show_text(speaker_name(Loc.line_speaker(line_id)), Loc.line_text(line_id), "")
+	await _show_text(speaker_name(Loc.line_speaker(line_id)), Loc.line_text(line_id), "", line_id)
 
 
 ## Narrator/caption lines have no name plate.
@@ -172,7 +176,8 @@ static func speaker_name(spk: String) -> String:
 	return TranslationServer.translate(spk)
 
 
-func _show_text(speaker: String, text: String, tag: String) -> void:
+func _show_text(speaker: String, text: String, tag: String, line_id: String = "") -> void:
+	current_line = line_id
 	_mode = "line"
 	_choices.visible = false
 	_input.visible = false
@@ -224,6 +229,27 @@ func _ask_choice(labels: Array) -> int:
 	_choices.visible = false
 	_mode = ""
 	return idx
+
+
+## One line of player text (Esc/empty -> ""). No AI call.
+func _ask_text(placeholder: String) -> String:
+	_mode = "input"
+	_more.visible = false
+	_choices.visible = false
+	_speaker.text = tr("PC_LIAN")
+	_tag.text = ""
+	_text.text = ""
+	_input.placeholder_text = placeholder
+	_input.text = ""
+	_input.visible = true
+	_input.editable = true
+	_input.grab_focus()
+	awaiting_text = true
+	var said: String = await _free_text
+	awaiting_text = false
+	_input.visible = false
+	_mode = ""
+	return said.strip_edges()
 
 
 ## Free-text conversation loop. Leaves on empty input or Esc.
