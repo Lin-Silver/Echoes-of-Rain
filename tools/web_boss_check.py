@@ -80,8 +80,16 @@ class QaGame(w.Game):
             s = self.qa()
             if not s or not s["busy"] or s.get("mode") == "choice":
                 return
+            if s.get("mode") == "input":  # an optional free-text reply: leave it
+                self.p.keyboard.press("Escape")
+                self.wait(400)
+                continue
             self.p.keyboard.press("Enter")
             self.wait(260)
+
+    def flag(self, key):
+        s = self.qa()
+        return bool(s) and key in s.get("flags", [])
 
     def choose(self, index, limit=40):
         """Advances lines until a choice is open, then picks option `index`."""
@@ -132,7 +140,12 @@ class QaGame(w.Game):
                 continue
             if s["busy"]:
                 self.release_all()
-                self.advance()
+                if s.get("mode") == "choice":  # an incidental scene on the way: first option
+                    self.wait(300)
+                    self.p.keyboard.press("Enter")
+                    self.wait(300)
+                else:
+                    self.advance()
                 continue
             px = s["x"]
             if abs(x - px) <= tol:
@@ -566,7 +579,9 @@ def run_last_step(pw, exe, profile_root, out, fx):
     g.use(592)               # redo the bolt
     g.wait(800)
     g.advance(80)
-    g.wait(2500)
+    g.wait(3000)
+    g.choose(1)              # the chamber reloads into C29: do not touch
+    g.advance(40)
     done = _export(g, "save-81-resolved")
     check(_flags(done).get("RESOLUTION_ISOLATE") is True and done["event_ledger"]["applied_event_ids"].count("E:RESOLUTION") == 1,
           "R9-01: the redone step resolves exactly once")
@@ -629,13 +644,19 @@ def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve):
     c = _export(g, "save-85-%s-reunion" % label)
     check(_flags(c).get("EV_CHE_REUNION") is True and _flags(c).get("C28_ATTENDED") is True, "%s: C28 reunion attended by keyboard" % label)
     for _ in range(4):
-        if _flags(_export(g, "save-86-%s-c30-probe" % label)).get("C30_DONE"):
+        if g.flag("C30_DONE"):
             break
-        g.walk_to(1700, seconds=60)
-        g.p.keyboard.press("d")
-        g.p.keyboard.press("e")  # Qi
+        g.walk_to(55 * 32 + 16, tol=6, seconds=60)   # the library door (Qi's library)
+        g.p.keyboard.press("e")
         g.wait(800)
         g.advance(40)
+        s = g.qa()
+        if s and not s["busy"] and not g.flag("C30_DONE"):
+            g.p.keyboard.press("Escape")             # close a menu opened by mistake, if any
+            g.wait(300)
+            if g.qa() is not None:
+                g.p.keyboard.press("Escape")
+                g.wait(300)
     _archive_round_trip(g)
     g.walk_to(208, seconds=90)   # town gate bridge: C31
     g.wait(800)

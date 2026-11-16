@@ -149,6 +149,11 @@ func _publish_qa() -> void:
 		if is_instance_valid(area.npcs[id]):
 			bodies[id] = area.npcs[id].position.x
 	o["npcs"] = bodies
+	var on: Array = []
+	for k in GameState.data["world"]["flags"].keys():
+		if GameState.data["world"]["flags"][k]:
+			on.append(k)
+	o["flags"] = on
 	if boss != null and is_instance_valid(boss):
 		var rip: Array = []
 		for r in boss.ripples:
