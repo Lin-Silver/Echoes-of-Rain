@@ -58,7 +58,10 @@ class QaGame(w.Game):
         self.wait(1200)
 
     def qa(self):
-        return self.p.evaluate("window.__eor_qa || null")
+        s = self.p.evaluate("window.__eor_qa || null")
+        if s and s.get("line"):
+            self.last_line = s["line"]  # the last authored line seen by any helper
+        return s
 
     def hold(self, key, on):
         if on and key not in self.down:
@@ -139,11 +142,15 @@ class QaGame(w.Game):
             if not s:
                 self.wait(100)
                 continue
+            if s.get("line"):
+                self.last_line = s["line"]
             if s["busy"]:
                 self.release_all()
                 if s.get("mode") == "choice" and not answer_choices:
                     return False
-                if s.get("mode") == "choice":  # an incidental scene on the way: first option
+                if s.get("mode") == "choice":  # an incidental scene on the way: first option (recorded)
+                    results.append({"ok": True, "info": True, "check": "incidental choice answered while walking (first option)",
+                                    "detail": "area=%s x=%.0f last_line=%s" % (s["area"], s["x"], getattr(self, "last_line", ""))})
                     self.wait(300)
                     self.p.keyboard.press("Enter")
                     self.wait(300)
@@ -617,6 +624,8 @@ def _wait_until(g, cond, seconds, step=250):
     t0 = time.time()
     while time.time() - t0 < seconds:
         s = g.qa()
+        if s and s.get("line"):
+            g.last_line = s["line"]
         if s and cond(s):
             return True
         if s and s["busy"] and s.get("mode") == "line":
@@ -630,12 +639,21 @@ def _walking(s, npc):
     return any(f.startswith("EN_ROUTE:%s:" % npc) for f in s.get("flags", []))
 
 
+def _press_into(g, area, label):
+    """E at a door; if a nearby NPC took the key instead (a talk), finish it and retry."""
+    for _ in range(3):
+        g.p.keyboard.press("e")
+        if _wait_until(g, lambda s: s["area"] == area, 6):
+            return True
+        g.advance(40)
+    return False
+
+
 def _archive_round_trip(g, label, choice_on_return=False):
     """Into the archive and back: both area changes are asserted. With
     choice_on_return the run stops at the open choice (the caller answers)."""
-    need(g.walk_to(1840, seconds=90, answer_choices=False), "%s: walk to the archive door" % label)
-    g.p.keyboard.press("e")
-    need(_wait_until(g, lambda s: s["area"] == "archive", 15), "%s: entered the archive" % label, _area(g))
+    need(g.walk_to(1840, seconds=90), "%s: walk to the archive door" % label)
+    need(_press_into(g, "archive", label), "%s: entered the archive" % label, _area(g))
     g.advance()
     need(g.walk_to(48, seconds=90, answer_choices=False), "%s: walk back to the archive exit" % label)
     g.p.keyboard.press("e")
@@ -700,13 +718,16 @@ def _epilogue_steps(g, label, fixture, resolve, tell_ling, c31_picks, expect_pat
     check(b["npcs"]["NPC_CHE"]["location_id"] == che and b["event_ledger"]["applied_event_ids"] == a["event_ledger"]["applied_event_ids"],
           "%s: refresh + Continue neither advances nor restarts the journey" % label)
     if tell_ling:
-        s = g.qa()
-        lx = s.get("npcs", {}).get("NPC_LING") if s else None
-        need(lx is not None, "%s: Ling is in town" % label)
-        need(g.walk_to(lx, tol=4, seconds=90, answer_choices=False), "%s: walk to Ling" % label)
-        g.p.keyboard.press("e")
-        g.wait(600)
-        g.advance(40)
+        for _ in range(3):       # her body may move while an incidental scene plays: re-read it
+            s = g.qa()
+            lx = s.get("npcs", {}).get("NPC_LING") if s else None
+            need(lx is not None, "%s: Ling is in town" % label)
+            need(g.walk_to(lx, tol=4, seconds=90), "%s: walk to Ling" % label)
+            g.p.keyboard.press("e")
+            g.wait(600)
+            g.advance(40)
+            if g.flag("LING_KNOWS_CHE_ALIVE"):
+                break
         need(g.flag("LING_KNOWS_CHE_ALIVE") and g.flag("LING_PROMISE_KEPT"), "%s: told Ling in person (the C02 promise kept)" % label)
     _archive_round_trip(g, label, choice_on_return=True)   # A-Che's last leg starts as Lian returns
     ok = _wait_until(g, lambda s: s.get("mode") == "choice" or "EV_CHE_REUNION" in s.get("flags", []), 60)
@@ -725,7 +746,7 @@ def _epilogue_steps(g, label, fixture, resolve, tell_ling, c31_picks, expect_pat
     for _ in range(4):
         if g.flag("C30_DONE"):
             break
-        g.walk_to(55 * 32 + 16, tol=6, seconds=60, answer_choices=False)   # the library door (Qi's library)
+        g.walk_to(55 * 32 + 16, tol=6, seconds=60)   # the library door (Qi's library)
         g.p.keyboard.press("e")
         g.wait(800)
         g.advance(40)
@@ -740,8 +761,18 @@ def _epilogue_steps(g, label, fixture, resolve, tell_ling, c31_picks, expect_pat
     need(_wait_until(g, lambda s: not _walking(s, "NPC_LING") and abs((s.get("npcs", {}).get("NPC_LING") or -999) - (4 * 32 + 16)) < 120, 90),
          "%s: Ling has really arrived at the town gate" % label, str(g.qa().get("npcs")))
     need(not g.flag("PROMISE_9"), "%s: C31 not started before Lian comes" % label)
-    g.walk_to(208, seconds=90, answer_choices=False)   # stops at C31's first choice
-    need(_wait_until(g, lambda s: s.get("mode") == "choice", 30), "%s: C31 asks at the bridge" % label)
+    for _ in range(4):           # walk to the bridge; only C31's own question stops the walk
+        g.last_line = ""
+        reached = g.walk_to(208, seconds=90, answer_choices=False)
+        s = g.qa()
+        if s and s.get("mode") == "choice" and g.last_line != "C31-X-ASK":
+            results.append({"ok": True, "info": True, "check": "incidental choice answered on the way to the bridge", "detail": g.last_line})
+            g.p.keyboard.press("Enter")
+            g.wait(400)
+            continue
+        if reached or (s and s.get("mode") == "choice"):
+            break
+    need(_wait_until(g, lambda s: s.get("mode") == "choice", 30) and g.last_line == "C31-X-ASK", "%s: C31 asks at the bridge" % label, g.last_line)
     picks = list(c31_picks)
     interrupted = False
     for _ in range(60):          # answer C31's choices with the planned picks; lines with Enter

@@ -116,7 +116,7 @@ func play(sequence_id: String) -> void:
 func show_lines(keys: Array, speaker_key: String = "") -> void:
 	await _open()
 	for k in keys:
-		await _show_text(tr(speaker_key) if speaker_key != "" else "", tr(k), "")
+		await _show_text(tr(speaker_key) if speaker_key != "" else "", tr(k), "", String(k))
 	_close()
 
 
