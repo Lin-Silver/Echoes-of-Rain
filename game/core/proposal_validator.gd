@@ -163,13 +163,9 @@ static func validate_plan(state: Dictionary, npc_id: String, p: Dictionary) -> D
 	for flag in tpl["requires_flags"]:
 		if not state["world"]["flags"].get(flag, false):
 			return fail.call("template_conditions_unmet")
-	# Authored epilogue movement is not up for AI plans: Ling travelling with
-	# Lian, A-Che on his tracked walk home (C28).
-	var wf: Dictionary = state["world"]["flags"]
-	if npc_id == "NPC_LING" and wf.get("COMPANION_JOINED", false):
-		return fail.call("travelling_with_lian")
-	if npc_id == "NPC_CHE" and wf.get("RESOLUTION_7", false) and not wf.get("CHE_ARRIVED_TOWN", false):
-		return fail.call("on_the_way_home")
+	var hold := story_hold(state, npc_id)
+	if hold != "":
+		return fail.call(hold)
 	var npc_state: Dictionary = state["npcs"][npc_id]
 	var existing: Variant = npc_state.get("action_plan")
 	if typeof(existing) == TYPE_DICTIONARY and ACTIVE_PLAN_STATES.has(existing.get("status", "")):
@@ -208,8 +204,44 @@ static func validate_plan(state: Dictionary, npc_id: String, p: Dictionary) -> D
 	return {"reason": "", "ops": [{"op": "set_plan", "npc": npc_id, "plan": plan}]}
 
 
+## Authored story movement owns these NPCs for a while; AI plans may not move
+## or occupy them. Checked when a plan is proposed AND before every step starts
+## or commits, so a plan accepted earlier (or restored from a save) is cancelled
+## once the story takes the NPC over. "" = free.
+static func story_hold(state: Dictionary, npc_id: String) -> String:
+	var f: Dictionary = state["world"]["flags"]
+	match npc_id:
+		"NPC_LING":
+			if f.get("COMPANION_JOINED", false):
+				return "travelling_with_lian"
+			if (f.get("CHE_ARRIVED_TOWN", false) or f.get("LING_ESCORTS_CHE", false)) and not f.get("PROMISE_9", false):
+				return "epilogue_duty"  # meeting A-Che, the handover, the gate
+		"NPC_CHE":
+			if f.get("RESOLUTION_7", false) and not f.get("CHE_ARRIVED_TOWN", false):
+				return "on_the_way_home"
+			if f.get("CHE_ARRIVED_TOWN", false) and not f.get("EV_CHE_REUNION", false):
+				return "awaiting_reunion"
+	if en_route(state, npc_id):
+		return "authored_walk"
+	return ""
+
+
+## True while an NPC is still walking an authored route to its recorded
+## location (flag EN_ROUTE:<npc>:<origin>); cleared on actual arrival.
+static func en_route(state: Dictionary, npc_id: String) -> bool:
+	var f: Dictionary = state["world"]["flags"]
+	var prefix := "EN_ROUTE:%s:" % npc_id
+	for k in f.keys():
+		if String(k).begins_with(prefix) and f[k]:
+			return true
+	return false
+
+
 ## Shared by validation (proposal time) and execution (step time).
 static func check_step_target(state: Dictionary, npc_id: String, action: String, target: String, claim_id: String) -> String:
+	var hold := story_hold(state, npc_id)
+	if hold != "":
+		return hold
 	var reg := WorldRegistry.data()
 	var npc_def := WorldRegistry.npc(npc_id)
 	var npc_state: Dictionary = state["npcs"][npc_id]

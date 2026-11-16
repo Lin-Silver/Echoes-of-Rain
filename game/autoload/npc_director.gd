@@ -7,6 +7,8 @@ extends Node
 signal npc_move_requested(npc_id: String, location_id: String)
 signal plan_updated(npc_id: String)
 signal toast(text: String)
+## A visible NPC body reached a location anchor (any walk, not only plans).
+signal arrived(npc_id: String, location_id: String)
 
 const OFFSCREEN_TRAVEL_SEC := 6.0
 const AWAIT_TIMEOUT_SEC := 30.0
@@ -36,6 +38,7 @@ func reset() -> void:
 
 func report_arrived(npc_id: String, location_id: String) -> void:
 	_arrivals[npc_id] = location_id
+	arrived.emit(npc_id, location_id)
 
 
 func _tick_npc(npc_id: String) -> void:
@@ -136,7 +139,8 @@ func _continue_step(npc_id: String, plan: Dictionary, idx: int, step: Dictionary
 
 
 func _co_located(a: String, b: String) -> bool:
-	return GameState.npc(a)["location_id"] == GameState.npc(b)["location_id"]
+	return GameState.npc(a)["location_id"] == GameState.npc(b)["location_id"] \
+		and not ProposalValidator.en_route(GameState.data, a) and not ProposalValidator.en_route(GameState.data, b)
 
 
 func _commit(npc_id: String, plan: Dictionary, idx: int, event_id: String, ops: Array, toast_text: String) -> void:
@@ -151,11 +155,17 @@ func _commit(npc_id: String, plan: Dictionary, idx: int, event_id: String, ops: 
 	plan_updated.emit(npc_id)
 
 
+## A failed step ends the plan: that step "failed", the rest "cancelled", the
+## reason recorded on each. A body still walking for a cancelled MOVE goes back
+## to its recorded location (authored story movement keeps its own walk).
 func _fail(npc_id: String, plan: Dictionary, idx: int, reason: String) -> void:
+	var was_moving: bool = _running.has(npc_id) and plan["steps"][idx]["action_id"] == "MOVE_TO_KNOWN_LOCATION"
 	_running.erase(npc_id)
 	var ops: Array = []
 	for i in range(idx, plan["steps"].size()):
 		ops.append({"op": "plan_step", "npc": npc_id, "plan_event_id": plan["event_id"], "index": i,
 			"status": "failed" if i == idx else "cancelled", "note": reason})
 	GameState.commit("%s:fail%d" % [plan["event_id"], idx], ops, "npc_action")
+	if was_moving:
+		npc_move_requested.emit(npc_id, String(GameState.npc(npc_id)["location_id"]))
 	plan_updated.emit(npc_id)

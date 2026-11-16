@@ -94,6 +94,7 @@ func _ready() -> void:
 	for npc_id in area.npcs.keys():
 		NpcDirector.present_npcs[npc_id] = true
 	NpcDirector.npc_move_requested.connect(_on_npc_move_requested)
+	NpcDirector.arrived.connect(_on_npc_arrived)
 	NpcDirector.active = true
 	GameState.state_changed.connect(_on_state_changed)
 	_refresh_coins_marker()
@@ -116,6 +117,8 @@ func _exit_tree() -> void:
 	NpcDirector.active = false
 	if NpcDirector.npc_move_requested.is_connected(_on_npc_move_requested):
 		NpcDirector.npc_move_requested.disconnect(_on_npc_move_requested)
+	if NpcDirector.arrived.is_connected(_on_npc_arrived):
+		NpcDirector.arrived.disconnect(_on_npc_arrived)
 	if GameState.state_changed.is_connected(_on_state_changed):
 		GameState.state_changed.disconnect(_on_state_changed)
 
@@ -1965,21 +1968,115 @@ func _epilogue_on_load(travelled: bool) -> void:
 	if resolution() == "":
 		return
 	_companion_place()
-	if not travelled:
-		return
-	_che_leg()
-	_ling_leg()
+	if travelled:
+		_clear_en_route([])  # walks begun earlier finished while Lian travelled
+		_che_leg()
+		_ling_leg()
+	else:
+		_resume_walks()  # a loaded save: walkers set out again, nothing is skipped
+	if _c32_pending():
+		_c32_finish()
+	await _epilogue_progress(travelled)
+
+
+## Whatever the story can do now that people are where they really are. Runs
+## after an area change, after a loaded save, and whenever a walker arrives.
+func _epilogue_progress(travelled: bool = false) -> void:
 	_ling_hands_records()
 	_ling_to_gate()
-	if _reunion_due():
-		if area.def["id"] == "town":
-			await _reunion_in_town()
-		elif not GameState.has_flag("REUNION_WAIT_1"):  # they wait a while for Lian to come back
-			GameState.commit("C28:WAIT_1", [{"op": "set_flag", "key": "REUNION_WAIT_1"}], "story")
-		elif not GameState.has_flag("REUNION_WAIT_2"):
-			GameState.commit("C28:WAIT_2", [{"op": "set_flag", "key": "REUNION_WAIT_2"}], "story")
+	if not _reunion_due():
+		return
+	if area.def["id"] == "town":
+		await _reunion_in_town()
+	elif not travelled:
+		return
+	elif not GameState.has_flag("REUNION_WAIT_1"):  # they wait a while for Lian to come back
+		GameState.commit("C28:WAIT_1", [{"op": "set_flag", "key": "REUNION_WAIT_1"}], "story")
+	elif not GameState.has_flag("REUNION_WAIT_2"):
+		GameState.commit("C28:WAIT_2", [{"op": "set_flag", "key": "REUNION_WAIT_2"}], "story")
+	else:
+		_reunion_commit(false)  # life goes on without her: the reunion happens anyway
+
+
+## --- Authored walks: the recorded location is where an NPC is going; while
+## --- EN_ROUTE:<npc>:<origin> is set the body has not arrived yet -------------
+## Nothing that needs people together (reunion, handover, C31) commits while a
+## participant is en route. A walk Lian can see ends when the body gets there;
+## one she cannot see ends with the area change that carried it.
+
+static func en_route(npc_id: String) -> bool:
+	return ProposalValidator.en_route(GameState.data, npc_id)
+
+
+static func _en_route_keys(npc_ids: Array) -> Array:
+	var out: Array = []
+	var f: Dictionary = GameState.data["world"]["flags"]
+	for k in f.keys():
+		var parts := String(k).split(":")
+		if parts.size() == 3 and parts[0] == "EN_ROUTE" and f[k] and (npc_ids.is_empty() or npc_ids.has(parts[1])):
+			out.append(String(k))
+	return out
+
+
+## Ops for an authored move. Visible from here (the destination is in this area
+## and the body is here or walks in) -> en route until the body arrives.
+func _move_ops(npc_id: String, to: String) -> Array:
+	var ops: Array = [{"op": "npc_location", "npc": npc_id, "location": to}]
+	for k in _en_route_keys([npc_id]):
+		ops.append({"op": "clear_flag", "key": k})
+	var body: Npc = area.npcs.get(npc_id)
+	var visible := area.has_location(to) and (body != null or ENTRY_SPAWN.has(area.def["id"]))
+	if visible and body != null and not body.is_walking() and absf(body.position.x - area.location_x(npc_id, to)) <= 2.0:
+		visible = false  # already standing there
+	if visible:
+		ops.append({"op": "set_flag", "key": "EN_ROUTE:%s:%s" % [npc_id, _npc_loc(npc_id)]})
+	return ops
+
+
+func _clear_en_route(npc_ids: Array) -> bool:
+	var ops: Array = []
+	for k in _en_route_keys(npc_ids):
+		ops.append({"op": "clear_flag", "key": k})
+	return not ops.is_empty() and GameState.commit("ARRIVE:%d" % GameState.story_revision(), ops, "story")
+
+
+## A body reached its anchor: if that ends an authored walk, the story moves on.
+func _on_npc_arrived(npc_id: String, location_id: String) -> void:
+	if location_id != _npc_loc(npc_id) or not _clear_en_route([npc_id]):
+		return
+	await _epilogue_progress()
+	if npc_id == "NPC_LING" and location_id == "TOWN_GATE":
+		_retrigger("c31_gate")  # Lian may already be standing on the bridge
+
+
+## Fires a story trigger again if Lian is standing inside it.
+func _retrigger(handler: String) -> void:
+	var tx := player.position.x / float(area.tile)
+	for t in area.def.get("triggers", []):
+		if String(t.get("handler", "")) == handler and tx >= float(t["from_tile"]) and tx <= float(t["to_tile"]) + 1.0:
+			_on_trigger(t)
+
+
+## A loaded save with someone still en route: the body sets out again from where
+## it started (or the area entry) instead of standing at the destination.
+func _resume_walks() -> void:
+	for k in _en_route_keys([]):
+		var parts := String(k).split(":")
+		var npc_id := String(parts[1])
+		var to := _npc_loc(npc_id)
+		var body: Npc = area.npcs.get(npc_id)
+		if body == null or not area.has_location(to) or is_companion(npc_id):
+			continue  # not visible from here: it ends with the next area change
+		var from_x: float
+		if area.has_location(String(parts[2])):
+			from_x = area.location_x(npc_id, String(parts[2]))
+		elif ENTRY_SPAWN.has(area.def["id"]):
+			from_x = area.spawn_point(ENTRY_SPAWN[area.def["id"]]).x
 		else:
-			_reunion_commit(false)  # life goes on without her: the reunion happens anyway
+			_clear_en_route([npc_id])
+			continue
+		body.position = Vector2(from_x, area.ground_y_at(from_x))
+		body.walk_to(to, area.location_x(npc_id, to))
 
 
 ## A-Che rests (two area changes after the resolution), then walks home one leg
@@ -1996,12 +2093,12 @@ func _che_leg() -> void:
 	if i >= CHE_JOURNEY.size() - 1:
 		return
 	var nxt: String = CHE_JOURNEY[i + 1]
-	var ops: Array = [{"op": "npc_location", "npc": "NPC_CHE", "location": nxt}, {"op": "journal_hint", "id": "NOTE_C28_LEG"}]
+	var ops: Array = _move_ops("NPC_CHE", nxt) + [{"op": "journal_hint", "id": "NOTE_C28_LEG"}]
 	if loc == "TOWER_FORECOURT" and _npc_loc("NPC_LING") == "TOWER_FORECOURT":
 		ops.append({"op": "set_flag", "key": "LING_ESCORTS_CHE"})
 	if GameState.has_flag("LING_ESCORTS_CHE") or (loc == "TOWER_FORECOURT" and _npc_loc("NPC_LING") == "TOWER_FORECOURT"):
 		if _npc_loc("NPC_LING") == loc:
-			ops.append({"op": "npc_location", "npc": "NPC_LING", "location": nxt})
+			ops.append_array(_move_ops("NPC_LING", nxt))
 	if nxt == "TOWN_SQUARE":
 		ops.append({"op": "set_flag", "key": "CHE_ARRIVED_TOWN"})
 	if GameState.commit("C28:LEG:" + nxt, ops, "story"):
@@ -2036,17 +2133,30 @@ func _ling_leg() -> void:
 		nxt = "TOWN_BELL_TOWER_ROAD"
 	elif _in_town(loc) and loc != "TOWN_SQUARE":
 		nxt = "TOWN_SQUARE"
-	if nxt != "" and GameState.commit("C28:LING:%s:%d" % [nxt, GameState.story_revision()], [{"op": "npc_location", "npc": "NPC_LING", "location": nxt}], "story"):
+	if nxt != "" and GameState.commit("C28:LING:%s:%d" % [nxt, GameState.story_revision()], _move_ops("NPC_LING", nxt), "story"):
 		_arrive("NPC_LING")
 
 
+## Both have really arrived at the square (not merely set out for it).
 func _reunion_due() -> bool:
 	return GameState.has_flag("CHE_ARRIVED_TOWN") and not GameState.has_flag("EV_CHE_REUNION") \
-		and _npc_loc("NPC_CHE") == "TOWN_SQUARE" and _npc_loc("NPC_LING") == "TOWN_SQUARE"
+		and _npc_loc("NPC_CHE") == "TOWN_SQUARE" and _npc_loc("NPC_LING") == "TOWN_SQUARE" \
+		and not en_route("NPC_CHE") and not en_route("NPC_LING")
+
+
+var _reunion_running := false
 
 
 ## In town: the player may attend or leave them be; the reunion happens either way.
 func _reunion_in_town() -> void:
+	if _reunion_running:
+		return
+	_reunion_running = true
+	await _reunion_scene()
+	_reunion_running = false
+
+
+func _reunion_scene() -> void:
 	await get_tree().process_frame
 	for i in 600:  # another arrival scene may be playing; the reunion waits its turn
 		if not _busy:
@@ -2075,17 +2185,37 @@ func _reunion_commit(attended: bool) -> void:
 		{"op": "learn_claim", "npc": "NPC_LING", "claim": "CLAIM_CHE_ALIVE", "claim_type": "fact"},
 		{"op": "remember", "npc": "NPC_LING", "event_id": "C28:REUNION", "summary": "A-Che came home safely; we met in the square. Next time he writes where he goes and with whom.", "kind": "relationship"},
 		{"op": "remember", "npc": "NPC_CHE", "event_id": "C28:REUNION", "summary": "Ling met me in the square. I promised to write down where I go, and to do it. I take the tower watch back.", "kind": "relationship"}]
-	if GameState.commit("C28:REUNION", ops, "story") and not attended:
+	if not GameState.commit("C28:REUNION", ops, "story"):
+		return
+	if not attended:
 		hud.show_caption(tr("C28-X-NOTICE"), 4.0)  # the public notice is the player's source
+	_ling_hands_records()  # her next duty: she sets out for Qi straight away
 
 
-## After the reunion Ling hands A-Che's records to Qi (her own duty; offline).
+## After the reunion Ling takes A-Che's records to Qi (her own duty; offline).
+## One step per call: she sets out for Qi; once she has really arrived and Qi
+## is there too, the handover is recorded. If Qi is somewhere Ling cannot go,
+## Ling leaves the records on the library desk (no witness memory for Qi).
 func _ling_hands_records() -> void:
 	if not GameState.has_flag("EV_CHE_REUNION") or GameState.has_flag("LING_RECORDS_HANDED") or GameState.has_flag("COMPANION_JOINED"):
 		return
-	GameState.commit("C31:HANDOVER", [{"op": "npc_location", "npc": "NPC_LING", "location": "TOWN_LIBRARY"},
-		{"op": "set_flag", "key": "LING_RECORDS_HANDED"},
-		{"op": "remember", "npc": "NPC_QI", "event_id": "C31:HANDOVER", "summary": "Ling handed me A-Che's records and the watch log for the public file.", "kind": "event"}], "story")
+	var qi := _npc_loc("NPC_QI")
+	var with_qi: bool = WorldRegistry.npc("NPC_LING")["allowed_locations"].has(qi)
+	var to: String = qi if with_qi else "TOWN_LIBRARY"
+	if _npc_loc("NPC_LING") != to:
+		if GameState.commit("C31:TO_QI:%d" % GameState.story_revision(), _move_ops("NPC_LING", to), "story"):
+			_arrive("NPC_LING")
+		return
+	if en_route("NPC_LING") or (with_qi and en_route("NPC_QI")):
+		return
+	var ops: Array = [{"op": "set_flag", "key": "LING_RECORDS_HANDED"},
+		{"op": "remember", "npc": "NPC_LING", "event_id": "C31:HANDOVER",
+			"summary": "Handed A-Che's records and the watch log to Qi for the public file." if with_qi else "Left A-Che's records and the watch log on Qi's desk in the library.", "kind": "event"}]
+	if with_qi:
+		ops.append({"op": "remember", "npc": "NPC_QI", "event_id": "C31:HANDOVER", "summary": "Ling handed me A-Che's records and the watch log for the public file.", "kind": "event"})
+	else:
+		ops.append({"op": "set_flag", "key": "LING_RECORDS_ON_DESK"})
+	GameState.commit("C31:HANDOVER", ops, "story")
 
 
 ## After the last record (C30) and her handover, Ling goes to the town gate.
@@ -2094,7 +2224,7 @@ func _ling_to_gate() -> void:
 		return
 	if _npc_loc("NPC_LING") == "TOWN_GATE" or not _in_town(_npc_loc("NPC_LING")):
 		return
-	GameState.commit("C31:LING_TO_GATE", [{"op": "npc_location", "npc": "NPC_LING", "location": "TOWN_GATE"}], "story")
+	GameState.commit("C31:LING_TO_GATE", _move_ops("NPC_LING", "TOWN_GATE"), "story")
 
 
 ## C29: the record crystal in the core (touch or not), once.
@@ -2156,11 +2286,11 @@ func _c30_line(npc_id: String) -> bool:
 	return true
 
 
-## C31 at the town gate bridge: Ling must really be there.
+## C31 at the town gate bridge: Ling must really be there (arrived, not on her way).
 func _h_c31_gate(_t: Dictionary) -> void:
 	if GameState.has_flag("PROMISE_9") or _busy:
 		return
-	if _npc_loc("NPC_LING") != "TOWN_GATE" or not npc_here("NPC_LING"):
+	if _npc_loc("NPC_LING") != "TOWN_GATE" or en_route("NPC_LING") or not npc_here("NPC_LING"):
 		hud.show_caption(tr("C31-X-NOT-YET"))
 		return
 	await _c31()
@@ -2230,10 +2360,35 @@ func _c31() -> void:
 	if joined:
 		hud.show_toast(tr("TOAST_COMPANION"))
 		_companion_place()
+	await _c32_finish()
+
+
+## The promise is saved but the chapter's last page has not been closed: a save
+## made during the companion note or C32 holds exactly this.
+static func _c32_pending() -> bool:
+	return GameState.has_flag("PROMISE_9") and not GameState.has_flag("FREE_EXPLORE_10")
+
+
+var _c32_running := false
+
+
+## The companion note (if she joined) and C32, then FREE_EXPLORE_10. Also the
+## resume path after a reload: it asks nothing again and changes no relationship
+## state; an interrupted run simply plays these lines again.
+func _c32_finish() -> void:
+	if _c32_running or not _c32_pending():
+		return
+	_c32_running = true
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	while _busy or dialogue.active:  # an arrival scene may be playing after a load
+		await get_tree().process_frame
+	if GameState.has_flag("COMPANION_JOINED"):
 		await _show(["C31-X-COMPANION"])
 	await play_sequence("C32")
 	if GameState.commit("C32:FREE", [{"op": "milestone", "id": "FREE_EXPLORE_10"}], "story"):
 		hud.show_toast(tr("TOAST_CHAPTER_DONE"))
+	_c32_running = false
 
 
 ## Accepted companionship: Ling stands beside Lian in every area and follows.

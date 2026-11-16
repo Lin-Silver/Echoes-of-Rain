@@ -670,5 +670,111 @@
    "tile_x": 8,
    "name_key": "NODE_TOWER_FORECOURT"
   }
+ },
+ "event_knowledge": {
+  "_note": "Who has a source for a world event, used to filter the AI request context per NPC (KnowledgeFilter). Default deny: an id that is not reachable through this table for an NPC is never sent for that NPC. public = known town-wide once true; public_after = becomes public once the gate flag is true; witnesses = took part in the scene that sets it; told = learned in person once the gate flag is true; heard_ending = known to an NPC whose END_HEARD_<npc> flag is set; by_memory / evidence_by_memory = known to an NPC holding that memory; shown_evidence_memories = evidence already verified when that memory was made. PENDANT_8 and its flags have no source for any NPC.",
+  "public": [
+   "FIRST_BELL_ANOMALY",
+   "CLASS_2",
+   "QUEST_INVESTIGATIONS_OPEN",
+   "C20_LINKED",
+   "EV_CHE_REUNION",
+   "CHE_TAKES_WATCH",
+   "C30_DONE",
+   "S03_PUBLIC_NOTICE"
+  ],
+  "public_after": {
+   "C20_LINKED": [
+    "GATHER_3",
+    "TOWER_ACCESS_READY"
+   ],
+   "C30_DONE": [
+    "RESOLUTION_7",
+    "RESOLUTION_STABILIZE",
+    "RESOLUTION_ISOLATE",
+    "RESOLUTION_PRESERVE",
+    "WARDEN_6"
+   ]
+  },
+  "witnesses": {
+   "MEET_LING": [
+    "NPC_LING"
+   ],
+   "S04_INVITED": [
+    "NPC_LING"
+   ],
+   "S04_DECLINED": [
+    "NPC_LING"
+   ],
+   "LING_LIBRARY_NIGHT": [
+    "NPC_LING"
+   ],
+   "F_ENTERED": [
+    "NPC_LI"
+   ],
+   "S03_DONE": [
+    "NPC_QI",
+    "NPC_GU"
+   ],
+   "GU_CONFESSION": [
+    "NPC_GU"
+   ],
+   "RESCUE_5": [
+    "NPC_CHE"
+   ],
+   "CHE_ARRIVED_TOWN": [
+    "NPC_CHE"
+   ],
+   "C28_ATTENDED": [
+    "NPC_LING",
+    "NPC_CHE"
+   ],
+   "LING_RECORDS_HANDED": [
+    "NPC_LING"
+   ],
+   "PROMISE_9": [
+    "NPC_LING"
+   ],
+   "COMPANION_JOINED": [
+    "NPC_LING"
+   ]
+  },
+  "told": {
+   "LING_KNOWS_CHE_ALIVE": {
+    "NPC_LING": [
+     "RESCUE_5"
+    ]
+   }
+  },
+  "heard_ending": [
+   "RESOLUTION_7",
+   "RESOLUTION_STABILIZE",
+   "RESOLUTION_ISOLATE",
+   "RESOLUTION_PRESERVE",
+   "WARDEN_6"
+  ],
+  "by_memory": {
+   "C30:RECORD": [
+    "RESOLUTION_7",
+    "RESOLUTION_STABILIZE",
+    "RESOLUTION_ISOLATE",
+    "RESOLUTION_PRESERVE",
+    "WARDEN_6"
+   ],
+   "C31:HANDOVER": [
+    "LING_RECORDS_HANDED"
+   ]
+  },
+  "evidence_by_memory": {
+   "S01:QI_WITNESS": [
+    "E_S"
+   ],
+   "F03:LI_SAW": [
+    "E_F"
+   ]
+  },
+  "shown_evidence_memories": [
+   "S02:APPROACH"
+  ]
  }
 }

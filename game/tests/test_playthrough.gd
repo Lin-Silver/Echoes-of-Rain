@@ -374,6 +374,15 @@ var reunion_choice := 0
 var c31_choices: Array = [0]
 
 
+## Waits with the dialogue autopilot running; false on timeout.
+func _until(cond: Callable, max_frames: int = 3600) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await bot._frames(1)
+	return cond.call()
+
+
 func _npc_loc(npc: String) -> String:
 	return String(GameState.npc(npc)["location_id"])
 
@@ -396,7 +405,9 @@ func _epilogue() -> void:
 	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C29:PENDANT"), 1, "pendant once")
 	await _archive_round_trip([reunion_choice])
 	check(GameState.has_flag("CHE_ARRIVED_TOWN"), "A-Che arrived in town by the tower road")
-	check(GameState.has_flag("EV_CHE_REUNION"), "C28 reunion")
+	# No more area changes: they walk to the square, the reunion follows arrival.
+	check(await _until(func() -> bool: return GameState.has_flag("EV_CHE_REUNION")), "C28 reunion once both had arrived")
+	await bot.wait_idle()
 	check(GameState.has_flag("C28_ATTENDED") == (reunion_choice == 0), "attended as chosen")
 	check(GameState.npc("NPC_LING")["memory_event_ids"].has("C28:REUNION"), "Ling remembers the reunion")
 	for i in 3:
@@ -405,9 +416,10 @@ func _epilogue() -> void:
 		check(await bot.walk_to(bot.tile_x(53)), "to the library")
 		check(await bot.use_npc("NPC_QI"), "talk to Qi")
 	check(GameState.has_flag("C30_DONE"), "C30 last public record")
-	await _archive_round_trip([])
-	check(GameState.has_flag("LING_RECORDS_HANDED"), "Ling handed the records to Qi")
-	eq(_npc_loc("NPC_LING"), "TOWN_GATE", "Ling goes to the town gate after her work")
+	# Her handover and her walk to the gate happen in real time, in front of Lian.
+	check(await _until(func() -> bool: return GameState.has_flag("LING_RECORDS_HANDED")), "Ling handed the records to Qi")
+	check(await _until(func() -> bool: return _npc_loc("NPC_LING") == "TOWN_GATE" and not ProposalValidator.en_route(GameState.data, "NPC_LING")),
+		"Ling walked to the town gate after her work")
 	bot.choices = c31_choices.duplicate()
 	check(await bot.walk_to(bot.tile_x(6)), "to the town gate bridge")
 	await bot.wait_idle()
