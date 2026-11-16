@@ -163,6 +163,13 @@ static func validate_plan(state: Dictionary, npc_id: String, p: Dictionary) -> D
 	for flag in tpl["requires_flags"]:
 		if not state["world"]["flags"].get(flag, false):
 			return fail.call("template_conditions_unmet")
+	# Authored epilogue movement is not up for AI plans: Ling travelling with
+	# Lian, A-Che on his tracked walk home (C28).
+	var wf: Dictionary = state["world"]["flags"]
+	if npc_id == "NPC_LING" and wf.get("COMPANION_JOINED", false):
+		return fail.call("travelling_with_lian")
+	if npc_id == "NPC_CHE" and wf.get("RESOLUTION_7", false) and not wf.get("CHE_ARRIVED_TOWN", false):
+		return fail.call("on_the_way_home")
 	var npc_state: Dictionary = state["npcs"][npc_id]
 	var existing: Variant = npc_state.get("action_plan")
 	if typeof(existing) == TYPE_DICTIONARY and ACTIVE_PLAN_STATES.has(existing.get("status", "")):

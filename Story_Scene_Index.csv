@@ -31,11 +31,11 @@ C27,在坏掉的钟下面做选择,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Ful
 E01,结局一：稳定钟塔——让明天有地方可写,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 E02,结局二：隔离节点——保住此刻的雨眠镇,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 E03,结局三：保留记录、冒险修复——让风险有名字,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
-C28,归还姓名：阿澈和铃重逢,SPEC_ONLY,Chapter_01_Full_Script.md
-C29,吊坠：尚未找到的“回来”,SPEC_ONLY,Chapter_01_Full_Script.md
-C30,最后一页调查簿：人可以怎样保守承诺,SPEC_ONLY,Chapter_01_Full_Script.md
-C31,雨停之前的约定,SPEC_ONLY,Chapter_01_Full_Script.md
-C32,自由探索尾声,SPEC_ONLY,Chapter_01_Full_Script.md
+C28,归还姓名：阿澈和铃重逢,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C29,吊坠：尚未找到的“回来”,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C30,最后一页调查簿：人可以怎样保守承诺,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C31,雨停之前的约定,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
+C32,自由探索尾声,IMPLEMENTED_DESKTOP_BOT_TESTED,Chapter_01_Full_Script.md
 N01,铃的第二本记事簿,SPEC_ONLY,Chapter_01_Full_Script.md
 N02,祈的两份公告,SPEC_ONLY,Chapter_01_Full_Script.md
 N03,岩的徒弟工具箱,SPEC_ONLY,Chapter_01_Full_Script.md

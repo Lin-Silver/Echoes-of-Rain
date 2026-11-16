@@ -363,11 +363,67 @@ func _tower(fallback: Array, wrong_tune: bool = false, wrong_gate: bool = false)
 		check(await bot.walk_to(bot.tile_x(3)), "back across the forecourt")
 		check(await bot.use_id("to_town"), "forecourt exit")
 		check(await bot.wait_area("town"), "back in town from the tower")
-	check(not bot.world.area.npcs.has("NPC_CHE"), "A-Che is not teleported to town")
+	check(not bot.world.area.npcs.has("NPC_CHE") or _npc_loc("NPC_CHE") == "TOWN_BELL_TOWER_ROAD", "A-Che is not teleported to town")
+	await _epilogue()
 
 
 ## Route runs pick one legal plan each (two-route minimum: STABILIZE/ISOLATE).
 var ending_plan := ""
+## Epilogue choices per route: attend the reunion (0) or not (1); C31 answers.
+var reunion_choice := 0
+var c31_choices: Array = [0]
+
+
+func _npc_loc(npc: String) -> String:
+	return String(GameState.npc(npc)["location_id"])
+
+
+## To the archive and back: real area changes (time passes on the way home).
+func _archive_round_trip(choices_on_return: Array) -> void:
+	check(await bot.walk_to(bot.tile_x(57)), "to the archive door")
+	check(await bot.use_id("to_archive"), "into the archive")
+	check(await bot.wait_area("archive"), "archive")
+	await bot.wait_idle()
+	check(await bot.use_id("to_town", choices_on_return), "back to town")
+	check(await bot.wait_area("town"), "town")
+	await bot._frames(10)
+	await bot.wait_idle()
+
+
+## C28-C32 from real play: A-Che walks home, the reunion, C30, C31, C32.
+func _epilogue() -> void:
+	check(GameState.has_flag("PENDANT_8"), "C29: the pendant moment happened after the resolution")
+	eq(GameState.data["event_ledger"]["applied_event_ids"].count("C29:PENDANT"), 1, "pendant once")
+	await _archive_round_trip([reunion_choice])
+	check(GameState.has_flag("CHE_ARRIVED_TOWN"), "A-Che arrived in town by the tower road")
+	check(GameState.has_flag("EV_CHE_REUNION"), "C28 reunion")
+	check(GameState.has_flag("C28_ATTENDED") == (reunion_choice == 0), "attended as chosen")
+	check(GameState.npc("NPC_LING")["memory_event_ids"].has("C28:REUNION"), "Ling remembers the reunion")
+	for i in 3:
+		if GameState.has_flag("C30_DONE"):
+			break
+		check(await bot.walk_to(bot.tile_x(53)), "to the library")
+		check(await bot.use_npc("NPC_QI"), "talk to Qi")
+	check(GameState.has_flag("C30_DONE"), "C30 last public record")
+	await _archive_round_trip([])
+	check(GameState.has_flag("LING_RECORDS_HANDED"), "Ling handed the records to Qi")
+	eq(_npc_loc("NPC_LING"), "TOWN_GATE", "Ling goes to the town gate after her work")
+	bot.choices = c31_choices.duplicate()
+	check(await bot.walk_to(bot.tile_x(6)), "to the town gate bridge")
+	await bot.wait_idle()
+	check(GameState.has_flag("PROMISE_9") and GameState.has_flag("FREE_EXPLORE_10"), "C31 promise and C32 free exploration")
+	var path := ""
+	for k in ["P", "R", "I_ACCEPT", "I_DECLINE", "N"]:
+		if GameState.has_flag("PROMISE_PATH_" + k):
+			path = k
+	check(path != "", "one C31 path")
+	print("  [epilogue] reunion=%s path=%s companion=%s trust_ling=%d" % ["attended" if reunion_choice == 0 else "skipped", path,
+		GameState.has_flag("COMPANION_JOINED"), int(GameState.npc("NPC_LING")["trust_hidden"])])
+	if GameState.has_flag("COMPANION_JOINED"):
+		await _archive_round_trip([])
+		check(bot.world.area.npcs.has("NPC_LING") and absf(bot.world.area.npcs["NPC_LING"].position.x - bot.world.player.position.x) < 140.0,
+			"the companion came along to the archive and back")
+	check(bot.world.player.control_enabled, "full control in free exploration")
 
 
 ## C27 at the console, the plan's real steps, the single resolution commit.
@@ -584,6 +640,8 @@ func test_route_warrior_mine_then_forest() -> void:
 	await _smith_upgrade_success()
 	await _forest(false, "bridge")
 	check(GameState.has_flag("GATHER_3"), "E_M + E_F -> GATHER_3")
+	reunion_choice = 0
+	c31_choices = [0]  # invite
 	await _tower([0, 0], true)  # S04 via the pre-tower fallback, honest answer; mistunes first
 	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 attended via the fallback")
 	await _save_reload(["E_M", "E_F", "E_T"])
@@ -601,6 +659,8 @@ func test_route_mage_forest_then_mine() -> void:
 	await _s04_library([0, 2])
 	await _mine("side_shaft", false)
 	check(GameState.has_flag("GATHER_3"), "E_F + E_M -> GATHER_3")
+	reunion_choice = 1
+	c31_choices = [1, 1]  # goodbye; decline if she proposes
 	await _tower([], false, true)
 	await _save_reload(["E_F", "E_M", "E_T"])
 	_report("MAGE forest->mine", t0)
@@ -631,6 +691,8 @@ func test_route_warrior_forest_then_archive() -> void:
 	check(GameState.has_flag("GATHER_3") and GameState.has_flag("C20_LINKED"), "E_F + E_S -> GATHER_3 and C20")
 	await _gu([0, 0], true)
 	check(GameState.has_flag("S03_DONE") and GameState.has_flag("S03_PUBLIC_NOTICE"), "S03 played with both present")
+	reunion_choice = 0
+	c31_choices = [0]
 	await _tower([])
 	await _save_reload(["E_F", "E_S", "E_T"])
 	_report("WARRIOR forest->archive", t0)
@@ -650,6 +712,8 @@ func test_route_mage_archive_then_forest() -> void:
 	check(await bot.use_id("library_door"), "library after declining")
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "declined invitation is not re-offered at the library")
 	await _forest(false, "high")
+	reunion_choice = 0
+	c31_choices = [1, 0]  # goodbye; accept if she proposes
 	await _tower([0, 1], true, true)
 	check(GameState.has_flag("LING_LIBRARY_NIGHT"), "fallback offer accepted")
 	await _save_reload(["E_S", "E_F", "E_T"])
@@ -671,6 +735,8 @@ func test_route_mine_then_archive_low_trust_ai_off() -> void:
 	await _gu([2, 0], false)
 	check(GameState.has_flag("C20_LINKED"), "C20 linkage without Qi (public map)")
 	ending_plan = "ISOLATE"
+	reunion_choice = 1
+	c31_choices = [0]  # invite at low trust
 	await _tower([1], false, true)
 	ending_plan = ""
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT") and GameState.has_flag("S04_FALLBACK_DECLINED"), "S04 skipped; tower still reached")
@@ -689,6 +755,8 @@ func test_route_mage_archive_then_mine_gu_refuses() -> void:
 	await _gu([2, 1], false)
 	await _s04_library([1])
 	await _mine("side_shaft", true)
+	reunion_choice = 0
+	c31_choices = [0]
 	await _tower([1])
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "S04 never forced")
 	check(GameState.has_flag("TOWER_FORECOURT_REACHED"), "tower reached without the night or a confession")

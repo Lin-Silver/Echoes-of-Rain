@@ -1,0 +1,475 @@
+{
+ "_source": "Chapter_01_Full_Script.md C28-C32. Ids with -X- are engineering text (reunion prompt/notice, A-Che taking the watch back, pendant prompt and near-field line, route-aware C30 variants, public record lines, C31 menu labels, companion lines, free-exploration notice), pending writer review.",
+ "lines": {
+  "C28-01": {
+   "speaker": "NPC_LING",
+   "zh_CN": "……你还记得怎么回家？",
+   "en": "…You still remember the way home?"
+  },
+  "C28-02": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "只记得来时的路。回去的路是有人替我打开的。",
+   "en": "Only the way there. Someone else opened the way back for me."
+  },
+  "C28-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你留下那张纸，只写“很快回来”。你不知道这四个字会让人多生气。",
+   "en": "You left a note that only said 'back soon'. You have no idea how angry those two words can make someone."
+  },
+  "C28-04": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "我知道了。下一次不一个人做决定。",
+   "en": "I know now. Next time I won't decide alone."
+  },
+  "C28-05": {
+   "speaker": "NPC_LING",
+   "zh_CN": "下次先别写“很快”。写你要去哪里，和谁一起去。",
+   "en": "Next time don't write 'soon'. Write where you're going, and who with."
+  },
+  "C28-06": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "好。写下来，也照着做。",
+   "en": "All right. I'll write it down, and do it."
+  },
+  "C28-07": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "原来被人记得，并不一定要靠什么古老装置。",
+   "en": "So being remembered doesn't have to depend on some ancient machine."
+  },
+  "C28-X-PROMPT": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "广场那边传来铃的声音——阿澈回来了。",
+   "en": "Ling's voice carries from the square — A-Che is back."
+  },
+  "C28-X-OPT-ATTEND": {
+   "speaker": "",
+   "zh_CN": "过去看看",
+   "en": "Go and see"
+  },
+  "C28-X-OPT-SKIP": {
+   "speaker": "",
+   "zh_CN": "不打扰他们",
+   "en": "Leave them be"
+  },
+  "C28-X-WALK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你穿过湿漉漉的街道，走到广场。",
+   "en": "You cross the wet street to the square."
+  },
+  "C28-X-WATCH": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "塔上的值守我先接回来。你手上的记录，交给祈吧。",
+   "en": "I'll take the tower watch back for now. Give the records you've been keeping to Qi."
+  },
+  "C28-X-NOTICE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "镇公告：见习修理师阿澈已平安回到雨眠镇，铃在广场接到了他。",
+   "en": "Town notice: apprentice repairer A-Che has returned safely to Rainsleep; Ling met him in the square."
+  },
+  "C29-01": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "旧银吊坠忽然变冷，像梦里那只没有写完的手重新碰到了它。",
+   "en": "The old silver pendant turns suddenly cold, as if the unfinished hand from the dream had touched it again."
+  },
+  "C29-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "……为什么现在？",
+   "en": "…Why now?"
+  },
+  "C29-03": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "一间不完整的童年记录室。圆形仪器旁有一条被遮住的走廊——没有任何能确认年代与身份的完整画面。",
+   "en": "An incomplete childhood record room. Beside the round instrument, a corridor half hidden — nothing complete enough to confirm a year or a face."
+  },
+  "C29-04": {
+   "speaker": "SPK_BLURRED_VOICE",
+   "zh_CN": "璃安……别再回来……",
+   "en": "Lian… don't come back…"
+  },
+  "C29-05": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "这句话在最后一个音节前突然断开。记录晶体没有再回应。",
+   "en": "The words break off before the last syllable. The record crystal answers nothing more."
+  },
+  "C29-06": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "是在叫我，还是叫一个被记录下来的名字？",
+   "en": "Is it calling me, or a name that was only recorded?"
+  },
+  "C29-07": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我不知道。但我不会把不知道的事情写成答案。",
+   "en": "I don't know. But I won't write down what I don't know as an answer."
+  },
+  "C29-X-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "核心的记录晶体还亮着微光。吊坠在你的领口下轻轻发颤。",
+   "en": "The core's record crystal still glows faintly. The pendant trembles under your collar."
+  },
+  "C29-X-OPT-TOUCH": {
+   "speaker": "",
+   "zh_CN": "触碰晶体",
+   "en": "Touch the crystal"
+  },
+  "C29-X-OPT-LEAVE": {
+   "speaker": "",
+   "zh_CN": "不触碰",
+   "en": "Don't touch it"
+  },
+  "C29-X-NEAR": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你没有伸手。可吊坠自己回应了晶体的近场共鸣。",
+   "en": "You don't reach out. The pendant answers the crystal's near-field resonance on its own."
+  },
+  "C30-01": {
+   "speaker": "NPC_QI",
+   "zh_CN": "这是最后一份公用记录。你可以留空自己的名字。",
+   "en": "This is the last public record. You may leave your name blank."
+  },
+  "C30-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那谁知道是我做的？",
+   "en": "Then who will know it was me?"
+  },
+  "C30-03": {
+   "speaker": "NPC_QI",
+   "zh_CN": "知道的人已经知道。纸只负责让事实留在这里。",
+   "en": "The people who know already know. The paper only keeps the facts here."
+  },
+  "C30-04": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "有人会把“活着回来”当成运气。我宁愿明天再替你磨一遍剑。",
+   "en": "Some people will call 'coming back alive' luck. I'd rather sharpen your blade again tomorrow."
+  },
+  "C30-05": {
+   "speaker": "NPC_LI",
+   "zh_CN": "林道暂时安全。我会继续看那些机器，也继续看那些树。",
+   "en": "The forest paths are safe for now. I'll keep watching the machines, and the trees."
+  },
+  "C30-06": {
+   "speaker": "NPC_GU",
+   "zh_CN": "我欠这镇子一份写清楚的维修记录。这回我不再把责任折起来藏进书里。",
+   "en": "I owe this town a clearly written repair record. This time I won't fold the responsibility away into a book."
+  },
+  "C30-X-YAN-NOMINE": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "矿坑我还没下去看过，别跟我说那边全好了。我只能明天再替你磨一遍剑。",
+   "en": "I haven't been down the mine yet, so don't tell me it's all fixed. What I can do is sharpen your blade again tomorrow."
+  },
+  "C30-X-LI-NOFOREST": {
+   "speaker": "NPC_LI",
+   "zh_CN": "集流器那边你没去看过。我不会说林子已经没事了——我会继续巡。",
+   "en": "You never looked at the collector. I won't say the forest is fine — I'll keep patrolling."
+  },
+  "C30-X-GU-DRAFTS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "顾仍在整理旧图纸，没有抬头。",
+   "en": "Gu is still sorting old drawings and doesn't look up."
+  },
+  "C30-X-RECORD-STABILIZE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公用记录：钟塔保护回路已稳定；旧线路需定期维护。",
+   "en": "Public record: the tower's protective circuit is stabilised; the old lines need regular upkeep."
+  },
+  "C30-X-RECORD-ISOLATE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公用记录：地方节点已与外部同步切断；部分古代装置停止运作。",
+   "en": "Public record: the local node is cut off from outside synchronisation; some ancient devices have stopped."
+  },
+  "C30-X-RECORD-PRESERVE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "公用记录：部分记录保留在隔离晶簇中；安全阀需有人轮值监测。",
+   "en": "Public record: some records are kept in an isolated crystal cluster; the safety valve needs a rota of watchers."
+  },
+  "C31-01": {
+   "speaker": "NPC_LING",
+   "zh_CN": "你要走了。",
+   "en": "You're leaving."
+  },
+  "C31-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我还有地方想去。梦里那条走廊……可能真的存在。",
+   "en": "There's somewhere I still want to go. That corridor in the dream… it might really exist."
+  },
+  "C31-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我本来想说“别忘了这里”。后来觉得这句话不太公平。",
+   "en": "I was going to say 'don't forget this place'. Then I thought that wasn't quite fair."
+  },
+  "C31-04": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "为什么？",
+   "en": "Why?"
+  },
+  "C31-05": {
+   "speaker": "NPC_LING",
+   "zh_CN": "如果你真的忘了，我也不能因为你忘了就说今天什么都没发生。",
+   "en": "If you really did forget, I couldn't say nothing happened today just because you forgot."
+  },
+  "C31-06": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那我会留下记录。也尽量守住我说过的话。",
+   "en": "Then I'll leave a record. And try to keep what I've said."
+  },
+  "C31-07": {
+   "speaker": "NPC_LING",
+   "zh_CN": "记录不是为了把你留住。是为了让你走远了，还能知道有一盏灯曾经亮过。",
+   "en": "A record isn't to keep you here. It's so that when you're far away, you'll still know a lamp was once lit."
+  },
+  "C31-P1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "愿意和我一起走吗？不是为了替我找回过去，是因为你自己也想看看的话。",
+   "en": "Will you come with me? Not to find my past for me — only if you want to see it for yourself."
+  },
+  "C31-P2": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我想过很多次。我需要先把阿澈的记录交给祈，也要确认这里有人接替值守。",
+   "en": "I've thought about it many times. I'd need to give A-Che's records to Qi first, and make sure someone takes over the watch."
+  },
+  "C31-P3": {
+   "speaker": "NPC_LING",
+   "zh_CN": "这些都办好了。那……我愿意。不是因为你需要我，是因为我也想知道前面有什么。",
+   "en": "Those are done now. So… yes. Not because you need me — because I want to know what's ahead, too."
+  },
+  "C31-P4": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那我们一起走。要是你哪天想回来，告诉我就好。",
+   "en": "Then we'll go together. If you ever want to come back, just tell me."
+  },
+  "C31-R1": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你愿意和我一起走吗？",
+   "en": "Would you come with me?"
+  },
+  "C31-R2": {
+   "speaker": "NPC_LING",
+   "zh_CN": "谢谢你问我。但我现在不能走，也不是所有事情都适合交给别人等。",
+   "en": "Thank you for asking. But I can't go now, and not everything can be left for someone else to wait on."
+  },
+  "C31-R3": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我明白。不必为了我改变你自己的答案。",
+   "en": "I understand. Don't change your own answer for me."
+  },
+  "C31-R4": {
+   "speaker": "NPC_LING",
+   "zh_CN": "这不是永别。只是这一次，我选择留下。",
+   "en": "This isn't goodbye forever. Just — this time, I'm choosing to stay."
+  },
+  "C31-I1": {
+   "speaker": "NPC_LING",
+   "zh_CN": "如果前面那条路还缺一个认真记笔记的人……你介意我同行吗？",
+   "en": "If the road ahead still needs someone who takes careful notes… would you mind if I came along?"
+  },
+  "C31-I2": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我会很高兴有人陪我一起记。",
+   "en": "I'd be glad to have someone to write things down with."
+  },
+  "C31-I3": {
+   "speaker": "NPC_LING",
+   "zh_CN": "那我们先把今天写下来。明天早上再走。",
+   "en": "Then let's write today down first. We'll leave tomorrow morning."
+  },
+  "C31-I4": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我想先一个人去。不是因为我不信任你。",
+   "en": "I want to go alone first. It's not that I don't trust you."
+  },
+  "C31-I5": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我知道。我把镇口那盏灯修好，等你有一天愿意回来看看。",
+   "en": "I know. I'll fix the lamp at the town gate, for the day you want to come back and see."
+  },
+  "C31-N1": {
+   "speaker": "NPC_LING",
+   "zh_CN": "那就答应我一件容易做到的事——要是路上看见什么奇怪的钟，先别一个人把门推开。",
+   "en": "Then promise me something easy — if you see a strange bell on the road, don't push the door open alone."
+  },
+  "C31-N2": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我会试着先找一个愿意听我说话的人。",
+   "en": "I'll try to find someone willing to listen to me first."
+  },
+  "C31-N3": {
+   "speaker": "NPC_LING",
+   "zh_CN": "这就够了。别为还没发生的事许下太大的诺言。",
+   "en": "That's enough. Don't make big promises about things that haven't happened."
+  },
+  "C31-H1": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我不知道以后会把这份心情叫作什么。但我想让你知道，它不是因为害怕一个人才有的。",
+   "en": "I don't know what I'll call this feeling one day. But I want you to know it isn't there because I'm afraid of being alone."
+  },
+  "C31-H2": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "我也还没有合适的名字。那就先别急着命名。",
+   "en": "I don't have a name for it either. Then let's not rush to name it."
+  },
+  "C31-X-ASK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你想对铃说什么？",
+   "en": "What do you want to say to Ling?"
+  },
+  "C31-X-OPT-INVITE": {
+   "speaker": "",
+   "zh_CN": "邀请她同行",
+   "en": "Invite her to come along"
+  },
+  "C31-X-OPT-GOODBYE": {
+   "speaker": "",
+   "zh_CN": "只是道别",
+   "en": "Just say goodbye"
+  },
+  "C31-X-OPT-ACCEPT": {
+   "speaker": "",
+   "zh_CN": "接受她同行",
+   "en": "Welcome her along"
+  },
+  "C31-X-OPT-DECLINE": {
+   "speaker": "",
+   "zh_CN": "先一个人去",
+   "en": "Go alone for now"
+  },
+  "C31-X-OPT-TENDER": {
+   "speaker": "",
+   "zh_CN": "说出心里的感觉",
+   "en": "Say what you feel"
+  },
+  "C31-X-OPT-QUIET": {
+   "speaker": "",
+   "zh_CN": "什么都不说",
+   "en": "Say nothing"
+  },
+  "C31-X-NOT-YET": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "铃还在镇里忙着收尾。她说过忙完会来镇口。",
+   "en": "Ling is still finishing her work in town. She said she'd come to the gate when she's done."
+  },
+  "C31-X-COMPANION": {
+   "speaker": "NPC_LING",
+   "zh_CN": "走吧。我在后面跟着，记得别走太快。",
+   "en": "Let's go. I'll follow — don't walk too fast."
+  },
+  "C31-X-COMPANION-TALK": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我把今天也写下来了。下一页从哪里开始，你来决定。",
+   "en": "I've written today down too. Where the next page starts is up to you."
+  },
+  "C32-01": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "调查日志最后一页：雨眠镇的这次故障已被处理。还有失落的记录、未说完的话和更远的钟声。",
+   "en": "Last page of the investigation journal: this fault in Rainsleep has been dealt with. There are still lost records, unfinished words, and bells further away."
+  },
+  "C32-02": {
+   "speaker": "SPK_NARRATOR",
+   "zh_CN": "雨没有立刻停止。只是人们重新知道，下一页可以从今天写起。",
+   "en": "The rain doesn't stop at once. It's only that people know again the next page can start from today."
+  },
+  "C32-X-FREE": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "第一章完成。可以自由探索：已登记的固定节点之间可以传送，还没走过的调查路线随时可以补上。（第二章不在本 Demo 中。）",
+   "en": "Chapter 1 complete. Free exploration: travel between registered fixed nodes, and finish any investigation route you skipped. (Chapter 2 is not in this Demo.)"
+  }
+ },
+ "sequences": {
+  "C28_REUNION": {
+   "steps": [
+    {
+     "say": "C28-01"
+    },
+    {
+     "say": "C28-02"
+    },
+    {
+     "say": "C28-03"
+    },
+    {
+     "say": "C28-04"
+    },
+    {
+     "say": "C28-05"
+    },
+    {
+     "say": "C28-06"
+    },
+    {
+     "say": "C28-X-WATCH"
+    },
+    {
+     "say": "C28-07"
+    }
+   ]
+  },
+  "C29_TOUCH": {
+   "steps": [
+    {
+     "say": "C29-01"
+    },
+    {
+     "say": "C29-02"
+    },
+    {
+     "say": "C29-03"
+    },
+    {
+     "say": "C29-04"
+    },
+    {
+     "say": "C29-05"
+    },
+    {
+     "say": "C29-06"
+    },
+    {
+     "say": "C29-07"
+    }
+   ]
+  },
+  "C29_NEAR": {
+   "steps": [
+    {
+     "say": "C29-X-NEAR"
+    },
+    {
+     "say": "C29-01"
+    },
+    {
+     "say": "C29-04"
+    },
+    {
+     "say": "C29-05"
+    },
+    {
+     "say": "C29-07"
+    }
+   ]
+  },
+  "C30_RECORD": {
+   "steps": [
+    {
+     "say": "C30-01"
+    },
+    {
+     "say": "C30-02"
+    },
+    {
+     "say": "C30-03"
+    }
+   ]
+  },
+  "C32": {
+   "steps": [
+    {
+     "say": "C32-01"
+    },
+    {
+     "say": "C32-02"
+    },
+    {
+     "say": "C32-X-FREE"
+    }
+   ]
+  }
+ }
+}

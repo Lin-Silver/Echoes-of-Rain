@@ -420,7 +420,8 @@
     "TOWN_SQUARE",
     "TOWN_LIBRARY",
     "TOWN_BELL_TOWER_ROAD",
-    "TOWER_FORECOURT"
+    "TOWER_FORECOURT",
+    "TOWN_GATE"
    ],
    "knows": [
     "CLAIM_CHE_MISSING",
@@ -574,7 +575,8 @@
     "TOWER_FORECOURT",
     "TOWN_SQUARE",
     "TOWN_SMITHY",
-    "TOWN_LIBRARY"
+    "TOWN_LIBRARY",
+    "TOWN_BELL_TOWER_ROAD"
    ],
    "knows": [
     "CLAIM_PRISM_CRACKED",

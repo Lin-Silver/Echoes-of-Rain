@@ -125,6 +125,19 @@ func spawn_npcs() -> void:
 		spawn_npc(npc_id)
 
 
+## A companion's body at an explicit x (she travels with Lian, not by anchor).
+func spawn_npc_at(npc_id: String, x: float) -> Npc:
+	if npcs.has(npc_id):
+		return npcs[npc_id]
+	var n := Npc.new()
+	n.name = npc_id
+	add_child(n)
+	n.setup(npc_id, PLACEHOLDER_DIR + NPC_SHEETS.get(npc_id, "placeholder_npc_townsfolk.png"), self)
+	n.position = Vector2(x, ground_y_at(x))
+	npcs[npc_id] = n
+	return n
+
+
 ## One NPC body at its state location; null if unavailable or elsewhere.
 func spawn_npc(npc_id: String) -> Npc:
 	if npcs.has(npc_id):

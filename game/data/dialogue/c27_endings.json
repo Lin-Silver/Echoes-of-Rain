@@ -1,5 +1,5 @@
 {
- "_source": "Chapter_01_Full_Script.md C27, E01-E03. Ids with -X- are engineering text (console menu, costs, procedures, mechanism feedback, calibration card, Lian's in-person reports, unfinished-epilogue notice), pending writer review. NPC ending lines play only when Lian meets that NPC where they really are (deferred, sourced to her report); Gu's line also needs his earlier disclosure.",
+ "_source": "Chapter_01_Full_Script.md C27, E01-E03. Ids with -X- are engineering text (console menu, costs, procedures, mechanism feedback, calibration card, Lian's in-person reports), pending writer review. NPC ending lines play only when Lian meets that NPC where they really are (deferred, sourced to her report); Gu's line also needs his earlier disclosure.",
  "lines": {
   "C27-01": {
    "speaker": "SPK_CHE_NOTE",
@@ -323,8 +323,8 @@
   },
   "E-X-AFTER-CORE": {
    "speaker": "SPK_CAPTION",
-   "zh_CN": "核心安静了。【开发版本】阿澈回镇与铃的重逢（C28）、吊坠、约定与尾声（C29–C32）尚未制作。",
-   "en": "The core is quiet. [Development build] A-Che's return and reunion with Ling (C28), the pendant, the promise and the epilogue (C29–C32) are not implemented yet."
+   "zh_CN": "核心安静了。",
+   "en": "The core is quiet."
   }
  },
  "sequences": {

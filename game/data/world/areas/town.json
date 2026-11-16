@@ -40,7 +40,8 @@
   "NPC_LING": 36,
   "NPC_QI": -40,
   "NPC_YAN": 44,
-  "NPC_GU": 60
+  "NPC_GU": 60,
+  "NPC_CHE": 70
  },
  "decor": [
   {
@@ -212,13 +213,22 @@
    "to_tile": 7,
    "handler": "node_reach",
    "arg": "FT_TOWN_GATE"
+  },
+  {
+   "id": "c31_gate",
+   "from_tile": 3,
+   "to_tile": 9,
+   "handler": "c31_gate",
+   "if_flag": "C30_DONE",
+   "unless_flag": "PROMISE_9"
   }
  ],
  "npc_ids": [
   "NPC_LING",
   "NPC_QI",
   "NPC_YAN",
-  "NPC_GU"
+  "NPC_GU",
+  "NPC_CHE"
  ],
  "enemies": [
   {

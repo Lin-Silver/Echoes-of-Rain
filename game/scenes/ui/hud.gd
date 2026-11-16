@@ -117,7 +117,15 @@ func _current_quest_key() -> String:
 	if area_id == "dream":
 		return "QUEST_DREAM"
 	if GameState.has_flag("RESOLUTION_7"):
-		return "QUEST_AFTER_RESOLUTION"
+		if GameState.has_flag("FREE_EXPLORE_10"):
+			return "QUEST_C32"
+		if GameState.has_flag("C30_DONE"):
+			return "QUEST_C31"
+		if not GameState.has_flag("PENDANT_8"):
+			return "QUEST_C29"
+		if not GameState.has_flag("EV_CHE_REUNION"):
+			return "QUEST_C28"
+		return "QUEST_C30"
 	if GameState.has_flag("BOSS_DEFEATED"):
 		for plan in ["STABILIZE", "ISOLATE", "PRESERVE"]:
 			if GameState.has_flag("PLAN_" + plan):

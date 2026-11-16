@@ -26,6 +26,8 @@ var _choices: VBoxContainer
 var _input: LineEdit
 var _typing_tween: Tween
 var _accept_after := 0
+## True only while a choice is actually waiting for its answer.
+var awaiting_choice := false
 var _mode := ""  # "line" | "choice" | "input" | ""
 
 
@@ -216,7 +218,9 @@ func _ask_choice(labels: Array) -> int:
 	await get_tree().process_frame
 	if is_instance_valid(first):
 		first.grab_focus()
+	awaiting_choice = true
 	var idx: int = await _choice_made
+	awaiting_choice = false
 	_choices.visible = false
 	_mode = ""
 	return idx

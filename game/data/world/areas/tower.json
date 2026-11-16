@@ -40,10 +40,12 @@
   "gate": 33
  },
  "npc_offsets": {
-  "NPC_LING": 24
+  "NPC_LING": 24,
+  "NPC_CHE": 72
  },
  "npc_ids": [
-  "NPC_LING"
+  "NPC_LING",
+  "NPC_CHE"
  ],
  "decor": [
   {
@@ -128,6 +130,14 @@
    "to_tile": 9,
    "handler": "node_reach",
    "arg": "FT_TOWER_FORECOURT"
+  },
+  {
+   "id": "c29_fallback",
+   "from_tile": 50,
+   "to_tile": 62,
+   "handler": "c29_near",
+   "if_flag": "RESOLUTION_7",
+   "unless_flag": "PENDANT_8"
   }
  ],
  "enemies": [

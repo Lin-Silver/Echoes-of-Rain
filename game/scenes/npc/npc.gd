@@ -10,6 +10,8 @@ var npc_id := ""
 var area: Node = null
 var interactable: Interactable
 var _target_x := NAN
+## A companion keeps pace with Lian (her run speed), other NPCs walk.
+var speed_mult := 1.0
 var _target_location := ""
 var _sprite: AnimatedSprite2D
 
@@ -52,7 +54,7 @@ func _physics_process(delta: float) -> void:
 	var dx := _target_x - position.x
 	# Off-screen catch-up: an NPC who "went ahead" should not arrive long after
 	# the player. On-screen movement stays at normal walking speed.
-	var speed := WALK_SPEED
+	var speed := WALK_SPEED * speed_mult
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	if p != null and absf(p.global_position.x - global_position.x) > 640.0:
 		speed *= 5.0

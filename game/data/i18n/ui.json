@@ -1468,8 +1468,8 @@
   "zh_CN": "保留：校准两条保护线，再由外向内锁定记录隔离环"
  },
  "QUEST_AFTER_RESOLUTION": {
-  "en": "The local crisis is handled (A-Che's return and the epilogue are not built yet)",
-  "zh_CN": "本地危机已处理（阿澈回镇与尾声尚未制作）"
+  "en": "The local crisis is handled",
+  "zh_CN": "本地危机已处理"
  },
  "NOTE_E_STABILIZE": {
   "en": "The protective circuit was stabilised: the bell rings normally; the old lines still need upkeep.",
@@ -1490,5 +1490,61 @@
  "TOAST_CARD": {
   "en": "Received A-Che's calibration card.",
   "zh_CN": "拿到了阿澈的校准卡。"
+ },
+ "SPK_BLURRED_VOICE": {
+  "en": "Blurred voice",
+  "zh_CN": "模糊声音"
+ },
+ "QUEST_C28": {
+  "en": "A-Che is walking home to town",
+  "zh_CN": "阿澈正走回镇上"
+ },
+ "QUEST_C29": {
+  "en": "Something in the core is still resonating",
+  "zh_CN": "核心里还有东西在共鸣"
+ },
+ "QUEST_C30": {
+  "en": "Qi is writing the last public record at the library",
+  "zh_CN": "祈在图书馆写最后一份公用记录"
+ },
+ "QUEST_C31": {
+  "en": "Say goodbye at the town gate bridge",
+  "zh_CN": "到镇口石桥道别"
+ },
+ "QUEST_C32": {
+  "en": "Chapter 1 complete — explore freely (Chapter 2 is not in this Demo)",
+  "zh_CN": "第一章完成——自由探索（第二章不在本 Demo 中）"
+ },
+ "NOTE_C28_LEG": {
+  "en": "A-Che has left the watch room and is walking home.",
+  "zh_CN": "阿澈已离开值守间，正走回镇上。"
+ },
+ "NOTE_C28": {
+  "en": "A-Che returned safely; he and Ling met in the square. He takes the tower watch back.",
+  "zh_CN": "阿澈平安回镇，和铃在广场重逢。他接回了钟塔的值守。"
+ },
+ "NOTE_C29": {
+  "en": "The pendant answered the record crystal: an incomplete record room, a hidden corridor, and a voice — 'Lian… don't come back…'. Unverified lead: a distant node, a broken crest.",
+  "zh_CN": "吊坠回应了记录晶体：残缺的记录室、被遮住的走廊和一句“璃安……别再回来……”。未经证实的方向：远方节点、残缺纹章。"
+ },
+ "NOTE_C30": {
+  "en": "Qi filed the last public record of the bell tower fault.",
+  "zh_CN": "祈写下了钟塔故障的最后一份公用记录。"
+ },
+ "NOTE_C31_COMPANION": {
+  "en": "Ling chose to come along.",
+  "zh_CN": "铃决定同行。"
+ },
+ "NOTE_C31_SOLO": {
+  "en": "You and Ling made a promise at the town gate.",
+  "zh_CN": "你和铃在镇口许下了约定。"
+ },
+ "TOAST_COMPANION": {
+  "en": "Ling joins you.",
+  "zh_CN": "铃加入同行。"
+ },
+ "TOAST_CHAPTER_DONE": {
+  "en": "Chapter 1 complete.",
+  "zh_CN": "第一章完成。"
  }
 }

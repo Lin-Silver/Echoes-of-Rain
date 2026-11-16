@@ -2,7 +2,7 @@ extends Node
 ## Windowed capture of Round 5 content: C00 dream, archive S00-S01, Gu S02/S03,
 ## Ling's rainy night S04, C20 linkage, the C21 tower forecourt and the
 ## C22-C24 tower interior (E_T decoding, maintenance bay, rescue) and the
-## C25-C26 Warden fight, C27 and the E01 resolution.
+## C25-C26 Warden fight, C27 and the E01 resolution, and the C28-C32 epilogue.
 ## Mostly zh_CN, a few English shots. Real World scene + PlaythroughBot.
 ## The second route's evidence (E_M) is set by a labelled capture-setup commit
 ## so the tower can be photographed; route proof is in test_playthrough.gd.
@@ -184,12 +184,61 @@ func _run() -> void:
 	bot.shot_lines = {"C27-X-LINE-WRONG": "59_e01_wrong_notch_safe_reset_zh"}
 	await bot.use_id("prot_line_a", [0])
 	await bot.use_id("prot_line_a", [1])
-	bot.shot_lines = {"E01-01": "60_e01_bell_zh", "E-X-AFTER-CORE": "61_e01_after_zh"}
+	bot.shot_lines = {"E01-01": "60_e01_bell_zh", "E-X-AFTER-CORE": "61_e01_after_zh", "C29-03": "64_c29_record_room_zh", "C29-04": "65_c29_voice_zh"}
+	bot.shot_choices = ["63_c29_touch_choice_zh"]
 	await bot.use_id("prot_line_b", [2])
 	await bot.wait_area("tower_core")
 	await bot.wait_idle()
 	_locale("en")
 	await _journal("62_journal_resolution_en")
+	_locale("zh_CN")
+	# C28: A-Che walks home; the reunion in town (attended)
+	await bot.use_id("to_bay")
+	await bot.wait_area("tower_inner")
+	await bot.walk_to(bot.tile_x(2))
+	await bot.use_id("to_forecourt")
+	await bot.wait_area("tower")
+	await bot.wait_idle()
+	await bot._frames(120)
+	await _shot("66_c28_che_on_the_forecourt_zh")
+	await bot.walk_to(bot.tile_x(3))
+	await bot.use_id("to_town")
+	await bot.wait_area("town")
+	await bot.wait_idle()
+	await bot.walk_to(bot.tile_x(57))
+	await bot.use_id("to_archive")
+	await bot.wait_area("archive")
+	await bot.wait_idle()
+	bot.shot_lines = {"C28-01": "67_c28_reunion_zh", "C28-07": "68_c28_lian_inner_zh"}
+	bot.choices = [0]
+	await bot.use_id("to_town")
+	await bot.wait_area("town")
+	await bot._frames(10)
+	await bot.wait_idle()
+	# C30: the last public record
+	bot.shot_lines = {"C30-01": "69_c30_last_record_zh"}
+	for i in 3:
+		if GameState.has_flag("C30_DONE"):
+			break
+		await bot.walk_to(bot.tile_x(53))
+		await bot.use_npc("NPC_QI")
+	await bot.walk_to(bot.tile_x(57))
+	await bot.use_id("to_archive")
+	await bot.wait_area("archive")
+	await bot.wait_idle()
+	await bot.use_id("to_town")
+	await bot.wait_area("town")
+	await bot.wait_idle()
+	# C31-C32 at the town gate bridge
+	bot.shot_lines = {"C31-01": "70_c31_you_are_leaving_zh", "C32-01": "72_c32_last_page_zh"}
+	bot.shot_choices = ["71_c31_invite_choice_zh"]
+	bot.choices = [0]
+	await bot.walk_to(bot.tile_x(6))
+	await bot.wait_idle()
+	await bot._frames(30)
+	await _shot("73_free_exploration_zh")
+	_locale("en")
+	await _journal("74_journal_epilogue_en")
 
 
 ## One shot per phase, taken while the fight runs (not awaited by the fight).

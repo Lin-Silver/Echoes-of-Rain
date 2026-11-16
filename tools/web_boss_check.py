@@ -525,6 +525,173 @@ def run_endings(pw, exe, profile_root, out, fx_w, fx_m, fx_3):
     g.close()
 
 
+def _export(g, name):
+    g.key("Escape")
+    s, _ = g.export(name)
+    g.click(w.PAUSE["resume"])
+    return s
+
+
+def _flags(s):
+    return s["world"]["flags"]
+
+
+def run_last_step(pw, exe, profile_root, out, fx):
+    """R9-01 in the release build: refresh while the final step's acknowledgement
+    is open (after a queued autosave had time to fire), Continue, finish."""
+    g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-last-", dir=profile_root), out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "won.json", open(os.path.join(fx, "route_core_won.json"), "rb").read())
+    g.wait(2500)
+    _start_plan(g, 1)        # ISOLATE
+    g.use(688)               # relay bridge
+    g.advance()
+    g.walk_to(592)
+    g.p.keyboard.press("e")  # bolt: its acknowledgement line opens
+    g.wait(500)
+    s = g.qa()
+    on_ack = bool(s and s["busy"] and s.get("mode") == "line")
+    g.wait(3500)             # any queued autosave fires now
+    g.shot("80-last-step-ack")
+    g.p.reload()
+    g.p.locator("#start").click(timeout=15000)
+    g.p.locator("#status").wait_for(state="hidden", timeout=60000)
+    g.wait(1200)
+    g.click(w.TITLE["continue"])
+    g.wait(2500)
+    mid = _export(g, "save-80-after-refresh")
+    f = _flags(mid)
+    check(on_ack and f.get("PLAN_ISOLATE") is True and f.get("BRIDGE_REMOVED") is True and not f.get("BOLT_LOCKED")
+          and not f.get("RESOLUTION_7"), "R9-01: refresh at the final acknowledgement leaves the last step undone (no stranded state)")
+    g.use(592)               # redo the bolt
+    g.wait(800)
+    g.advance(80)
+    g.wait(2500)
+    done = _export(g, "save-81-resolved")
+    check(_flags(done).get("RESOLUTION_ISOLATE") is True and done["event_ledger"]["applied_event_ids"].count("E:RESOLUTION") == 1,
+          "R9-01: the redone step resolves exactly once")
+    g.close()
+
+
+def _archive_round_trip(g, choose_on_return=None):
+    g.walk_to(1840, seconds=90)
+    g.p.keyboard.press("e")      # archive door
+    g.wait(3000)
+    g.advance()
+    g.walk_to(48, seconds=90)
+    g.p.keyboard.press("e")      # back to town
+    g.wait(3000)
+    if choose_on_return is not None:
+        g.choose(choose_on_return)
+    g.advance(80)
+
+
+def _companion_near(g):
+    s = g.qa()
+    x = s.get("npcs", {}).get("NPC_LING") if s else None
+    return x is not None and abs(x - s["x"]) < 160
+
+
+def run_epilogue(pw, exe, profile_root, out, fixture, label, resolve):
+    """C28-C32 by keyboard from a real-route save (companion run: labelled fixture)."""
+    g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-epi-%s-" % label, dir=profile_root), out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "save.json", open(fixture, "rb").read())
+    g.wait(2500)
+    if resolve:
+        _start_plan(g, 1)        # ISOLATE
+        g.use(688)
+        g.advance()
+        g.use(592)
+        g.wait(800)
+        g.advance(80)
+        g.wait(3000)
+        g.choose(1)              # C29: do not touch the crystal (near-field echo)
+        g.advance(40)
+    p = _export(g, "save-82-%s-pendant" % label)
+    check(_flags(p).get("PENDANT_8") is True, "%s: C29 pendant once after the resolution" % label)
+    g.use(48)                    # to the bay
+    g.wait(2500)
+    g.walk_to(48, seconds=120)
+    g.p.keyboard.press("e")      # out through the hatch
+    g.wait(3000)
+    g.use(272)                   # forecourt pillar
+    g.choose(0)                  # town gate
+    g.wait(3500)
+    a = _export(g, "save-83-%s-journey" % label)
+    che = a["npcs"]["NPC_CHE"]["location_id"]
+    check(che == "TOWN_BELL_TOWER_ROAD", "%s: A-Che walking home, now on the tower road" % label, che)
+    g.save_refresh_continue()
+    b = _export(g, "save-84-%s-journey-reloaded" % label)
+    check(b["npcs"]["NPC_CHE"]["location_id"] == che and b["event_ledger"]["applied_event_ids"] == a["event_ledger"]["applied_event_ids"],
+          "%s: refresh + Continue neither advances nor restarts the journey" % label)
+    _archive_round_trip(g, 0)    # A-Che arrives meanwhile; back in town: attend
+    c = _export(g, "save-85-%s-reunion" % label)
+    check(_flags(c).get("EV_CHE_REUNION") is True and _flags(c).get("C28_ATTENDED") is True, "%s: C28 reunion attended by keyboard" % label)
+    for _ in range(4):
+        if _flags(_export(g, "save-86-%s-c30-probe" % label)).get("C30_DONE"):
+            break
+        g.walk_to(1700, seconds=60)
+        g.p.keyboard.press("d")
+        g.p.keyboard.press("e")  # Qi
+        g.wait(800)
+        g.advance(40)
+    _archive_round_trip(g)
+    g.walk_to(208, seconds=90)   # town gate bridge: C31
+    g.wait(800)
+    g.choose(0)                  # invite
+    g.wait(400)
+    for _ in range(30):          # lines; a tender option (if offered) -> "say nothing"
+        s = g.qa()
+        if s and s.get("mode") == "choice":
+            g.choose(1)
+        elif s and s["busy"]:
+            g.p.keyboard.press("Enter")
+        else:
+            break
+        g.wait(300)
+    g.wait(1500)
+    g.shot("87-%s-c32" % label)
+    d = _export(g, "save-87-%s-promise" % label)
+    f = _flags(d)
+    path = next((k for k in ["P", "R", "I_ACCEPT", "I_DECLINE", "N"] if f.get("PROMISE_PATH_" + k)), "")
+    check(f.get("PROMISE_9") is True and f.get("FREE_EXPLORE_10") is True and path != "",
+          "%s: C31 by keyboard (path %s) then C32 free exploration" % (label, path))
+    if f.get("COMPANION_JOINED"):
+        check(_companion_near(g), "%s: the companion stands beside Lian" % label)
+        _archive_round_trip(g)
+        check(_companion_near(g), "%s: she came to the archive and back" % label)
+        g.save_refresh_continue()
+        g.wait(800)
+        check(_companion_near(g), "%s: after refresh + Continue she is beside Lian" % label)
+    g.walk_to(208, seconds=60)
+    g.p.keyboard.press("e")      # town gate pillar: travel on
+    g.wait(800)
+    g.choose(0)
+    g.wait(3500)
+    t = _export(g, "save-88-%s-explore" % label)
+    check(t["player"]["area"] != "town" and t["world"]["fast_travel_unlocked"] is True, "%s: post-epilogue travel works" % label, t["player"]["area"])
+    if f.get("COMPANION_JOINED"):
+        check(_companion_near(g), "%s: she travelled too" % label)
+    g.close()
+    return path
+
+
+def run_old_ending_import(pw, exe, profile_root, out, fixture_path):
+    """A Round 8 ending save (exported by the a36e813 build) continues."""
+    g = QaGame(pw, exe, tempfile.mkdtemp(prefix="profile-old-end-", dir=profile_root), out)
+    g.boot()
+    g.import_file(w.TITLE["import"], "old.json", open(fixture_path, "rb").read())
+    g.wait(2500)
+    g.advance(40)
+    g.use(48)
+    g.wait(3000)
+    s = _export(g, "save-89-old-ending-continued")
+    check(_flags(s).get("RESOLUTION_STABILIZE") is True and _flags(s).get("CHE_RESTED_1") is True and s["player"]["area"] == "tower_inner",
+          "Round 8 E01 save imported and continues into the epilogue")
+    g.close()
+
+
 def run_focus(pw, exe, profile, out, fixtures):
     """Headed: hold D, switch to another tab (real blur), come back; no stuck key."""
     g = QaGame(pw, exe, profile, out, headless=False)
@@ -579,6 +746,8 @@ def main():
     ap.add_argument("--mage-fixtures", default=os.path.join("build", "r7-evidence", "web-fixture-mage"))
     ap.add_argument("--three-fixtures", default=os.path.join("build", "r8-evidence", "web-fixture-three"))
     ap.add_argument("--endings-only", action="store_true")
+    ap.add_argument("--epilogue-only", action="store_true")
+    ap.add_argument("--companion-fixture", default=os.path.join("build", "r9-evidence", "web-fixture-companion", "route_companion.json"))
     ap.add_argument("--focus", action="store_true")
     ap.add_argument("--focus-only", action="store_true", help="run only the headed focus-loss check")
     a = ap.parse_args()
@@ -591,9 +760,14 @@ def main():
     try:
         with sync_playwright() as pw:
             if not a.focus_only:
+                run_last_step(pw, exe, out, out, os.path.abspath(a.fixtures))
+                run_epilogue(pw, exe, out, out, os.path.join(os.path.abspath(a.fixtures), "route_core_won.json"), "solo", True)
+                run_epilogue(pw, exe, out, out, os.path.abspath(a.companion_fixture), "companion", False)
+                run_old_ending_import(pw, exe, out, out, os.path.join(os.getcwd(), "game", "tests", "fixtures", "save_ending_e01_a36e813.json"))
+            if not a.focus_only and not a.epilogue_only:
                 run_flag(pw, exe, out, out, os.path.abspath(a.fixtures))
                 run_endings(pw, exe, out, out, os.path.abspath(a.fixtures), os.path.abspath(a.mage_fixtures), os.path.abspath(a.three_fixtures))
-            if not a.focus_only and not a.endings_only:
+            if not a.focus_only and not a.endings_only and not a.epilogue_only:
                 run_c23(pw, exe, tempfile.mkdtemp(prefix="profile-c23-", dir=out), out, os.path.abspath(a.fixtures))
                 run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-w-", dir=out), out, os.path.abspath(a.fixtures), "warrior")
                 run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-m-", dir=out), out, os.path.abspath(a.mage_fixtures), "mage")

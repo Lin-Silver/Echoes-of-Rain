@@ -87,8 +87,8 @@ func _autopilot_dialogue() -> void:
 					break
 		box._advance.emit()
 	elif box._mode == "choice":
-		if not auto_answer:
-			return
+		if not auto_answer or not box.awaiting_choice:
+			return  # answer only once the choice is really listening
 		if shot_cb.is_valid() and not shot_choices.is_empty():
 			var cname: String = shot_choices.pop_front()
 			if cname != "":

@@ -120,7 +120,16 @@
    "unless_flag": "RESOLUTION_7"
   }
  ],
- "triggers": [],
+ "triggers": [
+  {
+   "id": "c29_crystal",
+   "from_tile": 8,
+   "to_tile": 27,
+   "handler": "c29_crystal",
+   "if_flag": "RESOLUTION_7",
+   "unless_flag": "PENDANT_8"
+  }
+ ],
  "enemies": [
   {
    "id": "warden",

@@ -12,6 +12,10 @@ extends Node
 ##                 to the forecourt; travel is unlocked, nothing used yet
 ##   --won-out=    (optional) the core chamber right after the real Warden victory
 ##   --third=mine  (optional) also clear the mine route before the tower (3 routes)
+##   --companion-out= (optional) from the won save: STABILIZE resolved through the
+##                 real stations, then a LABELLED rule-setup event raises Ling's
+##                 trust to 80 and sets LING_LIBRARY_NIGHT (real routes reach ~45),
+##                 so the browser can exercise the accepted-companion path
 ##   --bad-out=    (optional) the --out save with NPC_LING.inventory = [] and a
 ##                 valid hash (production encoder), for the R6-01 Web import check
 ##   godot --headless --fixed-fps 60 --path game res://tests/make_route_fixture.tscn -- --out=<file.json> [...]
@@ -33,7 +37,7 @@ func _ready() -> void:
 	SaveManager.use_sandbox()  # never touch the player's slot or settings
 	Settings.use_sandbox()
 	for a in OS.get_cmdline_user_args():
-		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--won-out", "--travel-out", "--bad-out", "--class", "--third"]:
+		for k in ["--out", "--tower-out", "--door-out", "--core-out", "--won-out", "--companion-out", "--travel-out", "--bad-out", "--class", "--third"]:
 			if a.begins_with(k + "="):
 				_args[k] = a.trim_prefix(k + "=")
 	await get_tree().process_frame
@@ -52,7 +56,7 @@ func _ready() -> void:
 		var bad := GameState.data.duplicate(true)
 		bad["npcs"]["NPC_LING"]["inventory"] = []
 		_write("--bad-out", SaveCodec.encode(bad))
-	if ok and (_args.has("--tower-out") or _args.has("--door-out") or _args.has("--core-out") or _args.has("--won-out") or _args.has("--travel-out")):
+	if ok and (_args.has("--tower-out") or _args.has("--door-out") or _args.has("--core-out") or _args.has("--won-out") or _args.has("--travel-out") or _args.has("--companion-out")):
 		ok = await _tower(t.bot)
 	for f in t.failures:
 		print("FAILURE ", f)
@@ -86,7 +90,7 @@ func _tower(bot: PlaythroughBot) -> bool:
 		print("FAILURE could not open the bay door")
 		return false
 	_write("--door-out", SaveManager.export_text())
-	if not (_args.has("--core-out") or _args.has("--won-out") or _args.has("--travel-out")):
+	if not (_args.has("--core-out") or _args.has("--won-out") or _args.has("--travel-out") or _args.has("--companion-out")):
 		return true
 	ok = await bot.walk_to(bot.tile_x(72))
 	await bot.wait_idle()
@@ -100,6 +104,15 @@ func _tower(bot: PlaythroughBot) -> bool:
 	ok = ok and bool(GameState.data["world"]["fast_travel_unlocked"])
 	if ok:
 		_write("--won-out", SaveManager.export_text())
+	if ok and _args.has("--companion-out"):
+		ok = await bot.use_id("core_console", [0, 0]) and await bot.use_id("prot_line_a", [1]) and await bot.use_id("prot_line_b", [2])
+		ok = ok and await bot.wait_area("tower_core")
+		await bot.wait_idle()
+		ok = ok and GameState.has_flag("RESOLUTION_STABILIZE")
+		GameState.commit("FIXTURE:RULE_SETUP_COMPANION", [{"op": "set_flag", "key": "LING_LIBRARY_NIGHT"}], "story", false)
+		GameState.data["npcs"]["NPC_LING"]["trust_hidden"] = 80  # labelled rule setup (see the event above)
+		_write("--companion-out", SaveManager.export_text())
+		return ok
 	ok = ok and await bot.use_id("to_bay") and await bot.wait_area("tower_inner")
 	ok = ok and await bot.walk_to(bot.tile_x(2)) and await bot.use_id("to_forecourt") and await bot.wait_area("tower")
 	if not ok:
