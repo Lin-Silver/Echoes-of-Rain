@@ -252,6 +252,8 @@ def run_shell_sides(pw, exe, out, fx, cls):
             # while it recovers from a roll; a sample whose side changed before
             # the hit registered is discarded.
             clear = (front and e[3] in ("idle", "chase", "telegraph")) or (not front and e[3] == "recover")
+            if not front and not rec["front"]:
+                clear = False  # take the front sample first: back hits could kill it before that
             if len(rec[side]) < 2 and clear and abs(dx) >= 12:
                 d = _hit_once(g, "MOSS_SHELL", cls)
                 e2 = _foe(g.qa(), "MOSS_SHELL")
