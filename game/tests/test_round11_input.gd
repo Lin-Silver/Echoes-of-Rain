@@ -268,6 +268,33 @@ func test_r11_03_talking_to_her_alone_still_works() -> void:
 	eq(bot.world.player.interact_target, ling.interactable, "Ling is the target with nothing else in reach")
 	eq(bot.world.hud._prompt.text, ling.interactable.prompt_text(), "the HUD names Ling")
 	var first := await _first_line_after_e()
-	check(first.begins_with("E01") or first == "C31-X-COMPANION-TALK", "E talks to her: " + first)
+	check(first.begins_with("E-X-REPORT") or first.begins_with("E0") or first == "C31-X-COMPANION-TALK", "E talks to her: " + first)
 	await _close_dialogue()
+	await _stop()
+
+
+## Walking with real keys and stopping wherever: she settles up to ~140 px
+## from Lian (her follow band); one E still talks to her (no devices near).
+func test_r11_03_companion_reachable_after_natural_walks() -> void:
+	await _with_companion(1350.0)
+	for leg in [[KEY_A, 1120.0], [KEY_D, 1300.0], [KEY_A, 1180.0]]:
+		var e := InputEventKey.new()
+		e.keycode = leg[0]
+		e.physical_keycode = leg[0]
+		e.pressed = true
+		Input.parse_input_event(e)
+		var goal: float = leg[1]
+		var left: bool = leg[0] == KEY_A
+		check(await _until(func() -> bool: return bot.world.player.position.x <= goal if left else bot.world.player.position.x >= goal, 900), "walked")
+		var u := e.duplicate()
+		u.pressed = false
+		Input.parse_input_event(u)
+		await bot._frames(60)
+		var ling: Npc = bot.world.area.npcs["NPC_LING"]
+		var dx := absf(ling.position.x - bot.world.player.position.x)
+		print("  [r11-03 talk] player x=%.1f ling x=%.1f dx=%.1f" % [bot.world.player.position.x, ling.position.x, dx])
+		eq(bot.world.player.interact_target, ling.interactable, "Ling is the target (dx %.0f)" % dx)
+		var first := await _first_line_after_e()
+		check(first.begins_with("E-X-REPORT") or first.begins_with("E0") or first == "C31-X-COMPANION-TALK", "one E talks to her: " + first)
+		await _close_dialogue()
 	await _stop()

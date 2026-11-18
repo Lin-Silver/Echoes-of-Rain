@@ -11,6 +11,7 @@ var enabled := true
 var target_priority := 0
 const PRIORITY_COMPANION := -1
 var handler: Callable
+var _rect: RectangleShape2D
 
 
 func setup(width: float, height: float) -> void:
@@ -18,11 +19,16 @@ func setup(width: float, height: float) -> void:
 	collision_mask = 0
 	monitoring = false
 	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(width, height)
-	shape.shape = rect
+	_rect = RectangleShape2D.new()
+	_rect.size = Vector2(width, height)
+	shape.shape = _rect
 	shape.position = Vector2(0, -height / 2.0)
 	add_child(shape)
+
+
+func set_width(width: float) -> void:
+	if _rect != null:
+		_rect.size.x = width
 
 
 func interact(player: Node) -> void:

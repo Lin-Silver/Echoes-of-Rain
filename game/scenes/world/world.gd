@@ -2608,8 +2608,14 @@ func _companion_place() -> void:
 	else:
 		_companion.position = Vector2(player.position.x - 48.0, area.ground_y_at(player.position.x - 48.0))
 	# She walks at Lian's side, so doors, pillars and devices in reach come
-	# first; she is the target whenever nothing else is in reach.
+	# first; she is the target whenever nothing else is in reach. Her talk area
+	# covers her whole follow band (she lets Lian get up to 90 px past where she
+	# would stand, 48 px behind), so she can always be talked to.
 	_companion.interactable.target_priority = Interactable.PRIORITY_COMPANION
+	_companion.interactable.set_width(COMPANION_TALK_WIDTH)
+
+
+const COMPANION_TALK_WIDTH := 220.0
 
 
 func _companion_follow() -> void:

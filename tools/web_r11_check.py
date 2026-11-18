@@ -143,7 +143,9 @@ def run_c30_away(pw, exe, out, fx):
         b.need(b._wait_until(g, lambda s: "LING_RECORDS_HANDED" in s["flags"], 60), label + ": Ling's handover")
         b.need(b._wait_until(g, lambda s: s.get("npcs", {}).get("NPC_LING") is not None and abs(s["npcs"]["NPC_LING"] - 180) < 3
                              and not b._walking(s, "NPC_LING"), 90), label + ": Ling waits at the town gate")
-        b.need(g.walk_to(208, tol=6, seconds=90, answer_choices=False), label + ": to the gate bridge")
+        g.walk_to(208, tol=6, seconds=90, answer_choices=False)  # C31 opens on the bridge and stops the walk
+        b.need(b._wait_until(g, lambda s: s.get("line", "").startswith("C31") or s.get("mode") == "choice", 20),
+               label + ": C31 starts on the gate bridge", g.last_line if hasattr(g, "last_line") else "")
         b.need(g.choose(0), label + ": C31 invite")
         b.need(b._wait_until(g, lambda s: "FREE_EXPLORE_10" in s["flags"], 60), label + ": C32 and the chapter end")
         b._wait_until(g, lambda s: not s["busy"], 20)
@@ -212,12 +214,16 @@ def run_companion(pw, exe, out, natural_save):
         ling = s.get("npcs", {}).get("NPC_LING")
         if ling is not None:
             g.walk_to(ling + (8 if ling > s["x"] else -8), tol=3, answer_choices=False)
+        before = g.qa()
         g.last_line = ""
         g.p.keyboard.press("e")
         g.wait(700)
         b._wait_until(g, lambda s: bool(s.get("line")), 6)
-        check(g.last_line.startswith("E01") or g.last_line.startswith("E02") or g.last_line.startswith("E03")
-              or g.last_line == "C31-X-COMPANION-TALK", "R11-03: away from devices E talks to Ling", g.last_line)
+        persist(out, label, {"before": before, "line": g.last_line})
+        # Her own lines: the ending reaction (E-X-REPORT-*, E0x-*) or the companion line.
+        check(g.last_line.startswith("E-X-REPORT") or g.last_line.startswith("E0") or g.last_line == "C31-X-COMPANION-TALK",
+              "R11-03: away from devices E talks to Ling", "line=%s player_x=%s ling_x=%s" % (
+                  g.last_line, before.get("x"), before.get("npcs", {}).get("NPC_LING")))
         g.shot(label)
     finally:
         g.close()
@@ -231,6 +237,7 @@ def main():
     ap.add_argument("--fixtures", default=os.path.join("build", "r11-evidence", "fixtures"))
     ap.add_argument("--natural-save", required=True)
     ap.add_argument("--port", type=int, default=8070)
+    ap.add_argument("--only", default="", help="comma list of: s04,c30,c32,companion")
     a = ap.parse_args()
     out = os.path.abspath(os.path.join(a.out, a.browser))
     os.makedirs(out, exist_ok=False)
@@ -247,7 +254,11 @@ def main():
             probe = pw.chromium.launch(executable_path=exe, headless=True)
             version = probe.version
             probe.close()
-            for fun, args in ((run_s04, (fx,)), (run_c30_away, (fx,)), (run_old_c32, (fx,)), (run_companion, (os.path.abspath(a.natural_save),))):
+            only = [x for x in a.only.split(",") if x]
+            for key, fun, args in (("s04", run_s04, (fx,)), ("c30", run_c30_away, (fx,)), ("c32", run_old_c32, (fx,)),
+                                   ("companion", run_companion, (os.path.abspath(a.natural_save),))):
+                if only and key not in only:
+                    continue
                 try:
                     fun(pw, exe, out, *args)
                 except Exception as e:  # a crash is a failure, never a pass
