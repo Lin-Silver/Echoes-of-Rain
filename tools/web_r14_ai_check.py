@@ -13,8 +13,9 @@ upstream attempts from the shared budget file).
 * ai-offline  the gateway blocked at the network layer (no upstream attempt):
               the player is told, nothing changes, the main path continues.
 
-Chinese is sent with Playwright keyboard.type (automated text input events),
-NOT a human input method. Usage (project root):
+Chinese is sent as trusted key events carrying each character (Chrome DevTools
+Input.dispatchKeyEvent): automated input, NOT a human input method.
+* type-probe  (only with --only) types into the box and stops before Enter. Usage (project root):
     python -I tools/web_r14_ai_check.py --build build/<web> --out build/<new> --browser chrome|edge
         [--fixtures build/r12-evidence/fixtures] [--only ai-real,ai-refuse,ai-offline]
 This is scripted automation, not a human playtest.
@@ -57,7 +58,20 @@ def watch_dialogue(g):
     g.p.on("response", on_response)
 
 
-def talk(g, text, label, wait_s=240):
+def type_cjk(g, text):
+    """Trusted key events that carry each character (Chrome DevTools
+    Input.dispatchKeyEvent, key = text = the character). Playwright's
+    keyboard.type sends only a text-input event for characters outside the US
+    layout, which the Godot Web build ignores. Automated input, not an IME."""
+    cdp = g.ctx.new_cdp_session(g.p)
+    for ch in text:
+        cdp.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": ch, "text": ch, "unmodifiedText": ch})
+        cdp.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": ch})
+        g.wait(40)
+    cdp.detach()
+
+
+def talk(g, text, label, wait_s=240, probe=False):
     """E on Ling, free talk, type, Enter; waits for this call's response."""
     s = g.qa()
     lx = s["npcs"]["NPC_LING"]
@@ -67,9 +81,13 @@ def talk(g, text, label, wait_s=240):
     b.need(b._wait_until(g, lambda s: s.get("mode") == "input", 10), label + ": the game's text box")
     g.wait(600)
     n = len(calls)
-    g.p.keyboard.type(text, delay=40)
+    type_cjk(g, text)
     g.wait(300)
     g.shot(label + "-typed")
+    if probe:
+        g.p.keyboard.press("Escape")
+        g.wait(400)
+        return None
     g.p.keyboard.press("Enter")
     end = time.time() + wait_s
     while time.time() < end and not (len(calls) > n and calls[-1]["status"] is not None):
@@ -139,6 +157,19 @@ def run_ai_real(pw, exe, out, fx):
         g.close()
 
 
+def run_type_probe(pw, exe, out, fx):
+    """Types Chinese into the box and stops before Enter (no request)."""
+    label = "type-probe"
+    g = r12.boot(pw, exe, out, label, os.path.join(fx, "r12_ai_town.json"))
+    try:
+        talk(g, "铃，麻烦你去图书馆找祈问问钟塔的旧记录，问完给我留张字条好吗？", label, probe=True)
+        results.append({"ok": True, "info": True, "check": label + ": typed (see type-probe-typed.png); no request sent"})
+    except b.Abort as e:
+        results.append({"ok": False, "check": label + ": run stopped after a failed prerequisite", "detail": str(e)})
+    finally:
+        g.close()
+
+
 def run_ai_refuse(pw, exe, out, fx):
     label = "ai-refuse"
     g = r12.boot(pw, exe, out, label, os.path.join(fx, "r12_ai_town.json"))
@@ -195,8 +226,8 @@ def main():
             probe = pw.chromium.launch(executable_path=exe, headless=True)
             version = probe.version
             probe.close()
-            for key, fun in [("ai-real", run_ai_real), ("ai-refuse", run_ai_refuse), ("ai-offline", run_ai_offline)]:
-                if only and key not in only:
+            for key, fun in [("type-probe", run_type_probe), ("ai-real", run_ai_real), ("ai-refuse", run_ai_refuse), ("ai-offline", run_ai_offline)]:
+                if (only and key not in only) or (not only and key == "type-probe"):
                     continue
                 try:
                     fun(pw, exe, out, fx)

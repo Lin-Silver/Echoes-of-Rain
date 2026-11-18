@@ -71,6 +71,11 @@ func _pick(idx: int) -> void:
 
 
 func _town(url: String) -> void:
+	# A test that aborted leaves its world running; its dialogue box would take
+	# the next test's keys (and send a real request). Tear it down first.
+	if bot != null and is_instance_valid(bot):
+		await _stop()
+		await get_tree().process_frame
 	SaveManager.delete_all()
 	GameState.new_game()
 	Settings.values["gateway_url"] = url
@@ -118,9 +123,9 @@ func _say_to_ling(text: String, label: String) -> Dictionary:
 			break
 		if _box()._mode == "line" and _box()._text.text != "" and _box()._text.text != text:
 			out = {"shown": _box()._text.text, "tag": _box()._tag.text, "ms": Time.get_ticks_msec() - t0}
+			await _shot(label + "-reply")  # the frame the reply line is on screen
 			break
 	await bot._frames(10)
-	await _shot(label + "-reply")
 	for i in 40:  # read the reply, then one Esc leaves the free talk
 		if not _box().active:
 			break
@@ -163,7 +168,7 @@ func test_real_model_request_to_ling_walk_ask_note_save() -> void:
 	_log("status", {"provider": AiClient.provider, "timeout_sec": AiClient.timeout_sec})
 	var ling: Npc = bot.world.area.npcs["NPC_LING"]
 	var start_x := ling.position.x
-	var rev0 := int(GameState.data["revision"])
+	var rev0 := int(GameState.data["story_revision"])
 	var r := await _say_to_ling("铃，麻烦你去图书馆找祈问问钟塔的旧记录，问完给我留张字条好吗？", "native-real")
 	_log("reply", r)
 	check(r["shown"] != "" and not String(r["shown"]).contains(tr("AI_UNAVAILABLE")), "a model reply is shown")
@@ -172,7 +177,7 @@ func test_real_model_request_to_ling_walk_ask_note_save() -> void:
 		check(not String(r["shown"]).contains(p), "the reply does not claim it already happened (%s)" % p)
 	var plan: Variant = GameState.npc("NPC_LING").get("action_plan")
 	_log("plan", plan if typeof(plan) == TYPE_DICTIONARY else {"plan": null})
-	_log("revision", {"before": rev0, "after": GameState.data["revision"]})
+	_log("revision", {"before": rev0, "after": GameState.data["story_revision"]})
 	check(typeof(plan) == TYPE_DICTIONARY, "the Validator accepted a plan from this reply")
 	if typeof(plan) != TYPE_DICTIONARY:
 		await _stop()
