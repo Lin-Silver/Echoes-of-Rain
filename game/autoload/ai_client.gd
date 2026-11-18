@@ -63,7 +63,7 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 	var npc_state: Dictionary = s["npcs"][npc_id]
 	var memories: Array = []
 	for m in npc_state["memories"].slice(-12):
-		memories.append({"event_id": String(m["event_id"]).left(96), "summary": String(m["summary"]).left(360), "kind": memory_kind(m)})
+		memories.append({"event_id": String(m["event_id"]).left(96), "summary": String(m["summary"]).left(360), "kind": memory_kind(m, npc_state.get("action_plan"))})
 	# Every context field is limited to what THIS NPC has a source for
 	# (KnowledgeFilter, default deny): world events, evidence, and templates
 	# whose conditions it could know about. Its own memories and disclosable
@@ -127,10 +127,17 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 ## The memory's basis as the model sees it (R15). Free-text model memories
 ## from saves made before Round 15 ("ai_dialogue") were never checked: they
 ## stay in the save untouched and are sent as "legacy" (labelled unverified).
-static func memory_kind(m: Dictionary) -> String:
+## A promise whose exact action is a committed step of her plan is sent as
+## kept ("promise_kept"), so it is never read back as still to do.
+static func memory_kind(m: Dictionary, plan: Variant = null) -> String:
 	var k := String(m.get("kind", "event"))
 	if k == "ai_dialogue":
 		return "legacy"
+	if k == "promise" and typeof(m.get("promise")) == TYPE_DICTIONARY and typeof(plan) == TYPE_DICTIONARY:
+		var pr: Dictionary = m["promise"]
+		for st in plan.get("steps", []):
+			if String(st.get("status", "")) == "committed" and String(st["action_id"]) == String(pr.get("action_id", "")) 					and String(st["target_id"]) == String(pr.get("target_id", "")) and String(st.get("claim_id", "")) == String(pr.get("claim_id", "")):
+				return "promise_kept"
 	return k if k.length() <= 24 and k == k.to_lower() and not k.contains(" ") else "event"
 
 

@@ -12,6 +12,8 @@ upstream attempts from the shared budget file).
 * ai-refuse   a request she cannot carry out: no plan reaches the game.
 * ai-offline  the gateway blocked at the network layer (no upstream attempt):
               the player is told, nothing changes, the main path continues.
+* ai-tell     (R15) "tell Qi": a legal SHARE_CLAIM; Qi gets it once, from Ling,
+              after Ling reached her; refresh does not repeat it.
 
 Chinese is sent as trusted key events carrying each character (Chrome DevTools
 Input.dispatchKeyEvent): automated input, NOT a human input method.
@@ -170,6 +172,42 @@ def run_type_probe(pw, exe, out, fx):
         g.close()
 
 
+def run_ai_tell(pw, exe, out, fx):
+    """R15: 'tell Qi' through the Web build: a legal SHARE_CLAIM from THIS real
+    reply; Qi gets the report once, from Ling, only after Ling reached her;
+    a refresh does not repeat it. One real upstream attempt."""
+    label = "ai-tell"
+    g = r12.boot(pw, exe, out, label, os.path.join(fx, "r12_ai_town.json"))
+    watch_dialogue(g)
+    try:
+        c = talk(g, "铃，麻烦你去图书馆，把阿澈说过要去检查旧钟塔这件事告诉祈。", label)
+        b.need(c is not None and c["status"] == 200, label + ": a real HTTP 200 for this request", str(c and c["status"]))
+        r12.persist(out, label + "-call", c)
+        cands = c["request"]["context"].get("share_candidates", [])
+        check({"claim_id": "CLAIM_CHE_SAID_OLD_TOWER", "to": "NPC_QI"} in cands, label + ": the request lists what she may tell Qi", str(cands))
+        speech = (c["response"] or {}).get("speech", "")
+        check(speech and not any(p in speech for p in PAST + ["已经告诉"]), label + ": reply shown, no claim it is done", speech)
+        s0 = b._export(g, label + "-plan")
+        plan = r12._plan(s0)
+        acts = ["%s:%s:%s" % (st["action_id"], st["target_id"], st.get("claim_id", "")) for st in plan.get("steps", [])]
+        r12.persist(out, label + "-plan-steps", {"steps": acts, "speech": speech, "proposals": (c["response"] or {}).get("proposals")})
+        b.need("SHARE_CLAIM:NPC_QI:CLAIM_CHE_SAID_OLD_TOWER" in acts, label + ": the Validator accepted a SHARE_CLAIM to Qi", str(acts))
+        check(len(s0["npcs"]["NPC_QI"]["received_claims"]) == 0, label + ": Qi has nothing before Ling reaches her")
+        b.need(b._wait_until(g, lambda s: abs(s["npcs"].get("NPC_LING", 0) - 1812) < 3, 60), label + ": she reaches the library")
+        g.wait(3000)
+        done = b._export(g, label + "-done")
+        rc = done["npcs"]["NPC_QI"]["received_claims"]
+        check(len(rc) == 1 and rc[0]["sender"] == "NPC_LING" and rc[0]["claim_type"] == "reported_claim", label + ": Qi got it once, from Ling, as a report", str(rc))
+        g.save_refresh_continue()
+        again = b._export(g, label + "-reloaded")
+        check(len(again["npcs"]["NPC_QI"]["received_claims"]) == 1, label + ": after refresh still once")
+        g.shot(label + "-done")
+    except b.Abort as e:
+        results.append({"ok": False, "check": label + ": run stopped after a failed prerequisite", "detail": str(e)})
+    finally:
+        g.close()
+
+
 def run_ai_refuse(pw, exe, out, fx):
     label = "ai-refuse"
     g = r12.boot(pw, exe, out, label, os.path.join(fx, "r12_ai_town.json"))
@@ -226,7 +264,8 @@ def main():
             probe = pw.chromium.launch(executable_path=exe, headless=True)
             version = probe.version
             probe.close()
-            for key, fun in [("type-probe", run_type_probe), ("ai-real", run_ai_real), ("ai-refuse", run_ai_refuse), ("ai-offline", run_ai_offline)]:
+            for key, fun in [("type-probe", run_type_probe), ("ai-real", run_ai_real), ("ai-refuse", run_ai_refuse), ("ai-offline", run_ai_offline),
+                             ("ai-tell", run_ai_tell)]:
                 if (only and key not in only) or (not only and key == "type-probe"):
                     continue
                 try:

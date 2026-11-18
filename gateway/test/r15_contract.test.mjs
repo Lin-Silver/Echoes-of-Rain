@@ -45,6 +45,7 @@ test("zh-v4 labels each memory by its basis, shows the plan status and the share
       { event_id: "b", summary: "答应了明早一起去钟塔路（还没做）", kind: "promise" },
       { event_id: "c", summary: "答应璃安去矿坑最深处找阿澈（还没做）", kind: "legacy" },
       { event_id: "d", summary: "Talked with NPC_QI.", kind: "npc_contact" },
+      { event_id: "e", summary: "答应去图书馆告诉祈", kind: "promise_kept" },
     ],
     current_plan: { status: "in_progress", steps: [
       { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY", status: "committed" },
@@ -55,6 +56,7 @@ test("zh-v4 labels each memory by its basis, shows the plan status and the share
   assert.ok(sys.includes("你答应过：答应了明早一起去钟塔路"), "a promise is labelled");
   assert.ok(sys.includes("旧对话记录（未核实"), "an old unchecked memory is labelled");
   assert.ok(sys.includes("已经发生：Talked with NPC_QI."), "an event is labelled as happened");
+  assert.ok(sys.includes("你答应过、而且已经做到了：答应去图书馆告诉祈"), "a kept promise is labelled as done");
   assert.ok(sys.includes("去图书馆：已经做完") && sys.includes("告诉祈：阿澈说过要去检查旧钟塔。：还没开始"), "plan steps with status");
   assert.ok(sys.includes("可以告诉祈（NPC_QI）：CLAIM_CHE_SAID_OLD_TOWER"), "the shareable message by id");
   assert.ok(!sys.includes("维护舱"), "no secret");

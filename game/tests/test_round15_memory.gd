@@ -100,6 +100,19 @@ func test_a_real_promise_is_kept_and_recalled() -> void:
 	eq(nxt["context"]["memory_summaries"][0]["summary"], "答应了明天早上和璃安一起去钟塔路（还没做）", "with its text")
 
 
+func test_a_kept_promise_is_sent_as_kept() -> void:
+	_early_town()
+	var m := {"event_id": "x:p1", "summary": "答应去图书馆告诉祈（还没做）", "kind": "promise",
+		"promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY", "claim_id": ""}}
+	var plan := {"status": "in_progress", "steps": [{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY", "claim_id": "", "status": "planned"}]}
+	eq(AiClient.memory_kind(m, plan), "promise", "step not done yet: still a promise")
+	plan["steps"][0]["status"] = "committed"
+	eq(AiClient.memory_kind(m, plan), "promise_kept", "the same step committed: kept")
+	plan["steps"][0]["target_id"] = "TOWN_SQUARE"
+	eq(AiClient.memory_kind(m, plan), "promise", "a different place does not count")
+	eq(AiClient.memory_kind(m, null), "promise", "no plan: still a promise")
+
+
 func test_event_memory_needs_a_known_source() -> void:
 	_early_town()
 	# A meeting that really happened (the op NpcDirector commits after an ASK).

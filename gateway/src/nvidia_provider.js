@@ -37,6 +37,7 @@ function memoryBlock(c) {
 const MEMORY_LABELS = {
   player_request: (t) => `璃安说过：「${t}」（这是她的话或请求，不代表你答应了，也不代表你做过）`,
   promise: (t) => `你答应过：${t}（还没做完；做完之前不能说已经做了）`,
+  promise_kept: (t) => `你答应过、而且已经做到了：${t}`,
   legacy: (t) => `旧对话记录（未核实，不代表你答应过或做过）：${t}`,
 };
 

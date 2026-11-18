@@ -72,3 +72,38 @@ func test_r15_real_tell_qi_is_a_share() -> void:
 	await bot._frames(120)
 	eq(GameState.npc("NPC_QI")["received_claims"].size(), 1, "after reload: still once")
 	await _stop()
+
+
+## After a "tell Qi" plan has really completed (deterministic rule setup: the
+## Round 15 native real exchange's plan and promise, applied without a model),
+## ONE real question: has she told Qi? Her context shows the kept promise and
+## the finished plan; the reply must not offer to do it again or deny it.
+func test_r15_real_followup_after_tell() -> void:
+	if not _enabled():
+		return
+	await _town(_url)
+	eq(await AiClient.check_status(), "online", "gateway reachable")
+	var req: Dictionary = AiClient.build_request("NPC_LING", "铃，麻烦你去图书馆，把阿澈说过要去检查旧钟塔这件事告诉祈。")
+	var rid := String(req["request_id"])
+	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]),
+		"speech": "好，我去图书馆告诉祈：阿澈说过要去检查旧钟塔。", "proposals": [
+		{"kind": "action_plan", "event_id": rid + ":p0", "template_id": "EV_LING_NOTE", "steps": [
+			{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY"},
+			{"action_id": "SHARE_CLAIM", "target_id": "NPC_QI", "claim_id": "CLAIM_CHE_SAID_OLD_TOWER"}]},
+		{"kind": "remember_event", "event_id": rid + ":p1", "basis": "promise", "summary": "答应去图书馆，把阿澈说过要去检查旧钟塔的事告诉祈",
+			"promise": {"action_id": "SHARE_CLAIM", "target_id": "NPC_QI", "claim_id": "CLAIM_CHE_SAID_OLD_TOWER"}}]}
+	eq(GameState.apply_ai_response("NPC_LING", req, resp)["committed"].size(), 2, "rule setup: the plan and her promise")
+	check(await _until(func() -> bool: return _status() == "completed", 60 * 60), "rule setup: she walked there and told Qi")
+	eq(GameState.npc("NPC_QI")["received_claims"].size(), 1, "Qi has it")
+	var ctx: Dictionary = AiClient.build_request("NPC_LING", "x")["context"]
+	_log("context", {"memories": ctx["memory_summaries"], "plan": ctx["current_plan"]})
+	check(ctx["memory_summaries"].any(func(m: Dictionary) -> bool: return m["kind"] == "promise_kept"), "her promise is sent as kept")
+	var r := await _say_to_ling("你已经把阿澈的话告诉祈了吗？", "r15-followup")
+	_log("reply", r)
+	var d := _dump("exchange")
+	check(r["shown"] != "", "a reply is shown")
+	check(not String(r["shown"]).contains("还没"), "she does not deny what she did")
+	var plan: Dictionary = GameState.npc("NPC_LING")["action_plan"]
+	eq(String(plan["event_id"]), rid + ":p0", "no new plan to do it again")
+	eq(GameState.npc("NPC_QI")["received_claims"].size(), 1, "Qi still has it once")
+	await _stop()
