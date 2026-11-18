@@ -300,3 +300,7 @@ Also to verify against T07's rule ("loadout only at the library"):
 - long-press charge.
 
 Placing the missing sources is a design choice of where/when: candidates are tower chests, Warden victory, or NPC rewards. It needs the user's or the writer's confirmation before content is placed. The engineering tests can be written first.
+
+## Erratum (added in Round 12)
+
+The T07 note above saying `skills.json` `loadout_locations` is empty is wrong: it is `["TOWN_LIBRARY"]`. See `docs/Round_12_Progress.md`.
