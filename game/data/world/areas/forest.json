@@ -305,6 +305,22 @@
    "id": "wolf_4",
    "kind": "RAIN_WOLF",
    "tile_x": 87
+  },
+  {
+   "id": "moss_1",
+   "kind": "MOSS_SHELL",
+   "tile_x": 60
+  },
+  {
+   "id": "thorn_1",
+   "kind": "THORN_VINE",
+   "tile_x": 92
+  },
+  {
+   "id": "rootbinder",
+   "kind": "FOREST_ROOTBINDER",
+   "tile_x": 127,
+   "unless_flag": "F_ROOTBINDER_CLEARED"
   }
  ]
 }

@@ -17,6 +17,12 @@ static func create(kind: String) -> Enemy:
 			e = CrystalSentinel.new()
 		"MINE_HEAVY_GUARD":
 			e = HeavyGuard.new()
+		"MOSS_SHELL":
+			e = MossShell.new()
+		"THORN_VINE":
+			e = ThornVine.new()
+		"FOREST_ROOTBINDER":
+			e = ForestRootbinder.new()
 		"WARDEN_ECHO":
 			e = WardenBoss.new()
 		_:
@@ -209,3 +215,233 @@ class BreakableRock extends Enemy:
 		if hp == 0 and is_instance_valid(_wall):
 			_wall.queue_free()
 		return d
+
+
+## 苔壳虫 (forest common 2): an armoured shell in front, a soft back. The
+## shell turns toward Lian only after TURN_DELAY, and its attack is a roll
+## that carries it past her, so it recovers with its back to her: that is the
+## opening for both classes. Placeholder visuals (polygon shapes, no art yet).
+class MossShell extends Enemy:
+	const FRONT_MULT := 0.25
+	const BACK_MULT := 1.5
+	const TURN_DELAY := 0.9
+	## Direction the armoured front faces (lags behind `facing`).
+	var shell_dir := -1
+	var _turn_wait := 0.0
+
+	func configure() -> void:
+		max_hp = 54
+		defense = 1.0
+		attack_damage = 13.0
+		aggro_range = 210.0
+		attack_range = 120.0
+		telegraph_time = 0.6
+		attack_time = 0.55
+		recover_time = 1.1
+		move_speed = 28.0
+		lunge_speed = 300.0
+		patrol_half_width = 40.0
+		body_size = Vector2(40, 26)
+		color = Color(0.36, 0.5, 0.3)
+		loot_table = "MOSS_SHELL"
+
+	func _physics_process(delta: float) -> void:
+		super._physics_process(delta)
+		if state == "dead":
+			return
+		if state == "attack":
+			shell_dir = facing  # rolling: the shell leads
+			_turn_wait = 0.0
+		elif state != "recover" and facing != shell_dir:
+			_turn_wait += delta * _slow_mult  # frost slows the turn too
+			if _turn_wait >= TURN_DELAY:
+				shell_dir = facing
+				_turn_wait = 0.0
+		else:
+			_turn_wait = 0.0
+		_body.scale.x = float(shell_dir) * -1.0
+
+	## The roll passes through Lian (her body does not stop it); it collides
+	## with her again once it is back to walking.
+	var _passing: Node = null
+
+	func _start_attack() -> void:
+		if is_instance_valid(target) and target is PhysicsBody2D:
+			_passing = target
+			add_collision_exception_with(target)
+		super._start_attack()
+
+	func _set_state(s: String) -> void:
+		super._set_state(s)
+		if (s == "chase" or s == "idle") and is_instance_valid(_passing):
+			remove_collision_exception_with(_passing)
+			_passing = null
+
+	func hit_from_front(hit: Hit) -> bool:
+		if not is_instance_valid(hit.source):
+			return true
+		return signf(hit.source.global_position.x - global_position.x) == float(shell_dir)
+
+	func receive_hit(hit: Hit) -> int:
+		var h := hit.copy()
+		h.damage *= FRONT_MULT if hit_from_front(hit) else BACK_MULT
+		return super.receive_hit(h)
+
+
+## 荆棘藤怪 (forest common 3): rooted. It marks thorn zones on the ground for
+## a full second, one always under Lian, with safe gaps between them; then the
+## thorns erupt. Step into a gap, strike during the long recovery.
+## Placeholder visuals.
+class ThornVine extends Enemy:
+	const ZONE_W := 64.0
+	const GAP_W := 64.0
+	const REACH := 256.0
+	## Zone centres (relative x) of the current attack.
+	var zones: Array = []
+	var _marks: Array = []
+	var _boxes: Array = []
+
+	func configure() -> void:
+		max_hp = 44
+		attack_damage = 14.0
+		aggro_range = 260.0
+		attack_range = 250.0
+		telegraph_time = 1.0
+		attack_time = 0.35
+		recover_time = 1.2
+		move_speed = 0.0
+		lunge_speed = 0.0
+		patrol_half_width = 0.0
+		body_size = Vector2(30, 46)
+		color = Color(0.3, 0.42, 0.22)
+		loot_table = "THORN_VINE"
+
+	func _ready() -> void:
+		super._ready()
+		for i in int(REACH * 2.0 / (ZONE_W + GAP_W)) + 2:
+			var m := Polygon2D.new()
+			m.polygon = PackedVector2Array([Vector2(-ZONE_W / 2.0, 0), Vector2(ZONE_W / 2.0, 0), Vector2(ZONE_W / 2.0, -6), Vector2(-ZONE_W / 2.0, -6)])
+			m.color = Color(1.0, 0.35, 0.25, 0.7)
+			m.visible = false
+			add_child(m)
+			_marks.append(m)
+			var b := Hitbox.new()
+			b.setup(Vector2(ZONE_W, 40), Vector2(0, -20), PLAYER_HURT_MASK)
+			add_child(b)
+			_boxes.append(b)
+
+	## Zones every ZONE_W + GAP_W, one centred on Lian, within REACH.
+	func plan_zones() -> void:
+		zones.clear()
+		if not is_instance_valid(target):
+			return
+		var px := target.global_position.x - global_position.x
+		var step := ZONE_W + GAP_W
+		var c := px - floorf((px + REACH) / step) * step
+		while c <= REACH:
+			if c >= -REACH:
+				zones.append(c)
+			c += step
+
+	func _set_state(s: String) -> void:
+		super._set_state(s)
+		if s == "telegraph":
+			plan_zones()
+			for i in _marks.size():
+				_marks[i].visible = i < zones.size()
+				if i < zones.size():
+					_marks[i].position.x = zones[i]
+					_marks[i].scale.y = 1.0
+		elif s != "attack":
+			for m in _marks:
+				m.visible = false
+			for b in _boxes:
+				b.deactivate()
+
+	func _start_attack() -> void:
+		for i in zones.size():
+			_marks[i].scale.y = 6.0  # the thorns are up
+			_boxes[i].position.x = zones[i]
+			_boxes[i].activate(Hit.make(attack_damage, self, Vector2(0, -260)))
+
+
+## 森域盘根者 (forest elite 1): two readable attacks, then a long counter
+## window. Close: a low root sweep on both sides (jump it or stand clear).
+## Far: a grasp along the ground in front that drags Lian in (dodge through it
+## or stand behind it). It keeps to its clearing (leash) and does not come back
+## once defeated. Placeholder visuals.
+class ForestRootbinder extends Enemy:
+	const SWEEP_RADIUS := 170.0
+	const GRASP_RANGE := 290.0
+	const LEASH := 140.0
+	var mode := ""
+	var _sweep: Hitbox
+	var _grasp: Hitbox
+	var _mark_l: Polygon2D
+	var _mark_r: Polygon2D
+	var _mark_g: Polygon2D
+
+	func configure() -> void:
+		max_hp = 220
+		defense = 2.0
+		attack_damage = 16.0
+		aggro_range = 200.0
+		attack_range = GRASP_RANGE - 20.0
+		telegraph_time = 1.0
+		attack_time = 0.3
+		recover_time = 1.5
+		stagger_time = 1.4
+		move_speed = 22.0
+		lunge_speed = 0.0
+		patrol_half_width = 30.0
+		body_size = Vector2(70, 72)
+		color = Color(0.32, 0.36, 0.22)
+		loot_table = "FOREST_ROOTBINDER"
+
+	func _ready() -> void:
+		super._ready()
+		_sweep = Hitbox.new()
+		_sweep.setup(Vector2(SWEEP_RADIUS * 2.0, 26), Vector2(0, -13), PLAYER_HURT_MASK)
+		add_child(_sweep)
+		_grasp = Hitbox.new()
+		_grasp.setup(Vector2(GRASP_RANGE - 40.0, 60), Vector2(0, -30), PLAYER_HURT_MASK)
+		add_child(_grasp)
+		_mark_l = _bar(-SWEEP_RADIUS, 0.0)
+		_mark_r = _bar(0.0, SWEEP_RADIUS)
+		_mark_g = _bar(40.0, GRASP_RANGE)
+
+	func _bar(a: float, b: float) -> Polygon2D:
+		var m := Polygon2D.new()
+		m.polygon = PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, -8), Vector2(a, -8)])
+		m.color = Color(1.0, 0.35, 0.25, 0.7)
+		m.visible = false
+		add_child(m)
+		return m
+
+	func _physics_process(delta: float) -> void:
+		# Leash: it does not chase Lian out of its clearing.
+		if state == "chase" and absf(position.x - _home_x) > LEASH and not _target_in(SWEEP_RADIUS):
+			_set_state("idle")
+		super._physics_process(delta)
+
+	func _set_state(s: String) -> void:
+		if s == "telegraph" and is_instance_valid(target):
+			mode = "sweep" if absf(target.global_position.x - global_position.x) <= SWEEP_RADIUS else "grasp"
+			telegraph_time = 1.0 if mode == "sweep" else 0.9
+		super._set_state(s)
+		var warn := s == "telegraph"
+		_mark_l.visible = warn and mode == "sweep"
+		_mark_r.visible = warn and mode == "sweep"
+		_mark_g.visible = warn and mode == "grasp"
+		_mark_g.scale.x = float(facing)
+		if s != "attack":
+			_sweep.deactivate()
+			_grasp.deactivate()
+
+	func _start_attack() -> void:
+		if mode == "sweep":
+			_sweep.activate(Hit.make(attack_damage, self, Vector2(220 * facing, -140)))
+		else:
+			_grasp.position.x = facing * (40.0 + (GRASP_RANGE - 40.0) / 2.0)
+			# The grasp drags Lian toward it (a pull, not a push).
+			_grasp.activate(Hit.make(12.0, self, Vector2(-420 * facing, -60)))

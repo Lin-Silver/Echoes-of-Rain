@@ -163,10 +163,20 @@ func _nearest_enemy(r: float) -> Enemy:
 
 ## Fights until no enemy is near. Warrior: close in and combo + skills.
 ## Mage: keep distance and cast bolts/skills.
+const READ_WARNINGS := ["MOSS_SHELL", "THORN_VINE", "FOREST_ROOTBINDER"]
+
+
 func fight(radius: float = 260.0) -> void:
 	var c := player().combat
 	for i in 3600:
 		var e := _nearest_enemy(radius)
+		if e != null and READ_WARNINGS.has(e.enemy_id):
+			# Round 12 enemies: answer their warnings like a player (shared fighter).
+			e.target = player()
+			await preload("res://tests/enemy_fighter.gd").fight(player(), e, 120.0)
+			player().input_override = {}
+			c.input_override = null
+			continue
 		if e == null:
 			_input_set(0.0)
 			c.input_override = null

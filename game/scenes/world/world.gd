@@ -157,7 +157,16 @@ func _publish_qa() -> void:
 		"enemies": []}
 	for en in area.enemies:
 		if is_instance_valid(en) and en.state != "dead" and not en is WardenBoss and not en.immortal:
-			o["enemies"].append([en.position.x, en.position.y])
+			# [x, y, kind, warning state, what the warning shows]: the shell's
+			# armoured side, the thorn zones on the ground, the elite's warned attack.
+			var shown: Variant = null
+			if en is EnemyTypes.MossShell:
+				shown = en.shell_dir
+			elif en is EnemyTypes.ThornVine:
+				shown = (en.zones.map(func(z: float) -> float: return en.position.x + z)) if en.state in ["telegraph", "attack"] else []
+			elif en is EnemyTypes.ForestRootbinder:
+				shown = en.mode if en.state in ["telegraph", "attack"] else ""
+			o["enemies"].append([en.position.x, en.position.y, en.enemy_id, en.state, shown])
 	var bodies := {}
 	for id in area.npcs.keys():
 		if is_instance_valid(area.npcs[id]):
@@ -459,6 +468,8 @@ func _on_enemy_defeated(en: Enemy) -> void:
 		return
 	if en.enemy_id == "MINE_HEAVY_GUARD":
 		GameState.commit("M03:GUARD_DEFEATED", [{"op": "set_flag", "key": "M03_GUARD_CLEARED"}], "story")
+	if en.enemy_id == "FOREST_ROOTBINDER":  # optional elite: it stays defeated
+		GameState.commit("F:ROOTBINDER_DEFEATED", [{"op": "set_flag", "key": "F_ROOTBINDER_CLEARED"}], "story")
 	if en.loot_table == "":
 		return
 	var key := "%s:%s" % [area.def["id"], en.spawn_id]
