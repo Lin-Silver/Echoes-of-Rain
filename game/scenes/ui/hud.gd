@@ -78,7 +78,7 @@ func _ready() -> void:
 	add_child(_journal)
 	_links = [
 		[GameState.state_changed, _on_refresh_arg], [AiClient.status_changed, _on_refresh_arg],
-		[NpcDirector.toast, show_toast], [SaveManager.saved, _on_saved],
+		[NpcDirector.toast, show_toast], [SaveManager.saved, _on_saved], [SaveManager.persist_changed, _on_persist],
 		[SaveManager.load_warning, _on_load_warning], [Settings.changed, _on_refresh_arg],
 		[Loc.locale_changed, _on_refresh_arg],
 	]
@@ -428,8 +428,21 @@ func _on_load_warning(k: String) -> void:
 	show_toast(tr(k))
 
 
+var _persist_warned := false
+
+
 func _on_saved(ok: bool, reason: String) -> void:
 	if not ok:
 		show_toast(tr("SAVE_FAILED"))
-	elif reason == "manual":
+	elif reason == "manual" and not SaveManager.persist_check:
 		show_toast(tr("SAVE_OK"))
+
+
+## Web: the browser's stored copy failed or came back.
+func _on_persist(state: String) -> void:
+	if state == "failed" and not _persist_warned:
+		_persist_warned = true
+		show_toast(tr("SAVE_NOT_STORED"))
+	elif state == "ok" and _persist_warned:
+		_persist_warned = false
+		show_toast(tr("SAVE_STORED_AGAIN"))

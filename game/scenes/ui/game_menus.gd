@@ -163,15 +163,19 @@ func _skills() -> void:
 	var lo: Array = p.get("loadout", []).duplicate()
 	for i in 3:
 		_text(tr("SKILL_SLOT") % [i + 1, tr(lo[i]) if i < lo.size() else tr("SKILL_EMPTY")])
+	var spare: Array = p["learned_skills"].filter(func(sid: String) -> bool: return SkillRules.skill(sid)["slot"] == "active" and not lo.has(sid))
 	if _pending_slot >= 0:
-		for sid in p["learned_skills"]:
+		# A filled slot offers every learned active (same = no change, equipped
+		# elsewhere = swap, new = replace); the empty slot only the unequipped ones,
+		# so filling it can never move another key.
+		for sid in p["learned_skills"] if _pending_slot < lo.size() else spare:
 			if SkillRules.skill(sid)["slot"] == "active":
 				_button(tr("SKILL_SET") % [tr(sid), _pending_slot + 1], _set_slot.bind(_pending_slot, sid))
 	else:
-		for i in 3:  # slots fill in order: an empty slot opens once the one before it is used
+		for i in 3:  # slots fill in order: the next empty slot opens if a learned active is left for it
 			_button(tr("SKILL_SLOT") % [i + 1, "…"], func() -> void:
 				_pending_slot = i
-				rebuild(), i <= lo.size())
+				rebuild(), i < lo.size() or (i == lo.size() and not spare.is_empty()))
 	var u := SkillRules.equipped_ultimate(p)
 	_text("%s: %s" % [tr("SKILL_ULTIMATE"), tr(u) if u != "" else tr("SKILL_EMPTY")], UiTheme.COLOR_DIM)
 	var pas: Array = SkillRules.equipped_passives(p).map(func(id: String) -> String: return tr(id))
@@ -185,18 +189,17 @@ func _learn(rec: String, sid: String) -> void:
 
 
 ## Puts `sid` in slot i. Same slot: nothing changes. Equipped elsewhere: the
-## two slots swap (into an empty slot: it moves there). Not equipped: only
-## slot i changes (an empty slot is filled). Slots stay gap-free.
+## two filled slots swap. Not equipped: only slot i changes (the next empty
+## slot is filled). An equipped skill is never moved into an empty slot (that
+## would shift the other keys); such a pick changes nothing. Gap-free slots.
 func _set_slot(i: int, sid: String) -> void:
 	var lo: Array = _p().get("loadout", []).duplicate()
 	var j := lo.find(sid)
-	if j == i:
+	if j == i or (i >= lo.size() and j >= 0):
 		_pending_slot = -1
 		rebuild()
 		return
 	if i >= lo.size():
-		if j >= 0:
-			lo.remove_at(j)
 		lo.append(sid)
 	elif j >= 0:
 		lo[j] = lo[i]

@@ -100,6 +100,7 @@ func _ready() -> void:
 	NpcDirector.arrived.connect(_on_npc_arrived)
 	NpcDirector.active = true
 	GameState.state_changed.connect(_on_state_changed)
+	SaveManager.persist_changed.connect(_on_persist_changed)
 	_refresh_coins_marker()
 	_refresh_notes()  # notes left earlier are there when a save is loaded
 	if area.def["id"] == "forest":
@@ -131,6 +132,8 @@ func _exit_tree() -> void:
 		NpcDirector.area = null
 	if GameState.state_changed.is_connected(_on_state_changed):
 		GameState.state_changed.disconnect(_on_state_changed)
+	if SaveManager.persist_changed.is_connected(_on_persist_changed):
+		SaveManager.persist_changed.disconnect(_on_persist_changed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -172,6 +175,7 @@ func _publish_qa() -> void:
 		if is_instance_valid(area.npcs[id]):
 			bodies[id] = area.npcs[id].position.x
 	o["npcs"] = bodies
+	o["persist"] = SaveManager.persist_state
 	var on: Array = []
 	for k in GameState.data["world"]["flags"].keys():
 		if GameState.data["world"]["flags"][k]:
@@ -1603,6 +1607,23 @@ func _nearest_location(x: float) -> String:
 
 ## --- Pause menu ----------------------------------------------------------
 
+## "Game saved." only once the save is really kept: on the Web, after the
+## browser's stored copy has been checked.
+func _save_status_text(written: bool) -> String:
+	if not written:
+		return tr("SAVE_FAILED")
+	match SaveManager.persist_state:
+		"checking":
+			return tr("SAVE_STORING")
+		"failed":
+			return tr("SAVE_NOT_STORED")
+	return tr("SAVE_OK")
+
+
+func _on_persist_changed(_state: String) -> void:
+	if _pause_status != null and _pause_status.text != "":
+		_pause_status.text = _save_status_text(true)
+
 func _build_pause_menu() -> void:
 	_pause_layer = CanvasLayer.new()
 	_pause_layer.layer = 30
@@ -1625,7 +1646,7 @@ func _build_pause_menu() -> void:
 	title.add_theme_font_size_override("font_size", 24)
 	_pause_box.add_child(title)
 	for entry in [["MENU_RESUME", func() -> void: _set_paused(false)],
-			["MENU_SAVE", func() -> void: _pause_status.text = tr("SAVE_OK") if SaveManager.save_game("manual") else tr("SAVE_FAILED")],
+			["MENU_SAVE", func() -> void: _pause_status.text = _save_status_text(SaveManager.save_game("manual"))],
 			["MENU_EXPORT", func() -> void: _pause_status.text = SaveIO.export_save()],
 			["MENU_IMPORT", _on_import],
 			["MENU_SETTINGS", _open_settings],

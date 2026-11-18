@@ -8,6 +8,8 @@ extends Node
 
 signal saved(ok: bool, reason: String)
 signal load_warning(text_key: String)
+## Web: "checking" -> "ok" | "failed" for the copy the browser really stored.
+signal persist_changed(state: String)
 
 const AUTOSAVE_MIN_INTERVAL := 2.0
 
@@ -23,6 +25,21 @@ var fail_next := ""
 var _pending_reason := ""
 var _last_save_time := -100.0
 var _held := false
+
+## Web persistence check. On the Web, user:// is in memory and Godot syncs it
+## to IndexedDB afterwards, reporting a failed sync only to the console. So
+## after each save the game reads its own slot back from IndexedDB (read
+## only) and compares the SHA-256 of the stored bytes with what it wrote; if
+## the browser did not store it, the player is told and the save is retried.
+const PERSIST_RETRY_SEC := 5.0
+var persist_check := OS.has_feature("web")
+var persist_state := ""        # "" | "checking" | "ok" | "failed"
+## Test hook: Callable(path, sha) -> "checking" | "ok" | "failed" (replaces the browser check).
+var persist_probe: Callable
+var _written_sha := ""
+var _persist_retry_at := -1.0
+var _persist_next_poll := 0.0
+var _pclock := 0.0  # frame time (not wall clock): polls and retries follow the game's own time
 
 
 func _ready() -> void:
@@ -47,7 +64,9 @@ func _set_dir(d: String) -> void:
 	DirAccess.make_dir_recursive_absolute(d)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_pclock += delta
+	_persist_tick()
 	if _held:
 		return
 	if _pending_reason != "" and _now() - _last_save_time >= AUTOSAVE_MIN_INTERVAL:
@@ -94,13 +113,80 @@ func is_persistent() -> bool:
 func save_game(reason: String = "manual") -> bool:
 	_last_save_time = _now()
 	var err := _write_state(GameState.data)
+	if err == "" and (persist_probe.is_valid() or (persist_check and is_persistent())):
+		_start_persist_check()
 	return _report(err == "", reason, err)
+
+
+func _start_persist_check() -> void:
+	_set_persist("checking")
+	_persist_retry_at = -1.0
+	_persist_next_poll = _pclock + 0.25
+	if not persist_probe.is_valid() and OS.has_feature("web"):
+		JavaScriptBridge.eval(_PERSIST_JS % [JSON.stringify(ProjectSettings.globalize_path(main_path)), JSON.stringify(_written_sha)], true)
+
+
+func _persist_status() -> String:
+	if persist_probe.is_valid():
+		return String(persist_probe.call(main_path, _written_sha))
+	if OS.has_feature("web"):
+		return String(JavaScriptBridge.eval("window.__eor_persist ? window.__eor_persist.status : 'failed'", true))
+	return "ok"
+
+
+func _persist_tick() -> void:
+	if persist_state == "checking" and _pclock >= _persist_next_poll:
+		_persist_next_poll = _pclock + 0.25
+		var st := _persist_status()
+		if st == "ok" or st == "failed":
+			_set_persist(st)
+			if st == "failed":
+				push_warning("Save not stored by the browser (IndexedDB); retrying in %.0f s" % PERSIST_RETRY_SEC)
+				_persist_retry_at = _pclock + PERSIST_RETRY_SEC
+	elif persist_state == "failed" and _persist_retry_at > 0.0 and _pclock >= _persist_retry_at:
+		_persist_retry_at = -1.0
+		save_game("persist_retry")  # rewrite (the latest state): Godot syncs again; checked again
+
+
+func _set_persist(st: String) -> void:
+	if st != persist_state:
+		persist_state = st
+		persist_changed.emit(st)
+
+
+## Polls IndexedDB ('/userfs', store FILE_DATA, key = the slot's absolute path)
+## until the stored bytes hash to what was written, for up to ~5 s.
+const _PERSIST_JS := """(function (path, want) {
+  const st = window.__eor_persist = {status: 'checking'};
+  let n = 0;
+  const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+  function again() { if (st !== window.__eor_persist) return; if (++n >= 18) st.status = 'failed'; else setTimeout(poll, 300); }
+  function poll() {
+    if (st !== window.__eor_persist) return;
+    let r;
+    try { r = indexedDB.open('/userfs'); } catch (e) { again(); return; }
+    r.onerror = again;
+    r.onsuccess = function (e) {
+      const db = e.target.result; let g;
+      try { g = db.transaction(['FILE_DATA'], 'readonly').objectStore('FILE_DATA').get(path); } catch (err) { db.close(); again(); return; }
+      g.onerror = function () { db.close(); again(); };
+      g.onsuccess = function () {
+        db.close();
+        const v = g.result;
+        if (!v || !v.contents) { again(); return; }
+        crypto.subtle.digest('SHA-256', v.contents).then(function (h) { if (hex(h) === want) st.status = 'ok'; else again(); }, again);
+      };
+    };
+  }
+  setTimeout(poll, 200);
+})(%s, %s);"""
 
 
 ## Writes a state to the slot transactionally. Returns "" or an error code.
 ## On any failure the previous main and backup files are left as they were.
 func _write_state(state: Dictionary) -> String:
 	var text := SaveCodec.encode(state)
+	_written_sha = text.sha256_text()
 	if fail_next == "write" or not _write(tmp_path, text):
 		fail_next = ""
 		_remove(tmp_path)
