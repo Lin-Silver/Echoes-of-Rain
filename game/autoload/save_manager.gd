@@ -31,18 +31,29 @@ var _held := false
 ## after each save the game reads its own slot back from IndexedDB (read
 ## only) and compares the SHA-256 of the stored bytes with what it wrote; if
 ## the browser did not store it, the player is told and the save is retried.
+## A retry rewrites exactly the text that failed (a snapshot), never the live
+## state; a newer save or import replaces that snapshot; abandoning it
+## restores the in-memory slot files to the last version known to be stored.
+## The check runs while the game is paused (pause menu, decisive saves).
 const PERSIST_RETRY_SEC := 5.0
 var persist_check := OS.has_feature("web")
 var persist_state := ""        # "" | "checking" | "ok" | "failed"
+## What the check is about: "save" or "import" (the player sees different text).
+var check_reason := ""
 ## Test hook: Callable(path, sha) -> "checking" | "ok" | "failed" (replaces the browser check).
 var persist_probe: Callable
 var _written_sha := ""
+var _pending_text := ""   # the text being verified / retried (snapshot)
+var _stored_main := ""    # last main-slot text known to be stored
+var _stored_bak := ""     # the backup text that went with it
+var _gen := 0             # check generation: late answers of older checks are ignored
 var _persist_retry_at := -1.0
 var _persist_next_poll := 0.0
 var _pclock := 0.0  # frame time (not wall clock): polls and retries follow the game's own time
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # the persistence check must not stop while paused
 	if TestSandbox.active():
 		use_sandbox()
 	else:
@@ -67,8 +78,8 @@ func _set_dir(d: String) -> void:
 func _process(delta: float) -> void:
 	_pclock += delta
 	_persist_tick()
-	if _held:
-		return
+	if _held or get_tree().paused:
+		return  # autosaves wait for unpaused play
 	if _pending_reason != "" and _now() - _last_save_time >= AUTOSAVE_MIN_INTERVAL:
 		var r := _pending_reason
 		_pending_reason = ""
@@ -110,27 +121,73 @@ func is_persistent() -> bool:
 	return OS.is_userfs_persistent()
 
 
+func _checks() -> bool:
+	return persist_probe.is_valid() or (persist_check and is_persistent())
+
+
 func save_game(reason: String = "manual") -> bool:
 	_last_save_time = _now()
-	var err := _write_state(GameState.data)
-	if err == "" and (persist_probe.is_valid() or (persist_check and is_persistent())):
-		_start_persist_check()
+	var text := SaveCodec.encode(GameState.data)
+	var err := _write_text(text)
+	if err == "":
+		if _checks():
+			_start_persist_check(text, "save")
+		else:
+			_mark_stored(text)
 	return _report(err == "", reason, err)
 
 
-func _start_persist_check() -> void:
+## Saves and, on the Web, waits for the browser's stored copy to be verified.
+## true only when the save is really kept. The game stays paused meanwhile
+## where the caller pauses it; this keeps polling while paused.
+func save_and_confirm(reason: String) -> bool:
+	if not save_game(reason):
+		return false
+	while persist_state == "checking":
+		await get_tree().process_frame
+	return persist_state != "failed"
+
+
+## The player leaves without keeping the unverified save (e.g. "title without
+## saving"): no retry may write it later, and the in-memory slot files go back
+## to the last version known to be stored, so a later sync cannot persist the
+## abandoned events and Continue cannot load them.
+func abandon_unsaved() -> void:
+	_gen += 1
+	_persist_retry_at = -1.0
+	var abandoned := _pending_text
+	_pending_text = ""
+	if abandoned != "" and _stored_main != "" and _read(main_path) != _stored_main:
+		_write(main_path, _stored_main)
+		if _stored_bak != "":
+			_write(backup_path, _stored_bak)
+		else:
+			_remove(backup_path)
+	_set_persist("")
+
+
+func _mark_stored(text: String) -> void:
+	_stored_main = text
+	_stored_bak = _read(backup_path) if FileAccess.file_exists(backup_path) else ""
+
+
+func _start_persist_check(text: String, why: String) -> void:
+	_gen += 1
+	_pending_text = text
+	check_reason = why
 	_set_persist("checking")
 	_persist_retry_at = -1.0
 	_persist_next_poll = _pclock + 0.25
 	if not persist_probe.is_valid() and OS.has_feature("web"):
-		JavaScriptBridge.eval(_PERSIST_JS % [JSON.stringify(ProjectSettings.globalize_path(main_path)), JSON.stringify(_written_sha)], true)
+		JavaScriptBridge.eval(_PERSIST_JS % [JSON.stringify(ProjectSettings.globalize_path(main_path)), JSON.stringify(_written_sha), _gen], true)
 
 
 func _persist_status() -> String:
 	if persist_probe.is_valid():
 		return String(persist_probe.call(main_path, _written_sha))
 	if OS.has_feature("web"):
-		return String(JavaScriptBridge.eval("window.__eor_persist ? window.__eor_persist.status : 'failed'", true))
+		# Only the answer of THIS check counts (a late answer of an older one is ignored).
+		return String(JavaScriptBridge.eval("(window.__eor_persist && window.__eor_persist.gen === %d) ? window.__eor_persist.status : 'checking'" % _gen, true))
 	return "ok"
 
 
@@ -138,14 +195,31 @@ func _persist_tick() -> void:
 	if persist_state == "checking" and _pclock >= _persist_next_poll:
 		_persist_next_poll = _pclock + 0.25
 		var st := _persist_status()
-		if st == "ok" or st == "failed":
-			_set_persist(st)
-			if st == "failed":
-				push_warning("Save not stored by the browser (IndexedDB); retrying in %.0f s" % PERSIST_RETRY_SEC)
-				_persist_retry_at = _pclock + PERSIST_RETRY_SEC
+		if st == "ok":
+			_mark_stored(_pending_text)
+			_pending_text = ""
+			_set_persist("ok")
+		elif st == "failed":
+			_set_persist("failed")
+			push_warning("Save not stored by the browser (IndexedDB); retrying in %.0f s" % PERSIST_RETRY_SEC)
+			_persist_retry_at = _pclock + PERSIST_RETRY_SEC
 	elif persist_state == "failed" and _persist_retry_at > 0.0 and _pclock >= _persist_retry_at:
-		_persist_retry_at = -1.0
-		save_game("persist_retry")  # rewrite (the latest state): Godot syncs again; checked again
+		_retry()
+
+
+## Rewrites the snapshot that failed (not the live state: events committed
+## since - or held back for a decisive save - are not slipped in). A retry
+## whose own write fails schedules the next one; recovery never stops.
+func _retry() -> void:
+	_persist_retry_at = -1.0
+	if _pending_text == "":
+		return
+	var err := _write_text(_pending_text)
+	_report(err == "", "persist_retry", err)
+	if err == "":
+		_start_persist_check(_pending_text, check_reason)
+	else:
+		_persist_retry_at = _pclock + PERSIST_RETRY_SEC
 
 
 func _set_persist(st: String) -> void:
@@ -156,8 +230,8 @@ func _set_persist(st: String) -> void:
 
 ## Polls IndexedDB ('/userfs', store FILE_DATA, key = the slot's absolute path)
 ## until the stored bytes hash to what was written, for up to ~5 s.
-const _PERSIST_JS := """(function (path, want) {
-  const st = window.__eor_persist = {status: 'checking'};
+const _PERSIST_JS := """(function (path, want, gen) {
+  const st = window.__eor_persist = {status: 'checking', gen: gen};
   let n = 0;
   const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
   function again() { if (st !== window.__eor_persist) return; if (++n >= 18) st.status = 'failed'; else setTimeout(poll, 300); }
@@ -179,13 +253,16 @@ const _PERSIST_JS := """(function (path, want) {
     };
   }
   setTimeout(poll, 200);
-})(%s, %s);"""
+})(%s, %s, %d);"""
 
 
 ## Writes a state to the slot transactionally. Returns "" or an error code.
 ## On any failure the previous main and backup files are left as they were.
 func _write_state(state: Dictionary) -> String:
-	var text := SaveCodec.encode(state)
+	return _write_text(SaveCodec.encode(state))
+
+
+func _write_text(text: String) -> String:
 	_written_sha = text.sha256_text()
 	if fail_next == "write" or not _write(tmp_path, text):
 		fail_next = ""
@@ -223,9 +300,11 @@ func _restore_backup(text: String) -> void:
 ## Returns { ok, error, used_backup, migrated_from }. Never replaces the
 ## running game unless a slot decodes completely.
 func load_game() -> Dictionary:
-	var main := SaveCodec.decode(_read(main_path)) if FileAccess.file_exists(main_path) else {"ok": false, "error": "no_main"}
+	var main_text := _read(main_path) if FileAccess.file_exists(main_path) else ""
+	var main := SaveCodec.decode(main_text) if main_text != "" else {"ok": false, "error": "no_main"}
 	if main["ok"]:
 		GameState.load_state(main["state"])
+		_mark_stored(main_text)  # what was loaded is what the store holds
 		return {"ok": true, "error": "", "used_backup": false, "migrated_from": main["migrated_from"]}
 	var bak := SaveCodec.decode(_read(backup_path)) if FileAccess.file_exists(backup_path) else {"ok": false, "error": "no_backup"}
 	if bak["ok"]:
@@ -245,10 +324,15 @@ func import_text(text: String) -> Dictionary:
 	var r := SaveCodec.decode(text)
 	if not r["ok"]:
 		return {"ok": false, "error": r["error"]}
-	var err := _write_state(r["state"])
+	var itext := SaveCodec.encode(r["state"])
+	var err := _write_text(itext)
 	if err != "":
 		_report(false, "import", err)
 		return {"ok": false, "error": err}
+	if _checks():
+		_start_persist_check(itext, "import")  # replaces any snapshot still waiting
+	else:
+		_mark_stored(itext)
 	GameState.load_state(r["state"])
 	_report(true, "import", "")
 	return {"ok": true, "error": ""}

@@ -139,6 +139,22 @@
   "en": "The save is now stored in the browser.",
   "zh_CN": "存档已保存到浏览器。"
  },
+ "SAVE_TITLE_NOT_STORED": {
+  "en": "The browser did not store this save. Export it first, or press Title Screen again to leave without it.",
+  "zh_CN": "浏览器没有保存这份存档。请先导出，或再次点击“返回标题”放弃这份存档离开。"
+ },
+ "SAVE_IMPORT_SESSION": {
+  "en": "Imported and loaded for this session. Storing it in the browser…",
+  "zh_CN": "已导入并载入本次会话，正在保存到浏览器……"
+ },
+ "SAVE_IMPORT_STORED": {
+  "en": "The imported save is stored in the browser and will survive a refresh.",
+  "zh_CN": "导入的存档已保存到浏览器，刷新后仍可恢复。"
+ },
+ "SAVE_IMPORT_NOT_STORED": {
+  "en": "The imported save is loaded for this session only: the browser did not store it, so a refresh would bring back the previous save. Retrying — keep the page open, or export.",
+  "zh_CN": "导入的存档只在本次会话中载入：浏览器没有保存它，刷新会回到之前的存档。正在重试——请不要关闭页面，或导出存档。"
+ },
  "SAVE_NOT_PERSISTENT": {
   "en": "Warning: this browser may not keep local saves (private mode or blocked storage). Use Export Save.",
   "zh_CN": "警告：当前浏览器可能无法保留本地存档（隐私模式或存储被禁止）。请使用导出存档。"

@@ -440,9 +440,10 @@ func _on_saved(ok: bool, reason: String) -> void:
 
 ## Web: the browser's stored copy failed or came back.
 func _on_persist(state: String) -> void:
+	var imp := SaveManager.check_reason == "import"
 	if state == "failed" and not _persist_warned:
 		_persist_warned = true
-		show_toast(tr("SAVE_NOT_STORED"))
-	elif state == "ok" and _persist_warned:
+		show_toast(tr("SAVE_IMPORT_NOT_STORED" if imp else "SAVE_NOT_STORED"))
+	elif state == "ok" and (_persist_warned or imp):
 		_persist_warned = false
-		show_toast(tr("SAVE_STORED_AGAIN"))
+		show_toast(tr("SAVE_IMPORT_STORED" if imp else "SAVE_STORED_AGAIN"))

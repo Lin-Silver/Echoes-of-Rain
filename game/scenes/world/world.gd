@@ -176,6 +176,8 @@ func _publish_qa() -> void:
 			bodies[id] = area.npcs[id].position.x
 	o["npcs"] = bodies
 	o["persist"] = SaveManager.persist_state
+	o["paused"] = get_tree().paused
+	o["pause_status"] = _pause_status.text if _pause_status != null else ""
 	o["fps"] = Engine.get_frames_per_second()
 	var on: Array = []
 	for k in GameState.data["world"]["flags"].keys():
@@ -1668,6 +1670,7 @@ func _set_paused(p: bool) -> void:
 	get_tree().paused = p
 	_pause_layer.visible = p
 	_pause_status.text = ""
+	_title_without_save = false
 	if p:
 		(_pause_box.get_child(1) as Button).grab_focus()
 	elif _settings:
@@ -1699,8 +1702,22 @@ func _on_import() -> void:
 			get_tree().reload_current_scene())
 
 
+var _title_without_save := false
+
+
+## Title Screen from the pause menu: leaves once the save is really kept. If the
+## browser did not store it, the player is told and may export first; pressing
+## Title Screen again leaves without it (nothing retried later).
 func _to_title() -> void:
-	SaveManager.save_game("to_title")
+	if _title_without_save:
+		SaveManager.abandon_unsaved()
+	else:
+		_pause_status.text = tr("SAVE_STORING")
+		if not await SaveManager.save_and_confirm("to_title"):
+			_pause_status.text = tr("SAVE_TITLE_NOT_STORED")
+			_title_without_save = true
+			return
+	_title_without_save = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(TITLE)
 
@@ -1806,14 +1823,16 @@ const VICTORY_SHARDS := 3
 ## WITHOUT saving: the slot keeps its last good state, never half a result.
 func _persist_or_title() -> bool:
 	SaveManager.hold_autosaves()  # R9-03: no queued autosave may write behind the failure prompt
-	while not SaveManager.save_game("decisive"):
+	while not await _decisive_save():
 		if not await _begin_scene():
 			return false
 		await dialogue._say("SAVE-X-FAILED")
 		var pick: int = await dialogue._ask_choice([tr("SAVE-X-OPT-RETRY"), tr("SAVE-X-OPT-TITLE")])
 		_end_scene()
 		if pick != 0:
-			# Leave WITHOUT saving: the slot keeps its last good state.
+			# Leave WITHOUT saving: the slot keeps its last good state, and no
+			# retry may write the abandoned result later.
+			SaveManager.abandon_unsaved()
 			SaveManager.release_autosaves()  # also drops anything queued meanwhile
 			get_tree().paused = false
 			if get_tree().current_scene == self:
@@ -1823,6 +1842,17 @@ func _persist_or_title() -> bool:
 			return false
 	SaveManager.release_autosaves()
 	return true
+
+
+## The decisive result is kept only once it is really stored (Web: verified in
+## the browser's store); the world is paused while that is checked.
+func _decisive_save() -> bool:
+	var was_paused := get_tree().paused
+	get_tree().paused = true
+	hud.show_caption(tr("SAVE_STORING"), 2.0)
+	var ok: bool = await SaveManager.save_and_confirm("decisive")
+	get_tree().paused = was_paused
+	return ok
 
 
 ## --- Fixed-node travel (decision 29) -----------------------------------------
