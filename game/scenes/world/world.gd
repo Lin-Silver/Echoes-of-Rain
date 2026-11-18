@@ -169,13 +169,14 @@ func _publish_qa() -> void:
 				shown = (en.zones.map(func(z: float) -> float: return en.position.x + z)) if en.state in ["telegraph", "attack"] else []
 			elif en is EnemyTypes.ForestRootbinder:
 				shown = en.mode if en.state in ["telegraph", "attack"] else ""
-			o["enemies"].append([en.position.x, en.position.y, en.enemy_id, en.state, shown])
+			o["enemies"].append([en.position.x, en.position.y, en.enemy_id, en.state, shown, en.hp])
 	var bodies := {}
 	for id in area.npcs.keys():
 		if is_instance_valid(area.npcs[id]):
 			bodies[id] = area.npcs[id].position.x
 	o["npcs"] = bodies
 	o["persist"] = SaveManager.persist_state
+	o["fps"] = Engine.get_frames_per_second()
 	var on: Array = []
 	for k in GameState.data["world"]["flags"].keys():
 		if GameState.data["world"]["flags"][k]:

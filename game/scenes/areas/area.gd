@@ -157,8 +157,31 @@ func spawn_npc(npc_id: String) -> Npc:
 	return n
 
 
+## --- Diagnostic isolation (Web, opt-in) --------------------------------------
+## Only with BOTH ?qa_observe=1 and ?qa_isolate=a,b,... in the page URL (a QA
+## rendering bisect): the listed content is not spawned. Keys: phantom,
+## wolves, new_enemies, enemies, decor, background, rain. Never active in
+## normal play; no game state is changed by it.
+static var _qa_iso: Variant = null
+
+
+static func qa_isolated(what: String) -> bool:
+	if _qa_iso == null:
+		_qa_iso = []
+		if OS.has_feature("web"):
+			var q := String(JavaScriptBridge.eval("(function(){const p=new URLSearchParams(location.search);return p.get('qa_observe')==='1'?(p.get('qa_isolate')||''):'';})()", true))
+			_qa_iso = Array(q.split(",", false))
+	return (_qa_iso as Array).has(what)
+
+
+const _NEW_FOES := ["MOSS_SHELL", "THORN_VINE", "FOREST_ROOTBINDER"]
+
+
 func spawn_enemies() -> void:
 	for e in def.get("enemies", []):
+		var kind := String(e["kind"])
+		if qa_isolated("enemies") or (qa_isolated("wolves") and kind == "RAIN_WOLF") or (qa_isolated("new_enemies") and _NEW_FOES.has(kind)):
+			continue
 		var en := EnemyTypes.create(String(e["kind"]))
 		if en == null:
 			continue
@@ -173,6 +196,8 @@ func spawn_enemies() -> void:
 
 
 func _build_background() -> void:
+	if qa_isolated("background"):
+		return
 	var pal: Dictionary = def.get("palette", {})
 	for layer in [[pal.get("bg_far", "placeholder_bg_far.png"), 0.15], [pal.get("bg_mid", "placeholder_bg_mid.png"), 0.45]]:
 		var p := Parallax2D.new()
@@ -262,7 +287,7 @@ func refresh_interactables() -> Array:
 
 func _build_decor() -> void:
 	for d in def.get("decor", []):
-		if not flags_allow(d):
+		if not flags_allow(d) or qa_isolated("decor"):
 			continue
 		var s := Sprite2D.new()
 		s.texture = load(PLACEHOLDER_DIR + d["sprite"])
@@ -304,7 +329,8 @@ func _build_decor() -> void:
 		if flags_allow(i):
 			_spawn_interactable(i)
 	for ph in def.get("phantoms", []):
-		_spawn_phantom(tile_x_pos(float(ph["tile_x"])))
+		if not qa_isolated("phantom"):
+			_spawn_phantom(tile_x_pos(float(ph["tile_x"])))
 
 
 ## F02: a translucent figure repeating a hand-raise. Purely visual; it cannot
@@ -434,6 +460,8 @@ func _build_triggers() -> void:
 
 
 func _build_rain() -> void:
+	if qa_isolated("rain"):
+		return
 	_rain = CPUParticles2D.new()
 	_rain.name = "Rain"
 	var img := Image.create(1, 12, false, Image.FORMAT_RGBA8)

@@ -185,6 +185,231 @@ def run_refresh_during_fault(pw, exe, out, fx, label="save-failure-refresh"):
         g.close()
 
 
+# --- Fights with real keys -------------------------------------------------------
+
+import web_r12_check as r12  # noqa: E402
+
+
+def _foe(s, kind):
+    f = [e for e in s.get("enemies", []) if len(e) >= 6 and e[2] == kind]
+    return min(f, key=lambda e: abs(e[0] - s["x"])) if f else None
+
+
+def _hit_once(g, kind, cls):
+    """One attack press; the HP the enemy lost to it (read-only snapshot)."""
+    before = _foe(g.qa(), kind)
+    g.p.keyboard.press("j")
+    g.wait(600 if cls == "mage" else 300)
+    after = _foe(g.qa(), kind)
+    if before is None or after is None:
+        return None
+    return before[5] - after[5]
+
+
+def run_shell_sides(pw, exe, out, fx, cls):
+    label = "shell-%s" % cls
+    g = boot(pw, exe, out, label, os.path.join(fx, "r12_forest_%s.json" % cls))
+    rec = {"front": [], "back": []}
+    try:
+        b.need(_foe(g.qa(), "MOSS_SHELL") is not None, label + ": the moss shell is in the forest")
+        reach = 150 if cls == "mage" else 38
+        t0 = time.time()
+        while time.time() - t0 < 120 and (len(rec["front"]) < 2 or len(rec["back"]) < 2):
+            s = g.qa()
+            e = _foe(s, "MOSS_SHELL")
+            if e is None:
+                break
+            dx = e[0] - s["x"]
+            face = "d" if dx > 0 else "a"
+            front = (1 if -dx > 0 else -1) == e[4]  # its armoured side points at Lian
+            g.release_all()
+            if e[3] == "attack" and abs(dx) < 110:
+                g.p.keyboard.press("k")  # dodge through the roll
+                g.wait(250)
+                continue
+            if abs(dx) > reach + 10:
+                g.hold(face, True)
+                g.wait(60)
+                g.release_all()
+                continue
+            g.hold(face, True)  # turn to it
+            g.wait(16)
+            g.release_all()
+            side = "front" if front else "back"
+            if len(rec[side]) < 2:
+                d = _hit_once(g, "MOSS_SHELL", cls)
+                if d is not None and d > 0:
+                    rec[side].append(d)
+                    g.shot("%s-%s-hit" % (label, side))
+            else:
+                g.wait(120)  # wait for it to roll past and show its back
+        persist(out, label + "-damage", rec)
+        f = statistics.mean(rec["front"]) if rec["front"] else 0
+        bk = statistics.mean(rec["back"]) if rec["back"] else 0
+        check(bool(rec["front"]) and bool(rec["back"]), label + ": hits landed on both sides with real keys", json.dumps(rec))
+        check(bk >= 3 * max(f, 1), label + ": the back takes far more than the armoured front (front %.1f, back %.1f)" % (f, bk))
+        won = r12.fight(g, "MOSS_SHELL", 90, label)
+        check(won or _foe(g.qa(), "MOSS_SHELL") is None, label + ": the shell beaten")
+    except b.Abort as e:
+        results.append({"ok": False, "check": label + ": run stopped after a failed prerequisite", "detail": str(e)})
+    finally:
+        g.close()
+
+
+def run_rootbinder(pw, exe, out, fx, cls):
+    label = "rootbinder-%s" % cls
+    g = boot(pw, exe, out, label, os.path.join(fx, "r12_forest_%s.json" % cls))
+    log = []
+    try:
+        for kind in ("RAIN_WOLF", "THORN_VINE"):  # the way to the clearing
+            if _foe(g.qa(), kind) is not None:
+                r12.fight(g, kind, 120, label)
+        g.walk_to(119 * 32, tol=10, seconds=90, fight=False, answer_choices=False)
+        s = g.qa()
+        e = _foe(s, "FOREST_ROOTBINDER")
+        b.need(e is not None and e[3] == "idle", label + ": the elite waits in its clearing", str(e))
+        g.shot(label + "-01-clearing")
+        hp0 = s["hp"]
+        t_tel, seen_modes, evaded, hit_in_window = None, set(), 0, 0
+        last_state, hp_at_tel = "", hp0
+        t0 = time.time()
+        mage = cls == "mage"
+        while time.time() - t0 < 240:
+            s = g.qa()
+            e = _foe(s, "FOREST_ROOTBINDER")
+            if e is None:
+                break
+            dx = e[0] - s["x"]
+            face = "d" if dx > 0 else "a"
+            back = "a" if face == "d" else "d"
+            st = e[3]
+            if st != last_state:
+                if st == "telegraph":
+                    t_tel, hp_at_tel = time.time(), s["hp"]
+                    if e[4] and e[4] not in seen_modes:
+                        g.shot(label + "-02-warning-" + e[4])
+                    seen_modes.add(e[4])
+                    log.append(["warn", e[4], round(dx)])
+                if last_state == "attack" and st == "recover":
+                    ok = s["hp"] >= hp_at_tel
+                    evaded += 1 if ok else 0
+                    log.append(["after-attack", "evaded" if ok else "hit", s["hp"]])
+                last_state = st
+            g.release_all()
+            if st == "telegraph" and t_tel is not None:
+                el = time.time() - t_tel
+                if e[4] == "sweep":
+                    if mage:
+                        g.hold(back, True)
+                        g.wait(120)
+                        g.release_all()
+                    elif el >= 0.78:
+                        g.jump(320)
+                elif e[4] == "grasp" and el >= 0.72:
+                    g.hold(face, True)
+                    g.wait(16)
+                    g.release_all()
+                    g.p.keyboard.press("k")
+                    g.wait(250)
+                continue
+            if st in ("recover", "stagger"):
+                if abs(dx) > (180 if mage else 40):
+                    g.hold(face, True)
+                    g.wait(60)
+                    g.release_all()
+                else:
+                    before = e[5]
+                    g.hold(face, True)
+                    g.wait(16)
+                    g.release_all()
+                    g.p.keyboard.press("j")
+                    g.wait(140)
+                    a2 = _foe(g.qa(), "FOREST_ROOTBINDER")
+                    if a2 is None or a2[5] < before:
+                        hit_in_window += 1
+                continue
+            want = 200 if mage else 34
+            if abs(dx) > want + 12:
+                g.hold(face, True)
+                g.wait(70)
+                g.release_all()
+            elif mage:
+                g.hold(face, True)
+                g.wait(16)
+                g.release_all()
+                g.p.keyboard.press("j")
+                g.wait(120)
+            else:
+                g.wait(40)
+        g.release_all()
+        s = g.qa()
+        persist(out, label + "-log", log)
+        g.shot(label + "-03-after")
+        check(_foe(s, "FOREST_ROOTBINDER") is None, label + ": the elite beaten with real keys", "hp %s -> %s" % (hp0, s["hp"]))
+        check(len([m for m in seen_modes if m]) >= 1, label + ": its warnings were seen", str(sorted(m for m in seen_modes if m)))
+        check(evaded >= 1, label + ": at least one warned attack evaded (%d)" % evaded)
+        check(hit_in_window >= 1, label + ": hits landed in its counter window (%d)" % hit_in_window)
+        check(s["hp"] > 0, label + ": Lian survives", str(s["hp"]))
+        done = b._export(g, label + "-04-defeated")
+        led = done["event_ledger"]["applied_event_ids"]
+        check(done["world"]["flags"].get("F_ROOTBINDER_CLEARED") is True and led.count("LOOT:forest:rootbinder:1") == 1,
+              label + ": cleared flag and one reward roll")
+        g.save_refresh_continue()
+        s = g.qa()
+        again = b._export(g, label + "-05-reloaded")
+        check(_foe(s, "FOREST_ROOTBINDER") is None and again["event_ledger"]["applied_event_ids"].count("LOOT:forest:rootbinder:1") == 1,
+              label + ": after save + refresh it is gone and the reward was not repeated")
+    except b.Abort as e:
+        results.append({"ok": False, "check": label + ": run stopped after a failed prerequisite", "detail": str(e)})
+    finally:
+        g.close()
+
+
+# --- Forest WebGL isolation ------------------------------------------------------
+
+VARIANTS = ["", "phantom", "wolves", "new_enemies", "enemies", "decor", "background", "rain", "phantom,enemies,decor,background,rain"]
+
+
+def _console_webgl():
+    return sum(1 for e in events if e[0] == "console" and str(e[2]).startswith("WebGL: INVALID"))
+
+
+def run_webgl(pw, exe, out, fx):
+    """Same save, same position, same timing per variant; the probe counts are
+    uncapped, the no-probe control reads only the (capped) console."""
+    rows = []
+    for probe in (False, True):
+        for iso in (VARIANTS if probe else ["", "phantom,enemies,decor,background,rain"]):
+            name = ("probe" if probe else "no-probe") + ":" + (iso or "baseline")
+            b.QA_URL = w.URL + "?qa_observe=1" + ("&qa_isolate=" + iso if iso else "")
+            c0 = _console_webgl()
+            g = boot(pw, exe, out, "webgl-" + name.replace(":", "-").replace(",", "+"), os.path.join(fx, "r12_forest_warrior.json"),
+                     init=r12.GL_PROBE if probe else None)
+            stages = {}
+
+            def mark(stage):
+                c = r12._gl(g) if probe else None
+                stages[stage] = {"bind": c["b"] if c else None, "subdata": c["s"] if c else None, "console": _console_webgl() - c0}
+
+            mark("loaded")
+            g.wait(6000)
+            mark("idle_6s")
+            g.key("d", 2500)
+            mark("walk_2_5s")
+            fr = r12._frames(g, 4000)
+            row = {"variant": name, "stages": stages, "page_raf": fr, "engine_fps": g.qa().get("fps")}
+            if probe:
+                c = r12._gl(g)
+                row["first_stack"] = (c["fb"] or {}).get("stack", "")[:400] if c and c["fb"] else ""
+            rows.append(row)
+            g.shot("webgl-" + name.replace(":", "-").replace(",", "+"))
+            print("  [webgl] " + json.dumps({k: v for k, v in row.items() if k != "first_stack"}))
+            g.close()
+    b.QA_URL = w.URL + "?qa_observe=1"
+    persist(out, "webgl-isolation", rows)
+    results.append({"ok": True, "info": True, "check": "webgl isolation rows", "detail": str(len(rows))})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", required=True)
@@ -207,14 +432,17 @@ def main():
             probe = pw.chromium.launch(executable_path=exe, headless=True)
             version = probe.version
             probe.close()
-            runs = [("save-failure", run_save_failure), ("save-failure", run_refresh_during_fault)]
-            for key, fun in runs:
+            runs = [("save-failure", run_save_failure, ()), ("save-failure", run_refresh_during_fault, ()),
+                    ("fights", run_shell_sides, ("warrior",)), ("fights", run_shell_sides, ("mage",)),
+                    ("fights", run_rootbinder, ("warrior",)), ("fights", run_rootbinder, ("mage",)),
+                    ("webgl", run_webgl, ())]
+            for key, fun, extra in runs:
                 if only and key not in only:
                     continue
                 try:
-                    fun(pw, exe, out, fx)
+                    fun(pw, exe, out, fx, *extra)
                 except Exception as e:  # a crash is a failure, never a pass
-                    check(False, "%s: script completed" % fun.__name__, repr(e))
+                    check(False, "%s%s: script completed" % (fun.__name__, extra), repr(e))
     finally:
         srv.terminate()
     pageerrors = [e for e in events if e[0] == "pageerror"]
