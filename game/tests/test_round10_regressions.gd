@@ -387,8 +387,11 @@ func test_r10_03_handover_needs_ling_at_qi() -> void:
 
 
 ## Qi away where Ling cannot go: the records go on the desk, Qi gets no memory.
+## Round 11: once C30 is due (pendant done) Qi goes back to her desk while
+## Lian is elsewhere, so the desk alternative is checked before the pendant,
+## and with the pendant the handover becomes hand to hand at the library.
 func test_r10_03_handover_alternative_when_qi_is_away() -> void:
-	await _resolved("STABILIZE", "TOWN_SQUARE", 50, ["PENDANT_8", "CHE_ARRIVED_TOWN", "EV_CHE_REUNION", "CHE_TAKES_WATCH"])
+	await _resolved("STABILIZE", "TOWN_SQUARE", 50, ["CHE_ARRIVED_TOWN", "EV_CHE_REUNION", "CHE_TAKES_WATCH"])
 	eq(_loc("NPC_LING"), "TOWN_LIBRARY", "she set out for Qi (offscreen)")
 	check(not GameState.has_flag("LING_RECORDS_HANDED"), "not handed over in the same step")
 	GameState.commit("T:QI", [{"op": "npc_location", "npc": "NPC_QI", "location": "ARCHIVE_READING_ROOM"}], "story", false)
@@ -396,6 +399,13 @@ func test_r10_03_handover_alternative_when_qi_is_away() -> void:
 	check(GameState.has_flag("LING_RECORDS_HANDED") and GameState.has_flag("LING_RECORDS_ON_DESK"), "left on the library desk")
 	check(not GameState.npc("NPC_QI")["memory_event_ids"].has("C31:HANDOVER"), "Qi did not witness it")
 	check(GameState.npc("NPC_LING")["memory_event_ids"].has("C31:HANDOVER"), "Ling remembers what she did")
+	await _stop()
+	await _resolved("STABILIZE", "TOWN_SQUARE", 50, ["PENDANT_8", "CHE_ARRIVED_TOWN", "EV_CHE_REUNION", "CHE_TAKES_WATCH"])
+	GameState.commit("T:QI", [{"op": "npc_location", "npc": "NPC_QI", "location": "ARCHIVE_READING_ROOM"}], "story", false)
+	await _go("tower_inner", "from_core")
+	eq(_loc("NPC_QI"), "TOWN_LIBRARY", "with C30 due she went back to her desk")
+	check(GameState.has_flag("LING_RECORDS_HANDED") and not GameState.has_flag("LING_RECORDS_ON_DESK"), "then handed over in person")
+	check(GameState.npc("NPC_QI")["memory_event_ids"].has("C31:HANDOVER"), "Qi was really there")
 	await _stop()
 
 

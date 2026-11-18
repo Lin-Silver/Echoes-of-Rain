@@ -291,11 +291,14 @@ func _update_anim() -> void:
 func _refresh_target() -> void:
 	var best: Node = null
 	var best_d := INF
+	var best_p := -1000
 	for c in _candidates:
 		if not is_instance_valid(c) or not c.get("enabled"):
 			continue
+		var pr := int(c.get("target_priority")) if c.get("target_priority") != null else 0
 		var d := absf((c as Node2D).global_position.x - global_position.x)
-		if d < best_d:
+		if pr > best_p or (pr == best_p and d < best_d):
+			best_p = pr
 			best_d = d
 			best = c
 	if best != interact_target:

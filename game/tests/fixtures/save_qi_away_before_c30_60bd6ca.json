@@ -1,0 +1,400 @@
+{
+	"event_ledger": {
+		"applied_event_ids": [
+			"SETUP",
+			"TEST:E_F",
+			"TEST:E_S",
+			"GATHER_3",
+			"TEST:E_T",
+			"T:FT_TOWN_GATE",
+			"T:FT_FOREST_ENTRANCE",
+			"T:FT_TOWER_FORECOURT",
+			"C31:TO_QI:8",
+			"CP:CP_TOWER_CORE:9",
+			"QA:R11:QI_ARCHIVE_AFTER_REUNION:ADMIT",
+			"QA:R11:QI_ARCHIVE_AFTER_REUNION:s0",
+			"C31:HANDOVER"
+		],
+		"event_log": [
+			{
+				"event_id": "SETUP",
+				"ops": [
+					"set_flag",
+					"set_player",
+					"set_flag",
+					"meet_npc",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"milestone",
+					"set_flag",
+					"npc_location",
+					"npc_location",
+					"boss_victory",
+					"milestone",
+					"milestone",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag"
+				],
+				"revision": 1,
+				"source": "story"
+			},
+			{
+				"event_id": "TEST:E_F",
+				"ops": [
+					"add_evidence"
+				],
+				"revision": 2,
+				"source": "story"
+			},
+			{
+				"event_id": "TEST:E_S",
+				"ops": [
+					"add_evidence"
+				],
+				"revision": 3,
+				"source": "story"
+			},
+			{
+				"event_id": "GATHER_3",
+				"ops": [
+					"milestone",
+					"journal_hint"
+				],
+				"revision": 4,
+				"source": "story"
+			},
+			{
+				"event_id": "TEST:E_T",
+				"ops": [
+					"add_evidence"
+				],
+				"revision": 5,
+				"source": "story"
+			},
+			{
+				"event_id": "T:FT_TOWN_GATE",
+				"ops": [
+					"activate_node"
+				],
+				"revision": 6,
+				"source": "story"
+			},
+			{
+				"event_id": "T:FT_FOREST_ENTRANCE",
+				"ops": [
+					"activate_node"
+				],
+				"revision": 7,
+				"source": "story"
+			},
+			{
+				"event_id": "T:FT_TOWER_FORECOURT",
+				"ops": [
+					"activate_node"
+				],
+				"revision": 8,
+				"source": "story"
+			},
+			{
+				"event_id": "C31:TO_QI:8",
+				"ops": [
+					"npc_location"
+				],
+				"revision": 9,
+				"source": "story"
+			},
+			{
+				"event_id": "CP:CP_TOWER_CORE:9",
+				"ops": [
+					"activate_node"
+				],
+				"revision": 10,
+				"source": "system"
+			},
+			{
+				"event_id": "QA:R11:QI_ARCHIVE_AFTER_REUNION:ADMIT",
+				"ops": [
+					"set_plan"
+				],
+				"revision": 11,
+				"source": "ai"
+			},
+			{
+				"event_id": "QA:R11:QI_ARCHIVE_AFTER_REUNION:s0",
+				"ops": [
+					"npc_location",
+					"plan_step"
+				],
+				"revision": 12,
+				"source": "npc_action"
+			},
+			{
+				"event_id": "C31:HANDOVER",
+				"ops": [
+					"set_flag",
+					"remember",
+					"set_flag"
+				],
+				"revision": 13,
+				"source": "story"
+			}
+		],
+		"processed_request_ids": []
+	},
+	"game_version": "0.1.0-dev",
+	"metadata": {
+		"content_hash": "33bcf874154487098e75f92f9c01dc82149441e97a2ebb83571763c4ff52fc32",
+		"created_at": "2026-11-18T03:24:16",
+		"play_time_sec": 9,
+		"saved_at": "2026-11-18T03:24:16"
+	},
+	"npcs": {
+		"NPC_CHE": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_PRISM_CRACKED",
+				"CLAIM_CHE_IN_MAINTENANCE_BAY",
+				"CLAIM_CHE_ALIVE",
+				"CLAIM_MAINTENANCE_LOG_PLANS",
+				"CLAIM_GUARDIAN_MISIDENTIFIES"
+			],
+			"location_id": "TOWER_WATCH_ROOM",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 45
+		},
+		"NPC_GU": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_GU_SIMPLIFIED_CIRCUIT"
+			],
+			"location_id": "TOWN_SQUARE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 30
+		},
+		"NPC_LI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_FOREST_ANOMALY_SEEN"
+			],
+			"location_id": "FOREST_ENTRANCE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 25
+		},
+		"NPC_LING": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_LING_NOTE": 1
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_CHE_SAID_OLD_TOWER"
+			],
+			"location_id": "TOWN_LIBRARY",
+			"memories": [
+				{
+					"event_id": "C31:HANDOVER",
+					"kind": "event",
+					"revision": 13,
+					"summary": "Left A-Che's records and the watch log on Qi's desk in the library."
+				}
+			],
+			"memory_event_ids": [
+				"C31:HANDOVER"
+			],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 50
+		},
+		"NPC_QI": {
+			"action_plan": {
+				"created_revision": 11,
+				"event_id": "QA:R11:QI_ARCHIVE_AFTER_REUNION",
+				"status": "completed",
+				"steps": [
+					{
+						"action_id": "MOVE_TO_KNOWN_LOCATION",
+						"claim_id": "",
+						"status": "committed",
+						"target_id": "ARCHIVE_READING_ROOM"
+					}
+				],
+				"template_id": "EV_QI_RECORD"
+			},
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING"
+			],
+			"location_id": "ARCHIVE_READING_ROOM",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 35
+		},
+		"NPC_YAN": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_REPAIR_KIT": 1,
+				"MAT_ORE_COMMON": 3
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_MINE_READINGS_ODD"
+			],
+			"location_id": "TOWN_SMITHY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 40
+		}
+	},
+	"player": {
+		"area": "town",
+		"class_id": "WARRIOR",
+		"currency": 0,
+		"equipment": {},
+		"inventory": {},
+		"items": [],
+		"learned_skills": [],
+		"loadout": [],
+		"location_id": "TOWN_LIBRARY",
+		"position": [
+			1774,
+			448
+		]
+	},
+	"save_version": 1,
+	"story_revision": 13,
+	"world": {
+		"activated_fast_travel": [
+			"FT_TOWN_GATE",
+			"FT_FOREST_ENTRANCE",
+			"FT_TOWER_FORECOURT"
+		],
+		"activated_respawn": [
+			"CP_TOWER_CORE"
+		],
+		"boss_defeated": true,
+		"dropped_currency": null,
+		"evidence": {
+			"E_F": {
+				"revision": 2,
+				"source": "test setup",
+				"status": "verified"
+			},
+			"E_S": {
+				"revision": 3,
+				"source": "test setup",
+				"status": "verified"
+			},
+			"E_T": {
+				"revision": 5,
+				"source": "test setup",
+				"status": "verified"
+			}
+		},
+		"evidence_ids": [
+			"E_F",
+			"E_S",
+			"E_T"
+		],
+		"fast_travel_unlocked": true,
+		"flags": {
+			"ARRIVAL_NOTICE_SEEN": true,
+			"BOSS_DEFEATED": true,
+			"C01_STALL_SEEN": true,
+			"C20_LINKED": true,
+			"C27_SEEN": true,
+			"CHE_ARRIVED_TOWN": true,
+			"CHE_TAKES_WATCH": true,
+			"CLASS_2": true,
+			"EV_CHE_REUNION": true,
+			"E_F_VERIFIED": true,
+			"E_S_VERIFIED": true,
+			"E_T_VERIFIED": true,
+			"FAST_TRAVEL_UNLOCKED": true,
+			"GATHER_3": true,
+			"LING_RECORDS_HANDED": true,
+			"LING_RECORDS_ON_DESK": true,
+			"MEET_LING": true,
+			"PENDANT_8": true,
+			"QUEST_INVESTIGATIONS_OPEN": true,
+			"RESCUE_5": true,
+			"RESOLUTION_7": true,
+			"RESOLUTION_STABILIZE": true,
+			"S03_DONE": true,
+			"S04_DECLINED": true,
+			"S04_FALLBACK_OFFERED": true,
+			"S04_INVITED": true,
+			"TOWER_MAINTENANCE_LOG": true,
+			"WARDEN_6": true
+		},
+		"journal_hints": [
+			"QUEST_TOWER_READY"
+		],
+		"kills": {},
+		"last_respawn": "CP_TOWER_CORE",
+		"milestones": [
+			"RESCUE_5",
+			"WARDEN_6",
+			"RESOLUTION_7",
+			"GATHER_3"
+		],
+		"notes": [],
+		"story_beat": 10
+	}
+}

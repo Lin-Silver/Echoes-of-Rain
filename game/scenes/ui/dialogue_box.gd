@@ -77,6 +77,9 @@ func _ready() -> void:
 	_input.add_theme_font_size_override("font_size", 24)
 	_input.max_length = AiClient.MAX_TEXT
 	_input.text_submitted.connect(func(t: String) -> void: _free_text.emit(t))
+	# The focused LineEdit consumes keys before _unhandled_input ever sees them;
+	# its gui_input signal comes first, so Esc is taken (and accepted) here.
+	_input.gui_input.connect(_on_input_key)
 	v.add_child(_input)
 	_more = Label.new()
 	_more.text = "DIALOGUE_CONTINUE"
@@ -98,6 +101,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_advance.emit()
 	elif _mode == "input" and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
+		_free_text.emit("")
+
+
+## Esc in the text box: one press cancels the text (back to the choices, or
+## out of free talk); it never reaches the pause menu.
+func _on_input_key(event: InputEvent) -> void:
+	if active and _mode == "input" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		_input.accept_event()
 		_free_text.emit("")
 
 

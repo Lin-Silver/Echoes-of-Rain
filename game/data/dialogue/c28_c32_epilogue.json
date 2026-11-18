@@ -181,6 +181,11 @@
    "zh_CN": "公用记录：部分记录保留在隔离晶簇中；安全阀需有人轮值监测。",
    "en": "Public record: some records are kept in an isolated crystal cluster; the safety valve needs a rota of watchers."
   },
+  "C30-X-QI-AWAY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "祈不在书桌前。",
+   "en": "Qi is not at her desk."
+  },
   "C31-01": {
    "speaker": "NPC_LING",
    "zh_CN": "你要走了。",

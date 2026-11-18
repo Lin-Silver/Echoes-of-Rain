@@ -653,14 +653,17 @@ def _travel(g, x, index, label):
     """E at a travel pillar, then pick `index` only in the travel menu itself
     (its question is TRAVEL-X-ASK). A talk with an NPC standing close by that
     took the key instead is finished, and the pillar used again."""
-    for _ in range(3):
+    for attempt in range(3):
         need(g.walk_to(x, tol=4, seconds=60, answer_choices=False), "%s: to the travel pillar" % label)
         g.last_line = ""
         g.p.keyboard.press("e")
         g.wait(500)              # let the key reach the game before reading its answer
         _wait_until(g, lambda s: s.get("mode") == "choice", 6)
         s = g.qa()
-        if s and s.get("mode") == "choice" and g.last_line == "TRAVEL-X-ASK":
+        opened = bool(s and s.get("mode") == "choice" and g.last_line == "TRAVEL-X-ASK")
+        if attempt == 0:  # R11-03: the FIRST press is what counts; a retry is never a first-press pass
+            check(opened, "%s: first E at the pillar opens travel" % label, g.last_line)
+        if opened:
             return g.choose(index)
         results.append({"ok": True, "info": True, "check": "%s: the pillar key reached something else first" % label, "detail": g.last_line})
         for _ in range(20):      # finish that conversation (first option on any choice)

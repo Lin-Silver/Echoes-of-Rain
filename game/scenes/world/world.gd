@@ -93,11 +93,15 @@ func _ready() -> void:
 	NpcDirector.present_npcs = {}
 	for npc_id in area.npcs.keys():
 		NpcDirector.present_npcs[npc_id] = true
+	NpcDirector.area = area
 	NpcDirector.npc_move_requested.connect(_on_npc_move_requested)
+	NpcDirector.npc_enter_requested.connect(_on_npc_enter_requested)
+	NpcDirector.plan_updated.connect(_on_plan_updated)
 	NpcDirector.arrived.connect(_on_npc_arrived)
 	NpcDirector.active = true
 	GameState.state_changed.connect(_on_state_changed)
 	_refresh_coins_marker()
+	_refresh_notes()  # notes left earlier are there when a save is loaded
 	if area.def["id"] == "forest":
 		GameState.commit("F:ENTERED", [{"op": "set_flag", "key": "F_ENTERED"}], "story")
 	elif area.def["id"] == "dream":
@@ -119,6 +123,12 @@ func _exit_tree() -> void:
 		NpcDirector.npc_move_requested.disconnect(_on_npc_move_requested)
 	if NpcDirector.arrived.is_connected(_on_npc_arrived):
 		NpcDirector.arrived.disconnect(_on_npc_arrived)
+	if NpcDirector.npc_enter_requested.is_connected(_on_npc_enter_requested):
+		NpcDirector.npc_enter_requested.disconnect(_on_npc_enter_requested)
+	if NpcDirector.plan_updated.is_connected(_on_plan_updated):
+		NpcDirector.plan_updated.disconnect(_on_plan_updated)
+	if NpcDirector.area == area:
+		NpcDirector.area = null
 	if GameState.state_changed.is_connected(_on_state_changed):
 		GameState.state_changed.disconnect(_on_state_changed)
 
@@ -275,7 +285,7 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 			else:
 				_meet_ling()
 		"NPC_QI":
-			_library()
+			_library(false)
 		"NPC_YAN":
 			yan_talk()
 		"NPC_GU":
@@ -812,9 +822,12 @@ func _h_m03_prism(_def: Dictionary) -> void:
 	play_sequence("M03")
 
 
-func _library() -> void:
+func _library(from_door: bool = true) -> void:
 	if _c30_ready():
 		await _c30()
+		return
+	if from_door and ProposalValidator.c30_due(GameState.data):
+		_show(["C30-X-QI-AWAY"])  # not standing at her desk yet (no invented scene)
 		return
 	if _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
 		_s04_offer("S04-X-OFFER", "S04:DECLINED")
@@ -1458,20 +1471,67 @@ func _on_target_changed(target: Node) -> void:
 
 ## --- NPC bodies follow authoritative state --------------------------------
 
+## Walks toward another area end at that area's exit ("EXIT>" target).
+const EXIT_PREFIX := "EXIT>"
+
+
 func _on_npc_move_requested(npc_id: String, location_id: String) -> void:
 	if is_companion(npc_id):
 		return
 	var n: Npc = area.npcs.get(npc_id)
-	if n and area.has_location(location_id):
+	if n == null:
+		return
+	if area.has_location(location_id):
 		n.walk_to(location_id, area.location_x(npc_id, location_id))
+		return
+	var l := NpcRoutes.exit_toward(String(area.def["id"]), location_id)
+	if not l.is_empty():
+		n.walk_to(EXIT_PREFIX + location_id, area.tile_x_pos(float(l["tile_x"])))
+
+
+## A body walks in through the entry it really uses coming from `from_loc`.
+func _on_npc_enter_requested(npc_id: String, location_id: String, from_loc: String) -> void:
+	if is_companion(npc_id) or not area.has_location(location_id):
+		return
+	var n: Npc = area.npcs.get(npc_id)
+	if n == null:
+		var l := NpcRoutes.entry_from(String(area.def["id"]), from_loc)
+		if l.is_empty():
+			return
+		n = area.spawn_npc_at(npc_id, area.spawn_point(String(l["spawn"])).x)
+		n.interactable.handler = _on_npc_interact.bind(npc_id)
+		NpcDirector.present_npcs[npc_id] = true
+	n.walk_to(location_id, area.location_x(npc_id, location_id))
+
+
+## A body that walked out through an exit leaves the area (no longer present;
+## the rest of its journey is out of view).
+func _leave_area(npc_id: String) -> void:
+	var n: Npc = area.npcs.get(npc_id)
+	if n != null:
+		area.npcs.erase(npc_id)
+		n.queue_free()
+	NpcDirector.present_npcs.erase(npc_id)
+	player.refresh_interactions()
+
+
+func _on_plan_updated(_npc_id: String) -> void:
+	if resolution() != "":
+		_epilogue_progress()  # an NPC's own move may have ended: see who is where now
 
 
 func _sync_npcs() -> void:
 	for npc_id in area.npcs.keys():
 		var n: Npc = area.npcs[npc_id]
-		if n.is_walking() or is_companion(npc_id):
+		if is_companion(npc_id):
 			continue
 		var loc := String(GameState.npc(npc_id)["location_id"])
+		if n.is_walking():
+			# The story took over a body that was walking for a plan: it now
+			# follows the authored walk, not the cancelled one.
+			if en_route(npc_id) and n._target_location != loc and area.has_location(loc):
+				n.walk_to(loc, area.location_x(npc_id, loc))
+			continue
 		if area.has_location(loc):
 			var x := area.location_x(npc_id, loc)
 			if absf(n.position.x - x) > 2.0:
@@ -2083,6 +2143,7 @@ func _epilogue_on_load(travelled: bool) -> void:
 ## Whatever the story can do now that people are where they really are. Runs
 ## after an area change, after a loaded save, and whenever a walker arrives.
 func _epilogue_progress(travelled: bool = false) -> void:
+	_qi_record_duty()
 	_ling_hands_records()
 	_ling_to_gate()
 	if not _reunion_due():
@@ -2126,7 +2187,7 @@ func _move_ops(npc_id: String, to: String) -> Array:
 	for k in _en_route_keys([npc_id]):
 		ops.append({"op": "clear_flag", "key": k})
 	var body: Npc = area.npcs.get(npc_id)
-	var visible := area.has_location(to) and (body != null or ENTRY_SPAWN.has(area.def["id"]))
+	var visible := area.has_location(to) and (body != null or not NpcRoutes.entry_from(String(area.def["id"]), _npc_loc(npc_id)).is_empty())
 	if visible and body != null and not body.is_walking() and absf(body.position.x - area.location_x(npc_id, to)) <= 2.0:
 		visible = false  # already standing there
 	if visible:
@@ -2142,7 +2203,11 @@ func _clear_en_route(npc_ids: Array) -> bool:
 
 
 ## A body reached its anchor: if that ends an authored walk, the story moves on.
+## A body that reached an exit walks on out of view.
 func _on_npc_arrived(npc_id: String, location_id: String) -> void:
+	if location_id.begins_with(EXIT_PREFIX):
+		_leave_area(npc_id)
+		return
 	if location_id != _npc_loc(npc_id) or not _clear_en_route([npc_id]):
 		return
 	await _epilogue_progress()
@@ -2169,10 +2234,11 @@ func _resume_walks() -> void:
 		if body == null or not area.has_location(to) or is_companion(npc_id):
 			continue  # not visible from here: it ends with the next area change
 		var from_x: float
+		var entry := NpcRoutes.entry_from(String(area.def["id"]), String(parts[2]))
 		if area.has_location(String(parts[2])):
 			from_x = area.location_x(npc_id, String(parts[2]))
-		elif ENTRY_SPAWN.has(area.def["id"]):
-			from_x = area.spawn_point(ENTRY_SPAWN[area.def["id"]]).x
+		elif not entry.is_empty():
+			from_x = area.spawn_point(String(entry["spawn"])).x
 		else:
 			_clear_en_route([npc_id])
 			continue
@@ -2207,17 +2273,18 @@ func _che_leg() -> void:
 		_arrive("NPC_LING")
 
 
-## Where walkers enter an area on the way home (no appearing out of nowhere).
-const ENTRY_SPAWN := {"tower": "from_inner", "town": "from_tower"}
-
-
-## An NPC whose new location is in this area but who has no body here walks in
-## from the entry on the way home, then on to the location.
+## An NPC on an authored walk whose new location is in this area but who has
+## no body here walks in through the entry from where it set out (the same
+## door or road Lian would use; no appearing out of nowhere).
 func _arrive(npc_id: String) -> void:
 	var loc := _npc_loc(npc_id)
-	if not area.has_location(loc) or area.npcs.has(npc_id) or not ENTRY_SPAWN.has(area.def["id"]) or is_companion(npc_id):
+	var keys := _en_route_keys([npc_id])
+	if keys.is_empty() or not area.has_location(loc) or area.npcs.has(npc_id) or is_companion(npc_id):
 		return
-	var n := area.spawn_npc_at(npc_id, area.spawn_point(ENTRY_SPAWN[area.def["id"]]).x)
+	var entry := NpcRoutes.entry_from(String(area.def["id"]), String(keys[0]).split(":")[2])
+	if entry.is_empty():
+		return
+	var n := area.spawn_npc_at(npc_id, area.spawn_point(String(entry["spawn"])).x)
 	n.interactable.handler = _on_npc_interact.bind(npc_id)
 	NpcDirector.present_npcs[npc_id] = true
 	n.walk_to(loc, area.location_x(npc_id, loc))
@@ -2242,7 +2309,7 @@ func _ling_leg() -> void:
 func _reunion_due() -> bool:
 	return GameState.has_flag("CHE_ARRIVED_TOWN") and not GameState.has_flag("EV_CHE_REUNION") \
 		and _npc_loc("NPC_CHE") == "TOWN_SQUARE" and _npc_loc("NPC_LING") == "TOWN_SQUARE" \
-		and not en_route("NPC_CHE") and not en_route("NPC_LING")
+		and not ProposalValidator.moving(GameState.data, "NPC_CHE") and not ProposalValidator.moving(GameState.data, "NPC_LING")
 
 
 var _reunion_running := false
@@ -2310,7 +2377,9 @@ func _ling_hands_records() -> void:
 		if GameState.commit("C31:TO_QI:%d" % GameState.story_revision(), _move_ops("NPC_LING", to), "story"):
 			_arrive("NPC_LING")
 		return
-	if en_route("NPC_LING") or (with_qi and en_route("NPC_QI")):
+	# Hand to hand needs real contact at the moment of the handover: both there,
+	# neither walking (her own plan MOVE included), side by side when in view.
+	if ProposalValidator.moving(GameState.data, "NPC_LING") or (with_qi and not NpcDirector.in_contact("NPC_LING", "NPC_QI")):
 		return
 	var ops: Array = [{"op": "set_flag", "key": "LING_RECORDS_HANDED"},
 		{"op": "remember", "npc": "NPC_LING", "event_id": "C31:HANDOVER",
@@ -2357,10 +2426,30 @@ func _pendant(touched: bool) -> void:
 		{"op": "journal_hint", "id": "NOTE_C29"}], "story")
 
 
-## C30: Qi's last public record, at the library, after the reunion and pendant.
+## C30: Qi's last public record, after the reunion and pendant, with Qi there
+## in person at one of her record desks (library or archive reading room).
+const C30_PLACES := ["TOWN_LIBRARY", "ARCHIVE_READING_ROOM"]
+
+
 func _c30_ready() -> bool:
-	return GameState.has_flag("EV_CHE_REUNION") and GameState.has_flag("PENDANT_8") and not GameState.has_flag("C30_DONE") \
-		and _npc_loc("NPC_QI") == "TOWN_LIBRARY"
+	var qi: Npc = area.npcs.get("NPC_QI")
+	return ProposalValidator.c30_due(GameState.data) and C30_PLACES.has(_npc_loc("NPC_QI")) \
+		and not ProposalValidator.moving(GameState.data, "NPC_QI") and npc_here("NPC_QI") and not qi.is_walking()
+
+
+## While C30 is due the story owns Qi (her AI plans are held and cancelled):
+## from anywhere but her library desk she walks back to it - seen from here she
+## really walks (in through the door she would use), out of view it ends with
+## the area change that carried Lian, like every authored walk. If Lian has
+## found her in the archive reading room she stays and C30 happens there.
+func _qi_record_duty() -> void:
+	if not ProposalValidator.c30_due(GameState.data) or ProposalValidator.moving(GameState.data, "NPC_QI"):
+		return
+	var loc := _npc_loc("NPC_QI")
+	if loc == "TOWN_LIBRARY" or (loc == "ARCHIVE_READING_ROOM" and area.def["id"] == "archive"):
+		return
+	if GameState.commit("C30:QI_TO_DESK:%d" % GameState.story_revision(), _move_ops("NPC_QI", "TOWN_LIBRARY"), "story"):
+		_arrive("NPC_QI")
 
 
 func _c30() -> void:
@@ -2518,6 +2607,9 @@ func _companion_place() -> void:
 		NpcDirector.present_npcs["NPC_LING"] = true
 	else:
 		_companion.position = Vector2(player.position.x - 48.0, area.ground_y_at(player.position.x - 48.0))
+	# She walks at Lian's side, so doors, pillars and devices in reach come
+	# first; she is the target whenever nothing else is in reach.
+	_companion.interactable.target_priority = Interactable.PRIORITY_COMPANION
 
 
 func _companion_follow() -> void:

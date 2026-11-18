@@ -6,6 +6,10 @@ extends Area2D
 var action_key := "ACT_EXAMINE"
 var label_key := ""
 var enabled := true
+## Among overlapping targets the highest priority wins, then the nearest.
+## A companion walking at Lian's side yields to doors, pillars and devices.
+var target_priority := 0
+const PRIORITY_COMPANION := -1
 var handler: Callable
 
 

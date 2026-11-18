@@ -221,9 +221,34 @@ static func story_hold(state: Dictionary, npc_id: String) -> String:
 				return "on_the_way_home"
 			if f.get("CHE_ARRIVED_TOWN", false) and not f.get("EV_CHE_REUNION", false):
 				return "awaiting_reunion"
+		"NPC_QI":
+			if c30_due(state):
+				return "epilogue_record"  # the last public record: she goes back to her desk
 	if en_route(state, npc_id):
 		return "authored_walk"
 	return ""
+
+
+## C30 (Qi's last public record) is due: after the reunion and the pendant.
+static func c30_due(state: Dictionary) -> bool:
+	var f: Dictionary = state["world"]["flags"]
+	return f.get("EV_CHE_REUNION", false) and f.get("PENDANT_8", false) and not f.get("C30_DONE", false)
+
+
+## True while the NPC is between places: an authored walk (EN_ROUTE) or the
+## current step of its own active plan is a MOVE that has not committed yet
+## (the recorded location is still the origin, but the body has set out).
+## Nobody in transit can hand over, witness, ask or be told anything.
+static func moving(state: Dictionary, npc_id: String) -> bool:
+	if en_route(state, npc_id):
+		return true
+	var plan: Variant = state["npcs"][npc_id].get("action_plan")
+	if typeof(plan) != TYPE_DICTIONARY or not ACTIVE_PLAN_STATES.has(plan["status"]):
+		return false
+	for st in plan["steps"]:
+		if st["status"] != "committed":
+			return st["action_id"] == "MOVE_TO_KNOWN_LOCATION" and st["target_id"] != state["npcs"][npc_id]["location_id"]
+	return false
 
 
 ## True while an NPC is still walking an authored route to its recorded
@@ -256,6 +281,10 @@ static func check_step_target(state: Dictionary, npc_id: String, action: String,
 				return "location_unavailable"
 			if not npc_def["allowed_locations"].has(target):
 				return "location_not_allowed"
+			var from_area := NpcRoutes.area_of(String(npc_state["location_id"]))
+			if action == "MOVE_TO_KNOWN_LOCATION" and from_area != "" and from_area != String(loc["area"]) \
+					and NpcRoutes.path(from_area, String(loc["area"])).is_empty():
+				return "no_route"  # bodies cross areas only through real doors and roads
 		"ASK_KNOWN_NPC":
 			if not reg["npcs"].has(target) or target == npc_id:
 				return "unknown_npc_target"
