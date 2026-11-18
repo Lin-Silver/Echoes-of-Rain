@@ -426,6 +426,10 @@ func _h_chest(def: Dictionary) -> void:
 	if GameState.has_event(ev):
 		_show(["EXAMINE_CRATE_EMPTY"])
 		return
+	for req in def.get("requires", []):  # e.g. a class record waits until a class is chosen
+		if not GameState.has_flag(req[0]):
+			_show([req[1]])
+			return
 	var c: Dictionary = def["contents"]
 	var cls := String(GameState.data["player"]["class_id"])
 	var ops: Array = [{"op": "currency", "amount": int(c.get("coins", 0))}]
@@ -440,6 +444,7 @@ func _h_chest(def: Dictionary) -> void:
 		hud.show_toast(tr("TOAST_COINS") % int(c.get("coins", 0)))
 		if by.has("record"):
 			hud.show_toast(tr("TOAST_PICKUP") % [tr(by["record"]), 1])
+			hud.show_toast(tr("SKILL_RECORD_HINT"))
 		if by.has("equipment"):
 			hud.show_toast(tr("TOAST_ITEM") % [tr(by["equipment"][0]), tr("Q_" + by["equipment"][1])])
 

@@ -819,6 +819,10 @@
   "en": "Passives",
   "zh_CN": "被动"
  },
+ "SKILL_RECORD_HINT": {
+  "en": "Skill records are learned at the library skill desk.",
+  "zh_CN": "技能记录可在图书馆的技能台学习。"
+ },
  "SKILL_DESK_HELP": {
   "en": "Learn skill records you found, then choose up to 3 active skills. Ultimate and passives are slotted automatically.",
   "zh_CN": "学习探索中获得的技能记录，再选择最多 3 个主动技能。终极与被动会自动装配。"

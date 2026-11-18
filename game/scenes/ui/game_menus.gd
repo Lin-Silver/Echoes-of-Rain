@@ -168,10 +168,10 @@ func _skills() -> void:
 			if SkillRules.skill(sid)["slot"] == "active":
 				_button(tr("SKILL_SET") % [tr(sid), _pending_slot + 1], _set_slot.bind(_pending_slot, sid))
 	else:
-		for i in 3:
+		for i in 3:  # slots fill in order: an empty slot opens once the one before it is used
 			_button(tr("SKILL_SLOT") % [i + 1, "…"], func() -> void:
 				_pending_slot = i
-				rebuild())
+				rebuild(), i <= lo.size())
 	var u := SkillRules.equipped_ultimate(p)
 	_text("%s: %s" % [tr("SKILL_ULTIMATE"), tr(u) if u != "" else tr("SKILL_EMPTY")], UiTheme.COLOR_DIM)
 	var pas: Array = SkillRules.equipped_passives(p).map(func(id: String) -> String: return tr(id))
@@ -184,13 +184,25 @@ func _learn(rec: String, sid: String) -> void:
 	rebuild()
 
 
+## Puts `sid` in slot i. Same slot: nothing changes. Equipped elsewhere: the
+## two slots swap (into an empty slot: it moves there). Not equipped: only
+## slot i changes (an empty slot is filled). Slots stay gap-free.
 func _set_slot(i: int, sid: String) -> void:
 	var lo: Array = _p().get("loadout", []).duplicate()
-	lo.erase(sid)
-	while lo.size() <= i:
-		lo.append("")
-	lo[i] = sid
-	lo = lo.filter(func(x: String) -> bool: return x != "")
+	var j := lo.find(sid)
+	if j == i:
+		_pending_slot = -1
+		rebuild()
+		return
+	if i >= lo.size():
+		if j >= 0:
+			lo.remove_at(j)
+		lo.append(sid)
+	elif j >= 0:
+		lo[j] = lo[i]
+		lo[i] = sid
+	else:
+		lo[i] = sid
 	GameState.commit("LOADOUT:%d" % GameState.story_revision(), [{"op": "set_loadout", "actives": lo, "location": location_id}], "system")
 	_pending_slot = -1
 	rebuild()

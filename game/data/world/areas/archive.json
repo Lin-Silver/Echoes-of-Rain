@@ -198,6 +198,23 @@
      }
     }
    }
+  },
+  {
+   "id": "chest_stacks_gallery",
+   "tile_x": 41,
+   "tile_y": 8,
+   "sprite": "placeholder_prop_chest.png",
+   "contents": {
+    "coins": 15,
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_P02"
+     },
+     "MAGE": {
+      "record": "REC_M_P02"
+     }
+    }
+   }
   }
  ],
  "interactables": [

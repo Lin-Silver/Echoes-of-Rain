@@ -156,5 +156,24 @@
    "kind": "ECHO_REMNANT",
    "tile_x": 44
   }
+ ],
+ "chests": [
+  {
+   "id": "chest_scaffold",
+   "tile_x": 51,
+   "tile_y": 8,
+   "sprite": "placeholder_prop_chest.png",
+   "contents": {
+    "coins": 20,
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_U01"
+     },
+     "MAGE": {
+      "record": "REC_M_U01"
+     }
+    }
+   }
+  }
  ]
 }

@@ -158,6 +158,22 @@
      }
     }
    }
+  },
+  {
+   "id": "chest_far_bank",
+   "tile_x": 76,
+   "sprite": "placeholder_prop_chest.png",
+   "contents": {
+    "coins": 15,
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_P01"
+     },
+     "MAGE": {
+      "record": "REC_M_P01"
+     }
+    }
+   }
   }
  ],
  "interactables": [

@@ -307,5 +307,34 @@
    "id": "CP_TOWN_GATE",
    "tile_x": 4
   }
+ ],
+ "chests": [
+  {
+   "id": "chest_eaves",
+   "tile_x": 47,
+   "tile_y": 8,
+   "sprite": "placeholder_prop_chest.png",
+   "requires": [
+    [
+     "QUEST_INVESTIGATIONS_OPEN",
+     "EXIT_NEED_INVESTIGATION"
+    ],
+    [
+     "CLASS_2",
+     "EXIT_NEED_CLASS"
+    ]
+   ],
+   "contents": {
+    "coins": 10,
+    "by_class": {
+     "WARRIOR": {
+      "record": "REC_W_A03"
+     },
+     "MAGE": {
+      "record": "REC_M_A04"
+     }
+    }
+   }
+  }
  ]
 }
