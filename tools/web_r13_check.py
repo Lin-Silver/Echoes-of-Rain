@@ -199,7 +199,7 @@ def _hit_once(g, kind, cls):
     """One attack press; the HP the enemy lost to it (read-only snapshot)."""
     before = _foe(g.qa(), kind)
     g.p.keyboard.press("j")
-    g.wait(600 if cls == "mage" else 300)
+    g.wait(600 if cls == "mage" else 190)
     after = _foe(g.qa(), kind)
     if before is None or after is None:
         return None
@@ -214,7 +214,7 @@ def run_shell_sides(pw, exe, out, fx, cls):
         b.need(_foe(g.qa(), "MOSS_SHELL") is not None, label + ": the moss shell is in the forest")
         reach = 150 if cls == "mage" else 38
         t0 = time.time()
-        while time.time() - t0 < 120 and (len(rec["front"]) < 2 or len(rec["back"]) < 2):
+        while time.time() - t0 < 180 and (len(rec["front"]) < 2 or len(rec["back"]) < 2):
             s = g.qa()
             e = _foe(s, "MOSS_SHELL")
             if e is None:
@@ -227,7 +227,19 @@ def run_shell_sides(pw, exe, out, fx, cls):
                 g.p.keyboard.press("k")  # dodge through the roll
                 g.wait(250)
                 continue
-            if abs(dx) > reach + 10:
+            if cls == "warrior" and e[3] == "telegraph" and front and abs(dx) > reach and len(rec["front"]) < 2:
+                # Its warning: run straight in (key held) and swing at the armoured front.
+                g.hold(face, True)
+                for _ in range(40):
+                    s = g.qa()
+                    e = _foe(s, "MOSS_SHELL")
+                    if e is None or e[3] != "telegraph" or abs(e[0] - s["x"]) <= reach:
+                        break
+                g.release_all()
+                if e is None or e[3] != "telegraph":
+                    continue
+                dx = e[0] - s["x"]
+            elif abs(dx) > reach + 10:
                 g.hold(face, True)
                 g.wait(60)
                 g.release_all()
@@ -236,9 +248,16 @@ def run_shell_sides(pw, exe, out, fx, cls):
             g.wait(16)
             g.release_all()
             side = "front" if front else "back"
-            if len(rec[side]) < 2:
+            # Only unambiguous moments: its front while it walks at her, its back
+            # while it recovers from a roll; a sample whose side changed before
+            # the hit registered is discarded.
+            clear = (front and e[3] in ("idle", "chase", "telegraph")) or (not front and e[3] == "recover")
+            if len(rec[side]) < 2 and clear and abs(dx) >= 12:
                 d = _hit_once(g, "MOSS_SHELL", cls)
-                if d is not None and d > 0:
+                e2 = _foe(g.qa(), "MOSS_SHELL")
+                s2 = g.qa()
+                same = e2 is not None and ((1 if s2["x"] - e2[0] > 0 else -1) == e2[4]) == front
+                if d is not None and d > 0 and same:
                     rec[side].append(d)
                     g.shot("%s-%s-hit" % (label, side))
             else:
@@ -313,7 +332,11 @@ def run_rootbinder(pw, exe, out, fx, cls):
                     g.wait(250)
                 continue
             if st in ("recover", "stagger"):
-                if abs(dx) > (180 if mage else 40):
+                if not mage and abs(dx) < 30:
+                    g.hold(back, True)  # inside its body the sword misses: step out to striking distance
+                    g.wait(110)
+                    g.release_all()
+                elif abs(dx) > (180 if mage else 60):
                     g.hold(face, True)
                     g.wait(60)
                     g.release_all()
@@ -328,8 +351,12 @@ def run_rootbinder(pw, exe, out, fx, cls):
                     if a2 is None or a2[5] < before:
                         hit_in_window += 1
                 continue
-            want = 200 if mage else 34
-            if abs(dx) > want + 12:
+            want = 200 if mage else 48
+            if not mage and abs(dx) < 30:
+                g.hold(back, True)
+                g.wait(110)
+                g.release_all()
+            elif abs(dx) > want + 12:
                 g.hold(face, True)
                 g.wait(70)
                 g.release_all()
@@ -372,6 +399,54 @@ VARIANTS = ["", "phantom", "wolves", "new_enemies", "enemies", "decor", "backgro
 
 def _console_webgl():
     return sum(1 for e in events if e[0] == "console" and str(e[2]).startswith("WebGL: INVALID"))
+
+
+def run_webgl_wolf_states(pw, exe, out, fx):
+    """Wolf on screen but idle (out of its 240 px reach) vs the same wolf
+    chasing and attacking: enter the forest from town (real keys)."""
+    g = boot(pw, exe, out, "webgl-wolf-states", os.path.join(fx, "r12_ai_town.json"), init=r12.GL_PROBE)
+    rows = []
+    try:
+        b.need(g.walk_to(2 * 32 + 16, tol=6, fight=False, answer_choices=False), "wolf-states: forest road")
+        b.need(b._press_into(g, "forest", "wolf-states"), "wolf-states: into the forest")
+        g.wait(1500)
+
+        def mark(stage):
+            s = g.qa()
+            c = r12._gl(g)
+            wolves = [[round(e[0]), e[3]] for e in s.get("enemies", []) if len(e) >= 4 and e[2] == "RAIN_WOLF" and abs(e[0] - s["x"]) < 520]
+            rows.append({"stage": stage, "x": round(s["x"]), "bind": c["b"], "subdata": c["s"], "wolves_on_screen": wolves})
+            print("  [webgl-wolf] " + json.dumps(rows[-1]))
+
+        def go(x):
+            for _ in range(30):  # walk in steps; any arrival scene (Li at the sign) is read through
+                g.advance(20)
+                s0 = g.qa()
+                if s0 and s0.get("mode") == "choice":
+                    g.choose(0)  # F00: respect the patrol paths
+                    continue
+                if g.walk_to(x, tol=12, seconds=8, fight=False, answer_choices=False):
+                    return True
+            return False
+
+        mark("entered")
+        wolf_x = min((e[0] for e in g.qa().get("enemies", []) if len(e) >= 4 and e[2] == "RAIN_WOLF"), default=752)
+        go(wolf_x - 330)
+        g.advance(20)
+        mark("arrived, wolf 1 on screen out of reach")
+        g.wait(6000)
+        mark("6 s idle, wolf patrolling out of reach")
+        g.shot("webgl-wolf-idle")
+        go(wolf_x - 170)
+        g.wait(3000)
+        mark("3 s after stepping into its reach (chase / attack)")
+        g.shot("webgl-wolf-engaged")
+        persist(out, "webgl-wolf-states", rows)
+        results.append({"ok": True, "info": True, "check": "webgl wolf states", "detail": json.dumps([[r["stage"], r["bind"]] for r in rows])})
+    except b.Abort as e:
+        results.append({"ok": False, "check": "wolf-states: run stopped after a failed prerequisite", "detail": str(e)})
+    finally:
+        g.close()
 
 
 def run_webgl(pw, exe, out, fx):
@@ -435,7 +510,7 @@ def main():
             runs = [("save-failure", run_save_failure, ()), ("save-failure", run_refresh_during_fault, ()),
                     ("fights", run_shell_sides, ("warrior",)), ("fights", run_shell_sides, ("mage",)),
                     ("fights", run_rootbinder, ("warrior",)), ("fights", run_rootbinder, ("mage",)),
-                    ("webgl", run_webgl, ())]
+                    ("webgl", run_webgl, ()), ("webgl-wolf", run_webgl_wolf_states, ())]
             for key, fun, extra in runs:
                 if only and key not in only:
                     continue
