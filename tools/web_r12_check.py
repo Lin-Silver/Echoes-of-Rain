@@ -112,7 +112,7 @@ def run_ai_loop(pw, exe, out, fx):
         acts = [st["action_id"] for st in plan.get("steps", [])]
         check(plan.get("template_id") == "EV_LING_NOTE" and acts[:1] == ["MOVE_TO_KNOWN_LOCATION"] and "LEAVE_NOTE" in acts,
               label + ": validated plan from the mock reply", str(acts))
-        check(any(e[0] == "http" and "/v1/dialogue" in str(e[2]) and e[1] == 200 for e in events), label + ": a real HTTP 200 from the mock gateway")
+        check(any(e[0] == "http" and "/v1/npc/dialogue" in str(e[2]) and e[1] == 200 for e in events), label + ": a real HTTP 200 from the mock gateway (/v1/npc/dialogue)")
         x0 = g.qa()["npcs"]["NPC_LING"]
         b.need(b._wait_until(g, lambda s: s["npcs"].get("NPC_LING", x0) > x0 + 80, 15), label + ": Ling walks (visible)")
         g.shot(label + "-walking")
@@ -168,6 +168,9 @@ def _enemies(s, kind=None):
     return [e for e in s.get("enemies", []) if len(e) >= 4 and (kind is None or e[2] == kind)]
 
 
+TRACE = []
+
+
 def fight(g, kind, seconds, label):
     """Keyboard fighter: reads only the published warning (state / zones)."""
     t0 = time.time()
@@ -175,12 +178,16 @@ def fight(g, kind, seconds, label):
     while time.time() - t0 < seconds:
         s = g.qa()
         foes = _enemies(s, kind)
+        TRACE.append([round(time.time() - t0, 2), kind, round(s["x"]), s["hp"], [[round(e[0]), e[2], e[3], e[4]] for e in foes]])
         if not foes:
             g.release_all()
             return True
         if s["hp"] <= 0:
             break
-        e = foes[0]
+        e = min(foes, key=lambda f: abs(f[0] - s["x"]))  # the nearest one
+        if kind == "RAIN_WOLF" and abs(e[0] - s["x"]) > 400:
+            g.release_all()
+            return True  # no wolf near any more
         dx = e[0] - s["x"]
         face = "d" if dx > 0 else "a"
         back = "a" if face == "d" else "d"
@@ -201,8 +208,12 @@ def fight(g, kind, seconds, label):
             g.wait(120)
             continue
         if abs(dx) > (150 if mage else 40):
+            x_before = s["x"]
             g.hold(face, True)
             g.wait(90)
+            if abs(g.qa()["x"] - x_before) < 2:  # blocked by a step: jump while walking
+                g.jump(300)
+                g.wait(150)
             g.release_all()
         else:
             g.hold(face, True)  # face it
@@ -234,6 +245,8 @@ def run_forest_fight(pw, exe, out, fx, cls):
         s = g.qa()
         check(won, label + ": the thorn vine beaten with real keys", "hp %s -> %s" % (hp0, s["hp"]))
         check(s["hp"] > 0, label + ": Lian survives", str(s["hp"]))
+        persist(out, label + "-trace", TRACE)
+        TRACE.clear()
         save = b._export(g, label + "-done")
         check(save["world"]["kills"].get("forest:thorn_1", 0) >= 1, label + ": the kill is recorded")
     except b.Abort as e:
@@ -281,6 +294,18 @@ def run_webgl(pw, exe, out, fx):
     rung(g, "c-town-walking")
     g.close()
     g = boot(pw, exe, out, "webgl-d", os.path.join(fx, "r12_forest_warrior.json"), init=GL_PROBE)
+    # Correlate: poll the counter with the nearby enemies' visible state.
+    timeline = []
+    t0 = time.time()
+    for _ in range(80):
+        c = _gl(g)
+        s = g.qa()
+        timeline.append([round(time.time() - t0, 2), c["b"], c["s"], round(s["x"]),
+                         [[round(e[0]), e[2], e[3]] for e in _enemies(s) if abs(e[0] - s["x"]) < 520]])
+        g.wait(100)
+    persist(out, "webgl-forest-timeline", timeline)
+    first = next((t for t in timeline if t[1] or t[2]), None)
+    results.append({"ok": True, "info": True, "check": "webgl: forest timeline, first invalid op", "detail": json.dumps(first)})
     rung(g, "d-forest-loaded")
     g.key("d", 2000)
     rung(g, "e-forest-walking-enemies")
@@ -290,6 +315,9 @@ def run_webgl(pw, exe, out, fx):
     b._press_into(g, "archive", "webgl")
     g.wait(2500)
     rung(g, "f-after-one-area-change")
+    g.walk_to(40 * 32, tol=10, seconds=40, fight=False, answer_choices=False)  # toward the echo remnants
+    g.wait(4000)
+    rung(g, "g-archive-near-echo-remnants")
     g.close()
     persist(out, "webgl-ladder", ladder)
     first = next((r["rung"] for r in ladder if r["bind_invalid"] or r["subdata_invalid"]), None)
