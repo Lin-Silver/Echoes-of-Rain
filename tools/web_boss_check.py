@@ -649,10 +649,33 @@ def _press_into(g, area, label):
     return False
 
 
+def _travel(g, x, index, label):
+    """E at a travel pillar, then pick `index` only in the travel menu itself
+    (its question is TRAVEL-X-ASK). A talk with an NPC standing close by that
+    took the key instead is finished, and the pillar used again."""
+    for _ in range(3):
+        need(g.walk_to(x, tol=4, seconds=60, answer_choices=False), "%s: to the travel pillar" % label)
+        g.last_line = ""
+        g.p.keyboard.press("e")
+        g.wait(500)              # let the key reach the game before reading its answer
+        _wait_until(g, lambda s: s.get("mode") == "choice", 6)
+        s = g.qa()
+        if s and s.get("mode") == "choice" and g.last_line == "TRAVEL-X-ASK":
+            return g.choose(index)
+        results.append({"ok": True, "info": True, "check": "%s: the pillar key reached something else first" % label, "detail": g.last_line})
+        for _ in range(20):      # finish that conversation (first option on any choice)
+            s = g.qa()
+            if not s or not s["busy"]:
+                break
+            g.p.keyboard.press("Escape" if s.get("mode") == "input" else "Enter")
+            g.wait(300)
+    return False
+
+
 def _archive_round_trip(g, label, choice_on_return=False):
     """Into the archive and back: both area changes are asserted. With
     choice_on_return the run stops at the open choice (the caller answers)."""
-    need(g.walk_to(1840, seconds=90), "%s: walk to the archive door" % label)
+    need(g.walk_to(58 * 32 + 16, tol=6, seconds=90), "%s: walk to the archive door" % label)  # to_archive is at tile 58
     need(_press_into(g, "archive", label), "%s: entered the archive" % label, _area(g))
     g.advance()
     need(g.walk_to(48, seconds=90, answer_choices=False), "%s: walk back to the archive exit" % label)
@@ -822,10 +845,7 @@ def _epilogue_steps(g, label, fixture, resolve, tell_ling, c31_picks, expect_pat
         g.save_refresh_continue()
         g.wait(800)
         check(_companion_near(g), "%s: after refresh + Continue she is beside Lian" % label)
-    need(g.walk_to(208, seconds=60, answer_choices=False), "%s: to the town gate pillar" % label)
-    g.p.keyboard.press("e")      # town gate pillar: travel on
-    g.wait(800)
-    need(g.choose(0), "%s: travel menu after the epilogue" % label)
+    need(_travel(g, 208, 0, label), "%s: travel menu after the epilogue" % label)   # town gate pillar: travel on
     need(_wait_until(g, lambda s: s["area"] != "town", 15), "%s: post-epilogue travel works" % label, _area(g))
     t = _export(g, "save-88-%s-explore" % label)
     check(_flags(t).get("FREE_EXPLORE_10") is True and t["world"]["fast_travel_unlocked"] is True, "%s: travelled with the chapter complete" % label, t["player"]["area"])
@@ -907,6 +927,8 @@ def main():
     ap.add_argument("--skip-epilogue", action="store_true")
     ap.add_argument("--companion-fixture", default=os.path.join("build", "r9-evidence", "web-fixture-companion", "route_companion.json"))
     ap.add_argument("--natural-fixture", default=os.path.join("build", "r10-evidence", "web-fixture-natural", "route_natural.json"))
+    ap.add_argument("--epilogue-labels", default="", help="comma list: only these epilogue runs (solo,natural,natural-proposal,companion-rule)")
+    ap.add_argument("--boss-only", choices=["warrior", "mage", "both"], help="rerun only the Warden fight(s)")
     ap.add_argument("--focus", action="store_true")
     ap.add_argument("--focus-only", action="store_true", help="run only the headed focus-loss check")
     a = ap.parse_args()
@@ -918,15 +940,22 @@ def main():
     exe = w.EXES[a.browser]
     try:
         with sync_playwright() as pw:
+            if a.boss_only:
+                if a.boss_only in ("warrior", "both"):
+                    run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-w-", dir=out), out, os.path.abspath(a.fixtures), "warrior")
+                if a.boss_only in ("mage", "both"):
+                    run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-m-", dir=out), out, os.path.abspath(a.mage_fixtures), "mage")
+                a.focus_only = True  # nothing else in this run
             if not a.focus_only and not a.skip_epilogue:
                 run_last_step(pw, exe, out, out, os.path.abspath(a.fixtures))
-                run_epilogue(pw, exe, out, out, os.path.join(os.path.abspath(a.fixtures), "route_core_won.json"), "solo", True,
-                             c31_picks=(0,), expect_path="R", interrupt_c32=True)
-                run_epilogue(pw, exe, out, out, os.path.abspath(a.natural_fixture), "natural", False, tell_ling=True,
-                             c31_picks=(0, 1), expect_path="P", interrupt_c32=True)
-                run_epilogue(pw, exe, out, out, os.path.abspath(a.natural_fixture), "natural-proposal", False, tell_ling=True,
-                             c31_picks=(1, 0, 1), expect_path="I_ACCEPT")
-                run_epilogue(pw, exe, out, out, os.path.abspath(a.companion_fixture), "companion-rule", False, c31_picks=(0, 1), expect_path="P")
+                only = [x for x in a.epilogue_labels.split(",") if x]
+                runs = [("solo", os.path.join(os.path.abspath(a.fixtures), "route_core_won.json"), True, dict(c31_picks=(0,), expect_path="R", interrupt_c32=True)),
+                        ("natural", os.path.abspath(a.natural_fixture), False, dict(tell_ling=True, c31_picks=(0, 1), expect_path="P", interrupt_c32=True)),
+                        ("natural-proposal", os.path.abspath(a.natural_fixture), False, dict(tell_ling=True, c31_picks=(1, 0, 1), expect_path="I_ACCEPT")),
+                        ("companion-rule", os.path.abspath(a.companion_fixture), False, dict(c31_picks=(0, 1), expect_path="P"))]
+                for label, fx, resolve, kw in runs:
+                    if not only or label in only:
+                        run_epilogue(pw, exe, out, out, fx, label, resolve, **kw)
                 run_old_ending_import(pw, exe, out, out, os.path.join(os.getcwd(), "game", "tests", "fixtures", "save_ending_e01_a36e813.json"))
             if not a.focus_only and not a.epilogue_only:
                 run_flag(pw, exe, out, out, os.path.abspath(a.fixtures))
@@ -935,7 +964,7 @@ def main():
                 run_c23(pw, exe, tempfile.mkdtemp(prefix="profile-c23-", dir=out), out, os.path.abspath(a.fixtures))
                 run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-w-", dir=out), out, os.path.abspath(a.fixtures), "warrior")
                 run_boss(pw, exe, tempfile.mkdtemp(prefix="profile-boss-m-", dir=out), out, os.path.abspath(a.mage_fixtures), "mage")
-            if a.focus or a.focus_only:
+            if (a.focus or a.focus_only) and not a.boss_only:
                 run_focus(pw, exe, tempfile.mkdtemp(prefix="profile-focus-", dir=out), out, os.path.abspath(a.fixtures))
     except Exception as e:  # a crash is a failure, never a pass
         check(False, "script completed", repr(e))
