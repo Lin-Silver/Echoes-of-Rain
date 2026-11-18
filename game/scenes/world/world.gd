@@ -175,6 +175,10 @@ func _publish_qa() -> void:
 		if is_instance_valid(area.npcs[id]):
 			bodies[id] = area.npcs[id].position.x
 	o["npcs"] = bodies
+	o["target"] = String(player.interact_target.get_parent().name) + "/" + String(player.interact_target.name) if is_instance_valid(player.interact_target) else ""
+	o["control"] = player.control_enabled
+	o["interact"] = player.last_interact
+	o["pframe"] = Engine.get_physics_frames()
 	o["persist"] = SaveManager.persist_state
 	o["paused"] = get_tree().paused
 	o["pause_status"] = _pause_status.text if _pause_status != null else ""

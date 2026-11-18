@@ -136,6 +136,8 @@ func _physics_process(delta: float) -> void:
 		input_override["jump"] = false
 		input_override["dodge"] = false
 	elif not control_enabled:
+		if _pressed_edges.get("interact", false):
+			_note_interact("control_locked")
 		_pressed_edges.clear()
 	elif control_enabled:
 		dir = Input.get_axis("move_left", "move_right")
@@ -143,8 +145,12 @@ func _physics_process(delta: float) -> void:
 		drop_held = Input.is_action_pressed("move_down")
 		jump_held = Input.is_action_pressed("jump")
 		want_dodge = _consume("dodge")
-		if _consume("interact") and is_instance_valid(interact_target):
-			interact_target.call("interact", self)
+		if _consume("interact"):
+			if is_instance_valid(interact_target):
+				_note_interact("target")
+				interact_target.call("interact", self)
+			else:
+				_note_interact("no_target")
 	# Down + Jump on a one-way plank drops through it instead of jumping.
 	if want_jump and drop_held and is_on_floor() and _on_one_way():
 		position.y += 6.0
@@ -212,6 +218,15 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 ## step, so a tap is never lost when it lands between physics ticks.
 const EDGE_ACTIONS := ["jump", "dodge", "interact", "attack", "ultimate", "skill_1", "skill_2", "skill_3"]
 var _pressed_edges := {}
+## Where the last E press went (read-only diagnostics for the QA snapshot):
+## physics frame, outcome (target / no_target / control_locked) and the
+## interaction target at that frame.
+var last_interact := {}
+
+
+func _note_interact(outcome: String) -> void:
+	last_interact = {"frame": Engine.get_physics_frames(), "outcome": outcome,
+		"target": String(interact_target.get_parent().name) + "/" + String(interact_target.name) if is_instance_valid(interact_target) else ""}
 
 
 func _input(event: InputEvent) -> void:

@@ -656,13 +656,18 @@ def _travel(g, x, index, label):
     for attempt in range(3):
         need(g.walk_to(x, tol=4, seconds=60, answer_choices=False), "%s: to the travel pillar" % label)
         g.last_line = ""
+        pre = g.qa() or {}
         g.p.keyboard.press("e")
         g.wait(500)              # let the key reach the game before reading its answer
         _wait_until(g, lambda s: s.get("mode") == "choice", 6)
         s = g.qa()
         opened = bool(s and s.get("mode") == "choice" and g.last_line == "TRAVEL-X-ASK")
         if attempt == 0:  # R11-03: the FIRST press is what counts; a retry is never a first-press pass
-            check(opened, "%s: first E at the pillar opens travel" % label, g.last_line)
+            # R14: where that press went (target at the press frame, control lock, outcome).
+            seen = {"before": {k: pre.get(k) for k in ("pframe", "target", "control", "busy", "mode", "x")},
+                    "press": (s or {}).get("interact"), "line": g.last_line}
+            results.append({"ok": True, "info": True, "check": "%s: first pillar press record" % label, "detail": json.dumps(seen, ensure_ascii=False)})
+            check(opened, "%s: first E at the pillar opens travel" % label, g.last_line + " " + json.dumps(seen, ensure_ascii=False))
         if opened:
             return g.choose(index)
         results.append({"ok": True, "info": True, "check": "%s: the pillar key reached something else first" % label, "detail": g.last_line})
