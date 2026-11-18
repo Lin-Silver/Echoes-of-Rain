@@ -23,6 +23,12 @@
       "relationship_band": "neutral",
       "world_event_ids": [
         "EV_FOREST_FOUND"
+      ],
+      "heard_claims": [
+        {
+          "claim_id": "CLAIM_CHE_SAID_OLD_TOWER",
+          "from": "NPC_QI"
+        }
       ]
     }
   },

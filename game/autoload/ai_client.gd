@@ -6,7 +6,11 @@ extends Node
 
 signal status_changed(status: String)
 
-const TIMEOUT_SEC := 15.0
+const TIMEOUT_SEC := 15.0  # status / session, and the dialogue default
+## Dialogue only: a real-provider gateway sends timeout_hint_sec in /v1/status
+## (model latency). Status and session keep the short limit, so a lost network
+## is reported quickly instead of after a model-length wait.
+var timeout_sec := TIMEOUT_SEC
 const MAX_TEXT := 1200
 
 ## "disabled" | "unknown" | "online" | "offline"
@@ -42,6 +46,7 @@ func check_status() -> String:
 	var r := await _http(HTTPClient.METHOD_GET, "/v1/status", null, false)
 	if r["code"] == 200 and typeof(r["json"]) == TYPE_DICTIONARY and r["json"].get("available", false):
 		provider = String(r["json"].get("provider", ""))
+		timeout_sec = clampf(float(r["json"].get("timeout_hint_sec", TIMEOUT_SEC)), 10.0, 180.0)
 		_set_status("online")
 	else:
 		_set_status("offline")
@@ -78,6 +83,18 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 	for c in npc_state["known_claims"]:
 		if ProposalValidator.can_disclose(s, npc_id, c):
 			known.append(c)
+	# Reports the NPC only heard, with who told it (never presented as fact).
+	var heard: Array = []
+	var seen := {}
+	for rc in npc_state.get("received_claims", []):
+		var cid := String(rc.get("claim", ""))
+		if cid == "" or known.has(cid) or seen.has(cid) or String(rc.get("claim_type", "")) == "fact":
+			continue
+		var from := String(rc.get("sender", ""))
+		if not (WorldRegistry.data()["npcs"].has(from) or from == "PLAYER"):
+			continue
+		seen[cid] = true
+		heard.append({"claim_id": cid, "from": from})
 	return {
 		"schema_version": 1,
 		"request_id": "req-" + _random_hex(16),
@@ -92,6 +109,7 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 			"relationship_band": StateOps.relationship_band(npc_state),
 			"world_event_ids": world_events.slice(0, 48),
 			"known_claim_ids": known.slice(0, 32),
+			"heard_claims": heard.slice(0, 16),
 			"locale": Loc.current_locale(),
 		},
 	}
@@ -107,7 +125,7 @@ func request_dialogue(npc_id: String, player_text: String) -> Dictionary:
 	if not await _ensure_session():
 		_set_status("offline")
 		return {"ok": false, "error": "no_session", "request": request, "response": null}
-	var r := await _http(HTTPClient.METHOD_POST, "/v1/npc/dialogue", request, true)
+	var r := await _http(HTTPClient.METHOD_POST, "/v1/npc/dialogue", request, true, timeout_sec)
 	if r["code"] == 401:
 		_token = ""
 	if r["code"] != 200 or typeof(r["json"]) != TYPE_DICTIONARY:
@@ -130,9 +148,9 @@ func _ensure_session() -> bool:
 	return true
 
 
-func _http(method: int, path: String, body: Variant, auth: bool) -> Dictionary:
+func _http(method: int, path: String, body: Variant, auth: bool, limit: float = TIMEOUT_SEC) -> Dictionary:
 	var req := HTTPRequest.new()
-	req.timeout = TIMEOUT_SEC
+	req.timeout = limit
 	add_child(req)
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if auth:

@@ -44,7 +44,7 @@ export function validateDialogueRequest(b) {
   const c = b.context;
   if (!isObj(c)) return "bad_context";
   const ctxAllowed = ["story_revision", "location_id", "evidence_ids", "memory_summaries", "allowed_template_ids",
-    "relationship_band", "world_event_ids", "known_claim_ids", "locale"];
+    "relationship_band", "world_event_ids", "known_claim_ids", "heard_claims", "locale"];
   for (const k of Object.keys(c)) if (!ctxAllowed.includes(k)) return "unexpected_context_field:" + k;
   if (!isInt(c.story_revision) || c.story_revision < 0) return "bad_story_revision";
   if (!str(c.location_id, 1, 64) || !/^[A-Z0-9_]+$/.test(c.location_id)) return "bad_location_id";
@@ -58,6 +58,14 @@ export function validateDialogueRequest(b) {
   if (c.relationship_band !== undefined && !BANDS.includes(c.relationship_band)) return "bad_relationship_band";
   if (c.world_event_ids !== undefined && !uniqueArray(c.world_event_ids, 48, (t) => str(t, 0, 96))) return "bad_world_event_ids";
   if (c.known_claim_ids !== undefined && !uniqueArray(c.known_claim_ids, 32, (t) => str(t, 1, 64) && /^CLAIM_[A-Z0-9_]+$/.test(t))) return "bad_known_claim_ids";
+  if (c.heard_claims !== undefined) {
+    if (!Array.isArray(c.heard_claims) || c.heard_claims.length > 16) return "bad_heard_claims";
+    for (const h of c.heard_claims) {
+      if (!isObj(h) || Object.keys(h).some((k) => k !== "claim_id" && k !== "from")) return "bad_heard_claim";
+      if (!str(h.claim_id, 1, 64) || !/^CLAIM_[A-Z0-9_]+$/.test(h.claim_id)) return "bad_heard_claim";
+      if (![...NPC_IDS, "PLAYER"].includes(h.from)) return "bad_heard_claim";
+    }
+  }
   if (c.locale !== undefined && !["en", "zh_CN"].includes(c.locale)) return "bad_locale";
   return null;
 }

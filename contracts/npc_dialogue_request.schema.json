@@ -134,6 +134,37 @@
             "zh_CN"
           ],
           "description": "Language the NPC should answer in."
+        },
+        "heard_claims": {
+          "type": "array",
+          "maxItems": 16,
+          "description": "Claims the NPC only HEARD (received reports, not first-hand facts), each with who told it. The Worker labels them as hearsay in the prompt.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "from"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string",
+                "pattern": "^CLAIM_[A-Z0-9_]+$",
+                "maxLength": 64
+              },
+              "from": {
+                "enum": [
+                  "NPC_LING",
+                  "NPC_QI",
+                  "NPC_YAN",
+                  "NPC_LI",
+                  "NPC_GU",
+                  "NPC_CHE",
+                  "PLAYER"
+                ]
+              }
+            }
+          }
         }
       }
     }

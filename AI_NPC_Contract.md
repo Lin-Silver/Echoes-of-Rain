@@ -111,4 +111,6 @@ GameState / save v1
 | 2026-11-14 | save v1 DRAFT r2 | `player.class_id` adds `UNCHOSEN`; adds `metadata` (incl. `content_hash`) and `event_ledger.event_log` | Saves exist before C04 class choice; §2 of this contract already listed `metadata`/`event_log` but the schema rejected them (found by validating a real Godot save) | `game/core/save_codec.gd`, `game/tests/test_state_and_save.gd`, `tools/check_contracts.py` |
 | 2026-11-14 | request v1 DRAFT r2 | `context.known_claim_ids` and `context.locale` (optional) | Worker must filter NPC knowledge **before** the model call; English is the default UI language | `game/autoload/ai_client.gd`, `gateway/src/*`, gateway tests |
 
+| 2026-11-18 | request v1 DRAFT r3 | `context.heard_claims` (optional): claims the NPC only heard, each with `from` (NPC id or `PLAYER`) | A received report must keep its source in the NPC's answer (Round 14 real-model evaluation); it was not sent at all before | `game/autoload/ai_client.gd`, `gateway/src/contract.js`, `gateway/src/nvidia_provider.js`, `fixtures/ai_npc_cases.json`, gateway and Godot tests |
+
 Response schema unchanged. Client-side `ProposalValidator` additionally rejects any response field outside the schema envelope.
