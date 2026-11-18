@@ -142,7 +142,9 @@ def run_menu_recover(pw, exe, out, label="menu-recover"):
     try:
         g.p.evaluate("window.__qa_idb_fail = true")
         progress_chest(g, label)
-        coins = b._export(g, label + "-session")["player"]["currency"]
+        g.key("Escape")
+        g.wait(300)
+        coins = g.export(label + "-session")[0]["player"]["currency"]  # the menu stays open
         g.click(w.PAUSE["save"])
         v1 = watch_status(g, TXT["fail"], 14, label)
         check(v1["final"] == TXT["fail"], label + ": failure shown in the menu first", str(v1["seen"]))
