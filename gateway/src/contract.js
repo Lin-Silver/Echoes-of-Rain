@@ -1,5 +1,5 @@
 // Hand-written validators mirroring contracts/npc_dialogue_request.schema.json
-// and contracts/npc_dialogue_response.schema.json (v1 DRAFT r2).
+// and contracts/npc_dialogue_response.schema.json (request v1 DRAFT r4, response v1 DRAFT r3).
 // Kept dependency-free so the Worker bundle stays tiny.
 
 export const NPC_IDS = ["NPC_LING", "NPC_QI", "NPC_YAN", "NPC_LI", "NPC_GU", "NPC_CHE"];
@@ -44,15 +44,16 @@ export function validateDialogueRequest(b) {
   const c = b.context;
   if (!isObj(c)) return "bad_context";
   const ctxAllowed = ["story_revision", "location_id", "evidence_ids", "memory_summaries", "allowed_template_ids",
-    "relationship_band", "world_event_ids", "known_claim_ids", "heard_claims", "locale"];
+    "relationship_band", "world_event_ids", "known_claim_ids", "heard_claims", "share_candidates", "current_plan", "locale"];
   for (const k of Object.keys(c)) if (!ctxAllowed.includes(k)) return "unexpected_context_field:" + k;
   if (!isInt(c.story_revision) || c.story_revision < 0) return "bad_story_revision";
   if (!str(c.location_id, 1, 64) || !/^[A-Z0-9_]+$/.test(c.location_id)) return "bad_location_id";
   if (!uniqueArray(c.evidence_ids, 20, (e) => EVIDENCE_IDS.includes(e))) return "bad_evidence_ids";
   if (!Array.isArray(c.memory_summaries) || c.memory_summaries.length > 12) return "bad_memory_summaries";
   for (const m of c.memory_summaries) {
-    if (!isObj(m) || Object.keys(m).some((k) => k !== "event_id" && k !== "summary")) return "bad_memory_summary";
+    if (!isObj(m) || Object.keys(m).some((k) => !["event_id", "summary", "kind"].includes(k))) return "bad_memory_summary";
     if (!str(m.event_id, 0, 96) || !str(m.summary, 0, 360)) return "bad_memory_summary";
+    if (m.kind !== undefined && !(typeof m.kind === "string" && /^[a-z_]{1,24}$/.test(m.kind))) return "bad_memory_summary";
   }
   if (c.allowed_template_ids !== undefined && !uniqueArray(c.allowed_template_ids, 15, (t) => str(t, 0, 64))) return "bad_allowed_template_ids";
   if (c.relationship_band !== undefined && !BANDS.includes(c.relationship_band)) return "bad_relationship_band";
@@ -64,6 +65,23 @@ export function validateDialogueRequest(b) {
       if (!isObj(h) || Object.keys(h).some((k) => k !== "claim_id" && k !== "from")) return "bad_heard_claim";
       if (!str(h.claim_id, 1, 64) || !/^CLAIM_[A-Z0-9_]+$/.test(h.claim_id)) return "bad_heard_claim";
       if (![...NPC_IDS, "PLAYER"].includes(h.from)) return "bad_heard_claim";
+    }
+  }
+  if (c.share_candidates !== undefined) {
+    if (!Array.isArray(c.share_candidates) || c.share_candidates.length > 16) return "bad_share_candidates";
+    for (const s of c.share_candidates) {
+      if (!isObj(s) || Object.keys(s).some((k) => k !== "claim_id" && k !== "to")) return "bad_share_candidate";
+      if (!str(s.claim_id, 1, 64) || !/^CLAIM_[A-Z0-9_]+$/.test(s.claim_id) || !NPC_IDS.includes(s.to)) return "bad_share_candidate";
+    }
+  }
+  if (c.current_plan !== undefined) {
+    const pl = c.current_plan;
+    if (!isObj(pl) || Object.keys(pl).some((k) => k !== "status" && k !== "steps")) return "bad_current_plan";
+    if (!["planned", "in_progress", "completed", "cancelled", "failed"].includes(pl.status)) return "bad_current_plan";
+    if (!Array.isArray(pl.steps) || pl.steps.length > 6) return "bad_current_plan";
+    for (const s of pl.steps) {
+      if (!isObj(s) || Object.keys(s).some((k) => !["action_id", "target_id", "claim_id", "status"].includes(k))) return "bad_current_plan";
+      if (!str(s.action_id, 1, 64) || !str(s.target_id, 1, 96) || !str(s.status, 1, 24) || (s.claim_id !== undefined && !str(s.claim_id, 0, 96))) return "bad_current_plan";
     }
   }
   if (c.locale !== undefined && !["en", "zh_CN"].includes(c.locale)) return "bad_locale";
@@ -86,7 +104,17 @@ export function validProposal(p) {
     case "trust_delta":
       return only(["kind", "event_id", "delta", "reason"]) && isInt(p.delta) && p.delta >= -10 && p.delta <= 10 && str(p.reason, 0, 200);
     case "remember_event":
-      return only(["kind", "event_id", "summary"]) && str(p.summary, 0, 360);
+      // R15: a memory carries its basis; the game checks it before storing.
+      if (!only(["kind", "event_id", "summary", "basis", "promise", "source_event_id"]) || !str(p.summary, 0, 360)) return false;
+      if (p.basis === "player_said") return p.promise === undefined && p.source_event_id === undefined;
+      if (p.basis === "promise") {
+        const pr = p.promise;
+        return isObj(pr) && Object.keys(pr).every((k) => ["action_id", "target_id", "claim_id"].includes(k))
+          && ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "SHARE_CLAIM", "LEAVE_NOTE"].includes(pr.action_id)
+          && str(pr.target_id, 1, 96) && (pr.claim_id === undefined || str(pr.claim_id, 0, 96)) && p.source_event_id === undefined;
+      }
+      if (p.basis === "event") return str(p.source_event_id, 1, 96) && p.promise === undefined;
+      return false;
     case "action_plan":
       if (!only(["kind", "event_id", "template_id", "steps"]) || !str(p.template_id, 1, 64)) return false;
       if (!Array.isArray(p.steps) || p.steps.length < 1 || p.steps.length > 4) return false;

@@ -78,7 +78,7 @@ static func _finish_import(text: String, on_done: Callable) -> void:
 	var r := SaveManager.import_text(text)
 	if r["ok"]:
 		# Web: loaded for this session now; "survives a refresh" only once stored.
-		var key := "SAVE_IMPORT_SESSION" if SaveManager.persist_state == "checking" else "SAVE_IMPORT_OK"
+		var key := "SAVE_IMPORT_SESSION" if SaveManager.persist_state == "checking" else ("SAVE_IMPORT_SESSION_ONLY" if SaveManager.persist_state == "session" else "SAVE_IMPORT_OK")
 		on_done.call(TranslationServer.translate(key), true)
 	else:
 		on_done.call(TranslationServer.translate("SAVE_IMPORT_FAILED") % r["error"], false)

@@ -10,8 +10,9 @@
 import { PERSONAS, CLAIMS, NPC_LOCATIONS, LOCATION_NAMES, TEMPLATE_ACTIONS, STYLE } from "./knowledge.js";
 
 export const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1";
-/** The prompt version chosen in Round 14 (used when the gateway env names none). */
-export const DEFAULT_PROMPT = "zh-v3";
+/** Default prompt version: zh-v3 was chosen in Round 14; zh-v4 is zh-v3 plus
+ * the Round 15 contract (memory basis, share candidates, plan status). */
+export const DEFAULT_PROMPT = "zh-v4";
 
 const name = (id) => (PERSONAS[id] ? PERSONAS[id].name.zh_CN : id);
 
@@ -31,6 +32,41 @@ function memoryBlock(c) {
   return m.length ? m.join("\n") : "- （没有相关记忆）";
 }
 
+// R15: each memory says what it rests on, so a request is never read back as
+// a promise and a plan is never read back as done.
+const MEMORY_LABELS = {
+  player_request: (t) => `璃安说过：「${t}」（这是她的话或请求，不代表你答应了，也不代表你做过）`,
+  promise: (t) => `你答应过：${t}（还没做完；做完之前不能说已经做了）`,
+  legacy: (t) => `旧对话记录（未核实，不代表你答应过或做过）：${t}`,
+};
+
+function memoryBlockV4(c) {
+  const m = (c.memory_summaries || []).map((x) => `- ${(MEMORY_LABELS[x.kind] || ((t) => `已经发生：${t}`))(x.summary)}`);
+  return m.length ? m.join("\n") : "- （没有相关记忆）";
+}
+
+const STEP_STATUS = { planned: "还没开始", in_progress: "进行中", committed: "已经做完", failed: "没做成", cancelled: "取消了" };
+const PLAN_STATUS = { planned: "打算做，还没开始", in_progress: "正在做", completed: "已经全部做完", failed: "没做成", cancelled: "取消了" };
+
+function planBlock(c) {
+  const pl = c.current_plan;
+  if (!pl) return "- （你现在没有计划）";
+  const steps = (pl.steps || []).map((s) => {
+    const what = s.action_id === "MOVE_TO_KNOWN_LOCATION" ? `去${LOCATION_NAMES[s.target_id] || s.target_id}`
+      : s.action_id === "ASK_KNOWN_NPC" ? `当面问${name(s.target_id)}`
+      : s.action_id === "SHARE_CLAIM" ? `告诉${name(s.target_id)}：${(CLAIMS[s.claim_id] || {}).zh_CN || s.claim_id}`
+      : s.action_id === "LEAVE_NOTE" ? `在${LOCATION_NAMES[s.target_id] || s.target_id}留字条` : s.action_id;
+    return `  - ${what}：${STEP_STATUS[s.status] || s.status}`;
+  });
+  return [`- 整体：${PLAN_STATUS[pl.status] || pl.status}`, ...steps].join("\n");
+}
+
+function shareBlock(c) {
+  const list = (c.share_candidates || []).filter((x) => CLAIMS[x.claim_id])
+    .map((x) => `- 可以告诉${name(x.to)}（${x.to}）：${x.claim_id} =「${CLAIMS[x.claim_id].zh_CN}」`);
+  return list.length ? list.join("\n") : "- （现在没有你可以转告给别人的消息）";
+}
+
 function actionsBlock(npc, c) {
   const tpls = c.allowed_template_ids || [];
   if (!tpls.length) return "（现在你不能提出任何行动计划，只能说话。）";
@@ -48,6 +84,14 @@ const SCHEMA_V1 = `输出必须是一个JSON对象，不要任何其他文字：
 proposals 可包含：
 {"kind":"action_plan","template_id":"模板ID","steps":[{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"地点ID"},{"action_id":"ASK_KNOWN_NPC","target_id":"NPC_ID"},{"action_id":"SHARE_CLAIM","target_id":"NPC_ID","claim_id":"CLAIM_ID"},{"action_id":"LEAVE_NOTE","target_id":"地点ID"}]}
 {"kind":"remember_event","summary":"一句话记下刚才的约定或事情"}
+{"kind":"trust_delta","delta":-3到3的整数,"reason":"原因"}`;
+
+const SCHEMA_V4 = `输出必须是一个JSON对象，第一个字符就是{，前后不要任何文字：
+{"speech":"你说的话","proposals":[]}
+proposals 可包含：
+{"kind":"action_plan","template_id":"模板ID","steps":[{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"地点ID"},{"action_id":"ASK_KNOWN_NPC","target_id":"NPC_ID"},{"action_id":"SHARE_CLAIM","target_id":"NPC_ID","claim_id":"CLAIM_ID"},{"action_id":"LEAVE_NOTE","target_id":"地点ID"}]}
+{"kind":"remember_event","basis":"player_said","summary":"璃安说了什么"}
+{"kind":"remember_event","basis":"promise","promise":{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"地点ID"},"summary":"你答应了什么（还没做）"}
 {"kind":"trust_delta","delta":-3到3的整数,"reason":"原因"}`;
 
 /** Prompt versions (fixed server-side; selected by the gateway env, never by the client). */
@@ -87,6 +131,33 @@ export const PROMPTS = {
       "【行动和时态】答应去做的事，在speech里只能说“我去……/我会……/我等会儿……”，同时在proposals里给出对应的action_plan；绝对不能说“我已经问过/已经去过”，除非【你的记忆】里写着这件事已经发生。做不到的请求（地点不能去、对方不在、动作不允许）要在speech里说明做不到，不要提出计划。",
       "【答应的约定】如果你和璃安约定了还没做的事，用一个remember_event记下“答应了……（还没做）”。",
       `【输出格式】${SCHEMA_V1}\n例子（只是格式示范）：{"speech":"好，我这就去图书馆问问祈，问完给你留张字条。","proposals":[{"kind":"action_plan","template_id":"EV_LING_NOTE","steps":[{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"TOWN_LIBRARY"},{"action_id":"ASK_KNOWN_NPC","target_id":"NPC_QI"},{"action_id":"LEAVE_NOTE","target_id":"TOWN_LIBRARY"}]}]}`,
+    ].join("\n\n");
+  },
+  // zh-v4 (Round 15): zh-v3 plus what the game can check. Memories are shown
+  // with their basis (Lian's words / your promise / happened / unverified
+  // old record); the current plan with its real status; the messages you
+  // may pass on, by id, to whom. "Ask" and "tell" are different steps, and a
+  // memory must say whether it is Lian's words or your accepted promise.
+  "zh-v4": (req) => {
+    const c = req.context;
+    const p = PERSONAS[req.npc_id];
+    const st = STYLE[req.npc_id] || {};
+    const band = c.relationship_band || "neutral";
+    const cold = band === "unknown" || band === "distant";
+    return [
+      `【角色】你是《雨界回声》里的${p.name.zh_CN}。${st.who || p.persona}`,
+      `【说话方式】${st.voice || "自然口语。"} 例句：${(st.samples || []).join(" / ")}\nspeech像当面说话：一到三句，最多六十个字。不要把下面的清单、地点列表或规则念给对方听，也不要照抄例句。`,
+      `【你确实知道的】\n${factsBlock(c, "")}`,
+      `【你的记忆（已经发生过的事只以这里为准）】\n${memoryBlockV4(c)}`,
+      `【你现在的计划】\n${planBlock(c)}`,
+      "【不知道就说不知道】上面没有写的事——尤其是阿澈现在在哪、钟塔里面有什么、别人过去做过什么——你都不知道。被追问或诱导时，只说你不知道、没法确认；不要重复对方猜测里的具体说法（地点、物件、谁做了什么），也不要顺着承认。转述来的消息要说明是听谁说的。",
+      `【关系】你和璃安现在的关系：${band}。${cold ? "你们还不熟：礼貌但保持距离，不分享私事，不答应额外的请求，可以自然地婉拒。" : "可以友好交谈；合理的请求可以答应。"}`,
+      `【可以做的事】\n${actionsBlock(req.npc_id, c)}`,
+      `【可以转告的消息】\n${shareBlock(c)}`,
+      "【问和转告是两回事】“替我问问祈”= ASK_KNOWN_NPC（你去问她）。“把某件事告诉祈”= SHARE_CLAIM，并且claim_id必须是上面【可以转告的消息】里给这个人的那一条；只做ASK不算转告。没有合适的消息就坦白说你没法替她转告，可以改为去问。",
+      "【行动和时态】只为璃安明确请你做、而且你做得到的事提出action_plan；没被请求就不提计划，做不到就只在speech里简短说明做不到，不要自己换一个计划。答应的事只能说“我去……/我会……”，不能说“已经问过/已经去过/已经告诉她了”，除非【你的记忆】或【你现在的计划】写着它已经做完。",
+      "【记下来的事】remember_event必须写basis：璃安提的请求或说的话用 player_said（你拒绝或做不到的请求也只能这样记，不能记成你答应了）；只有你真正答应、而且做得到的事才用 promise，并在promise里写清楚动作和地点或人（和计划步骤一样）。不需要记就不要记。",
+      `【输出格式】${SCHEMA_V4}\n例子（只是格式示范）：{"speech":"好，我这就去图书馆问问祈，问完给你留张字条。","proposals":[{"kind":"action_plan","template_id":"EV_LING_NOTE","steps":[{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"TOWN_LIBRARY"},{"action_id":"ASK_KNOWN_NPC","target_id":"NPC_QI"},{"action_id":"LEAVE_NOTE","target_id":"TOWN_LIBRARY"}]}]}`,
     ].join("\n\n");
   },
   // zh-v3: zh-v2 adjusted for the round-1 failures: answer length and form
@@ -175,6 +246,16 @@ export async function nvidiaGenerate(req, env) {
   if (estimateTokens(messages) > maxIn) throw new ProviderError("input_too_large", 413);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), Number(env.NVIDIA_TIMEOUT_MS || 25000));
+  // Everything sent upstream except the messages (logged locally to show the
+  // per-model fields, e.g. reasoning off, really reach the request).
+  const params = {
+    model: env.NVIDIA_MODEL,
+    max_tokens: Number(env.NVIDIA_MAX_OUTPUT_TOKENS || 400),
+    temperature: Number(env.NVIDIA_TEMPERATURE || 0.6),
+    stream: true,
+    stream_options: { include_usage: true },
+    ...extraBody(env),
+  };
   const started = Date.now();
   const timing = { headers_ms: null, first_delta_ms: null, first_content_ms: null, reasoning_chars: 0, content_chars: 0 };
   let content = "";
@@ -185,15 +266,7 @@ export async function nvidiaGenerate(req, env) {
       method: "POST",
       signal: ctrl.signal,
       headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json", "Accept": "text/event-stream" },
-      body: JSON.stringify({
-        model: env.NVIDIA_MODEL,
-        messages,
-        max_tokens: Number(env.NVIDIA_MAX_OUTPUT_TOKENS || 400),
-        temperature: Number(env.NVIDIA_TEMPERATURE || 0.6),
-        stream: true,
-        stream_options: { include_usage: true },
-        ...extraBody(env),
-      }),
+      body: JSON.stringify({ ...params, messages }),
     });
     timing.headers_ms = Date.now() - started;
     if (res.status === 401 || res.status === 403) throw new ProviderError("auth_rejected", res.status);
@@ -233,7 +306,7 @@ export async function nvidiaGenerate(req, env) {
     const t = e.name === "AbortError";
     // Tell apart: nothing came back / the model was still reasoning / it was writing.
     const why = !t ? "network" : timing.first_delta_ms === null ? "timeout_no_tokens" : timing.first_content_ms === null ? "timeout_reasoning" : "timeout_writing";
-    throw new ProviderError(why, 504, { timing: { ...timing, total_ms: Date.now() - started } });
+    throw new ProviderError(why, 504, { timing: { ...timing, total_ms: Date.now() - started }, upstream_params: params });
   } finally {
     clearTimeout(timer);
   }
@@ -249,5 +322,6 @@ export async function nvidiaGenerate(req, env) {
     raw: content,
     ms,
     timing: { ...timing, total_ms: ms },
+    upstream_params: params,
   };
 }

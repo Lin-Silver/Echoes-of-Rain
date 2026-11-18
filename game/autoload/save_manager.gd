@@ -44,8 +44,14 @@ var check_reason := ""
 var persist_probe: Callable
 var _written_sha := ""
 var _pending_text := ""   # the text being verified / retried (snapshot)
-var _stored_main := ""    # last main-slot text known to be stored
-var _stored_bak := ""     # the backup text that went with it
+var _stored_main := ""    # last main-slot text known to be stored ("" = no main slot)
+var _stored_bak := ""     # the backup text that went with it ("" = no backup)
+## What the store holds before anything unverified was written:
+## "known" (_stored_* describe it, "" meaning confirmed absent) or "unknown"
+## (a slot file existed but could not be read). Captured when the slot
+## directory is set, i.e. at start-up, when the Web build's in-memory files
+## have just been filled from IndexedDB; updated by every verified save/load.
+var baseline := "unknown"
 var _gen := 0             # check generation: late answers of older checks are ignored
 var _persist_retry_at := -1.0
 var _persist_next_poll := 0.0
@@ -73,6 +79,21 @@ func _set_dir(d: String) -> void:
 	backup_path = d.path_join("slot_1.bak.json")
 	tmp_path = d.path_join("slot_1.tmp.json")
 	DirAccess.make_dir_recursive_absolute(d)
+	capture_baseline()
+
+
+## Records what the slot files hold right now as the stored baseline.
+func capture_baseline() -> void:
+	var ok := true
+	_stored_main = ""
+	_stored_bak = ""
+	if FileAccess.file_exists(main_path):
+		_stored_main = _read(main_path)
+		ok = ok and _stored_main != ""
+	if FileAccess.file_exists(backup_path):
+		_stored_bak = _read(backup_path)
+		ok = ok and _stored_bak != ""
+	baseline = "known" if ok else "unknown"
 
 
 func _process(delta: float) -> void:
@@ -118,11 +139,18 @@ func has_save() -> bool:
 
 
 func is_persistent() -> bool:
-	return OS.is_userfs_persistent()
+	return not force_not_persistent and OS.is_userfs_persistent()
 
 
 func _checks() -> bool:
 	return persist_probe.is_valid() or (persist_check and is_persistent())
+
+
+## Web, and the platform reports that user:// is not kept (private mode,
+## blocked storage): a save exists for this session only, never "stored".
+var force_not_persistent := false  # test hook
+func session_only() -> bool:
+	return not persist_probe.is_valid() and persist_check and not is_persistent()
 
 
 func save_game(reason: String = "manual") -> bool:
@@ -130,7 +158,10 @@ func save_game(reason: String = "manual") -> bool:
 	var text := SaveCodec.encode(GameState.data)
 	var err := _write_text(text)
 	if err == "":
-		if _checks():
+		if session_only():
+			check_reason = "save"
+			_set_persist("session")
+		elif _checks():
 			_start_persist_check(text, "save")
 		else:
 			_mark_stored(text)
@@ -145,30 +176,49 @@ func save_and_confirm(reason: String) -> bool:
 		return false
 	while persist_state == "checking":
 		await get_tree().process_frame
-	return persist_state != "failed"
+	return persist_state != "failed" and persist_state != "session"
 
 
 ## The player leaves without keeping the unverified save (e.g. "title without
 ## saving"): no retry may write it later, and the in-memory slot files go back
 ## to the last version known to be stored, so a later sync cannot persist the
 ## abandoned events and Continue cannot load them.
+##   known, a stored slot   -> main and backup go back to it;
+##   known, no stored slot  -> the slot files are removed (Continue is off);
+##   unknown                -> the abandoned main is removed, the backup (the
+##                             version before it) is left for Continue.
 func abandon_unsaved() -> void:
 	_gen += 1
 	_persist_retry_at = -1.0
 	var abandoned := _pending_text
 	_pending_text = ""
-	if abandoned != "" and _stored_main != "" and _read(main_path) != _stored_main:
-		_write(main_path, _stored_main)
-		if _stored_bak != "":
-			_write(backup_path, _stored_bak)
-		else:
-			_remove(backup_path)
+	_pending_reason = ""  # a queued autosave would re-encode the abandoned state
+	_remove(tmp_path)
+	if abandoned != "":
+		if baseline == "known":
+			_put(main_path, _stored_main)
+			_put(backup_path, _stored_bak)
+		elif _read(main_path) == abandoned:
+			_remove(main_path)
 	_set_persist("")
+
+
+func stored_main_text() -> String:
+	return _stored_main
+
+
+## Writes text to path, or removes the file when text is "" (confirmed absent).
+func _put(path: String, text: String) -> void:
+	if text == "":
+		_remove(path)
+	elif _read(path) != text:
+		_write(path, text)
 
 
 func _mark_stored(text: String) -> void:
 	_stored_main = text
 	_stored_bak = _read(backup_path) if FileAccess.file_exists(backup_path) else ""
+	baseline = "known"
 
 
 func _start_persist_check(text: String, why: String) -> void:
@@ -329,7 +379,10 @@ func import_text(text: String) -> Dictionary:
 	if err != "":
 		_report(false, "import", err)
 		return {"ok": false, "error": err}
-	if _checks():
+	if session_only():
+		check_reason = "import"
+		_set_persist("session")
+	elif _checks():
 		_start_persist_check(itext, "import")  # replaces any snapshot still waiting
 	else:
 		_mark_stored(itext)
@@ -343,6 +396,7 @@ func import_text(text: String) -> Dictionary:
 func delete_all() -> void:
 	for p in [main_path, backup_path, tmp_path]:
 		_remove(p)
+	capture_baseline()
 
 
 func _remove(p: String) -> void:

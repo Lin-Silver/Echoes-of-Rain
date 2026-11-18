@@ -42,7 +42,7 @@ func test_apply_ai_response_end_to_end_and_replay() -> void:
 	resp["reference_revision"] = GameState.story_revision()
 	var trust0 := int(GameState.npc("NPC_LING")["trust_hidden"])
 	var r := GameState.apply_ai_response("NPC_LING", req, resp)
-	eq(r["committed"].size(), 2, "plan and trust committed")
+	eq(r["committed"].size(), 3, "plan, trust and the promise memory committed (R15 fixture)")
 	eq(int(GameState.npc("NPC_LING")["trust_hidden"]), trust0 + 2, "trust +2")
 	eq(GameState.npc("NPC_LING")["action_plan"]["status"], "planned")
 	check(GameState.data["event_ledger"]["processed_request_ids"].has(req["request_id"]), "request recorded")

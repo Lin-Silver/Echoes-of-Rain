@@ -77,13 +77,9 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 						ops = r["ops"]
 						trust_seen = true
 					"remember_event":
-						var summary := String(p.get("summary", ""))
-						if summary == "" or summary.length() > 360:
-							reason = "bad_summary"
-						elif leaks_unknown_secret(npc_state, summary):
-							reason = "summary_leaks_secret"
-						else:
-							ops = [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "ai_dialogue"}]
+						var r := _memory(state, npc_id, npc_state, request, p, eid)
+						reason = r["reason"]
+						ops = r["ops"]
 					"action_plan":
 						# One active plan per NPC: a second plan in the same
 						# response is refused explicitly, never silently overwritten.
@@ -100,6 +96,68 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 		if reason != "":
 			result["rejected"].append({"index": i, "kind": kind, "reason": reason})
 	return result
+
+
+## A model memory is kept only with a basis the game can check (R15):
+##   player_said - what Lian said: the game stores HER words from the request
+##                 (kind player_request), never the model's paraphrase, so a
+##                 request can never be stored as the NPC's promise;
+##   promise     - the NPC accepted to do something: a structured
+##                 {action_id, target_id[, claim_id]} that passes the same
+##                 checks as a plan step (a place she cannot go, a person she
+##                 cannot reach, a message she may not pass on -> refused);
+##   event       - something that happened: source_event_id must be one of
+##                 this NPC's own memories, or a committed event it knows.
+## Anything else (including no basis) is refused; nothing is stored.
+const MEMORY_BASES := ["player_said", "promise", "event"]
+const PROMISE_ACTIONS := ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "SHARE_CLAIM", "LEAVE_NOTE"]
+
+
+static func _memory(state: Dictionary, npc_id: String, npc_state: Dictionary, request: Dictionary, p: Dictionary, eid: String) -> Dictionary:
+	var fail := func(r: String) -> Dictionary: return {"reason": r, "ops": []}
+	var basis := String(p.get("basis", ""))
+	if not MEMORY_BASES.has(basis):
+		return fail.call("memory_basis_missing")
+	var rid := String(request.get("request_id", ""))
+	if basis == "player_said":
+		var said := String(request.get("player_text", "")).strip_edges().left(200)
+		if said == "":
+			return fail.call("bad_summary")
+		return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": said, "kind": "player_request", "source": rid}]}
+	var summary := String(p.get("summary", ""))
+	if summary == "" or summary.length() > 360:
+		return fail.call("bad_summary")
+	if leaks_unknown_secret(npc_state, summary):
+		return fail.call("summary_leaks_secret")
+	if basis == "promise":
+		var pr: Variant = p.get("promise")
+		if typeof(pr) != TYPE_DICTIONARY:
+			return fail.call("promise_without_action")
+		var action := String(pr.get("action_id", ""))
+		var target := String(pr.get("target_id", ""))
+		var claim := String(pr.get("claim_id", ""))
+		if not PROMISE_ACTIONS.has(action):
+			return fail.call("promise_action_not_allowed")
+		var npc_can := false
+		for tid in WorldRegistry.data()["templates"].keys():
+			var tpl: Dictionary = WorldRegistry.template(tid)
+			if tpl["npcs"].has(npc_id) and tpl["actions"].has(action):
+				npc_can = true
+		if not npc_can:
+			return fail.call("promise_action_not_allowed")
+		var err := check_step_target(state, npc_id, action, target, claim)
+		if err != "":
+			return fail.call("promise_" + err)
+		return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "promise", "source": rid,
+			"promise": {"action_id": action, "target_id": target, "claim_id": claim}}]}
+	# One of this NPC's own memories (committed with it), or a committed event
+	# this NPC knows about.
+	var src := String(p.get("source_event_id", ""))
+	var own: bool = npc_state["memory_event_ids"].has(src)
+	var known: bool = state["event_ledger"]["applied_event_ids"].has(src) and KnowledgeFilter.known_events(state, npc_id).has(src)
+	if src == "" or not (own or known):
+		return fail.call("event_not_known")
+	return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "event", "source": src}]}
 
 
 static func _check_envelope(r: Dictionary) -> String:

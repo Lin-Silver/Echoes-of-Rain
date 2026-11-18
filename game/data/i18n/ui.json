@@ -155,6 +155,18 @@
   "en": "The imported save is loaded for this session only: the browser did not store it, so a refresh would bring back the previous save. Retrying — keep the page open, or export.",
   "zh_CN": "导入的存档只在本次会话中载入：浏览器没有保存它，刷新会回到之前的存档。正在重试——请不要关闭页面，或导出存档。"
  },
+ "SAVE_IMPORT_NOT_STORED_NONE": {
+  "en": "The imported save is loaded for this session only: the browser did not store it, and there is no earlier save to fall back to, so a refresh would start without one. Retrying — keep the page open, or export.",
+  "zh_CN": "导入的存档只在本次会话中载入：浏览器没有保存它，而且之前没有可退回的存档，刷新后将没有存档。正在重试——请不要关闭页面，或导出存档。"
+ },
+ "SAVE_SESSION_ONLY": {
+  "en": "Kept for this session only: this browser is not keeping saves (private mode or blocked storage). Use Export Save.",
+  "zh_CN": "仅在本次会话中保留：当前浏览器不保存存档（隐私模式或存储被禁止）。请使用导出存档。"
+ },
+ "SAVE_IMPORT_SESSION_ONLY": {
+  "en": "Imported for this session only: this browser is not keeping saves, so a refresh will lose it. Use Export Save.",
+  "zh_CN": "导入的存档仅在本次会话中有效：当前浏览器不保存存档，刷新后会丢失。请使用导出存档。"
+ },
  "SAVE_NOT_PERSISTENT": {
   "en": "Warning: this browser may not keep local saves (private mode or blocked storage). Use Export Save.",
   "zh_CN": "警告：当前浏览器可能无法保留本地存档（隐私模式或存储被禁止）。请使用导出存档。"
@@ -218,6 +230,14 @@
  "DIALOGUE_THINKING": {
   "en": "…",
   "zh_CN": "……"
+ },
+ "DIALOGUE_WAIT_CANCEL_HINT": {
+  "en": "Esc: stop waiting",
+  "zh_CN": "Esc：不再等待"
+ },
+ "DIALOGUE_WAIT_CANCELLED": {
+  "en": "You stop waiting for an answer. Whatever comes back now will be ignored.",
+  "zh_CN": "你不再等待回答。之后传回的回答将被忽略。"
  },
  "AI_UNAVAILABLE": {
   "en": "Free AI dialogue is currently unavailable. Scripted conversation still works.",

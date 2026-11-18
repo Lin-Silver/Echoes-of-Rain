@@ -68,6 +68,10 @@ const server = http.createServer(async (req, res) => {
     body: ["GET", "HEAD"].includes(req.method) ? undefined : body,
   });
   const response = await worker.fetch(request, env);
+  // Test aid (mock only): answer dialogue requests late, as a slow model
+  // would, to check waiting, cancelling and late replies without a model.
+  const delay = Number(process.env.EOR_MOCK_DELAY_MS || 0);
+  if (delay > 0 && provider === "mock" && req.url.startsWith("/v1/npc/dialogue")) await new Promise((r) => setTimeout(r, delay));
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
 });

@@ -59,12 +59,19 @@ static func apply(state: Dictionary, op: Dictionary) -> String:
 			if npc_state["memory_event_ids"].has(mem_id):
 				return "duplicate_memory"
 			npc_state["memory_event_ids"].append(mem_id)
-			npc_state["memories"].append({
+			var mem := {
 				"event_id": mem_id,
 				"summary": String(op.get("summary", "")).left(360),
 				"kind": String(op.get("kind", "event")),
 				"revision": state["story_revision"] + 1,
-			})
+			}
+			# Provenance of model memories (R15): the request or event it rests
+			# on, and for a promise the checked action.
+			if op.has("source"):
+				mem["source"] = String(op["source"])
+			if typeof(op.get("promise")) == TYPE_DICTIONARY:
+				mem["promise"] = (op["promise"] as Dictionary).duplicate()
+			npc_state["memories"].append(mem)
 			var cap := WorldRegistry.limit("max_memories_per_npc")
 			while npc_state["memories"].size() > cap:
 				# Only the summary list is trimmed; memory_event_ids stays complete.

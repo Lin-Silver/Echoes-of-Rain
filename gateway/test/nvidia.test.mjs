@@ -158,3 +158,16 @@ test("every prompt version keeps secrets out and labels hearsay; the player text
   }
   assert.ok(buildMessages(req(), "zh-v3")[0].content.includes("第一个字符就是{"));
 });
+
+test("per-model request fields (reasoning off) reach the upstream body and are logged without the key", async () => {
+  const logged = [];
+  const off = '{"chat_template_kwargs":{"enable_thinking":false,"thinking":false},"reasoning_effort":"low"}';
+  fakeUpstream(() => ok('{"speech":"嗯。","proposals":[]}'));
+  const r = await dialogue(env({ NVIDIA_EXTRA_BODY: off, EVAL_LOG: (e) => logged.push(e) }), req());
+  assert.equal(r.status, 200);
+  const body = upstream[0].body;
+  assert.deepEqual(body.chat_template_kwargs, { enable_thinking: false, thinking: false });
+  assert.equal(body.reasoning_effort, "low");
+  assert.deepEqual(logged[0].upstream_params.chat_template_kwargs, { enable_thinking: false, thinking: false }, "logged as sent");
+  assert.ok(!JSON.stringify(logged[0]).includes("FAKE-UPSTREAM-KEY"), "no key in the log");
+});

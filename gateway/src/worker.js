@@ -166,6 +166,7 @@ function evalLog(env, req, { out, response, error, detail }) {
     error: error || null, raw: out ? out.raw : null, parse_ok: out ? out.parse_ok : false,
     raw_proposals: out ? out.proposals : [], usage: out ? out.usage : null, ms: out ? out.ms : 0,
     timing: out ? out.timing : detail?.timing || null, upstream_detail: detail || null,
+    upstream_params: out ? out.upstream_params : detail?.upstream_params || null,
     shaped: response || null,
   });
 }

@@ -14,7 +14,8 @@
       "memory_summaries": [
         {
           "event_id": "EV_LING_NOTE_1",
-          "summary": "璃安答应帮铃确认森林中的刻痕。"
+          "summary": "璃安答应帮铃确认森林中的刻痕。",
+          "kind": "promise"
         }
       ],
       "allowed_template_ids": [
@@ -29,7 +30,23 @@
           "claim_id": "CLAIM_CHE_SAID_OLD_TOWER",
           "from": "NPC_QI"
         }
-      ]
+      ],
+      "share_candidates": [
+        {
+          "claim_id": "CLAIM_CHE_SAID_OLD_TOWER",
+          "to": "NPC_QI"
+        }
+      ],
+      "current_plan": {
+        "status": "planned",
+        "steps": [
+          {
+            "action_id": "MOVE_TO_KNOWN_LOCATION",
+            "target_id": "TOWN_LIBRARY",
+            "status": "planned"
+          }
+        ]
+      }
     }
   },
   "model_response_proposal": {
@@ -58,6 +75,16 @@
         "event_id": "EV_TRUST_LING_1",
         "delta": 2,
         "reason": "璃安主动提出共同寻找阿澈，且任务背景支持该回应。"
+      },
+      {
+        "kind": "remember_event",
+        "event_id": "EV_LING_MEM_1",
+        "summary": "答应了璃安明早一起去钟塔路（还没做）。",
+        "basis": "promise",
+        "promise": {
+          "action_id": "MOVE_TO_KNOWN_LOCATION",
+          "target_id": "TOWN_BELL_TOWER_ROAD"
+        }
       }
     ]
   },
@@ -81,6 +108,10 @@
     {
       "name": "provider_budget_exhausted",
       "expected": "No upstream request made; offline fallback continues deterministic quest"
+    },
+    {
+      "name": "refusal_as_promise",
+      "expected": "A remember_event that turns a refused or impossible request into the NPC's promise is not committed: basis promise must pass the plan-step checks; basis player_said stores Lian's own words as her request"
     }
   ]
 }

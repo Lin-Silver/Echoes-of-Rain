@@ -10,6 +10,11 @@ var enabled := true
 ## A companion walking at Lian's side yields to doors, pillars and devices.
 var target_priority := 0
 const PRIORITY_COMPANION := -1
+## A usable travel pillar outranks people standing beside it (R15): the
+## first E at a pillar that can take Lian somewhere opens the travel menu.
+const PRIORITY_TRAVEL := 1
+## Optional: the priority depends on game state (evaluated at each refresh).
+var priority_fn: Callable
 var handler: Callable
 var _rect: RectangleShape2D
 
@@ -41,3 +46,7 @@ func prompt_text() -> String:
 	if label_key != "":
 		name_part = "%s %s" % [tr(action_key), tr(label_key)]
 	return tr("PROMPT_INTERACT") % [InputConfig.key_label("interact"), name_part]
+
+
+func priority() -> int:
+	return int(priority_fn.call()) if priority_fn.is_valid() else target_priority

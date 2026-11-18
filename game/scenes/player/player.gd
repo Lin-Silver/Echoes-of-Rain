@@ -310,7 +310,7 @@ func _refresh_target() -> void:
 	for c in _candidates:
 		if not is_instance_valid(c) or not c.get("enabled"):
 			continue
-		var pr := int(c.get("target_priority")) if c.get("target_priority") != null else 0
+		var pr := int(c.call("priority")) if c.has_method("priority") else 0
 		var d := absf((c as Node2D).global_position.x - global_position.x)
 		if pr > best_p or (pr == best_p and d < best_d):
 			best_p = pr

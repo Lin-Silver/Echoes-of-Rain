@@ -21,7 +21,8 @@ func test_fixture_valid_response_accepted() -> void:
 	var req: Dictionary = fx["dialogue_request"]
 	var r := ProposalValidator.validate(s, "NPC_LING", req, fx["model_response_proposal"])
 	check(r["accepted"], "fixture response accepted: " + str(r))
-	eq(r["commits"].size(), 2, "both proposals committed")
+	eq(r["commits"].size(), 3, "all three proposals committed (plan, trust, promise memory - R15 fixture)")
+	eq(r["commits"][2]["ops"][0]["kind"], "promise", "the remember_event with basis promise is stored as a promise")
 	eq(r["rejected"].size(), 0, "nothing rejected")
 	eq(r["speech"], fx["model_response_proposal"]["speech"], "speech passes")
 

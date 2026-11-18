@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT r2)",
+  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT r4)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -86,6 +86,11 @@
               "summary": {
                 "type": "string",
                 "maxLength": 360
+              },
+              "kind": {
+                "type": "string",
+                "pattern": "^[a-z_]{1,24}$",
+                "description": "What the memory rests on (R15): player_request = Lian's own words (not a promise); promise = something the NPC accepted and has not done; event / npc_contact / relationship / confession = it happened; legacy = an older free-text model memory whose basis was never checked."
               }
             }
           }
@@ -162,6 +167,87 @@
                   "NPC_CHE",
                   "PLAYER"
                 ]
+              }
+            }
+          }
+        },
+        "share_candidates": {
+          "type": "array",
+          "maxItems": 16,
+          "description": "Messages this NPC may pass on right now, and to whom (computed by the client with the same knowledge, disclosure and reachability checks as a SHARE_CLAIM step). The Worker shows their meaning server-side; anything else cannot become a legal SHARE_CLAIM.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "to"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string",
+                "pattern": "^CLAIM_[A-Z0-9_]+$",
+                "maxLength": 64
+              },
+              "to": {
+                "enum": [
+                  "NPC_LING",
+                  "NPC_QI",
+                  "NPC_YAN",
+                  "NPC_LI",
+                  "NPC_GU",
+                  "NPC_CHE"
+                ]
+              }
+            }
+          }
+        },
+        "current_plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "steps"
+          ],
+          "description": "The NPC's own action plan as the game holds it: what is planned, under way, done or cancelled.",
+          "properties": {
+            "status": {
+              "enum": [
+                "planned",
+                "in_progress",
+                "completed",
+                "cancelled",
+                "failed"
+              ]
+            },
+            "steps": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action_id",
+                  "target_id",
+                  "status"
+                ],
+                "properties": {
+                  "action_id": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "target_id": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "claim_id": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 24
+                  }
+                }
               }
             }
           }

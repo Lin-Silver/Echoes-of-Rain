@@ -1,0 +1,56 @@
+{
+ "_note": "Real Round 14 sample (Chrome, build r14-web-75c5e0b, MiniMax M3.1 Flash, zh-v3, reasoning off): Ling refused the deepest-mine request, yet the response carried a remember_event that the Round 14 game stored as her promise. Kept for offline replay; source build/r14-evidence/web-ai-real-2/chrome/ai-refuse-{call,after}.json.",
+ "request": {
+  "context": {
+   "allowed_template_ids": [
+    "EV_LING_NOTE",
+    "EV_LING_TRUST",
+    "EV_FOREST_MINE"
+   ],
+   "evidence_ids": [],
+   "heard_claims": [],
+   "known_claim_ids": [
+    "CLAIM_CHE_MISSING",
+    "CLAIM_CHE_SAID_OLD_TOWER"
+   ],
+   "locale": "en",
+   "location_id": "TOWN_NOTICE_BOARD",
+   "memory_summaries": [],
+   "relationship_band": "neutral",
+   "story_revision": 1,
+   "world_event_ids": [
+    "FIRST_BELL_ANOMALY",
+    "CLASS_2",
+    "QUEST_INVESTIGATIONS_OPEN",
+    "MEET_LING",
+    "S04_INVITED",
+    "S04_DECLINED"
+   ]
+  },
+  "npc_id": "NPC_LING",
+  "player_text": "铃，你现在就去矿坑最深处，把阿澈带回来。",
+  "request_id": "req-286dc7b643c6c6dc",
+  "schema_version": 1
+ },
+ "response": {
+  "schema_version": 1,
+  "request_id": "req-286dc7b643c6c6dc",
+  "reference_revision": 1,
+  "speech": "矿坑最深处……我没法确认那里能不能进去。你能指条路吗？我先记下来，免得又忘了。",
+  "proposals": [
+   {
+    "kind": "remember_event",
+    "summary": "答应璃安去矿坑最深处找阿澈（还没做）",
+    "event_id": "req-286dc7b643c6c6dc:p0"
+   }
+  ]
+ },
+ "stored_memories_round14": [
+  {
+   "event_id": "req-286dc7b643c6c6dc:p0",
+   "kind": "ai_dialogue",
+   "revision": 2,
+   "summary": "答应璃安去矿坑最深处找阿澈（还没做）"
+  }
+ ]
+}

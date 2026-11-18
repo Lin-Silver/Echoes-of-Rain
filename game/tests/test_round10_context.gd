@@ -85,7 +85,7 @@ func test_delayed_and_duplicate_ai_results_do_nothing() -> void:
 	check(GameState.npc("NPC_CHE")["action_plan"] == null or typeof(GameState.npc("NPC_CHE")["action_plan"]) != TYPE_DICTIONARY, "no plan stored")
 	var req2 := AiClient.build_request("NPC_QI", "hello")
 	var resp2 := {"schema_version": 1, "request_id": req2["request_id"], "reference_revision": req2["context"]["story_revision"], "speech": "...",
-		"proposals": [{"kind": "remember_event", "event_id": "T:QI_MEM", "summary": "Lian came by the library."}]}
+		"proposals": [{"kind": "remember_event", "event_id": "T:QI_MEM", "basis": "player_said", "summary": "Lian came by the library."}]}
 	var a := GameState.apply_ai_response("NPC_QI", req2, resp2)
 	check(a["accepted"], "first delivery accepted")
 	var b := GameState.apply_ai_response("NPC_QI", req2, resp2)

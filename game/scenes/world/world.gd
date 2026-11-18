@@ -32,7 +32,7 @@ func _ready() -> void:
 	area.spawn_npcs()
 	area.trigger_entered.connect(_on_trigger)
 	for id in area.interactables.keys():
-		area.interactables[id].handler = _on_interactable
+		_wire(area.interactables[id])
 	for npc_id in area.npcs.keys():
 		area.npcs[npc_id].interactable.handler = _on_npc_interact.bind(npc_id)
 	_attach_lift_ride()
@@ -1624,6 +1624,8 @@ func _save_status_text(written: bool) -> String:
 			return tr("SAVE_STORING")
 		"failed":
 			return tr("SAVE_NOT_STORED")
+		"session":
+			return tr("SAVE_SESSION_ONLY")
 	return tr("SAVE_OK")
 
 
@@ -1810,7 +1812,7 @@ func _boss_victory(b: WardenBoss) -> void:
 	if not await _persist_or_title():
 		return
 	for it in area.refresh_interactables():
-		it.handler = _on_interactable
+		_wire(it)
 	hud.show_toast(tr("TOAST_BOSS_DEFEATED"))
 	hud.show_toast(tr("TOAST_TRAVEL_OPEN"))
 	hud.show_toast(tr("TOAST_COINS") % VICTORY_COINS)
@@ -1828,6 +1830,11 @@ const VICTORY_SHARDS := 3
 func _persist_or_title() -> bool:
 	SaveManager.hold_autosaves()  # R9-03: no queued autosave may write behind the failure prompt
 	while not await _decisive_save():
+		if SaveManager.persist_state == "session":
+			# This browser keeps nothing (the platform says so): retrying cannot
+			# help, and the result lives in this session only. Say so and go on.
+			hud.show_caption(tr("SAVE_SESSION_ONLY"), 4.0)
+			break
 		if not await _begin_scene():
 			return false
 		await dialogue._say("SAVE-X-FAILED")
@@ -1894,6 +1901,29 @@ func _use_travel_node(node_id: String) -> void:
 		return
 	var n: Dictionary = WorldRegistry.data()["travel_nodes"][dest[pick]]
 	change_area(String(n["area"]), "x:%d" % int(area.tile_x_pos(float(n["tile_x"]))))
+
+
+## An area interactable: its handler, and for a travel pillar a priority that
+## follows the game state (usable -> it outranks NPCs standing beside it;
+## sealed or with nowhere to go -> ordinary, the nearest target wins).
+func _wire(it: Interactable) -> void:
+	it.handler = _on_interactable
+	var def: Dictionary = it.get_meta("def", {})
+	if String(def.get("handler", "")) == "travel_node":
+		var node_id := String(def["arg"])
+		it.priority_fn = func() -> int:
+			return Interactable.PRIORITY_TRAVEL if travel_usable(node_id) else 0
+
+
+## Using this pillar now would offer a destination (travel open, another
+## registered node). Using it registers the pillar itself.
+static func travel_usable(node_id: String) -> bool:
+	if not bool(GameState.data["world"]["fast_travel_unlocked"]):
+		return false
+	for id in WorldRegistry.data().get("travel_nodes", {}).keys():
+		if id != node_id and GameState.data["world"]["activated_fast_travel"].has(id):
+			return true
+	return false
 
 
 ## Registered fixed nodes other than `from_id` (only whitelisted travel nodes).

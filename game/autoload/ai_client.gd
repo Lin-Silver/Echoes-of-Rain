@@ -5,6 +5,10 @@ extends Node
 ## shows "free AI dialogue unavailable" instead of pretending.
 
 signal status_changed(status: String)
+## A dialogue started with begin_dialogue() has its answer (R15). The ticket
+## says which request it belongs to: a reply nobody waits for any more (the
+## player cancelled, left, loaded another save) is simply not used.
+signal reply_ready(ticket: int, result: Dictionary)
 
 const TIMEOUT_SEC := 15.0  # status / session, and the dialogue default
 ## Dialogue only: a real-provider gateway sends timeout_hint_sec in /v1/status
@@ -59,7 +63,7 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 	var npc_state: Dictionary = s["npcs"][npc_id]
 	var memories: Array = []
 	for m in npc_state["memories"].slice(-12):
-		memories.append({"event_id": String(m["event_id"]).left(96), "summary": String(m["summary"]).left(360)})
+		memories.append({"event_id": String(m["event_id"]).left(96), "summary": String(m["summary"]).left(360), "kind": memory_kind(m)})
 	# Every context field is limited to what THIS NPC has a source for
 	# (KnowledgeFilter, default deny): world events, evidence, and templates
 	# whose conditions it could know about. Its own memories and disclosable
@@ -95,7 +99,7 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 			continue
 		seen[cid] = true
 		heard.append({"claim_id": cid, "from": from})
-	return {
+	var out := {
 		"schema_version": 1,
 		"request_id": "req-" + _random_hex(16),
 		"npc_id": npc_id,
@@ -110,9 +114,66 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 			"world_event_ids": world_events.slice(0, 48),
 			"known_claim_ids": known.slice(0, 32),
 			"heard_claims": heard.slice(0, 16),
+			"share_candidates": share_candidates(s, npc_id),
 			"locale": Loc.current_locale(),
 		},
 	}
+	var plan: Variant = current_plan(s, npc_id)
+	if plan != null:
+		out["context"]["current_plan"] = plan
+	return out
+
+
+## The memory's basis as the model sees it (R15). Free-text model memories
+## from saves made before Round 15 ("ai_dialogue") were never checked: they
+## stay in the save untouched and are sent as "legacy" (labelled unverified).
+static func memory_kind(m: Dictionary) -> String:
+	var k := String(m.get("kind", "event"))
+	if k == "ai_dialogue":
+		return "legacy"
+	return k if k.length() <= 24 and k == k.to_lower() and not k.contains(" ") else "event"
+
+
+## Messages this NPC may pass on right now, and to whom: the same knowledge,
+## disclosure and reachability checks as a SHARE_CLAIM plan step (R15).
+static func share_candidates(s: Dictionary, npc_id: String) -> Array:
+	var out: Array = []
+	var npc_state: Dictionary = s["npcs"][npc_id]
+	for claim in npc_state["known_claims"]:
+		for to in WorldRegistry.npc(npc_id).get("acquaintances", []):
+			if ProposalValidator.check_step_target(s, npc_id, "SHARE_CLAIM", String(to), String(claim)) == "":
+				out.append({"claim_id": String(claim), "to": String(to)})
+	return out.slice(0, 16)
+
+
+## The NPC's own plan as the game holds it (planned / under way / done).
+static func current_plan(s: Dictionary, npc_id: String) -> Variant:
+	var p: Variant = s["npcs"][npc_id].get("action_plan")
+	if typeof(p) != TYPE_DICTIONARY:
+		return null
+	var steps: Array = []
+	for st in p.get("steps", []).slice(0, 6):
+		var e := {"action_id": String(st["action_id"]), "target_id": String(st["target_id"]), "status": String(st.get("status", "planned"))}
+		if String(st.get("claim_id", "")) != "":
+			e["claim_id"] = String(st["claim_id"])
+		steps.append(e)
+	return {"status": String(p.get("status", "planned")), "steps": steps}
+
+
+var _ticket := 0
+
+
+## Starts a dialogue request and returns its ticket; the result arrives with
+## reply_ready(ticket, result). Never mutates game state.
+func begin_dialogue(npc_id: String, player_text: String) -> int:
+	_ticket += 1
+	_deliver(_ticket, npc_id, player_text)
+	return _ticket
+
+
+func _deliver(ticket: int, npc_id: String, player_text: String) -> void:
+	var r := await request_dialogue(npc_id, player_text)
+	reply_ready.emit(ticket, r)
 
 
 ## Returns { ok, error, request, response }. Never mutates game state.

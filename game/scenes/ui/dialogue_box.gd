@@ -32,12 +32,21 @@ var _typing_tween: Tween
 var _accept_after := 0
 ## True only while a choice is actually waiting for its answer.
 var awaiting_choice := false
-var _mode := ""  # "line" | "choice" | "input" | ""
+var _mode := ""  # "line" | "choice" | "input" | "waiting" | ""
+## Waiting for a model reply (R15): the ticket of the request still wanted.
+## Esc cancels the wait; a reply for any other ticket is ignored, so a late
+## answer can never change the game after the player has moved on.
+signal _ai_reply(result: Dictionary)
+var _wait_ticket := -1
+## The last model exchange, read-only diagnostics for tests: the request, the
+## response as received, and what the Validator decided and committed.
+var last_ai := {}
 
 
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	AiClient.reply_ready.connect(_on_ai_reply)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.0
 	_panel.anchor_right = 1.0
@@ -102,6 +111,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _mode == "input" and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_free_text.emit("")
+	elif _mode == "waiting" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		cancel_wait()
+
+
+func _on_ai_reply(ticket: int, result: Dictionary) -> void:
+	if ticket == _wait_ticket:
+		_wait_ticket = -1
+		_ai_reply.emit(result)
+
+
+## Stops waiting for the model's reply (Esc). The request may still finish
+## on the server; its answer is discarded when it arrives.
+func cancel_wait() -> void:
+	if _wait_ticket != -1:
+		_wait_ticket = -1
+		_ai_reply.emit({"ok": false, "cancelled": true})
 
 
 ## Esc in the text box: one press cancels the text (back to the choices, or
@@ -110,6 +136,9 @@ func _on_input_key(event: InputEvent) -> void:
 	if active and _mode == "input" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		_input.accept_event()
 		_free_text.emit("")
+	elif active and _mode == "waiting" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		_input.accept_event()
+		cancel_wait()
 
 
 ## Plays a sequence by id; awaits completion.
@@ -291,12 +320,22 @@ func _free_talk(npc_id: String) -> void:
 		_speaker.text = npc_name
 		_text.text = tr("DIALOGUE_THINKING")
 		_text.visible_ratio = 1.0
-		var r: Dictionary = await AiClient.request_dialogue(npc_id, said)
+		_tag.text = tr("DIALOGUE_WAIT_CANCEL_HINT")
+		_input.release_focus()  # a focused (hidden) LineEdit would take the Esc
+		_mode = "waiting"
+		_wait_ticket = AiClient.begin_dialogue(npc_id, said)
+		var r: Dictionary = await _ai_reply
+		_mode = ""
+		_tag.text = ""
+		if r.get("cancelled", false):
+			await _show_text("", tr("DIALOGUE_WAIT_CANCELLED"), "")
+			return
 		if not r["ok"]:
 			await _show_text("", tr("AI_UNAVAILABLE"), "")
 			await _offline_line(npc_id)
 			return
 		var result := GameState.apply_ai_response(npc_id, r["request"], r["response"])
+		last_ai = {"request": r["request"], "response": r["response"], "result": result}
 		var tag := tr("AI_TAG_MOCK") if AiClient.provider == "mock" else tr("AI_TAG_LIVE")
 		if not result["accepted"]:
 			await _show_text("", tr("AI_RESPONSE_REJECTED"), tag)

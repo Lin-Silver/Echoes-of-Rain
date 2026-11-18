@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Echoes of Rain — NPC Dialogue Response v1 (DRAFT)",
+  "title": "Echoes of Rain — NPC Dialogue Response v1 (DRAFT r3)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -68,7 +68,8 @@
             "required": [
               "kind",
               "event_id",
-              "summary"
+              "summary",
+              "basis"
             ],
             "properties": {
               "kind": {
@@ -82,6 +83,46 @@
               "summary": {
                 "type": "string",
                 "maxLength": 360
+              },
+              "basis": {
+                "enum": [
+                  "player_said",
+                  "promise",
+                  "event"
+                ],
+                "description": "R15: player_said -> the game stores Lian's own words (never the summary); promise -> requires promise and passes the plan-step checks; event -> requires source_event_id of a committed event the NPC knows."
+              },
+              "promise": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action_id",
+                  "target_id"
+                ],
+                "properties": {
+                  "action_id": {
+                    "enum": [
+                      "MOVE_TO_KNOWN_LOCATION",
+                      "ASK_KNOWN_NPC",
+                      "SHARE_CLAIM",
+                      "LEAVE_NOTE"
+                    ]
+                  },
+                  "target_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "claim_id": {
+                    "type": "string",
+                    "maxLength": 96
+                  }
+                }
+              },
+              "source_event_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96
               }
             }
           },
