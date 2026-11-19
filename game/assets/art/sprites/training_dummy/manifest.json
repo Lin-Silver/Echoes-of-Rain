@@ -1,0 +1,26 @@
+{
+  "character": "training_dummy",
+  "entity_id": "TRAINING_DUMMY",
+  "frame_size": [
+    32,
+    64
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "hit": {
+      "file": "hit.png",
+      "frames": 3,
+      "fps": 18,
+      "loop": false,
+      "phase_seconds": 0.12
+    }
+  },
+  "_timing_source": "game/scenes/enemies/enemy_types.gd TrainingDummy.configure: immortal=true, move=0; _flash elapsed=.12 (three-frame recoil may hold on completion); game/scenes/enemies/enemy.gd: _physics_process, _start_attack, _flash and receive_hit"
+}

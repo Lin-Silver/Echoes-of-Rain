@@ -1,0 +1,55 @@
+{
+  "character": "mage_skills",
+  "frame_size": [
+    344,
+    80
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    344,
+    160
+  ],
+  "animations": {
+    "skill_area": {
+      "file": "skill_area.png",
+      "frames": 5,
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "release": 3
+      },
+      "skill_ids": [
+        "M_A02"
+      ],
+      "damage_bounds_world": [
+        72,
+        -74,
+        168,
+        22
+      ],
+      "delay_seconds": 0.35
+    },
+    "skill_ring": {
+      "file": "skill_ring.png",
+      "frames": 4,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "release": 2
+      },
+      "skill_ids": [
+        "M_A03"
+      ],
+      "damage_bounds_world": [
+        -64,
+        -64.4,
+        64,
+        12.4
+      ]
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true
+}

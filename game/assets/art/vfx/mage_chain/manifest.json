@@ -1,0 +1,35 @@
+{
+  "character": "mage_chain",
+  "frame_size": [
+    448,
+    80
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    448,
+    160
+  ],
+  "animations": {
+    "skill_chain": {
+      "file": "skill_chain.png",
+      "frames": 4,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "release": 2
+      },
+      "skill_ids": [
+        "M_A06"
+      ],
+      "segment_reference_world": 220,
+      "initial_range": 220,
+      "jump_range": 130,
+      "jumps": 2,
+      "segment_x_scale": "actual_distance / 220; rotate per from/to target feet; branch only after a confirmed hit"
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true
+}

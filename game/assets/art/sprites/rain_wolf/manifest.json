@@ -1,5 +1,6 @@
 {
   "character": "rain_wolf",
+  "entity_id": "RAIN_WOLF",
   "frame_size": [
     64,
     40
@@ -7,6 +8,24 @@
   "density": 2,
   "anchor": "feet_bottom_center",
   "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "run": {
+      "file": "run.png",
+      "frames": 6,
+      "fps": 14,
+      "loop": true
+    },
     "telegraph": {
       "file": "telegraph.png",
       "frames": 4,
@@ -14,7 +33,8 @@
       "loop": false,
       "events": {
         "telegraph_end": 4
-      }
+      },
+      "phase_seconds": 0.45
     },
     "pounce": {
       "file": "pounce.png",
@@ -22,10 +42,39 @@
       "fps": 12,
       "loop": false,
       "events": {
-        "takeoff": 1,
-        "hit": 1
-      }
+        "hit": 1,
+        "takeoff": 1
+      },
+      "phase_seconds": 0.35
+    },
+    "recover": {
+      "file": "recover.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": false,
+      "phase_seconds": 0.7
+    },
+    "stagger": {
+      "file": "stagger.png",
+      "frames": 3,
+      "fps": 6,
+      "loop": false,
+      "phase_seconds": 0.9
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "fps": 12,
+      "loop": false,
+      "phase_seconds": 0.12
+    },
+    "death": {
+      "file": "death.png",
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "phase_seconds": 0.4
     }
   },
-  "_timing_source": "docs/Animation_Integration_Spec.md §2; game/scenes/enemies/enemy_types.gd RainWolf.configure: telegraph_time=0.45, attack_time=0.35, lunge_speed=380, recover_time=0.7; game/scenes/enemies/enemy.gd _physics_process (telegraph/attack) and _start_attack; hold the last authored frame until phase change"
+  "_timing_source": "game/scenes/enemies/enemy_types.gd RainWolf.configure: telegraph=.45, attack=.35, recover=.7, stagger=.9, move_speed=55, lunge_speed=380; game/scenes/enemies/enemy.gd: _physics_process, _start_attack, _flash and receive_hit; docs/Animation_Integration_Spec.md §2"
 }

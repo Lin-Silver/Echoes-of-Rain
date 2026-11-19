@@ -1,0 +1,76 @@
+{
+  "character": "warrior_skills",
+  "frame_size": [
+    144,
+    76
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    144,
+    152
+  ],
+  "animations": {
+    "skill_heavy": {
+      "file": "skill_heavy.png",
+      "frames": 6,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "hit": 4
+      },
+      "skill_ids": [
+        "W_A02",
+        "W_A04"
+      ],
+      "damage_bounds_world": [
+        4,
+        -50,
+        64,
+        -2
+      ]
+    },
+    "skill_multi": {
+      "file": "skill_multi.png",
+      "frames": 6,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "hit": 1,
+        "hit_2": 3,
+        "hit_3": 5
+      },
+      "skill_ids": [
+        "W_A05"
+      ],
+      "damage_bounds_world": [
+        4,
+        -50,
+        68,
+        -2
+      ]
+    },
+    "skill_spin": {
+      "file": "skill_spin.png",
+      "frames": 4,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 1
+      },
+      "skill_ids": [
+        "W_A03"
+      ],
+      "damage_bounds_world": [
+        -56,
+        -59.6,
+        56,
+        7.6
+      ],
+      "hit_interval_seconds": 0.12
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true
+}

@@ -1,0 +1,38 @@
+{
+  "character": "mage_area_frost",
+  "frame_size": [
+    388,
+    80
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    388,
+    160
+  ],
+  "animations": {
+    "skill_area": {
+      "file": "skill_area.png",
+      "frames": 5,
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "release": 3
+      },
+      "skill_ids": [
+        "M_A04"
+      ],
+      "damage_bounds_world": [
+        30,
+        -66,
+        190,
+        14
+      ],
+      "tick_seconds": 0.5,
+      "repeat_count": 4
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true
+}

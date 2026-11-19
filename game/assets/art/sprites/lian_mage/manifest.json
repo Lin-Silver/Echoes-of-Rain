@@ -104,6 +104,16 @@
       "loop": false,
       "events": {
         "release": 3
+      },
+      "vfx": "res://assets/art/vfx/mage_skills/skill_area.png",
+      "vfx_start_frame": 1,
+      "vfx_variants": {
+        "M_A04": "res://assets/art/vfx/mage_area_frost/skill_area.png",
+        "M_U01": [
+          "res://assets/art/vfx/mage_starfall/skill_area.png",
+          "res://assets/art/vfx/mage_starfall_frost/skill_area.png",
+          "res://assets/art/vfx/mage_starfall_thunder/skill_area.png"
+        ]
       }
     },
     "skill_ring": {
@@ -113,7 +123,9 @@
       "loop": false,
       "events": {
         "release": 2
-      }
+      },
+      "vfx": "res://assets/art/vfx/mage_skills/skill_ring.png",
+      "vfx_start_frame": 1
     },
     "skill_chain": {
       "file": "skill_chain.png",
@@ -122,7 +134,9 @@
       "loop": false,
       "events": {
         "release": 2
-      }
+      },
+      "vfx": "res://assets/art/vfx/mage_chain/skill_chain.png",
+      "vfx_start_frame": 1
     }
   },
   "_timing_source": "docs/Animation_Integration_Spec.md §1–1.2; game/core/combat_rules.gd WARRIOR.combo and MAGE; game/scenes/player/player.gd RUN_SPEED, DODGE_TIME, DODGE_IFRAMES; game/scenes/player/player_combat.gd setup, _warrior, _mage and _cast; game/data/skills.json skills"

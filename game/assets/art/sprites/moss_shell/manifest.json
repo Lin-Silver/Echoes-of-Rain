@@ -1,0 +1,66 @@
+{
+  "character": "moss_shell",
+  "entity_id": "MOSS_SHELL",
+  "frame_size": [
+    64,
+    40
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": true
+    },
+    "telegraph": {
+      "file": "telegraph.png",
+      "frames": 4,
+      "fps": 7,
+      "loop": false,
+      "events": {
+        "telegraph_end": 4
+      },
+      "phase_seconds": 0.6
+    },
+    "attack": {
+      "file": "attack.png",
+      "frames": 4,
+      "fps": 7,
+      "loop": false,
+      "events": {
+        "hit": 1
+      },
+      "phase_seconds": 0.55
+    },
+    "recover": {
+      "file": "recover.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": false,
+      "phase_seconds": 1.1
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "fps": 16,
+      "loop": false,
+      "phase_seconds": 0.12
+    },
+    "death": {
+      "file": "death.png",
+      "frames": 5,
+      "fps": 12,
+      "loop": false,
+      "phase_seconds": 0.4
+    }
+  },
+  "_timing_source": "game/scenes/enemies/enemy_types.gd MossShell.configure: telegraph=.6, attack=.55, recover=1.1, move_speed=28; TURN_DELAY=.9, shell_dir defines facing; _start_attack; game/scenes/enemies/enemy.gd: _physics_process, _start_attack, _flash and receive_hit"
+}

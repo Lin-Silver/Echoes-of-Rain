@@ -1,0 +1,36 @@
+{
+  "character": "warrior_dash",
+  "frame_size": [
+    356,
+    76
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    356,
+    152
+  ],
+  "animations": {
+    "skill_dash": {
+      "file": "skill_dash.png",
+      "frames": 4,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 2
+      },
+      "skill_ids": [
+        "W_A01"
+      ],
+      "damage_bounds_world": [
+        -24,
+        -56,
+        154,
+        4
+      ]
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true
+}

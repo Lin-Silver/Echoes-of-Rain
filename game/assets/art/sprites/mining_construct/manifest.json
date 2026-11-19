@@ -1,0 +1,66 @@
+{
+  "character": "mining_construct",
+  "entity_id": "MINING_CONSTRUCT",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frames": 6,
+      "fps": 9,
+      "loop": true
+    },
+    "telegraph": {
+      "file": "telegraph.png",
+      "frames": 4,
+      "fps": 6,
+      "loop": false,
+      "events": {
+        "telegraph_end": 4
+      },
+      "phase_seconds": 0.7
+    },
+    "attack": {
+      "file": "attack.png",
+      "frames": 4,
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "hit": 1
+      },
+      "phase_seconds": 0.25
+    },
+    "recover": {
+      "file": "recover.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": false,
+      "phase_seconds": 0.9
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "fps": 16,
+      "loop": false,
+      "phase_seconds": 0.12
+    },
+    "death": {
+      "file": "death.png",
+      "frames": 5,
+      "fps": 12,
+      "loop": false,
+      "phase_seconds": 0.4
+    }
+  },
+  "_timing_source": "game/scenes/enemies/enemy_types.gd MiningConstruct.configure: telegraph=.7, attack=.25, recover=.9, move=35, lunge=60; game/scenes/enemies/enemy.gd: _physics_process, _start_attack, _flash and receive_hit"
+}

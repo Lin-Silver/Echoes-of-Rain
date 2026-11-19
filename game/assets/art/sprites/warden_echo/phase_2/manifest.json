@@ -1,0 +1,178 @@
+{
+  "character": "warden_echo_phase_2",
+  "entity_id": "WARDEN_ECHO",
+  "phase": 2,
+  "frame_size": [
+    192,
+    192
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "layer_order": [
+    "rear_arm",
+    "body",
+    "core",
+    "fore_arm"
+  ],
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "layers": {
+        "rear_arm": "rear_arm/idle.png",
+        "body": "body/idle.png",
+        "core": "core/idle.png",
+        "fore_arm": "fore_arm/idle.png"
+      },
+      "frames": 5,
+      "fps": 8,
+      "loop": true,
+      "phase_seconds": 0.6
+    },
+    "telegraph_crystals": {
+      "file": "telegraph_crystals.png",
+      "layers": {
+        "rear_arm": "rear_arm/telegraph_crystals.png",
+        "body": "body/telegraph_crystals.png",
+        "core": "core/telegraph_crystals.png",
+        "fore_arm": "fore_arm/telegraph_crystals.png"
+      },
+      "frames": 5,
+      "fps": 5.0,
+      "loop": false,
+      "events": {
+        "telegraph_end": 5
+      },
+      "phase_seconds": 1
+    },
+    "crystals": {
+      "file": "crystals.png",
+      "layers": {
+        "rear_arm": "rear_arm/crystals.png",
+        "body": "body/crystals.png",
+        "core": "core/crystals.png",
+        "fore_arm": "fore_arm/crystals.png"
+      },
+      "frames": 8,
+      "fps": 6.667,
+      "loop": false,
+      "events": {
+        "hit": 1,
+        "hit_2": 7
+      },
+      "phase_seconds": 1.2,
+      "wave_seconds": [
+        0,
+        0.9
+      ]
+    },
+    "telegraph_echo": {
+      "file": "telegraph_echo.png",
+      "layers": {
+        "rear_arm": "rear_arm/telegraph_echo.png",
+        "body": "body/telegraph_echo.png",
+        "core": "core/telegraph_echo.png",
+        "fore_arm": "fore_arm/telegraph_echo.png"
+      },
+      "frames": 5,
+      "fps": 7.143,
+      "loop": false,
+      "events": {
+        "telegraph_end": 5
+      },
+      "phase_seconds": 0.7
+    },
+    "echo": {
+      "file": "echo.png",
+      "layers": {
+        "rear_arm": "rear_arm/echo.png",
+        "body": "body/echo.png",
+        "core": "core/echo.png",
+        "fore_arm": "fore_arm/echo.png"
+      },
+      "frames": 4,
+      "fps": 22.222,
+      "loop": false,
+      "events": {
+        "hit": 1
+      },
+      "phase_seconds": 0.18,
+      "repetitions": 3
+    },
+    "telegraph_ripple2": {
+      "file": "telegraph_ripple2.png",
+      "layers": {
+        "rear_arm": "rear_arm/telegraph_ripple2.png",
+        "body": "body/telegraph_ripple2.png",
+        "core": "core/telegraph_ripple2.png",
+        "fore_arm": "fore_arm/telegraph_ripple2.png"
+      },
+      "frames": 5,
+      "fps": 8.333,
+      "loop": false,
+      "events": {
+        "telegraph_end": 5
+      },
+      "phase_seconds": 0.6
+    },
+    "ripple2": {
+      "file": "ripple2.png",
+      "layers": {
+        "rear_arm": "rear_arm/ripple2.png",
+        "body": "body/ripple2.png",
+        "core": "core/ripple2.png",
+        "fore_arm": "fore_arm/ripple2.png"
+      },
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "events": {
+        "hit": 1,
+        "hit_2": 8
+      },
+      "phase_seconds": 0.8,
+      "wave_seconds": [
+        0,
+        0.7
+      ]
+    },
+    "recover": {
+      "file": "recover.png",
+      "layers": {
+        "rear_arm": "rear_arm/recover.png",
+        "body": "body/recover.png",
+        "core": "core/recover.png",
+        "fore_arm": "fore_arm/recover.png"
+      },
+      "frames": 4,
+      "fps": 8,
+      "loop": false
+    },
+    "stagger": {
+      "file": "stagger.png",
+      "layers": {
+        "rear_arm": "rear_arm/stagger.png",
+        "body": "body/stagger.png",
+        "core": "core/stagger.png",
+        "fore_arm": "fore_arm/stagger.png"
+      },
+      "frames": 5,
+      "fps": 5,
+      "loop": false,
+      "phase_seconds": 1
+    },
+    "transition": {
+      "file": "transition.png",
+      "layers": {
+        "rear_arm": "rear_arm/transition.png",
+        "body": "body/transition.png",
+        "core": "core/transition.png",
+        "fore_arm": "fore_arm/transition.png"
+      },
+      "frames": 8,
+      "fps": 3.333,
+      "loop": false,
+      "phase_seconds": 2.4
+    }
+  },
+  "_timing_source": "game/scenes/enemies/warden_boss.gd ATTACKS, CYCLES, _timing, TRANSITION=2.4, STAGGER=1.0, IDLE_GAP=.6, CRYSTAL_SECOND_WAVE=.9, RIPPLE2 wave .7, ECHO_REPEAT=3; warning and attack strips are phase-synced. Ground danger markers continue to follow game actions."
+}

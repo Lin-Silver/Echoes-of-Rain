@@ -1,0 +1,39 @@
+{
+  "character": "mage_starfall",
+  "frame_size": [
+    408,
+    80
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    408,
+    160
+  ],
+  "animations": {
+    "skill_area": {
+      "file": "skill_area.png",
+      "frames": 5,
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "release": 3
+      },
+      "skill_ids": [
+        "M_U01"
+      ],
+      "wave": 1,
+      "element": "fire",
+      "damage_bounds_world": [
+        0,
+        -76,
+        200,
+        24
+      ]
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true,
+  "wave_interval_seconds": 0.2
+}

@@ -1,0 +1,38 @@
+{
+  "character": "warrior_ultimate",
+  "frame_size": [
+    152,
+    76
+  ],
+  "density": 2,
+  "blend": "add",
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    152,
+    152
+  ],
+  "animations": {
+    "skill_spin": {
+      "file": "skill_spin.png",
+      "frames": 4,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 1
+      },
+      "skill_ids": [
+        "W_U01"
+      ],
+      "damage_bounds_world": [
+        -72,
+        -69.2,
+        72,
+        17.2
+      ],
+      "hit_interval_seconds": 0.12,
+      "repeat_count": 6
+    }
+  },
+  "_timing_source": "game/scenes/player/player_combat.gd _cast and _enemies_in; game/data/skills.json; game/tests/anim_preview.gd attack_box for skill_heavy, skill_multi, skill_spin, skill_area, skill_ring",
+  "floor_crop": true
+}
