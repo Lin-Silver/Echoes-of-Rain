@@ -19,6 +19,48 @@
       "fps": 12,
       "loop": true
     },
+    "jump": {
+      "file": "jump.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "fall": {
+      "file": "fall.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": true
+    },
+    "land": {
+      "file": "land.png",
+      "frames": 2,
+      "fps": 15,
+      "loop": false
+    },
+    "dodge": {
+      "file": "dodge.png",
+      "frames": 4,
+      "fps": 18,
+      "loop": false
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "file": "death.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "interact": {
+      "file": "interact.png",
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
     "attack_1": {
       "file": "attack_1.png",
       "frames": 5,
@@ -26,8 +68,86 @@
       "loop": false,
       "events": {
         "hit": 3
+      },
+      "vfx": "res://assets/art/vfx/warrior_slashes/attack_1.png",
+      "vfx_start_frame": 1
+    },
+    "attack_2": {
+      "file": "attack_2.png",
+      "frames": 5,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 3
+      },
+      "vfx": "res://assets/art/vfx/warrior_slashes/attack_2.png",
+      "vfx_start_frame": 1
+    },
+    "attack_3": {
+      "file": "attack_3.png",
+      "frames": 7,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 4
+      },
+      "vfx": "res://assets/art/vfx/warrior_slashes/attack_3.png",
+      "vfx_start_frame": 1
+    },
+    "block": {
+      "file": "block.png",
+      "frames": 2,
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "guard_up": 1
+      },
+      "hold": "block_hold"
+    },
+    "block_hold": {
+      "file": "block_hold.png",
+      "frames": 2,
+      "fps": 12,
+      "loop": true
+    },
+    "skill_dash": {
+      "file": "skill_dash.png",
+      "frames": 4,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 2
+      }
+    },
+    "skill_heavy": {
+      "file": "skill_heavy.png",
+      "frames": 6,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "hit": 4
+      }
+    },
+    "skill_multi": {
+      "file": "skill_multi.png",
+      "frames": 6,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "hit": 1,
+        "hit_2": 3,
+        "hit_3": 5
+      }
+    },
+    "skill_spin": {
+      "file": "skill_spin.png",
+      "frames": 4,
+      "fps": 24,
+      "loop": true,
+      "events": {
+        "hit": 1
       }
     }
   },
-  "_timing_source": "docs/Animation_Integration_Spec.md §1–1.1; game/core/combat_rules.gd CombatRules.WARRIOR.combo[0]; game/scenes/player/player.gd RUN_SPEED"
+  "_timing_source": "docs/Animation_Integration_Spec.md §1–1.2; game/core/combat_rules.gd WARRIOR.combo and MAGE; game/scenes/player/player.gd RUN_SPEED, DODGE_TIME, DODGE_IFRAMES; game/scenes/player/player_combat.gd setup, _warrior, _mage and _cast; game/data/skills.json skills"
 }

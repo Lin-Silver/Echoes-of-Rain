@@ -1,0 +1,129 @@
+{
+  "character": "lian_mage",
+  "frame_size": [
+    48,
+    64
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "file": "run.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "jump": {
+      "file": "jump.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "fall": {
+      "file": "fall.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": true
+    },
+    "land": {
+      "file": "land.png",
+      "frames": 2,
+      "fps": 15,
+      "loop": false
+    },
+    "dodge": {
+      "file": "dodge.png",
+      "frames": 4,
+      "fps": 18,
+      "loop": false
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "file": "death.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "interact": {
+      "file": "interact.png",
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "cast": {
+      "file": "cast.png",
+      "frames": 4,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "release": 2
+      }
+    },
+    "charge": {
+      "file": "charge.png",
+      "frames": 2,
+      "fps": 12,
+      "loop": false,
+      "ready": "charge_hold",
+      "ready_after_seconds": {
+        "bolt": 0.45,
+        "M_A01": 0.5,
+        "M_A05": 0.5
+      }
+    },
+    "charge_hold": {
+      "file": "charge_hold.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": true
+    },
+    "cast_charged": {
+      "file": "cast_charged.png",
+      "frames": 5,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "release": 2
+      }
+    },
+    "skill_area": {
+      "file": "skill_area.png",
+      "frames": 5,
+      "fps": 16,
+      "loop": false,
+      "events": {
+        "release": 3
+      }
+    },
+    "skill_ring": {
+      "file": "skill_ring.png",
+      "frames": 4,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "release": 2
+      }
+    },
+    "skill_chain": {
+      "file": "skill_chain.png",
+      "frames": 4,
+      "fps": 20,
+      "loop": false,
+      "events": {
+        "release": 2
+      }
+    }
+  },
+  "_timing_source": "docs/Animation_Integration_Spec.md §1–1.2; game/core/combat_rules.gd WARRIOR.combo and MAGE; game/scenes/player/player.gd RUN_SPEED, DODGE_TIME, DODGE_IFRAMES; game/scenes/player/player_combat.gd setup, _warrior, _mage and _cast; game/data/skills.json skills"
+}

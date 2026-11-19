@@ -1,0 +1,50 @@
+{
+  "character": "warrior_slashes",
+  "frame_size": [
+    132,
+    72
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "anchor_source_px": [
+    132,
+    144
+  ],
+  "blend": "add",
+  "animations": {
+    "attack_1": {
+      "file": "attack_1.png",
+      "frames": 5,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 3
+      },
+      "reach_world": 48,
+      "blend": "add"
+    },
+    "attack_2": {
+      "file": "attack_2.png",
+      "frames": 5,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 3
+      },
+      "reach_world": 52.8,
+      "blend": "add"
+    },
+    "attack_3": {
+      "file": "attack_3.png",
+      "frames": 7,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 4
+      },
+      "reach_world": 62.4,
+      "blend": "add"
+    }
+  },
+  "_timing_source": "game/core/combat_rules.gd WARRIOR.combo (reach widths 40, 44, 52); game/scenes/player/player_combat.gd setup and _warrior: _hitbox scales x by reach.x / 40; game/scenes/combat/hitbox.gd setup: shape.position = offset (28,-28) inside the scaled Area2D; docs/Animation_Integration_Spec.md §1.1 events"
+}
