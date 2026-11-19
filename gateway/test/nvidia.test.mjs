@@ -6,7 +6,7 @@ import { readFileSync, mkdtempSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import worker, { resetLimits } from "../src/worker.js";
-import { buildMessages, parseModelJson } from "../src/nvidia_provider.js";
+import { buildMessages, parseModelJson } from "../src/prompts.js";
 import { FileBudget } from "../src/budget_file.mjs";
 import { validateDialogueRequest } from "../src/contract.js";
 

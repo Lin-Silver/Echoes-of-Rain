@@ -295,7 +295,7 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 	if await _c30_line(npc_id):
 		return
 	if is_companion(npc_id):
-		_show(["C31-X-COMPANION-TALK"])
+		play_sequence("LING_COMPANION_TALK")  # R20: her line, then free talk
 		return
 	match npc_id:
 		"NPC_LING":
@@ -310,7 +310,13 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 		"NPC_QI":
 			_library(false)
 		"NPC_YAN":
-			yan_talk()
+			if _yan_story_pending():
+				yan_talk()
+			else:  # R20: in person, Yan also talks freely (the smithy door still opens the menu)
+				_open_smith_after = false
+				await play_sequence("YAN_TALK")
+				if _open_smith_after:
+					open_menu("smith")
 		"NPC_GU":
 			_gu_talk()
 		"NPC_CHE":
@@ -322,7 +328,7 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 				play_sequence("CHE_TALK")
 		"NPC_LI":
 			if GameState.has_flag("MEET_LI"):
-				_show(["F00-05"])
+				play_sequence("LI_TALK")  # R20: her repeat line, then free talk
 			else:
 				_h_f00({})
 
@@ -587,6 +593,8 @@ func dialogue_call(name: String) -> void:
 					{"op": "remember", "npc": "NPC_QI", "event_id": "S01:QI_WITNESS", "summary": "Watched Lian cross-check the rubbing, duty log and maintenance summary: the tower was built to isolate.", "kind": "event"}], "story")
 		"gu_disclosure":
 			await _gu_disclosure()
+		"open_smith":
+			_open_smith_after = true  # opened once the talk has closed
 		"ling_promise_kept":
 			_ling_promise_kept()
 		"s04_own_words":
@@ -673,6 +681,14 @@ func _h_yan(_def: Dictionary) -> void:
 		play_sequence("YAN_OUT")
 	else:
 		yan_talk()
+
+
+## Yan's story steps (class, M00, M04) come before free talk with him.
+func _yan_story_pending() -> bool:
+	return not GameState.has_flag("CLASS_2") 		or (GameState.has_flag("QUEST_INVESTIGATIONS_OPEN") and not GameState.has_flag("M00_YAN_TALKED")) 		or (GameState.has_flag("E_M_VERIFIED") and not GameState.has_flag("M04_DONE"))
+
+
+var _open_smith_after := false
 
 
 func yan_talk() -> void:

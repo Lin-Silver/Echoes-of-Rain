@@ -247,6 +247,10 @@
   "en": "(Leave)",
   "zh_CN": "（离开）"
  },
+ "YAN_OPT_SMITH": {
+  "en": "(Look at upgrades)",
+  "zh_CN": "（看看强化）"
+ },
  "DIALOGUE_THINKING": {
   "en": "…",
   "zh_CN": "……"

@@ -576,6 +576,22 @@
     },
     {
      "say": "C24-X-CHE-LING"
+    },
+    {
+     "choice": [
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_CHE"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
     }
    ]
   },

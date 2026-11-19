@@ -622,6 +622,29 @@
      }
     }
    ]
+  },
+  "LI_TALK": {
+   "steps": [
+    {
+     "say": "F00-05"
+    },
+    {
+     "choice": [
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_LI"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
+    }
+   ]
   }
  }
 }

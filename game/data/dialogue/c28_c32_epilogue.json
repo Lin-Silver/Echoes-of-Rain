@@ -475,6 +475,29 @@
      "say": "C32-X-FREE"
     }
    ]
+  },
+  "LING_COMPANION_TALK": {
+   "steps": [
+    {
+     "say": "C31-X-COMPANION-TALK"
+    },
+    {
+     "choice": [
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_LING"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
+    }
+   ]
   }
  }
 }

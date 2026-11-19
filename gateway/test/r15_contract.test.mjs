@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validateDialogueRequest, validProposal } from "../src/contract.js";
-import { buildMessages, DEFAULT_PROMPT } from "../src/nvidia_provider.js";
+import { buildMessages, DEFAULT_PROMPT } from "../src/prompts.js";
 import { mockGenerate } from "../src/mock_provider.js";
 
 const fixture = JSON.parse(readFileSync(new URL("../../fixtures/ai_npc_cases.json", import.meta.url), "utf8"));

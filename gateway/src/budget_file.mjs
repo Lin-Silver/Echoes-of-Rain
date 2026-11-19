@@ -80,9 +80,13 @@ export class FileBudget {
       if (["auth_rejected", "quota_exhausted", "no_key"].includes(entry.code)) this.s.stopped = entry.code;
       if (this.s.consecutive_rate_limits >= 3) this.s.stopped = "rate_limited_3x";
     }
+    // Reasoning tokens are part of completion_tokens; cached tokens part of prompt_tokens.
+    this.s.reasoning_tokens = (this.s.reasoning_tokens || 0) + Number(entry.reasoning_tokens || 0);
+    this.s.cached_tokens = (this.s.cached_tokens || 0) + Number(entry.cached_tokens || 0);
     this.s.log.push({
-      n: this.s.attempts, t: new Date().toISOString(), model: entry.model, prompt: entry.prompt, npc: entry.npc,
-      ok: Boolean(entry.ok), code: entry.code || "", prompt_tokens: pt, completion_tokens: ct, ms: entry.ms || 0, request_id: entry.request_id,
+      n: this.s.attempts, t: new Date().toISOString(), provider: entry.provider, model: entry.model, prompt: entry.prompt, npc: entry.npc,
+      ok: Boolean(entry.ok), code: entry.code || "", prompt_tokens: pt, completion_tokens: ct,
+      reasoning_tokens: Number(entry.reasoning_tokens || 0), cached_tokens: Number(entry.cached_tokens || 0), ms: entry.ms || 0, request_id: entry.request_id,
     });
     this._save();
   }

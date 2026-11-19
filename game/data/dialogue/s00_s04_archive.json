@@ -687,6 +687,22 @@
    "steps": [
     {
      "say": "GU_IDLE"
+    },
+    {
+     "choice": [
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_GU"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
     }
    ]
   },
@@ -803,6 +819,14 @@
        ]
       },
       {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_GU"
+        }
+       ]
+      },
+      {
        "label": "DIALOGUE_LEAVE",
        "steps": []
       }
@@ -814,6 +838,22 @@
    "steps": [
     {
      "say": "S02-03"
+    },
+    {
+     "choice": [
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_GU"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
     }
    ]
   },

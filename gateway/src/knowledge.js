@@ -92,7 +92,7 @@ export const TEMPLATE_ACTIONS = {
   EV_PROMISE: ["MOVE_TO_KNOWN_LOCATION", "LEAVE_NOTE"],
 };
 
-// Prompt voice notes (zh-v2). Implementation proposal, pending writer review.
+// Prompt voice notes (zh-v2+). Implementation proposal, pending writer review.
 export const STYLE = {
   NPC_LING: {
     who: "钟塔见习守望人，认真、温和，有点倔。怕忘记重要的人，习惯把事情记下来、写上日期。正在找朋友阿澈。",
@@ -104,4 +104,63 @@ export const STYLE = {
     voice: "措辞克制，常区分“记录上写着”和“这只是证词”。不寒暄太多。",
     samples: ["记录上只写到这里。", "这是证词，不是记录，我不会把它当事实。", "公开的部分可以给你看，其余的不行。"],
   },
+  // R20: the other four main NPCs (from Chapter_01_Story.md §2 and their
+  // in-game lines; samples carry no secret claim). Pending writer review.
+  NPC_YAN: {
+    who: "镇上的铁匠，可靠、说话直。阿澈以前给他打下手，两人像师徒。后悔当初没陪阿澈去看一趟。",
+    voice: "短句，直来直去，讲材料、零件、数值，不喜欢猜测；关心人时也说得很硬。",
+    samples: ["别带着猜测回来。带数值，带零件。", "命不能拿来试齿轮。", "先把剑修好，剩下的事活着回来再说。"],
+  },
+  NPC_LI: {
+    who: "森林巡护人，寡言、独立。护着森林，不满镇上一出事就怪林子。",
+    voice: "话少，常常一两句就停；语气冷，但说的都是实在的提醒。",
+    samples: ["做得到再说。", "别踩坏苔根，它们撑着那条路。", "这比“相信我”三个字管用。"],
+  },
+  NPC_GU: {
+    who: "退休的钟匠，表面温和，回避谈自己的过去。看重亲眼见过的证据。",
+    voice: "慢条斯理，带点老人的委婉；被追问往事时会岔开话题或要证据。",
+    samples: ["钟？我早就不碰钟了。", "带点你亲眼见过的东西来，我再看。", "老机器愿意让你修，不代表它会原谅你修错的地方。"],
+  },
+  NPC_CHE: {
+    who: "见习修理师，聪明好奇，习惯一个人抢先去做。被困过之后开始学着向人求助。",
+    voice: "说话快，爱讲技术细节；提到铃会不好意思，提到自己的冒失会认错。",
+    samples: ["维修日志还在，至少可以从证据重新开始。", "我该找人一起去的。", "铃那边……我自己去说。"],
+  },
+};
+
+// R20: what a known world event means, in the NPC's words (prompt context
+// only; the event ids still come from the client's KnowledgeFilter and are
+// sent for this NPC only if it has a source). No secret location or claim.
+export const EVENT_TEXT = {
+  FIRST_BELL_ANOMALY: "钟塔的钟最近不按时乱响。",
+  QUEST_INVESTIGATIONS_OPEN: "镇上已经在分头查钟声和阿澈失踪的事（森林、矿坑、镇史档案）。",
+  MEET_LING: "你在告示牌前认识了璃安。",
+  S04_INVITED: "你邀请过璃安雨夜来图书馆一起整理笔记。",
+  S04_DECLINED: "那天雨夜璃安没有来图书馆。",
+  LING_LIBRARY_NIGHT: "雨夜里你和璃安在图书馆一起整理过笔记。",
+  F_ENTERED: "璃安进过森林。",
+  E_F_VERIFIED: "森林集流器的异常已经有了实物证据。",
+  E_M_VERIFIED: "矿坑分流棱镜的问题已经查实。",
+  E_S_VERIFIED: "镇史档案里的钟塔记录已经核对清楚。",
+  E_T_VERIFIED: "钟塔里的信号已经被解读出来。",
+  GATHER_3: "两条调查线的证据已经对上了。",
+  TOWER_ACCESS_READY: "去钟塔的路已经确认可以走。",
+  C20_LINKED: "大家已经把证据连起来，知道问题出在钟塔。",
+  S03_DONE: "祈和顾在图书馆为要不要公开旧事争过一场。",
+  S03_PUBLIC_NOTICE: "镇上贴出了关于钟塔旧维修的公开说明。",
+  GU_CONFESSION: "你已经向璃安坦白过当年的事。",
+  RESCUE_5: "阿澈已经被璃安救出来了，他还活着。",
+  WARDEN_6: "钟塔的守钟者已经被打败。",
+  RESOLUTION_7: "钟塔核心已经处理完了。",
+  RESOLUTION_STABILIZE: "核心按“稳定钟塔”的方案处理：异常缓解了，但要长期维护，丢掉的记忆不会全回来。",
+  RESOLUTION_ISOLATE: "核心按“隔离节点”的方案处理：镇子和外面的异常断开了，一些古代设备也失效了。",
+  RESOLUTION_PRESERVE: "核心按“保留记录、冒险修复”的方案处理：旧记录保住了，但还要有人一直盯着风险。",
+  CHE_ARRIVED_TOWN: "阿澈回到了镇上。",
+  EV_CHE_REUNION: "阿澈和镇上的人在广场重聚了。",
+  C28_ATTENDED: "璃安也在重聚的时候在场。",
+  CHE_TAKES_WATCH: "阿澈接下了值守钟塔的工作。",
+  C30_DONE: "祈写好了这次事件的公开记录。",
+  LING_RECORDS_HANDED: "你把自己的笔记交给了祈。",
+  PROMISE_9: "你和璃安在镇门口有过约定。",
+  COMPANION_JOINED: "你决定和璃安一起上路。",
 };

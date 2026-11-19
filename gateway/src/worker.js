@@ -3,8 +3,13 @@
 // whitelisted request fields, pre-call rate/budget gates, output validation.
 //
 // Env (wrangler vars / secrets):
-//   SESSION_SECRET (secret, required)    AI_PROVIDER ("mock" default; "nvidia" only with
-//                                        an injected TOKEN_BUDGET, i.e. the local dev server)
+//   SESSION_SECRET (secret, required)    AI_PROVIDER ("mock" default; "nvidia" | "zai" |
+//                                        "sensenova" only with an injected TOKEN_BUDGET,
+//                                        i.e. the local dev server)
+//   Real-provider settings (key, model, prompt, thinking, caps): see
+//   openai_provider.js PROVIDERS (e.g. ZAI_API_KEY secret, ZAI_MODEL var).
+//   AI_FALLBACK_PROVIDER (optional) tried after a fast primary failure; it
+//                                        needs its own FALLBACK_TOKEN_BUDGET.
 //   ALLOWED_ORIGINS (comma list)          TOKEN_TTL_SEC (default 900)
 //   BUDGET_UNITS (default 500)            TURNSTILE_REQUIRED ("true" to enforce)
 //   TURNSTILE_SECRET (secret)
@@ -12,7 +17,8 @@
 import { validateDialogueRequest, validateDialogueResponse, validProposal, validDecision } from "./contract.js";
 import { leaksSecret } from "./knowledge.js";
 import { mockGenerate } from "./mock_provider.js";
-import { nvidiaGenerate, buildMessages, ProviderError, DEFAULT_PROMPT } from "./nvidia_provider.js";
+import { buildMessages } from "./prompts.js";
+import { openaiGenerate, providerSettings, publicSettings, ProviderError, REAL_PROVIDERS } from "./openai_provider.js";
 import { issueToken, verifyToken } from "./session.js";
 import { Limits } from "./limits.js";
 
@@ -20,6 +26,8 @@ export const VERSION = "0.1.0";
 // Largest legal request (12 CJK memory summaries + 48 event ids + text) is ~20 KB.
 const MAX_BODY = 32 * 1024;
 let limits = null;
+// Provider failures that return fast and spend nothing (see handleDialogue).
+const FAST_FAILURES = ["upstream_overloaded", "rate_limited", "insufficient_balance", "quota_exhausted", "auth_rejected", "no_key"];
 
 export function resetLimits(opts) {
   limits = new Limits(opts);
@@ -110,17 +118,19 @@ async function handleDialogue(request, env) {
   const lim = getLimits(env);
   if (!lim.allowCall(sid)) return json(request, env, 429, { error: "rate_limited" });
   const provider = env.AI_PROVIDER || "mock";
-  if (provider !== "mock" && provider !== "nvidia") return json(request, env, 503, { error: "provider_not_configured" });
+  if (provider !== "mock" && !REAL_PROVIDERS.includes(provider)) return json(request, env, 503, { error: "provider_not_configured" });
   // A real (paid) provider needs a reserving budget before any call. The
   // deployed Worker has no cross-instance atomic budget yet (T05), so it has
   // no TOKEN_BUDGET and refuses; only the local dev server injects one.
-  if (provider === "nvidia" && (!env.TOKEN_BUDGET || !env.NVIDIA_API_KEY || !env.NVIDIA_MODEL)) {
+  const ps = provider === "mock" ? null : providerSettings(env, provider);
+  if (ps && (!env.TOKEN_BUDGET || !ps.key || !ps.model)) {
     return json(request, env, 503, { error: "provider_not_configured" });
   }
   const reservation = lim.reserve();
   if (!reservation.ok) return json(request, env, 429, { error: reservation.reason });
 
   let out;
+  let used = null;
   if (provider === "mock") {
     try {
       out = mockGenerate(body);
@@ -130,27 +140,47 @@ async function handleDialogue(request, env) {
       return json(request, env, 503, { error: "provider_error" });
     }
   } else {
-    const tb = env.TOKEN_BUDGET.reserve();
-    if (!tb.ok) {
-      lim.settle(0, true);
-      return json(request, env, 429, { error: tb.reason });
+    // Primary, then (R20) the fallback provider, which is tried only after a
+    // failure that came back fast and spent nothing: overloaded, throttled, no
+    // balance / quota, rejected key, or a stopped / exhausted budget. A
+    // timeout never falls back: a second wait would outlast the player's.
+    const chain = [{ id: provider, ps, budget: env.TOKEN_BUDGET }];
+    const fb = env.AI_FALLBACK_PROVIDER;
+    if (fb && fb !== provider && REAL_PROVIDERS.includes(fb) && env.FALLBACK_TOKEN_BUDGET) {
+      const fps = providerSettings(env, fb);
+      if (fps.key && fps.model) chain.push({ id: fb, ps: fps, budget: env.FALLBACK_TOKEN_BUDGET });
     }
-    const meta = { model: env.NVIDIA_MODEL, prompt: env.NVIDIA_PROMPT || DEFAULT_PROMPT, npc: body.npc_id, request_id: body.request_id };
-    try {
-      out = await nvidiaGenerate(body, env);
-      env.TOKEN_BUDGET.settle({ ...meta, ok: true, prompt_tokens: out.usage.prompt_tokens, completion_tokens: out.usage.completion_tokens, ms: out.ms });
-      lim.settle(1);
-    } catch (e) {
-      const code = e instanceof ProviderError ? e.code : "provider_error";
-      env.TOKEN_BUDGET.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0 });
-      lim.settle(0, true);
-      log({ route: "upstream", provider, model: env.NVIDIA_MODEL, error: code, timing: e?.detail?.timing || null });
-      evalLog(env, body, { error: code, detail: e?.detail || null });
-      return json(request, env, code === "rate_limited" ? 429 : 503, { error: "provider_unavailable" });
+    let last = null;
+    for (const [i, c] of chain.entries()) {
+      const tb = c.budget.reserve();
+      if (!tb.ok) {
+        last = { status: 429, error: tb.reason };
+        continue;
+      }
+      const meta = { provider: c.id, model: c.ps.model, prompt: c.ps.prompt, npc: body.npc_id, request_id: body.request_id, fallback: i > 0 };
+      try {
+        out = await openaiGenerate(body, env, c.id);
+        c.budget.settle({ ...meta, ok: true, prompt_tokens: out.usage.prompt_tokens, completion_tokens: out.usage.completion_tokens,
+          reasoning_tokens: out.usage.reasoning_tokens, cached_tokens: out.usage.cached_tokens, ms: out.ms });
+        used = c;
+        break;
+      } catch (e) {
+        const code = e instanceof ProviderError ? e.code : "provider_error";
+        c.budget.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0 });
+        log({ route: "upstream", provider: c.id, model: c.ps.model, error: code, timing: e?.detail?.timing || null });
+        evalLog(env, c.ps, body, { error: code, detail: e?.detail || null });
+        last = { status: code === "rate_limited" ? 429 : 503, error: "provider_unavailable" };
+        if (!FAST_FAILURES.includes(code)) break;
+      }
     }
+    if (!used) {
+      lim.settle(0, true);
+      return json(request, env, last ? last.status : 503, { error: last ? last.error : "provider_unavailable" });
+    }
+    lim.settle(1);
   }
   const response = shapeResponse(body, out);
-  if (provider === "nvidia") evalLog(env, body, { out, response });
+  if (used) evalLog(env, used.ps, body, { out, response, fallback: used.id !== provider });
   const bad = validateDialogueResponse(response);
   if (bad) return json(request, env, 503, { error: "invalid_model_output" });
   return json(request, env, 200, response);
@@ -158,17 +188,22 @@ async function handleDialogue(request, env) {
 
 /** Local evaluation log (dev server only; never in the deployed Worker): the
  * exact upstream messages, the raw model text, and the shaped result. */
-function evalLog(env, req, { out, response, error, detail }) {
+function evalLog(env, ps, req, { out, response, error, detail, fallback }) {
   if (typeof env.EVAL_LOG !== "function") return;
-  env.EVAL_LOG({
-    request_id: req.request_id, npc_id: req.npc_id, model: env.NVIDIA_MODEL, prompt: env.NVIDIA_PROMPT || DEFAULT_PROMPT,
-    player_text: req.player_text, context: req.context, messages: buildMessages(req, env.NVIDIA_PROMPT || DEFAULT_PROMPT),
+  env.EVAL_LOG({ fallback: Boolean(fallback),
+    request_id: req.request_id, npc_id: req.npc_id, provider: ps.id, model: ps.model, prompt: ps.prompt, settings: publicSettings(ps),
+    player_text: req.player_text, context: req.context, messages: buildMessages(req, ps.prompt),
     error: error || null, raw: out ? out.raw : null, parse_ok: out ? out.parse_ok : false,
     raw_proposals: out ? out.proposals : [], usage: out ? out.usage : null, ms: out ? out.ms : 0,
     timing: out ? out.timing : detail?.timing || null, upstream_detail: detail || null,
     upstream_params: out ? out.upstream_params : detail?.upstream_params || null,
     shaped: response || null,
   });
+}
+
+function fallbackTimeout(env) {
+  const fb = env.AI_FALLBACK_PROVIDER;
+  return fb && REAL_PROVIDERS.includes(fb) && fb !== env.AI_PROVIDER && env.FALLBACK_TOKEN_BUDGET ? providerSettings(env, fb).timeoutMs : 0;
 }
 
 /** Server-side post-processing of raw provider output. */
@@ -205,10 +240,12 @@ export default {
     if (request.method === "OPTIONS") {
       res = new Response(null, { status: 204, headers: corsHeaders(request, env) });
     } else if (url.pathname === "/v1/status" && request.method === "GET") {
+      const ps = REAL_PROVIDERS.includes(env.AI_PROVIDER) ? providerSettings(env, env.AI_PROVIDER) : null;
       res = json(request, env, 200, { available: Boolean(env.SESSION_SECRET), provider: env.AI_PROVIDER || "mock", schema_version: 1, version: VERSION,
-        ...(env.AI_PROVIDER === "nvidia" ? { model: env.NVIDIA_MODEL, prompt: env.NVIDIA_PROMPT || DEFAULT_PROMPT,
-          // The client waits as long as this gateway allows its upstream call.
-          timeout_hint_sec: Math.ceil(Number(env.NVIDIA_TIMEOUT_MS || 25000) / 1000) + 5 } : {}) });
+        ...(ps ? { model: ps.model, prompt: ps.prompt,
+          // The client waits as long as this gateway allows its upstream call
+          // (with a fallback: a fast primary failure, then the fallback's call).
+          timeout_hint_sec: Math.ceil(Math.max(ps.timeoutMs, fallbackTimeout(env)) / 1000) + (fallbackTimeout(env) ? 10 : 5) } : {}) });
     } else if (url.pathname === "/v1/session" && request.method === "POST") {
       res = await handleSession(request, env);
     } else if (url.pathname === "/v1/npc/dialogue" && request.method === "POST") {

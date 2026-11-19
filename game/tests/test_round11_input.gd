@@ -207,6 +207,19 @@ func _place(px: float, lx: float) -> void:
 
 
 func _close_dialogue() -> void:
+	# R20: her companion talk ends in a choice (free talk / leave): take
+	# "leave" there; anything else (travel) still gets 99 = "stay".
+	var box: DialogueBox = bot.world.dialogue
+	for i in 600:
+		if not box.active:
+			break
+		if box._mode == "choice" and box.awaiting_choice:
+			var labels: Array = box._choices.get_children().map(func(b: Button) -> String: return b.text)
+			var leave := labels.find(tr("DIALOGUE_LEAVE"))
+			box._choice_made.emit(leave if leave >= 0 else 99)
+		elif box._mode == "line":
+			box._advance.emit()
+		await get_tree().physics_frame
 	bot.auto_answer = true
 	bot.choices = [99]  # travel: "stay"
 	await bot.wait_idle()

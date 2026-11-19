@@ -1,11 +1,18 @@
 // Local development server: adapts Node's http module to the Worker's
 // fetch(Request, env) interface. Random per-run secret.
 // Provider: mock by default (development and every automated regression).
-// The real NVIDIA provider is explicit and local only:
-//   EOR_AI_PROVIDER=nvidia EOR_NVIDIA_MODEL=<id> EOR_NVIDIA_PROMPT=zh-v1|zh-v2|zh-v3 (default zh-v3)
-//   EOR_NVIDIA_BUDGET_FILE=<path> (required; shared by every stage) [EOR_EVAL_LOG=<path>]
-// The key is read from NVIDIA_API_KEY in this process only; it never leaves
-// the server (not in responses, logs, the budget file or the eval log).
+// A real provider is explicit and local only:
+//   EOR_AI_PROVIDER=nvidia|zai|sensenova
+//   EOR_<P>_BUDGET_FILE=<path> (required; shared by every stage)   P = NVIDIA | ZAI | SENSENOVA
+//   optional overrides of the provider defaults (openai_provider.js PROVIDERS):
+//   EOR_<P>_MODEL, _PROMPT, _REASONING_EFFORT, _THINKING, _JSON_MODE, _TEMPERATURE,
+//   _EXTRA_BODY, _MAX_INPUT_TOKENS, _MAX_OUTPUT_TOKENS, _TIMEOUT_MS,
+//   budget caps _MAX_ATTEMPTS, _MAX_TOTAL_TOKENS        [EOR_EVAL_LOG=<path>]
+//   EOR_AI_FALLBACK_PROVIDER=<another provider> (optional, same EOR_<P>_* settings,
+//   its own budget file): tried after a fast primary failure (see worker.js)
+// The key is read from the provider's own variable (NVIDIA_API_KEY, ZAI_API_KEY,
+// SENSENOVAAI_API_KEY) in this process only; it never leaves the server (not in
+// responses, logs, the budget file or the eval log).
 // Usage: node src/dev_server.mjs [port]
 
 import http from "node:http";
@@ -15,10 +22,10 @@ import { dirname } from "node:path";
 import worker from "./worker.js";
 import { FileBudget } from "./budget_file.mjs";
 import { makeProxyFetch } from "./node_proxy_fetch.mjs";
-import { DEFAULT_PROMPT } from "./nvidia_provider.js";
+import { PROVIDERS, providerSettings } from "./openai_provider.js";
 
 const port = Number(process.argv[2] || process.env.PORT || 8787);
-const provider = process.env.EOR_AI_PROVIDER === "nvidia" ? "nvidia" : "mock";
+const provider = PROVIDERS[process.env.EOR_AI_PROVIDER] ? process.env.EOR_AI_PROVIDER : "mock";
 const env = {
   SESSION_SECRET: randomBytes(32).toString("hex"),
   AI_PROVIDER: provider,
@@ -26,29 +33,45 @@ const env = {
   TOKEN_TTL_SEC: "900",
   BUDGET_UNITS: process.env.BUDGET_UNITS || "500",
 };
-if (provider === "nvidia") {
-  const caps = {
-    max_attempts: Number(process.env.EOR_NVIDIA_MAX_ATTEMPTS || 80),
-    max_input_tokens: Number(process.env.EOR_NVIDIA_MAX_INPUT_TOKENS || 3000),
-    max_output_tokens: Number(process.env.EOR_NVIDIA_MAX_OUTPUT_TOKENS || 400),
-    max_total_tokens: Number(process.env.EOR_NVIDIA_MAX_TOTAL_TOKENS || 260000),
-    timeout_ms: Number(process.env.EOR_NVIDIA_TIMEOUT_MS || 25000),
-  };
-  if (!process.env.EOR_NVIDIA_BUDGET_FILE || !process.env.EOR_NVIDIA_MODEL) {
-    console.error("nvidia provider needs EOR_NVIDIA_BUDGET_FILE and EOR_NVIDIA_MODEL");
+// One real provider's env (overrides first, so the budget caps below follow
+// the provider defaults) and its own budget file.
+function setupProvider(id) {
+  const P = PROVIDERS[id].prefix;
+  const ev = (k) => process.env[`EOR_${P}_${k}`];
+  for (const k of ["MODEL", "PROMPT", "REASONING_EFFORT", "THINKING", "JSON_MODE", "TEMPERATURE", "EXTRA_BODY", "MAX_INPUT_TOKENS", "MAX_OUTPUT_TOKENS", "TIMEOUT_MS"]) {
+    if (ev(k) !== undefined) env[`${P}_${k}`] = ev(k);
+  }
+  env[PROVIDERS[id].keyVar] = process.env[PROVIDERS[id].keyVar] || "";
+  const s0 = providerSettings(env, id);
+  if (!ev("BUDGET_FILE") || !s0.model) {
+    console.error(`${id} provider needs EOR_${P}_BUDGET_FILE and a model (EOR_${P}_MODEL or a provider default)`);
     process.exit(2);
   }
-  const budget = new FileBudget(process.env.EOR_NVIDIA_BUDGET_FILE, caps);
-  Object.assign(env, {
-    NVIDIA_API_KEY: process.env.NVIDIA_API_KEY || "",
-    NVIDIA_MODEL: process.env.EOR_NVIDIA_MODEL,
-    NVIDIA_PROMPT: process.env.EOR_NVIDIA_PROMPT || DEFAULT_PROMPT,
-    NVIDIA_EXTRA_BODY: process.env.EOR_NVIDIA_EXTRA_BODY || "",
-    NVIDIA_MAX_INPUT_TOKENS: String(budget.s.caps.max_input_tokens),
-    NVIDIA_MAX_OUTPUT_TOKENS: String(budget.s.caps.max_output_tokens),
-    NVIDIA_TIMEOUT_MS: String(budget.s.caps.timeout_ms),
-    TOKEN_BUDGET: budget,
+  const budget = new FileBudget(ev("BUDGET_FILE"), {
+    max_attempts: Number(ev("MAX_ATTEMPTS") || 80),
+    max_input_tokens: s0.maxIn,
+    max_output_tokens: s0.maxOut,
+    max_total_tokens: Number(ev("MAX_TOTAL_TOKENS") || 260000),
+    timeout_ms: s0.timeoutMs,
   });
+  // An existing budget file keeps its own caps (the round's limits hold across
+  // restarts): a run may ask for less than a cap, never more.
+  const c = budget.s.caps;
+  Object.assign(env, {
+    [`${P}_MAX_INPUT_TOKENS`]: String(Math.min(s0.maxIn, c.max_input_tokens)),
+    [`${P}_MAX_OUTPUT_TOKENS`]: String(Math.min(s0.maxOut, c.max_output_tokens)),
+    [`${P}_TIMEOUT_MS`]: String(Math.min(s0.timeoutMs, c.timeout_ms)),
+  });
+  return budget;
+}
+
+if (provider !== "mock") {
+  env.TOKEN_BUDGET = setupProvider(provider);
+  const fb = process.env.EOR_AI_FALLBACK_PROVIDER;
+  if (PROVIDERS[fb] && fb !== provider) {
+    env.AI_FALLBACK_PROVIDER = fb;
+    env.FALLBACK_TOKEN_BUDGET = setupProvider(fb);
+  }
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
   if (proxy) env.FETCH = makeProxyFetch(proxy);  // Node's fetch ignores proxy env vars
   if (process.env.EOR_EVAL_LOG) {
@@ -77,6 +100,11 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  const extra = provider === "nvidia" ? ` model=${env.NVIDIA_MODEL} prompt=${env.NVIDIA_PROMPT} key=${env.NVIDIA_API_KEY ? "present" : "MISSING"} proxy=${env.FETCH ? "env" : "none"}` : "";
+  let extra = "";
+  if (provider !== "mock") {
+    const s = providerSettings(env, provider);
+    extra = ` model=${s.model} prompt=${s.prompt} effort=${s.effort || "-"} thinking=${s.thinking || "-"} json=${s.jsonMode} max_out=${s.maxOut} timeout_ms=${s.timeoutMs} key=${s.key ? "present" : "MISSING"} proxy=${env.FETCH ? "env" : "none"}`;
+    if (env.AI_FALLBACK_PROVIDER) extra += ` fallback=${env.AI_FALLBACK_PROVIDER}:${providerSettings(env, env.AI_FALLBACK_PROVIDER).model}`;
+  }
   console.log(`Echoes of Rain gateway listening on http://127.0.0.1:${port} (provider=${provider}${extra})`);
 });

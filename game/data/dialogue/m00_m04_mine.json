@@ -567,6 +567,34 @@
      "say": "M03-X-GUARD"
     }
    ]
+  },
+  "YAN_TALK": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "YAN_OPT_SMITH",
+       "steps": [
+        {
+         "call": "open_smith"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_FREE_TALK",
+       "steps": [
+        {
+         "free_talk": "NPC_YAN"
+        }
+       ]
+      },
+      {
+       "label": "DIALOGUE_LEAVE",
+       "steps": []
+      }
+     ]
+    }
+   ]
   }
  }
 }

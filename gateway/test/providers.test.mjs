@@ -1,0 +1,312 @@
+// Round 20: the OpenAI-compatible provider for Z.ai and SenseNova (and the
+// NVIDIA path it replaced), offline: a fake upstream (globalThis.fetch is
+// replaced), temporary budget files. No network, no real key.
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import worker, { resetLimits } from "../src/worker.js";
+import { providerSettings, upstreamParams, PROVIDERS } from "../src/openai_provider.js";
+import { FileBudget } from "../src/budget_file.mjs";
+
+const fixture = JSON.parse(readFileSync(new URL("../../fixtures/ai_npc_cases.json", import.meta.url), "utf8"));
+const realFetch = globalThis.fetch;
+let upstream = [];
+let dir;
+
+const budget = (name, caps = {}) => new FileBudget(join(dir, name), { max_attempts: 5, max_input_tokens: 3000, max_output_tokens: 400, max_total_tokens: 20000, timeout_ms: 2000, ...caps });
+
+function zaiEnv(extra = {}) {
+  return {
+    SESSION_SECRET: "test-secret-0123456789abcdef", AI_PROVIDER: "zai", ALLOWED_ORIGINS: "",
+    ZAI_API_KEY: "FAKE-ZAI-KEY-FOR-TESTS", ZAI_MODEL: "glm-test", ZAI_THINKING: "disabled", ZAI_REASONING_EFFORT: "low", ZAI_JSON_MODE: "true",
+    TOKEN_BUDGET: budget("zai.json"), ...extra,
+  };
+}
+
+function snEnv(extra = {}) {
+  return {
+    SESSION_SECRET: "test-secret-0123456789abcdef", AI_PROVIDER: "sensenova", ALLOWED_ORIGINS: "",
+    SENSENOVAAI_API_KEY: "FAKE-SN-KEY-FOR-TESTS", SENSENOVA_MODEL: "sensenova-test", SENSENOVA_REASONING_EFFORT: "minimal",
+    TOKEN_BUDGET: budget("sn.json"), ...extra,
+  };
+}
+
+function fakeUpstream(fn) {
+  globalThis.fetch = async (url, opts) => {
+    upstream.push({ url: String(url), headers: opts.headers, body: JSON.parse(opts.body), signal: opts.signal });
+    return fn(upstream.length, opts);
+  };
+}
+
+// A streamed (SSE) answer: reasoning in `field`, the content in two parts, usage.
+function sse(content, field, usage) {
+  const half = Math.floor(content.length / 2);
+  const ev = [
+    { choices: [{ delta: { [field]: "SECRET-REASONING-TEXT" } }] },
+    { choices: [{ delta: { content: content.slice(0, half) } }] },
+    { choices: [{ delta: { content: content.slice(half) }, finish_reason: "stop" }] },
+    { choices: [], usage },
+  ];
+  const body = ev.map((e) => "data: " + JSON.stringify(e) + "\n\n").join("") + "data: [DONE]\n\n";
+  return new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream", "x-ratelimit-remaining": "99" } });
+}
+
+async function dialogue(e, body) {
+  const s = await worker.fetch(new Request("http://gw/v1/session", { method: "POST", body: "{}" }), e);
+  const token = (await s.json()).token;
+  return worker.fetch(new Request("http://gw/v1/npc/dialogue", {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }), e);
+}
+
+function req(ctx = {}) {
+  const b = structuredClone(fixture.dialogue_request);
+  b.npc_id = "NPC_LING";
+  b.context.locale = "zh_CN";
+  b.context.known_claim_ids = ["CLAIM_CHE_MISSING"];
+  b.context.allowed_template_ids = ["EV_LING_NOTE"];
+  Object.assign(b.context, ctx);
+  b.request_id = "req-" + Math.random().toString(16).slice(2, 12);
+  return b;
+}
+
+const ACCEPT = '{"speech":"好，我去图书馆问问祈。","decision":{"kind":"accept"},"proposals":[{"kind":"action_plan","template_id":"EV_LING_NOTE","steps":[{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"TOWN_LIBRARY"},{"action_id":"ASK_KNOWN_NPC","target_id":"NPC_QI"}]}]}';
+
+beforeEach(() => {
+  resetLimits({ perSessionPerMin: 50, sessionsPerIpPerMin: 100, budgetUnits: 500 });
+  upstream = [];
+  dir = mkdtempSync(join(tmpdir(), "eor-prov-"));
+});
+afterEach(() => { globalThis.fetch = realFetch; });
+
+test("zai: fixed endpoint, key from env, thinking / effort / json mode in the body, reasoning dropped", async () => {
+  fakeUpstream(() => sse(ACCEPT, "reasoning_content", { prompt_tokens: 1200, completion_tokens: 90, prompt_tokens_details: { cached_tokens: 800 }, completion_tokens_details: { reasoning_tokens: 30 } }));
+  const e = zaiEnv();
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  const sent = upstream[0];
+  assert.equal(sent.url, "https://api.z.ai/api/paas/v4/chat/completions");
+  assert.equal(sent.headers.Authorization, "Bearer FAKE-ZAI-KEY-FOR-TESTS");
+  assert.equal(sent.body.model, "glm-test");
+  assert.deepEqual(sent.body.thinking, { type: "disabled" });
+  assert.equal(sent.body.reasoning_effort, "low");
+  assert.deepEqual(sent.body.response_format, { type: "json_object" });
+  assert.equal(sent.body.stream, true);
+  const body = await r.json();
+  assert.ok(!JSON.stringify(body).includes("SECRET-REASONING"), "reasoning text never reaches the client");
+  assert.ok(!JSON.stringify(body).includes("FAKE-ZAI-KEY"), "the key is not in the response");
+  // The decision reaches the shaped reply (it was dropped before Round 20).
+  assert.deepEqual(body.decision, { kind: "accept" });
+  assert.equal(body.proposals.length, 1);
+  const b = e.TOKEN_BUDGET.s;
+  assert.equal(b.ok, 1);
+  assert.equal(b.prompt_tokens, 1200);
+  assert.equal(b.reasoning_tokens, 30);
+  assert.equal(b.cached_tokens, 800);
+  assert.equal(b.log[0].provider, "zai");
+  assert.ok(!readFileSync(join(dir, "zai.json"), "utf8").includes("FAKE-ZAI-KEY"), "no key in the budget file");
+});
+
+test("sensenova: its endpoint and key variable, reasoning in `reasoning`, no thinking field, no json mode by default", async () => {
+  fakeUpstream(() => sse(ACCEPT, "reasoning", { prompt_tokens: 1000, completion_tokens: 120, completion_tokens_details: { reasoning_tokens: 70 } }));
+  const logs = [];
+  const e = snEnv({ EVAL_LOG: (x) => logs.push(x) });
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  const sent = upstream[0];
+  assert.equal(sent.url, "https://token.sensenova.ai/v1/chat/completions");
+  assert.equal(sent.headers.Authorization, "Bearer FAKE-SN-KEY-FOR-TESTS");
+  assert.equal(sent.body.reasoning_effort, "minimal");
+  assert.equal(sent.body.thinking, undefined, "SenseNova has no thinking switch");
+  assert.equal(sent.body.response_format, undefined);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].provider, "sensenova");
+  assert.equal(logs[0].usage.reasoning_tokens, 70);
+  assert.ok(logs[0].timing.reasoning_chars > 0, "reasoning is counted");
+  assert.ok(!logs[0].raw.includes("SECRET-REASONING"), "reasoning is not kept in the raw text");
+  assert.equal(logs[0].timing.headers["x-ratelimit-remaining"], "99");
+  assert.ok(!JSON.stringify(logs).includes("FAKE-SN-KEY"), "no key in the eval log");
+  assert.equal(e.TOKEN_BUDGET.s.reasoning_tokens, 70);
+});
+
+test("settings come only from env; the browser cannot pick model, prompt or effort", async () => {
+  const s = providerSettings({ ZAI_API_KEY: "k", ZAI_MODEL: "m", ZAI_PROMPT: "zh-v5", ZAI_MAX_OUTPUT_TOKENS: "900", ZAI_TIMEOUT_MS: "40000", ZAI_EXTRA_BODY: '{"top_p":0.9}' }, "zai");
+  assert.equal(s.maxOut, 900);
+  assert.equal(s.timeoutMs, 40000);
+  assert.equal(upstreamParams(s).top_p, 0.9);
+  assert.equal(providerSettings({}, "zai").key, "");
+  assert.equal(providerSettings({ ZAI_EXTRA_BODY: "not json" }, "zai").extra.constructor, Object);
+  assert.equal(providerSettings({ SENSENOVA_THINKING: "disabled" }, "sensenova").thinking, "", "thinking switch only where supported");
+  fakeUpstream(() => sse(ACCEPT, "reasoning_content", { prompt_tokens: 1, completion_tokens: 1 }));
+  const b = req();
+  b.model = "evil";  // a generic-proxy field
+  const r = await dialogue(zaiEnv(), b);
+  assert.equal(r.status, 422);
+  assert.equal(upstream.length, 0);
+});
+
+test("a real provider without budget, key or model is refused before any call; unknown providers too", async () => {
+  fakeUpstream(() => sse(ACCEPT, "reasoning", { prompt_tokens: 1, completion_tokens: 1 }));
+  assert.equal((await dialogue(snEnv({ TOKEN_BUDGET: undefined }), req())).status, 503);
+  assert.equal((await dialogue(snEnv({ SENSENOVAAI_API_KEY: "" }), req())).status, 503);
+  assert.equal((await dialogue(zaiEnv({ ZAI_MODEL: "" }), req())).status, 503);
+  assert.equal((await dialogue(zaiEnv({ AI_PROVIDER: "openai" }), req())).status, 503);
+  assert.equal(upstream.length, 0);
+});
+
+test("budget: every new provider reserves first; caps and sticky stops hold", async () => {
+  fakeUpstream(() => sse(ACCEPT, "reasoning", { prompt_tokens: 10, completion_tokens: 10 }));
+  const e = snEnv({ TOKEN_BUDGET: budget("cap.json", { max_attempts: 2 }) });
+  assert.equal((await dialogue(e, req())).status, 200);
+  assert.equal((await dialogue(e, req())).status, 200);
+  assert.equal((await dialogue(e, req())).status, 429, "attempt cap");
+  assert.equal(upstream.length, 2);
+  const e2 = zaiEnv({ TOKEN_BUDGET: budget("auth.json") });
+  fakeUpstream(() => new Response('{"error":{"code":"1000"}}', { status: 401 }));
+  assert.equal((await dialogue(e2, req())).status, 503);
+  assert.equal(e2.TOKEN_BUDGET.s.stopped, "auth_rejected");
+  const n = upstream.length;
+  assert.equal((await dialogue(e2, req())).status, 429);
+  assert.equal(upstream.length, n, "no call after an auth rejection");
+});
+
+test("zai 1113 (no balance for that model) is told apart from throttling and never trips the rate-limit stop", async () => {
+  const e = zaiEnv({ TOKEN_BUDGET: budget("bal.json", { max_attempts: 10 }) });
+  fakeUpstream(() => new Response('{"error":{"code":"1113","message":"Insufficient balance or no resource package. Please recharge."}}', { status: 429 }));
+  for (let i = 0; i < 4; i++) assert.equal((await dialogue(e, req())).status, 503);
+  assert.equal(e.TOKEN_BUDGET.s.stopped, null);
+  assert.equal(e.TOKEN_BUDGET.s.consecutive_rate_limits, 0);
+  assert.equal(e.TOKEN_BUDGET.s.log[0].code, "insufficient_balance");
+  assert.equal(e.TOKEN_BUDGET.s.attempts, 4, "still counted against the attempt cap");
+});
+
+test("an overload refusal (Z.ai 1305) is retried once; a second one fails without tripping the rate-limit stop", async () => {
+  const over = () => new Response('{"error":{"code":"1305","message":"The service may be temporarily overloaded, please try again later"}}', { status: 429 });
+  fakeUpstream((n) => (n === 1 ? over() : sse(ACCEPT, "reasoning_content", { prompt_tokens: 5, completion_tokens: 5 })));
+  const logs = [];
+  const e = zaiEnv({ ZAI_TIMEOUT_MS: "20000", EVAL_LOG: (x) => logs.push(x) });
+  assert.equal((await dialogue(e, req())).status, 200);
+  assert.equal(upstream.length, 2, "one retry");
+  assert.equal(logs[0].timing.retries, 1);
+  assert.equal(e.TOKEN_BUDGET.s.attempts, 1, "one budget attempt for the request");
+  upstream = [];
+  fakeUpstream(() => over());
+  const e2 = zaiEnv({ ZAI_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("over.json", { max_attempts: 10 }) });
+  for (let i = 0; i < 3; i++) assert.equal((await dialogue(e2, req())).status, 503);
+  assert.equal(upstream.length, 6, "each request tried twice");
+  assert.equal(e2.TOKEN_BUDGET.s.stopped, null, "overload is not this client's rate: no sticky stop");
+  assert.equal(e2.TOKEN_BUDGET.s.log[0].code, "upstream_overloaded");
+});
+
+test("timeout while the model is still reasoning is told apart and settled as failed", async () => {
+  fakeUpstream((_n, opts) => {
+    const enc = new TextEncoder();
+    const stream = new ReadableStream({
+      start(c) {
+        c.enqueue(enc.encode("data: " + JSON.stringify({ choices: [{ delta: { reasoning: "嗯" } }] }) + "\n\n"));
+        opts.signal.addEventListener("abort", () => c.error(Object.assign(new Error("aborted"), { name: "AbortError" })));
+      },
+    });
+    return new Response(stream, { status: 200 });
+  });
+  const logs = [];
+  const e = snEnv({ SENSENOVA_TIMEOUT_MS: "80", EVAL_LOG: (x) => logs.push(x) });
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 503);
+  assert.equal(logs[0].error, "timeout_reasoning");
+  assert.equal(e.TOKEN_BUDGET.s.failed, 1);
+  assert.equal(e.TOKEN_BUDGET.s.reserved_tokens, 0, "the reservation is released");
+});
+
+test("status names provider, model and prompt, and a timeout hint from the provider timeout; never the key", async () => {
+  const r = await worker.fetch(new Request("http://gw/v1/status"), zaiEnv({ ZAI_TIMEOUT_MS: "40000" }));
+  const s = await r.json();
+  assert.equal(s.provider, "zai");
+  assert.equal(s.model, "glm-test");
+  assert.equal(s.timeout_hint_sec, 45);
+  assert.ok(!JSON.stringify(s).includes("FAKE"));
+  for (const id of Object.keys(PROVIDERS)) assert.match(PROVIDERS[id].base, /^https:\/\//);
+});
+
+test("R20 prompt variants: same contract rules, cache-friendly static prefix, knowledge only from the context", async () => {
+  const { buildMessages, normalizeOutput, PROMPT_VERSIONS } = await import("../src/prompts.js");
+  for (const v of ["zh-v6-lean", "zh-v6-immersive", "zh-v6-json"]) {
+    assert.ok(PROMPT_VERSIONS.includes(v));
+    const a = req();
+    const ling = buildMessages(a, v);
+    const b = req();
+    b.npc_id = "NPC_YAN";
+    b.player_text = "完全不同的一句话";
+    b.context.known_claim_ids = [];
+    const yan = buildMessages(b, v);
+    // The rule block before the NPC card is byte-identical across NPCs and turns.
+    const head = (m) => m[0].content.slice(0, m[0].content.indexOf("【角色】"));
+    assert.equal(head(ling), head(yan), v + ": static prefix");
+    assert.ok(head(ling).length > 600, v + ": the static part is the bulk of the system message");
+    const all = ling.map((m) => m.content).join("\n");
+    assert.ok(all.includes("accept") && all.includes("decline") && all.includes("counter"), v + ": decision rules");
+    assert.ok(all.includes("player_said") && all.includes("promise"), v + ": memory basis rules");
+    assert.ok(all.includes("阿澈已失踪两天"), v + ": a known claim");
+    assert.ok(!all.includes("维护舱"), v + ": no secret upstream");
+    assert.ok(ling[1].content.endsWith(`「${a.player_text}」`), v + ": Lian's words last");
+    assert.ok(!yan.map((m) => m.content).join("").includes("阿澈已失踪两天"), v + ": no claim the NPC does not hold");
+  }
+  const imm = buildMessages(req({ world_event_ids: ["E_F_VERIFIED", "UNKNOWN_FLAG"] }), "zh-v6-immersive")[1].content;
+  assert.ok(imm.includes("森林集流器的异常已经有了实物证据"), "known events are described");
+  assert.ok(!imm.includes("UNKNOWN_FLAG"), "unknown ids are not shown");
+  const n = normalizeOutput({ s: "好", d: "accept", plan: { t: "EV_LING_NOTE", steps: [["MOVE", "TOWN_LIBRARY"], ["SHARE_CLAIM", "NPC_QI", "CLAIM_CHE_MISSING"]] }, mem: { b: "promise", a: "MOVE", t: "TOWN_LIBRARY", s: "去图书馆" }, trust: [1, "r"] }, "zh-v6-json");
+  assert.deepEqual(n.decision, { kind: "accept" });
+  assert.deepEqual(n.proposals[0].steps[1], { action_id: "SHARE_CLAIM", target_id: "NPC_QI", claim_id: "CLAIM_CHE_MISSING" });
+  assert.equal(n.proposals[1].promise.action_id, "MOVE_TO_KNOWN_LOCATION");
+  assert.equal(normalizeOutput({ speech: "x" }, "zh-v6-json").speech, "x", "a full-shape answer passes through");
+});
+
+test("zh-v6-json through the gateway: compact answer becomes a valid shaped reply", async () => {
+  fakeUpstream(() => sse('{"s":"好，我去图书馆找祈。","d":"accept","plan":{"t":"EV_LING_NOTE","steps":[["MOVE_TO_KNOWN_LOCATION","TOWN_LIBRARY"],["ASK_KNOWN_NPC","NPC_QI"]]}}', "reasoning", { prompt_tokens: 10, completion_tokens: 10 }));
+  const r = await dialogue(snEnv({ SENSENOVA_PROMPT: "zh-v6-json", SENSENOVA_JSON_MODE: "true" }), req());
+  assert.equal(r.status, 200);
+  assert.deepEqual(upstream[0].body.response_format, { type: "json_object" });
+  const body = await r.json();
+  assert.equal(body.speech, "好，我去图书馆找祈。");
+  assert.deepEqual(body.decision, { kind: "accept" });
+  assert.equal(body.proposals[0].steps.length, 2);
+});
+
+test("fallback: a fast primary failure (overload, no balance, stopped budget) moves to the fallback provider; a timeout does not", async () => {
+  const route = (zaiResp) => {
+    globalThis.fetch = async (url, opts) => {
+      upstream.push({ url: String(url), body: JSON.parse(opts.body), signal: opts.signal });
+      if (String(url).startsWith("https://api.z.ai/")) return zaiResp(opts);
+      return sse('{"speech":"备选模型的回答。","decision":{"kind":"none"},"proposals":[]}', "reasoning", { prompt_tokens: 7, completion_tokens: 7 });
+    };
+  };
+  const both = (extra = {}) => zaiEnv({ AI_FALLBACK_PROVIDER: "sensenova", SENSENOVAAI_API_KEY: "FAKE-SN-KEY-FOR-TESTS", SENSENOVA_MODEL: "sn-test",
+    FALLBACK_TOKEN_BUDGET: budget("fb.json"), ZAI_TIMEOUT_MS: "20000", ...extra });
+  const logs = [];
+  route(() => new Response('{"error":{"code":"1113","message":"Insufficient balance"}}', { status: 429 }));
+  const e = both({ EVAL_LOG: (x) => logs.push(x) });
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).speech, "备选模型的回答。");
+  assert.equal(e.FALLBACK_TOKEN_BUDGET.s.ok, 1);
+  assert.equal(e.TOKEN_BUDGET.s.log[0].code, "insufficient_balance");
+  assert.equal(logs.at(-1).fallback, true);
+  assert.equal(logs.at(-1).provider, "sensenova");
+  // A stopped primary budget: straight to the fallback, no primary call.
+  upstream = [];
+  const e2 = both({ TOKEN_BUDGET: budget("stopped.json") });
+  e2.TOKEN_BUDGET.s.stopped = "auth_rejected";
+  assert.equal((await dialogue(e2, req())).status, 200);
+  assert.ok(upstream.every((u) => !u.url.startsWith("https://api.z.ai/")));
+  // A timeout is not retried elsewhere.
+  upstream = [];
+  route((opts) => new Response(new ReadableStream({ start(c) { opts.signal.addEventListener("abort", () => c.error(Object.assign(new Error("a"), { name: "AbortError" }))); } }), { status: 200 }));
+  const e3 = both({ ZAI_TIMEOUT_MS: "60", FALLBACK_TOKEN_BUDGET: budget("fb3.json") });
+  assert.equal((await dialogue(e3, req())).status, 503);
+  assert.equal(e3.FALLBACK_TOKEN_BUDGET.s.attempts, 0, "no fallback after a timeout");
+  // No fallback configured: unchanged behaviour.
+  route(() => new Response('{"error":{"code":"1305"}}', { status: 429 }));
+  assert.equal((await dialogue(zaiEnv({ ZAI_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("solo.json") }), req())).status, 503);
+});
