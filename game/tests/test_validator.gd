@@ -12,7 +12,7 @@ func _req(npc: String, rev: int, rid: String = "req-test-0001") -> Dictionary:
 
 
 func _resp(rid: String, rev: int, speech: String, proposals: Array) -> Dictionary:
-	return {"schema_version": 1, "request_id": rid, "reference_revision": rev, "speech": speech, "proposals": proposals}
+	return {"schema_version": 1, "request_id": rid, "reference_revision": rev, "decision": {"kind": "accept"}, "speech": speech, "proposals": proposals}
 
 
 func test_fixture_valid_response_accepted() -> void:

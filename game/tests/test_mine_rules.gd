@@ -75,7 +75,7 @@ func test_e_m_cannot_be_duplicated() -> void:
 	eq(int(GameState.data["player"]["inventory"]["MAT_ORE_COMMON"]), 1, "material once")
 	# AI proposals have no way to add evidence at all.
 	var r := ProposalValidator.validate(GameState.data, "NPC_YAN", {"request_id": "req-x", "npc_id": "NPC_YAN", "context": {"story_revision": GameState.story_revision()}},
-		{"schema_version": 1, "request_id": "req-x", "reference_revision": GameState.story_revision(), "speech": "ok",
+		{"schema_version": 1, "request_id": "req-x", "reference_revision": GameState.story_revision(), "decision": {"kind": "accept"}, "speech": "ok",
 		"proposals": [{"kind": "add_evidence", "event_id": "X", "id": "E_S"}]})
 	eq(r["rejected"][0]["reason"], "unknown_kind", "model cannot grant evidence")
 

@@ -4,9 +4,9 @@ read-only ?qa_observe=1 snapshot) against the local MOCK gateway on
 real samples). Each request the game really sends is captured, so the NEXT
 turn's context is checked as the game built it.
 
-* refuse    "go into the mine…": the reply refuses, the proposal still claims a
-            promise without a plan -> only OFFERED to the player; the default
-            answer keeps nothing but Lian's words.
+* refuse    "go into the mine…": decision decline; the proposal still claims a
+            promise -> R17: nothing is offered; only Lian's words are kept.
+* counter   a different suggestion is offered; No and Esc run nothing.
 * ask       ask Qi: a meeting, no message delivered.
 * tell      the call-80 shape (promise names only the move): bound to the whole
             plan; delivered once; the follow-up request carries promise_kept,
@@ -31,9 +31,9 @@ check, results, events = w.check, w.results, w.events
 FX = os.path.join("build", "r12-evidence", "fixtures", "r12_ai_town.json")
 
 
-def talk(g, text, label, keep=False):
-    """E on Ling, free talk, type, Enter; answer a confirmation (keep or the
-    default 'don't record'); leave. Returns (call, offered)."""
+def talk(g, text, label, keep=False, esc=False):
+    """E on Ling, free talk, type, Enter; answer an offer (keep, Esc, or the
+    default first option = no); leave. Returns (call, offered)."""
     s = g.qa()
     b.need(g.walk_to(s["npcs"]["NPC_LING"] + 10, tol=4, answer_choices=False), label + ": beside Ling")
     g.p.keyboard.press("e")
@@ -55,6 +55,10 @@ def talk(g, text, label, keep=False):
         if s.get("mode") == "choice":
             offered = True
             g.shot(label + "-offer")
+            if esc:
+                g.p.keyboard.press("Escape")
+                esc = False
+                continue
             if keep:
                 g.p.keyboard.press("ArrowDown")
                 g.wait(120)
@@ -82,10 +86,18 @@ def run_all(pw, exe, out):
         # refuse
         c, offered = talk(g, "go into the mine and bring him back", label + "-refuse")
         b.need(c and c["status"] == 200, label + ": refuse: HTTP 200 from the mock")
-        check(offered, label + ": refuse: the claimed promise is only offered to the player")
+        check(not offered, label + ": refuse: R17 - a refusal offers nothing (R16 offered the claimed promise)")
         sv = b._export(g, label + "-refuse")
         check([m["kind"] for m in ling_mems(sv)] == ["player_request"], label + ": refuse: default answer keeps only Lian's words",
               json.dumps(ling_mems(sv), ensure_ascii=False))
+        # counter: a different suggestion, the player decides (no, Esc, yes)
+        c, offered = talk(g, "go to the forest and find him", label + "-counter-no")
+        sv = b._export(g, label + "-counter-no")
+        check(offered and not sv["npcs"]["NPC_LING"].get("action_plan"), label + ": counter: offered; No -> nothing runs")
+        c, offered = talk(g, "go to the forest and find him", label + "-counter-esc", esc=True)
+        sv = b._export(g, label + "-counter-esc")
+        check(offered and not sv["npcs"]["NPC_LING"].get("action_plan"), label + ": counter: Esc -> nothing runs")
+        check(not [m for m in ling_mems(sv) if m["kind"] == "promise"], label + ": counter: no promise after No / Esc")
         # ask
         c, _ = talk(g, "ask qi about the record", label + "-ask")
         b.need(b._wait_until(g, lambda s: abs(s["npcs"].get("NPC_LING", 0) - 1812) < 3, 60), label + ": ask: she reaches the library")

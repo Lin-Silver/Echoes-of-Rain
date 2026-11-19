@@ -163,10 +163,18 @@ static func memory_kind(s: Dictionary, npc_id: String, m: Dictionary) -> String:
 ## The text the model sees for a memory. A promise the game bound is shown
 ## from its structured steps (the game's own words); anything the game cannot
 ## stand behind keeps its stored text, labelled by its kind.
+##
+## R17: a Round 15 promise (no binding) is judged by the plan of its own
+## request; its text comes from that same plan, never from the stored
+## summary, so a label and its text rest on the same evidence. When that plan
+## is gone it is "legacy" (unverified) and keeps its old text, labelled so.
 static func memory_text(s: Dictionary, npc_id: String, m: Dictionary) -> String:
 	var pr: Variant = m.get("promise")
-	if String(m.get("kind", "")) == "promise" and typeof(pr) == TYPE_DICTIONARY and String(pr.get("binding", "")) != "":
-		return promise_text(pr.get("steps", []))
+	if String(m.get("kind", "")) == "promise" and typeof(pr) == TYPE_DICTIONARY:
+		if String(pr.get("binding", "")) != "":
+			return promise_text(pr.get("steps", []))
+		if ProposalValidator.promise_status(s, npc_id, m) != "unverified":
+			return promise_text(s["npcs"][npc_id]["action_plan"]["steps"])
 	return String(m.get("summary", ""))
 
 

@@ -1,0 +1,209 @@
+{
+	"event_ledger": {
+		"applied_event_ids": [
+			"SETUP"
+		],
+		"event_log": [
+			{
+				"event_id": "SETUP",
+				"ops": [
+					"set_flag",
+					"set_player",
+					"learn_skill",
+					"learn_skill",
+					"init_loadout",
+					"set_flag",
+					"meet_npc",
+					"meet_npc",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"npc_location"
+				],
+				"revision": 1,
+				"source": "story"
+			}
+		],
+		"processed_request_ids": []
+	},
+	"game_version": "0.1.0-dev",
+	"metadata": {
+		"content_hash": "f967b3ae2bfa0c523850d4b96890b88fdc82e98e038217c8543cf3f2f09aaa1b",
+		"created_at": "2026-11-18T06:36:17",
+		"play_time_sec": 0,
+		"saved_at": "2026-11-18T06:36:17"
+	},
+	"npcs": {
+		"NPC_CHE": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_PRISM_CRACKED",
+				"CLAIM_CHE_IN_MAINTENANCE_BAY",
+				"CLAIM_CHE_ALIVE",
+				"CLAIM_MAINTENANCE_LOG_PLANS",
+				"CLAIM_GUARDIAN_MISIDENTIFIES"
+			],
+			"location_id": "TOWER_MAINTENANCE_BAY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 45
+		},
+		"NPC_GU": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_GU_SIMPLIFIED_CIRCUIT"
+			],
+			"location_id": "TOWN_SQUARE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 30
+		},
+		"NPC_LI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_FOREST_ANOMALY_SEEN"
+			],
+			"location_id": "FOREST_ENTRANCE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 25
+		},
+		"NPC_LING": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_LING_NOTE": 1
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_CHE_SAID_OLD_TOWER"
+			],
+			"location_id": "TOWN_NOTICE_BOARD",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 40
+		},
+		"NPC_QI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING"
+			],
+			"location_id": "TOWN_LIBRARY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 35
+		},
+		"NPC_YAN": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_REPAIR_KIT": 1,
+				"MAT_ORE_COMMON": 3
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_MINE_READINGS_ODD"
+			],
+			"location_id": "TOWN_SMITHY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 40
+		}
+	},
+	"player": {
+		"area": "town",
+		"class_id": "WARRIOR",
+		"currency": 0,
+		"equipment": {},
+		"inventory": {},
+		"items": [],
+		"learned_skills": [
+			"W_A01",
+			"W_A02"
+		],
+		"loadout": [
+			"W_A01",
+			"W_A02"
+		],
+		"location_id": "TOWN_GATE",
+		"position": [
+			1000,
+			448
+		]
+	},
+	"save_version": 1,
+	"story_revision": 1,
+	"world": {
+		"activated_fast_travel": [],
+		"activated_respawn": [],
+		"boss_defeated": false,
+		"dropped_currency": null,
+		"evidence": {},
+		"evidence_ids": [],
+		"fast_travel_unlocked": false,
+		"flags": {
+			"ARRIVAL_NOTICE_SEEN": true,
+			"C01_STALL_SEEN": true,
+			"CLASS_2": true,
+			"FIRST_BELL_ANOMALY": true,
+			"MEET_LING": true,
+			"QUEST_INVESTIGATIONS_OPEN": true,
+			"S04_DECLINED": true,
+			"S04_INVITED": true
+		},
+		"journal_hints": [],
+		"kills": {},
+		"last_respawn": "",
+		"milestones": [],
+		"notes": [],
+		"story_beat": 1
+	}
+}

@@ -148,7 +148,7 @@ func test_ui_refusal_ask_tell_followup_appointment() -> void:
 	# 1. Refusal; the proposal still claims a promise (no plan): only offered.
 	var ex := await _talk("go into the mine and bring him back")
 	print("  [ui16] refusal reply=", ex["reply"], " | offered=", ex["confirm_text"])
-	check(ex["confirm_text"] != "", "the contradictory promise is only offered to the player")
+	eq(ex["confirm_text"], "", "R17: a refusal offers nothing (R16 offered the contradictory promise)")
 	var kinds: Array = GameState.npc("NPC_LING")["memories"].map(func(m: Dictionary) -> String: return String(m["kind"]))
 	eq(kinds, ["player_request"], "declined (default): only Lian's words are stored")
 	# 2. Ask: a meeting, no delivery.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Echoes of Rain — NPC Dialogue Response v1 (DRAFT r3)",
+  "title": "Echoes of Rain — NPC Dialogue Response v1 (DRAFT r4)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -187,6 +187,24 @@
             }
           }
         ]
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "R17: what the NPC decided about Lian's request. Only \"accept\" lets an action_plan run or a promise be kept; \"counter\" = a different suggestion, held until the player chooses it; \"decline\" and \"none\" (ordinary talk) commit neither. Absent = older reply: treated as \"none\" (conservative).",
+      "properties": {
+        "kind": {
+          "enum": [
+            "accept",
+            "decline",
+            "counter",
+            "none"
+          ]
+        }
       }
     }
   }

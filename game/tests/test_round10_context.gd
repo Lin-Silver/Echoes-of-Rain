@@ -68,7 +68,7 @@ func test_filtered_request_passes_the_contract_shape() -> void:
 ## --- Memory/action closure (local rules; the mock/real model is not involved) --
 
 func _plan_response(req: Dictionary, eid: String) -> Dictionary:
-	return {"schema_version": 1, "request_id": req["request_id"], "reference_revision": req["context"]["story_revision"], "speech": "...",
+	return {"schema_version": 1, "request_id": req["request_id"], "reference_revision": req["context"]["story_revision"], "decision": {"kind": "accept"}, "speech": "...",
 		"proposals": [{"kind": "action_plan", "event_id": eid, "template_id": "EV_CHE_REUNION",
 			"steps": [{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY"}]}]}
 
@@ -84,7 +84,7 @@ func test_delayed_and_duplicate_ai_results_do_nothing() -> void:
 	eq(r["reason"], "stale_revision", "a delayed result is refused")
 	check(GameState.npc("NPC_CHE")["action_plan"] == null or typeof(GameState.npc("NPC_CHE")["action_plan"]) != TYPE_DICTIONARY, "no plan stored")
 	var req2 := AiClient.build_request("NPC_QI", "hello")
-	var resp2 := {"schema_version": 1, "request_id": req2["request_id"], "reference_revision": req2["context"]["story_revision"], "speech": "...",
+	var resp2 := {"schema_version": 1, "request_id": req2["request_id"], "reference_revision": req2["context"]["story_revision"], "decision": {"kind": "accept"}, "speech": "...",
 		"proposals": [{"kind": "remember_event", "event_id": "T:QI_MEM", "basis": "player_said", "summary": "Lian came by the library."}]}
 	var a := GameState.apply_ai_response("NPC_QI", req2, resp2)
 	check(a["accepted"], "first delivery accepted")

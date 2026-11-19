@@ -1,5 +1,7 @@
 # Chapter 1 playtest kit (first human session)
 
+**Status: human result NOT TESTED yet.** Fill this in after playing; until then, no time, feel or stuck point here is a measurement. Automated bot runs never replace it.
+
 Goal: measure, as a first-time player, how long Chapter 1 really takes, where the game's guidance works or fails, and how it feels. Nothing here gives away a puzzle answer or what happens later. The checkpoints are only things you will see on screen anyway.
 
 ## Start
@@ -11,9 +13,10 @@ tools\playtest_web.bat
 ```
 
 - It serves `build\playtest-web` on `http://127.0.0.1:8070/`.
-- It opens Chrome with the project-local profile `build\playtest-profile`. Your normal Chrome profile and its data are not touched.
-- Press a key in the batch window when you are done; that stops the local server.
-- To start completely fresh, delete `build\playtest-profile`.
+- **If 8070 is already in use**, it says by which process and starts nothing; nothing gets stopped. Close the earlier window, or use another port: `tools\playtest_web.bat 8071`.
+- It opens Chrome only once its own server really answers, with the project-local profile `build\playtest-profile`. Your normal Chrome profile and its data are not touched.
+- Press Enter in the window when you are done. That stops only the server this launcher started, and your saves in the profile are kept.
+- To start completely fresh, delete `build\playtest-profile` yourself; the launcher never deletes it.
 
 Doing the same by hand (two terminals):
 
@@ -22,7 +25,7 @@ python -m http.server 8070 --bind 127.0.0.1 --directory "D:\Echoes of Rain\build
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="D:\Echoes of Rain\build\playtest-profile" --no-first-run http://127.0.0.1:8070/
 ```
 
-**Build:** source `cba1540`, PCK SHA-256 `e94c3c81d3f82117794740b8d95f1f4cf74722bc6666b9d227b1293c5d5f0fce` (a copy of `build/r16-web-cba1540`).
+**Build:** source `cba1540`, PCK SHA-256 `e94c3c81d3f82117794740b8d95f1f4cf74722bc6666b9d227b1293c5d5f0fce` (a copy of `build/r16-web-cba1540`). Later builds go into their own folders; this playtest folder and its profile stay as they are.
 
 **Language:** English by default; Settings → Language → 简体中文 on the title screen.
 
@@ -76,11 +79,13 @@ Free exploration after the chapter is optional; time it separately if you do it:
 
 ## Stuck-point log
 
-| Clock | Where | What I was trying to do | How long | What got me going again (no outside help) |
+| Clock | Where | What I was trying to do | How long | Did I go on? (yes: what got me going / **no: I stopped here**) |
 |---|---|---|---|---|
 | | | | | |
 | | | | | |
 | | | | | |
+
+If you stopped playing at a stuck point, keep that row; it is a result, not a gap. Leave the later timing rows empty and mark them "not reached".
 
 ## After the session (1 = poor, 5 = good)
 

@@ -38,7 +38,7 @@ test("a remember_event needs a checkable basis", () => {
 });
 
 test("zh-v4 labels each memory by its basis, shows the plan status and the shareable messages", () => {
-  assert.equal(DEFAULT_PROMPT, "zh-v4");
+  assert.equal(DEFAULT_PROMPT, "zh-v5", "zh-v5 = zh-v4 plus the R17 decision field (same memory labels)");
   const sys = buildMessages(req({
     memory_summaries: [
       { event_id: "a", summary: "铃，你现在就去矿坑最深处，把阿澈带回来。", kind: "player_request" },

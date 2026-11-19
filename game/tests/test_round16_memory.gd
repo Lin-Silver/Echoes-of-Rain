@@ -49,7 +49,7 @@ func _promise_mem() -> Dictionary:
 func _tell_reply(claim: String = "CLAIM_CHE_SAID_OLD_TOWER") -> Dictionary:
 	var req: Dictionary = AiClient.build_request("NPC_LING", "铃，麻烦你去图书馆，把这件事告诉祈。")
 	var rid := String(req["request_id"])
-	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]),
+	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"},
 		"speech": "好，我去图书馆找祈，把这件事告诉她。", "proposals": [
 		{"kind": "action_plan", "event_id": rid + ":p0", "template_id": "EV_LING_NOTE", "steps": [
 			{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY"},
@@ -104,8 +104,9 @@ func test_qa_probe_neither_contradiction_is_stored() -> void:
 	var r := GameState.apply_ai_response("NPC_LING", req, resp)
 	print("  [r16] probe: committed=", r["committed"], " rejected=", r["rejected"], " confirm=", r["confirm"].size())
 	eq(r["committed"], [], "nothing stored by the model (QA: both were)")
-	eq(r["confirm"].size(), 1, "the move without a plan only becomes something the player could confirm")
-	eq(r["rejected"][0]["reason"], "already_remembered", "a real event id does not vouch for another text")
+	eq(r["confirm"].size(), 0, "R17: no decision (the QA input) -> nothing is even offered (R16 offered it)")
+	eq(r["rejected"].map(func(x: Dictionary) -> String: return String(x["reason"])), ["no_decision", "already_remembered"],
+		"the promise: no decision (R17); the event: a real event id does not vouch for another text")
 	_reload()
 	var ctx := _ctx()
 	print("  [r16] probe: next context=", ctx)
@@ -216,7 +217,7 @@ func test_confirmed_appointment_is_kept_by_her_own_arrival() -> void:
 	_early_town()
 	var req: Dictionary = AiClient.build_request("NPC_LING", "我们说好了，明天早上一起去钟塔路看看，好吗？")
 	var rid := String(req["request_id"])
-	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]), "speech": "好。明天早上，钟塔路。",
+	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"}, "speech": "好。明天早上，钟塔路。",
 		"proposals": [{"kind": "remember_event", "event_id": rid + ":p0", "basis": "promise", "summary": "答应了明早一起去钟塔路",
 			"promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_BELL_TOWER_ROAD"}}]}
 	var r := GameState.apply_ai_response("NPC_LING", req, resp)
@@ -234,7 +235,7 @@ func test_confirmed_appointment_is_kept_by_her_own_arrival() -> void:
 	eq(_kinds(), ["promise_kept"], "moving on later and reloading: still kept")
 	# A promise to go where she cannot go is not even offered.
 	req = AiClient.build_request("NPC_LING", "明天一起去矿坑吧。")
-	resp = {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "speech": "……",
+	resp = {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"}, "speech": "……",
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "promise", "summary": "答应去矿坑",
 			"promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "MINE_CAMP"}}]}
 	r = GameState.apply_ai_response("NPC_LING", req, resp)
@@ -246,7 +247,7 @@ func test_a_promise_must_be_part_of_the_plan_it_comes_with() -> void:
 	_early_town()
 	var req: Dictionary = AiClient.build_request("NPC_LING", "去图书馆吧。")
 	var rid := String(req["request_id"])
-	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]), "speech": "好。",
+	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"}, "speech": "好。",
 		"proposals": [{"kind": "action_plan", "event_id": rid + ":p0", "template_id": "EV_LING_NOTE", "steps": [{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY"}]},
 		{"kind": "remember_event", "event_id": rid + ":p1", "basis": "promise", "summary": "答应去钟塔前庭",
 			"promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWER_FORECOURT"}}]}
@@ -272,8 +273,16 @@ func test_replay_call80_response_binds_the_whole_plan() -> void:
 	req["request_id"] = String(smp["request"]["request_id"])
 	var resp: Dictionary = (smp["response"] as Dictionary).duplicate(true)
 	resp["reference_revision"] = int(GameState.data["story_revision"])
+	var r0 := GameState.apply_ai_response("NPC_LING", req, resp.duplicate(true))
+	print("  [r16] call80 replay as recorded: committed=", r0["committed"], " rejected=", r0["rejected"])
+	eq(r0["committed"], [], "R17: the recorded reply states no decision -> conservative: nothing runs or is promised")
+	_early_town()
+	req = AiClient.build_request("NPC_LING", String(smp["request"]["player_text"]))
+	req["request_id"] = String(smp["request"]["request_id"])
+	resp["reference_revision"] = int(GameState.data["story_revision"])
+	resp["decision"] = {"kind": "accept"}  # labelled: the same reply with an explicit acceptance
 	var r := GameState.apply_ai_response("NPC_LING", req, resp)
-	print("  [r16] call80 replay: committed=", r["committed"], " rejected=", r["rejected"])
+	print("  [r16] call80 replay + accept: committed=", r["committed"], " rejected=", r["rejected"])
 	eq(r["committed"].size(), 2, "the recorded plan and promise")
 	var m := _promise_mem()
 	eq(m["promise"]["plan_event_id"], String(smp["response"]["proposals"][0]["event_id"]), "bound to the recorded plan")

@@ -119,7 +119,7 @@ func _tick(seconds: float) -> void:
 func _apply(npc: String, proposals: Array, rid: String) -> Dictionary:
 	var rev := GameState.story_revision()
 	return GameState.apply_ai_response(npc, {"request_id": rid, "npc_id": npc, "context": {"story_revision": rev}},
-		{"schema_version": 1, "request_id": rid, "reference_revision": rev, "speech": "...", "proposals": proposals})
+		{"schema_version": 1, "request_id": rid, "reference_revision": rev, "decision": {"kind": "accept"}, "speech": "...", "proposals": proposals})
 
 
 func _director_setup(flags: Array) -> void:

@@ -1,5 +1,5 @@
 // Hand-written validators mirroring contracts/npc_dialogue_request.schema.json
-// and contracts/npc_dialogue_response.schema.json (request v1 DRAFT r4, response v1 DRAFT r3).
+// and contracts/npc_dialogue_response.schema.json (request v1 DRAFT r4, response v1 DRAFT r4).
 // Kept dependency-free so the Worker bundle stays tiny.
 
 export const NPC_IDS = ["NPC_LING", "NPC_QI", "NPC_YAN", "NPC_LI", "NPC_GU", "NPC_CHE"];
@@ -125,11 +125,17 @@ export function validProposal(p) {
   }
 }
 
+/** R17: {kind: accept | decline | counter | none}. */
+export function validDecision(d) {
+  return isObj(d) && Object.keys(d).length === 1 && ["accept", "decline", "counter", "none"].includes(d.kind);
+}
+
 /** Full response check (used on our own output before returning it). */
 export function validateDialogueResponse(r) {
   if (!isObj(r)) return "not_object";
-  const allowed = ["schema_version", "request_id", "reference_revision", "speech", "proposals"];
+  const allowed = ["schema_version", "request_id", "reference_revision", "speech", "proposals", "decision"];
   for (const k of Object.keys(r)) if (!allowed.includes(k)) return "unexpected_field:" + k;
+  if (r.decision !== undefined && !validDecision(r.decision)) return "bad_decision";
   if (r.schema_version !== 1) return "bad_schema_version";
   if (!str(r.request_id, 8, 128)) return "bad_request_id";
   if (!isInt(r.reference_revision) || r.reference_revision < 0) return "bad_reference_revision";

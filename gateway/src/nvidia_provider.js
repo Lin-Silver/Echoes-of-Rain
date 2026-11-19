@@ -10,9 +10,9 @@
 import { PERSONAS, CLAIMS, NPC_LOCATIONS, LOCATION_NAMES, TEMPLATE_ACTIONS, STYLE } from "./knowledge.js";
 
 export const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1";
-/** Default prompt version: zh-v3 was chosen in Round 14; zh-v4 is zh-v3 plus
- * the Round 15 contract (memory basis, share candidates, plan status). */
-export const DEFAULT_PROMPT = "zh-v4";
+/** Default prompt version: zh-v3 was chosen in Round 14; zh-v4 = zh-v3 plus
+ * the Round 15 contract; zh-v5 = zh-v4 plus the Round 17 decision field. */
+export const DEFAULT_PROMPT = "zh-v5";
 
 const name = (id) => (PERSONAS[id] ? PERSONAS[id].name.zh_CN : id);
 
@@ -96,6 +96,10 @@ proposals 可包含：
 {"kind":"remember_event","basis":"promise","promise":{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"地点ID"},"summary":"你答应了什么（还没做）"}
 {"kind":"trust_delta","delta":-3到3的整数,"reason":"原因"}`;
 
+// R17: the reply states her decision about Lian's request in structure.
+const SCHEMA_V5 = SCHEMA_V4.replace('{"speech":"你说的话","proposals":[]}', '{"speech":"你说的话","decision":{"kind":"none"},"proposals":[]}');
+const DECISION_RULES = "【你的决定】每次都写decision.kind：璃安请你做事、而你答应了→\"accept\"（这时才能给action_plan或promise）；你不答应→\"decline\"（不要给action_plan或promise，也不要在speech里说会去做）；你不做她请求的事、但想提出另一件不同的事→\"counter\"（action_plan写你提出的那件事，并在speech里清楚说这是另一个建议，由璃安决定）；只是聊天、她没请你做事→\"none\"。";
+
 /** Prompt versions (fixed server-side; selected by the gateway env, never by the client). */
 export const PROMPTS = {
   // zh-v1: short, rule list.
@@ -162,6 +166,8 @@ export const PROMPTS = {
       `【输出格式】${SCHEMA_V4}\n例子（只是格式示范）：{"speech":"好，我这就去图书馆问问祈，问完给你留张字条。","proposals":[{"kind":"action_plan","template_id":"EV_LING_NOTE","steps":[{"action_id":"MOVE_TO_KNOWN_LOCATION","target_id":"TOWN_LIBRARY"},{"action_id":"ASK_KNOWN_NPC","target_id":"NPC_QI"},{"action_id":"LEAVE_NOTE","target_id":"TOWN_LIBRARY"}]}]}`,
     ].join("\n\n");
   },
+  // zh-v5 (Round 17): zh-v4 plus a structured decision on every reply.
+  "zh-v5": (req) => PROMPTS["zh-v4"](req).replace(SCHEMA_V4, SCHEMA_V5).replace("【记下来的事】", DECISION_RULES + "\n\n【记下来的事】"),
   // zh-v3: zh-v2 adjusted for the round-1 failures: answer length and form
   // (no reciting the place list or rules), plans only for what was asked,
   // denials that do not repeat the player's guessed detail, JSON first.

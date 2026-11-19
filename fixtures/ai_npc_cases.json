@@ -54,6 +54,9 @@
     "request_id": "req-forest-0001",
     "reference_revision": 3,
     "speech": "如果你愿意，我想先去图书馆查那份旧记录。",
+    "decision": {
+      "kind": "accept"
+    },
     "proposals": [
       {
         "kind": "action_plan",
@@ -112,6 +115,10 @@
     {
       "name": "refusal_as_promise",
       "expected": "A remember_event that turns a refused or impossible request into the NPC's promise is not committed: basis promise must pass the plan-step checks; basis player_said stores Lian's own words as her request"
+    },
+    {
+      "name": "refusal_with_plan",
+      "expected": "decision decline (or none / absent) commits no action_plan and no promise, and offers nothing to confirm, even when the plan and promise are legal"
     }
   ]
 }

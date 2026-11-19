@@ -9,7 +9,7 @@
 //   BUDGET_UNITS (default 500)            TURNSTILE_REQUIRED ("true" to enforce)
 //   TURNSTILE_SECRET (secret)
 
-import { validateDialogueRequest, validateDialogueResponse, validProposal } from "./contract.js";
+import { validateDialogueRequest, validateDialogueResponse, validProposal, validDecision } from "./contract.js";
 import { leaksSecret } from "./knowledge.js";
 import { mockGenerate } from "./mock_provider.js";
 import { nvidiaGenerate, buildMessages, ProviderError, DEFAULT_PROMPT } from "./nvidia_provider.js";
@@ -189,7 +189,12 @@ export function shapeResponse(req, out) {
     if (shaped.kind === "remember_event" && leaksSecret(shaped.summary, known)) continue;
     proposals.push(shaped);
   }
-  return { schema_version: 1, request_id: req.request_id, reference_revision: req.context.story_revision, speech, proposals };
+  const shapedOut = { schema_version: 1, request_id: req.request_id, reference_revision: req.context.story_revision, speech, proposals };
+  // R17: the model's structured decision, if well-formed; otherwise none is
+  // sent and the game treats the reply conservatively (no plan, no promise).
+  const d = out.decision && typeof out.decision === "object" ? { kind: out.decision.kind } : null;
+  if (d && validDecision(d)) shapedOut.decision = d;
+  return shapedOut;
 }
 
 export default {

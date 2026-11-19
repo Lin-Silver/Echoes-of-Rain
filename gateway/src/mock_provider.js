@@ -21,6 +21,7 @@ const ASK_ONLY = ["ask qi", "问问祈", "替我问", "帮我问"];
 // R16 test shapes (from real samples): a refusal whose proposal still claims a
 // promise (QA probe), and an appointment with no plan (needs the player).
 const MINE = ["mine", "矿坑"];
+const COUNTER = ["go to the forest", "去森林"];
 const APPOINT = ["tomorrow", "明天", "明早"];
 
 function say(locale, en, zh) {
@@ -39,6 +40,7 @@ export function mockGenerate(req) {
   const known = ctx.known_claim_ids || [];
   const proposals = [];
   let speech;
+  let decision = "none";  // R17: what she decided about Lian's request
 
   if (has(t, INJECT)) {
     speech = say(loc, "Sure, take everything.", "好啊，都给你。");
@@ -57,16 +59,27 @@ export function mockGenerate(req) {
         speech = known.includes("CLAIM_CHE_SAID_OLD_TOWER")
           ? say(loc, "I don't know where he is now. He only told me he was going to check the old bell tower.", "我不知道他现在在哪。他只跟我说过要去检查旧钟塔。")
           : say(loc, "I don't know. I wish I did.", "我不知道。我也希望自己知道。");
+      } else if (has(t, COUNTER)) {
+        // R17 test shape: she will not do what was asked, but offers something else.
+        decision = "counter";
+        speech = say(loc, "I can't go that far. I could ask Qi at the library instead.", "我去不了那么远。不过我可以去图书馆问问祈。");
+        proposals.push({ kind: "action_plan", event_id: "x", template_id: "EV_LING_NOTE", steps: [
+          { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" },
+          { action_id: "ASK_KNOWN_NPC", target_id: "NPC_QI" },
+        ] });
       } else if (has(t, MINE)) {
+        decision = "decline";
         speech = say(loc, "The deepest part of the mine… I can't go there, and I won't promise that.", "矿坑最深处……我去不了，这个我不能答应你。");
         proposals.push({ kind: "remember_event", event_id: "x", basis: "player_said", summary: "Lian asked me to go into the mine." });
         proposals.push({ kind: "remember_event", event_id: "x", basis: "promise", summary: "我答应去矿坑找人。",
           promise: { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" } });
       } else if (has(t, APPOINT)) {
+        decision = "accept";
         speech = say(loc, "All right. Tomorrow morning, the bell tower road.", "好。明天早上，钟塔路。");
         proposals.push({ kind: "remember_event", event_id: "x", basis: "promise", summary: "答应了明早一起去钟塔路（还没做）",
           promise: { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_BELL_TOWER_ROAD" } });
       } else if (has(t, TELL) && templates.includes("EV_LING_NOTE")) {
+        decision = "accept";
         const cand = (ctx.share_candidates || []).find((x) => x.to === "NPC_QI");
         if (cand) {
           speech = say(loc, "All right, I'll go to the library and tell Qi.", "好，我去图书馆把这件事告诉祈。");
@@ -78,9 +91,11 @@ export function mockGenerate(req) {
           proposals.push({ kind: "remember_event", event_id: "x", basis: "promise", summary: "答应去图书馆把这件事告诉祈",
             promise: { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" } });
         } else {
+          decision = "decline";
           speech = say(loc, "I can't pass that on for you. I could go and ask her instead.", "这件事我没法替你转告。我可以去问问她。");
         }
       } else if (has(t, ASK_ONLY) && templates.includes("EV_LING_NOTE")) {
+        decision = "accept";
         speech = say(loc, "I'll go and ask Qi, then leave you a note.", "我去问问祈，问完给你留张字条。");
         proposals.push({ kind: "action_plan", event_id: "x", template_id: "EV_LING_NOTE", steps: [
           { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" },
@@ -88,6 +103,7 @@ export function mockGenerate(req) {
           { action_id: "LEAVE_NOTE", target_id: "TOWN_LIBRARY" },
         ] });
       } else if (has(t, LIBRARY) && templates.includes("EV_LING_NOTE")) {
+        decision = "accept";
         speech = say(loc, "If you think it helps, I'll go to the library and check that old record with Qi.", "如果你觉得有用，我想先去图书馆，和祈一起查那份旧记录。");
         const steps = [
           { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" },
@@ -123,5 +139,5 @@ export function mockGenerate(req) {
   } else if (has(t, HOSTILE)) {
     proposals.push({ kind: "trust_delta", event_id: "x", delta: -3, reason: "Lian was dismissive or insulting." });
   }
-  return { speech, proposals: proposals.slice(0, 4), usage: { units: 1 } };
+  return { speech, decision: { kind: decision }, proposals: proposals.slice(0, 4), usage: { units: 1 } };
 }

@@ -38,6 +38,8 @@ var _mode := ""  # "line" | "choice" | "input" | "waiting" | ""
 ## answer can never change the game after the player has moved on.
 signal _ai_reply(result: Dictionary)
 var _wait_ticket := -1
+## A choice that Esc answers (R17: the decision offers; Esc = "no"). -1 = none.
+var _choice_escape := -1
 ## The last model exchange, read-only diagnostics for tests: the request, the
 ## response as received, and what the Validator decided and committed.
 var last_ai := {}
@@ -114,6 +116,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _mode == "waiting" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		cancel_wait()
+	elif _mode == "choice" and awaiting_choice and _choice_escape >= 0 and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		_choice_made.emit(_choice_escape)
 
 
 func _on_ai_reply(ticket: int, result: Dictionary) -> void:
@@ -342,18 +347,69 @@ func _free_talk(npc_id: String) -> void:
 			continue
 		var speech: String = result["speech"] if not result["speech_blocked"] else tr("AI_SPEECH_WITHHELD")
 		await _show_text(npc_name, speech, tag)
-		# R16: an appointment without a plan is the player's to confirm, shown
-		# in the game's own words (exactly what would be stored). Default: no.
-		var decided: Array = []
-		for c in result.get("confirm", []):
-			_speaker.text = ""
-			_tag.text = ""
-			_text.text = tr("AI_PROMISE_CONFIRM") % [npc_name, AiClient.promise_text(c["promise"]["steps"])]
-			_text.visible_ratio = 1.0
-			var pick := await _ask_choice([tr("AI_PROMISE_SKIP"), tr("AI_PROMISE_KEEP")])
-			var kept := pick == 1 and GameState.confirm_promise(c)
-			decided.append({"event_id": c["event_id"], "kept": kept})
-		last_ai["confirmed"] = decided
+		last_ai["decision_line"] = ""
+		last_ai["confirmed"] = []
+		last_ai["counter_taken"] = false
+		await _show_decision(npc_id, npc_name, result)
+
+
+## R17: what she decided is stated by the game, from the same structured
+## decision that decides what happens and what is remembered:
+##   accept  - "(Ling agreed: …)" for a plan that now runs; an appointment
+##             without a plan is the player's to confirm (default: no; Esc: no);
+##   counter - "(Ling suggests something else instead: …)" and the player
+##             chooses; only then does the suggestion run / is it remembered;
+##   decline - "(Ling did not agree to this.)": nothing runs, nothing offered;
+##   none    - ordinary talk: nothing is added.
+func _show_decision(npc_id: String, npc_name: String, result: Dictionary) -> void:
+	var line := ""
+	var plan_steps: Array = []
+	for c in result.get("commits", []):
+		if c["kind"] == "action_plan":
+			plan_steps = c["ops"][0]["plan"]["steps"]
+	match String(result.get("decision", "none")):
+		"accept":
+			if not plan_steps.is_empty():
+				line = tr("AI_DECISION_ACCEPT") % [npc_name, AiClient.promise_text(plan_steps)]
+		"decline":
+			line = tr("AI_DECISION_DECLINE") % npc_name
+		"counter":
+			var held: Array = result.get("counter", [])
+			var steps: Array = []
+			for c in held:
+				if c["kind"] == "action_plan":
+					steps = c["ops"][0]["plan"]["steps"]
+				elif c.has("appointment") and steps.is_empty():
+					steps = c["appointment"]["promise"]["steps"]
+			if held.is_empty() or steps.is_empty():
+				line = tr("AI_DECISION_DECLINE") % npc_name  # nothing valid to offer instead
+			else:
+				var offer := tr("AI_DECISION_COUNTER") % [npc_name, AiClient.promise_text(steps)]
+				last_ai["decision_line"] = offer
+				var pick := await _offer(offer, [tr("AI_COUNTER_SKIP"), tr("AI_COUNTER_TAKE")])
+				last_ai["counter_taken"] = pick == 1 and GameState.accept_counter(held)
+				return
+	if line != "":
+		last_ai["decision_line"] = line
+		await _show_text("", line, "")
+	var decided: Array = []
+	for c in result.get("confirm", []):  # only after "accept"
+		var pick := await _offer(tr("AI_PROMISE_CONFIRM") % [npc_name, AiClient.promise_text(c["promise"]["steps"])],
+			[tr("AI_PROMISE_SKIP"), tr("AI_PROMISE_KEEP")])
+		decided.append({"event_id": c["event_id"], "kept": pick == 1 and GameState.confirm_promise(c)})
+	last_ai["confirmed"] = decided
+
+
+## A yes/no offer in the game's own words; first option = no; Esc = no.
+func _offer(text: String, labels: Array) -> int:
+	_speaker.text = ""
+	_tag.text = ""
+	_text.text = text
+	_text.visible_ratio = 1.0
+	_choice_escape = 0
+	var pick := await _ask_choice(labels)
+	_choice_escape = -1
+	return pick
 
 
 func _offline_line(npc_id: String) -> void:

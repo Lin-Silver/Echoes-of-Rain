@@ -20,7 +20,7 @@ func _setup() -> void:
 func _plan(npc: String, tpl: String, steps: Array, eid: String) -> Dictionary:
 	var rev := GameState.story_revision()
 	var req := {"request_id": "req-" + eid, "npc_id": npc, "context": {"story_revision": rev}}
-	var resp := {"schema_version": 1, "request_id": "req-" + eid, "reference_revision": rev, "speech": "...",
+	var resp := {"schema_version": 1, "request_id": "req-" + eid, "reference_revision": rev, "decision": {"kind": "accept"}, "speech": "...",
 		"proposals": [{"kind": "action_plan", "event_id": eid, "template_id": tpl, "steps": steps}]}
 	return GameState.apply_ai_response(npc, req, resp)
 

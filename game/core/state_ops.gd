@@ -106,14 +106,6 @@ static func apply(state: Dictionary, op: Dictionary) -> String:
 			if WorldRegistry.location(String(op["location"])).is_empty():
 				return "unknown_location"
 			npc_state["location_id"] = String(op["location"])
-			# R16: an appointment the player confirmed ("go to X") is kept by her
-			# own arrival there, recorded once, never undone by later moves.
-			for m in npc_state["memories"]:
-				var pr: Variant = m.get("promise")
-				if String(m.get("kind", "")) == "promise" and typeof(pr) == TYPE_DICTIONARY and String(pr.get("binding", "")) == "confirmed" \
-						and String(pr.get("kept_by", "")) == "" and not pr.get("steps", []).is_empty() \
-						and String(pr["steps"][0]["action_id"]) == "MOVE_TO_KNOWN_LOCATION" and String(pr["steps"][0]["target_id"]) == String(op["location"]):
-					pr["kept_by"] = "revision:%d" % (int(state["story_revision"]) + 1)
 		"set_plan":
 			var npc_state: Dictionary = state["npcs"].get(String(op["npc"]), {})
 			if npc_state.is_empty():

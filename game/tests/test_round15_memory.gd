@@ -86,7 +86,7 @@ func test_refusal_as_promise_is_refused_and_as_her_words_is_her_request() -> voi
 func test_a_real_promise_is_kept_and_recalled() -> void:
 	_early_town()
 	var req: Dictionary = AiClient.build_request("NPC_LING", "我们说好了，明天早上一起去钟塔路看看，好吗？")
-	var resp := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]),
+	var resp := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"},
 		"speech": "好。明天早上，钟塔路，我记下来了。",
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "promise",
 			"summary": "答应了明天早上和璃安一起去钟塔路（还没做）", "promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_BELL_TOWER_ROAD"}}]}
@@ -127,7 +127,7 @@ func test_event_memory_needs_a_known_source() -> void:
 		"rule setup: Ling met Qi")
 	var req: Dictionary = AiClient.build_request("NPC_LING", "你见过祈了吗？")
 	var rev := int(GameState.data["story_revision"])
-	var ok := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": rev, "speech": "见过了。",
+	var ok := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": rev, "decision": {"kind": "accept"}, "speech": "见过了。",
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "event", "summary": "在图书馆见过祈。", "source_event_id": "T:PLAN:s1:a"}]}
 	var r0 := GameState.apply_ai_response("NPC_LING", req, ok)
 	# R16: an event id proves only itself; her meeting is already her memory,
@@ -135,7 +135,7 @@ func test_event_memory_needs_a_known_source() -> void:
 	eq(r0["committed"].size(), 0, "a model text resting on her own memory is not stored (R16)")
 	eq(r0["rejected"][0]["reason"], "already_remembered", "already remembered")
 	req = AiClient.build_request("NPC_LING", "你问过顾了吗？")
-	var bad := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "speech": "嗯。",
+	var bad := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"}, "speech": "嗯。",
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "event", "summary": "问过顾了。", "source_event_id": "T:NEVER:s1:a"}]}
 	var r := GameState.apply_ai_response("NPC_LING", req, bad)
 	eq(r["rejected"][0]["reason"], "event_not_known", "an event that never happened is refused")
@@ -173,7 +173,7 @@ func _world() -> void:
 
 func _plan_reply(text: String, steps: Array) -> Dictionary:
 	var req: Dictionary = AiClient.build_request("NPC_LING", text)
-	var resp := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]),
+	var resp := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"},
 		"speech": "好。", "proposals": [{"kind": "action_plan", "event_id": String(req["request_id"]) + ":p0", "template_id": "EV_LING_NOTE", "steps": steps}]}
 	var r := GameState.apply_ai_response("NPC_LING", req, resp)
 	r["request"] = req

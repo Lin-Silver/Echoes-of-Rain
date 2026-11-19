@@ -271,6 +271,26 @@
   "en": "Yes, we agreed",
   "zh_CN": "记下，我们说好了"
  },
+ "AI_DECISION_ACCEPT": {
+  "en": "(%s agreed: %s.)",
+  "zh_CN": "（%s答应了：%s。）"
+ },
+ "AI_DECISION_DECLINE": {
+  "en": "(%s did not agree to this.)",
+  "zh_CN": "（%s没有答应这件事。）"
+ },
+ "AI_DECISION_COUNTER": {
+  "en": "(%s suggests something else instead: %s. Go with that?)",
+  "zh_CN": "（%s提出了另一个建议：%s。就这样吗？）"
+ },
+ "AI_COUNTER_SKIP": {
+  "en": "No, thanks",
+  "zh_CN": "不用了"
+ },
+ "AI_COUNTER_TAKE": {
+  "en": "Yes, let's do that",
+  "zh_CN": "好，就这样"
+ },
  "AI_UNAVAILABLE": {
   "en": "Free AI dialogue is currently unavailable. Scripted conversation still works.",
   "zh_CN": "自由 AI 对话暂不可用，预设对话仍可正常进行。"

@@ -85,7 +85,7 @@ func test_r15_real_followup_after_tell() -> void:
 	eq(await AiClient.check_status(), "online", "gateway reachable")
 	var req: Dictionary = AiClient.build_request("NPC_LING", "铃，麻烦你去图书馆，把阿澈说过要去检查旧钟塔这件事告诉祈。")
 	var rid := String(req["request_id"])
-	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]),
+	var resp := {"schema_version": 1, "request_id": rid, "reference_revision": int(GameState.data["story_revision"]), "decision": {"kind": "accept"},
 		"speech": "好，我去图书馆告诉祈：阿澈说过要去检查旧钟塔。", "proposals": [
 		{"kind": "action_plan", "event_id": rid + ":p0", "template_id": "EV_LING_NOTE", "steps": [
 			{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY"},

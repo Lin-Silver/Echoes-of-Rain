@@ -2229,6 +2229,10 @@ static func _in_town(loc: String) -> bool:
 ## Runs once per area load. `travelled` is true for a real area change.
 func _epilogue_on_load(travelled: bool) -> void:
 	if resolution() == "":
+		# Authored walks are epilogue-only today, but a loaded save with one
+		# pending must still resume it (R17), or the walker never arrives.
+		if not travelled:
+			_resume_walks()
 		return
 	_companion_place()
 	if travelled:

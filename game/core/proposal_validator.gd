@@ -15,6 +15,7 @@ extends RefCounted
 ## }
 
 const PROPOSAL_KINDS := ["trust_delta", "remember_event", "action_plan"]
+const DECISIONS := ["accept", "decline", "counter", "none"]
 const ACTIVE_PLAN_STATES := ["planned", "in_progress"]
 
 
@@ -45,6 +46,16 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 
 	var npc_state: Dictionary = state["npcs"][npc_id]
 	result["accepted"] = true
+	# R17: what she decided about Lian's request, stated in structure. Only
+	# "accept" lets a plan run or a promise be kept; "counter" holds them for
+	# the player to choose; "decline", "none" and a missing decision (older
+	# replies, contradictory combinations) commit neither.
+	var decision := "none"
+	if resp.has("decision"):
+		decision = String(resp["decision"]["kind"])
+	result["decision"] = decision
+	result["decision_given"] = resp.has("decision")
+	result["counter"] = []
 	var speech := String(resp["speech"])
 	if leaks_unknown_secret(npc_state, speech):
 		result["speech_blocked"] = true
@@ -91,7 +102,12 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 						reason = r["reason"]
 						ops = r["ops"]
 						if r.has("confirm"):
-							result["confirm"].append(r["confirm"])  # the player decides; nothing committed here
+							if decision == "accept":
+								result["confirm"].append(r["confirm"])  # the player decides; nothing committed here
+							elif decision == "counter":
+								result["counter"].append({"event_id": eid, "kind": "remember_event", "ops": confirmed_promise_ops(r["confirm"]), "appointment": r["confirm"]})
+							else:
+								reason = "declined" if decision == "decline" else "no_decision"
 					"action_plan":
 						# One active plan per NPC: a second plan in the same
 						# response is refused explicitly, never silently overwritten.
@@ -104,12 +120,27 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 							plan_seen = reason == ""
 							if plan_seen:
 								accepted_plan = ops[0]["plan"]
+			var commits_to: Array = result["commits"]
+			if reason == "" and _needs_acceptance(kind, ops):
+				if decision == "counter":
+					commits_to = result["counter"]  # held: the player chooses
+				elif decision != "accept":
+					reason = "declined" if decision == "decline" else "no_decision"
 			if reason == "" and not ops.is_empty():
 				seen_events[eid] = true
-				result["commits"].append({"event_id": eid, "kind": kind, "ops": ops})
+				commits_to.append({"event_id": eid, "kind": kind, "ops": ops})
 		if reason != "":
 			result["rejected"].append({"index": i, "kind": kind, "reason": reason})
 	return result
+
+
+## Proposals that only an accepted request may carry: a plan, a promise.
+static func _needs_acceptance(kind: String, ops: Array) -> bool:
+	if kind == "action_plan":
+		return true
+	if kind == "remember_event" and not ops.is_empty():
+		return String(ops[0].get("kind", "")) == "promise"
+	return false
 
 
 ## A model memory is kept only for what the game itself can stand behind.
@@ -237,7 +268,7 @@ static func promise_status(state: Dictionary, npc_id: String, m: Dictionary) -> 
 
 static func _check_envelope(r: Dictionary) -> String:
 	for k in r.keys():
-		if not ["schema_version", "request_id", "reference_revision", "speech", "proposals"].has(k):
+		if not ["schema_version", "request_id", "reference_revision", "speech", "proposals", "decision"].has(k):
 			return "unexpected_field"
 	if int(r.get("schema_version", 0)) != 1:
 		return "bad_schema_version"
@@ -251,6 +282,10 @@ static func _check_envelope(r: Dictionary) -> String:
 	var pr: Variant = r.get("proposals")
 	if typeof(pr) != TYPE_ARRAY or pr.size() > 4:
 		return "bad_proposals"
+	if r.has("decision"):
+		var d: Variant = r["decision"]
+		if typeof(d) != TYPE_DICTIONARY or d.size() != 1 or not DECISIONS.has(String(d.get("kind", ""))):
+			return "bad_decision"
 	return ""
 
 

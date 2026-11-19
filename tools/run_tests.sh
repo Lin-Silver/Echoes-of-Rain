@@ -21,7 +21,7 @@ if [ $E2E = 1 ]; then
   M2=$!
   trap 'kill $M1 $M2 2>/dev/null' INT TERM HUP EXIT
   sleep 2
-  set -- ${F:-test_ai_integration test_round11_visible_loop round15_wait round16_ui_loop}
+  set -- ${F:-test_ai_integration test_round11_visible_loop round15_wait round16_ui_loop round17_ui}
   RC=0
   for f in "$@"; do
     EOR_GATEWAY_E2E=1 EOR_DELAY_GATEWAY=http://127.0.0.1:8789 sh tools/godot_isolated.sh --headless --path game res://tests/test_runner.tscn -- --filter=$f > build/test-logs/$TS-e2e-$f.txt 2>&1 || RC=1
