@@ -1,0 +1,37 @@
+{
+  "character": "receiver",
+  "density": 2,
+  "frame_size": [
+    48,
+    64
+  ],
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "untuned": {
+      "file": "untuned.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false
+    },
+    "tuning": {
+      "file": "tuning.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false
+    },
+    "tuned": {
+      "file": "tuned.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false
+    },
+    "glow": {
+      "file": "glow.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false,
+      "blend": "add"
+    }
+  },
+  "_timing_source": "Art_Audio_Production_List \u00a73.1; game/data/world/areas/*.json decor and interactables; cosmetic playback 6 fps."
+}

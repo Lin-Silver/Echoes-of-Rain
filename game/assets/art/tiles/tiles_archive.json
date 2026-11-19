@@ -1,0 +1,176 @@
+{
+  "area": "archive",
+  "density": 2,
+  "tile_size": [
+    32,
+    32
+  ],
+  "source_tile_size": [
+    64,
+    64
+  ],
+  "columns": 8,
+  "rows": 4,
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "use": "ground_top_left"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "use": "ground_top_middle"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "use": "ground_top_right"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "use": "ground_top_isolated"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "use": "fill_a"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "use": "fill_b"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "use": "side_left"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "use": "side_right"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "use": "inner_left"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "use": "inner_right"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "use": "outer_left"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "use": "outer_right"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "use": "underside"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "use": "plank_left"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "use": "plank_middle"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "use": "plank_right"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "use": "wall_a"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "use": "wall_b"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "use": "inset_grate"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "use": "inset_moss"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "use": "inset_water"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "use": "inset_repair"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "use": null
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "use": null
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "use": null
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "use": null
+    }
+  ]
+}

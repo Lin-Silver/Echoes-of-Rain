@@ -1,0 +1,25 @@
+{
+  "character": "smithy",
+  "density": 2,
+  "frame_size": [
+    192,
+    224
+  ],
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "body": {
+      "file": "body.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false
+    },
+    "glow": {
+      "file": "glow.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false,
+      "blend": "add"
+    }
+  },
+  "_timing_source": "Art_Audio_Production_List \u00a73.1; game/data/world/areas/*.json decor and interactables; cosmetic playback 6 fps."
+}

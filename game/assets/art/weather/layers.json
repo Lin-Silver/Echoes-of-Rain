@@ -1,0 +1,48 @@
+{
+  "density": 2,
+  "layers": {
+    "rain_light": {
+      "frames": 4,
+      "fps": 12,
+      "frame_size": [
+        64,
+        64
+      ],
+      "loop": true
+    },
+    "rain_medium": {
+      "frames": 4,
+      "fps": 12,
+      "frame_size": [
+        64,
+        64
+      ],
+      "loop": true
+    },
+    "rain_heavy": {
+      "frames": 4,
+      "fps": 12,
+      "frame_size": [
+        64,
+        64
+      ],
+      "loop": true
+    },
+    "fog": {
+      "blend": "mix",
+      "tile_x": true
+    },
+    "lamp_halo": {
+      "blend": "add",
+      "tile_x": false
+    },
+    "window_light": {
+      "blend": "add",
+      "tile_x": false
+    },
+    "puddle": {
+      "blend": "add",
+      "tile_x": false
+    }
+  }
+}

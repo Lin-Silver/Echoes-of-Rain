@@ -1,0 +1,24 @@
+{
+  "character": "lever",
+  "density": 2,
+  "frame_size": [
+    32,
+    48
+  ],
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "off": {
+      "file": "off.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false
+    },
+    "on": {
+      "file": "on.png",
+      "frames": 1,
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "_timing_source": "Art_Audio_Production_List \u00a73.1; game/data/world/areas/*.json decor and interactables; cosmetic playback 6 fps."
+}
