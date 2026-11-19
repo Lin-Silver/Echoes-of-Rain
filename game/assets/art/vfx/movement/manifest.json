@@ -1,0 +1,25 @@
+{
+  "character": "movement",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "dodge_afterimage": {
+      "file": "dodge_afterimage.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    },
+    "landing_dust": {
+      "file": "landing_dust.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

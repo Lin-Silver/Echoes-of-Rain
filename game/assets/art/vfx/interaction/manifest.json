@@ -1,0 +1,49 @@
+{
+  "character": "interaction",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "chest_open": {
+      "file": "chest_open.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "pickup": {
+      "file": "pickup.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "checkpoint_active": {
+      "file": "checkpoint_active.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "anchor_active": {
+      "file": "anchor_active.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "teleport": {
+      "file": "teleport.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "memory_resonance": {
+      "file": "memory_resonance.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

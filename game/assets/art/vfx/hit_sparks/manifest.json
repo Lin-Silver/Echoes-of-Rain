@@ -1,0 +1,37 @@
+{
+  "character": "hit_sparks",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "normal": {
+      "file": "normal.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    },
+    "heavy": {
+      "file": "heavy.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    },
+    "stone": {
+      "file": "stone.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    },
+    "metal": {
+      "file": "metal.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

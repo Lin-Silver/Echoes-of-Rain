@@ -1,0 +1,49 @@
+{
+  "character": "elements",
+  "frame_size": [
+    128,
+    128
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "fire_aura": {
+      "file": "fire_aura.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "frost_aura": {
+      "file": "frost_aura.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "lightning_aura": {
+      "file": "lightning_aura.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "melt": {
+      "file": "melt.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "overload": {
+      "file": "overload.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "shatter": {
+      "file": "shatter.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

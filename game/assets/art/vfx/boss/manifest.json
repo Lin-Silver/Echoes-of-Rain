@@ -1,0 +1,55 @@
+{
+  "character": "boss",
+  "frame_size": [
+    128,
+    96
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "sweep": {
+      "file": "sweep.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "slam": {
+      "file": "slam.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "ripple": {
+      "file": "ripple.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "crystals_one": {
+      "file": "crystals_one.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "crystals_two": {
+      "file": "crystals_two.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "echo": {
+      "file": "echo.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": false
+    },
+    "exposed": {
+      "file": "exposed.png",
+      "frames": 6,
+      "fps": 15,
+      "loop": true
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

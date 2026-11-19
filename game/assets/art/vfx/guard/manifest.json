@@ -1,0 +1,25 @@
+{
+  "character": "guard",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "parry_flash": {
+      "file": "parry_flash.png",
+      "frames": 3,
+      "fps": 15,
+      "loop": false
+    },
+    "block_hit": {
+      "file": "block_hit.png",
+      "frames": 3,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

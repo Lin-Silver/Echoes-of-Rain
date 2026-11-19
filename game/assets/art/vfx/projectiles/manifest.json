@@ -1,0 +1,73 @@
+{
+  "character": "projectiles",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "basic_fly": {
+      "file": "basic_fly.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "basic_impact": {
+      "file": "basic_impact.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "charged_fly": {
+      "file": "charged_fly.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "charged_impact": {
+      "file": "charged_impact.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "fire_fly": {
+      "file": "fire_fly.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "fire_impact": {
+      "file": "fire_impact.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "fire_charged_fly": {
+      "file": "fire_charged_fly.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "fire_charged_impact": {
+      "file": "fire_charged_impact.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "lightning_fly": {
+      "file": "lightning_fly.png",
+      "frames": 4,
+      "fps": 15,
+      "loop": true
+    },
+    "lightning_impact": {
+      "file": "lightning_impact.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}

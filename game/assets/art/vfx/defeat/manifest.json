@@ -1,0 +1,31 @@
+{
+  "character": "defeat",
+  "frame_size": [
+    64,
+    64
+  ],
+  "density": 2,
+  "anchor": "center",
+  "blend": "add",
+  "animations": {
+    "hurt_flash": {
+      "file": "hurt_flash.png",
+      "frames": 3,
+      "fps": 15,
+      "loop": false
+    },
+    "fall_light": {
+      "file": "fall_light.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    },
+    "enemy_dissolve": {
+      "file": "enemy_dissolve.png",
+      "frames": 5,
+      "fps": 15,
+      "loop": false
+    }
+  },
+  "_timing_source": "Cosmetic timings, Final Batch C1-C8; gameplay authority: game/core/combat_rules.gd, game/data/skills.json, game/scenes/enemies/enemy_types.gd; no hit events."
+}
