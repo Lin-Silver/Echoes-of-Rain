@@ -405,6 +405,97 @@
 | ART-B1-105 | `art_source/vfx/warrior_slashes/attack_3.ora` | Codex + Pillow 10.1.0 | 动画规格 §1.1、CombatRules.WARRIOR.combo、PlayerCombat._warrior、Hitbox.setup | 逐帧绘制弧面、叠加光及尖端范围 | `7645f80f96387cd2407632cb4c3cdc198159a5d2d4206f6bd424ad3bb370b5e5` | P |
 | ART-B1-106 | `build/art-preview/batch1/portraits_contact.png` | Pillow 10.1.0 | 本批七组 image_gen 立绘（对应来源见表） | 合并审阅图 | `df8ef0575888dda115ddf3af7c569eae11fc8a08fe6a9690a5b55e89f0b7155f` | T |
 
+## 璃安主帧重绘候选（2026-11-19）
+
+四张原图及其派生帧供内部选型，工具模型版本未披露。沿用本台账 T 类授权说明；公开展示、商用与再分发待项目方复核。输入为项目璃安设定板、中性胸像，法师另引用 A 战士原图。审阅拼图沿用输入素材的授权状态。
+
+| ID | 路径 | 来源或处理 | SHA-256 | 类别 |
+|---|---|---|---|---|
+| LR-A-SRC | `art_source/sprites/lian_redraw/a_original.png` | OpenAI image_gen | `b0326b01ad06d1580feeed8710cb8d9ddf688ce1f88b8b3d5f79ac4dc9c1034f` | T |
+| LR-A-HERO | `art_source/sprites/lian_redraw/a.png` | 同名原图，面积缩图、限色、像素修整 | `62e40006b65caefcc05a6717f76f02878c6c21336ec9fc6b09fd2ada78b82c87` | T |
+| LR-B-SRC | `art_source/sprites/lian_redraw/b_original.png` | OpenAI image_gen | `4db00854b2a7670fc017080c08be58625dad03afbb86878185d4a1b83ca6b9bd` | T |
+| LR-B-HERO | `art_source/sprites/lian_redraw/b.png` | 同名原图，面积缩图、限色、像素修整 | `30cb9bbebe42dd8861b0e23f520591c9eb040ce7b4acb12f4329d32fae3f41f9` | T |
+| LR-C-SRC | `art_source/sprites/lian_redraw/c_original.png` | OpenAI image_gen | `ad1f987795a989230cf03a7882c8ced0525f2e84ee40d9fe3bbb931633c0aea9` | T |
+| LR-C-HERO | `art_source/sprites/lian_redraw/c.png` | 同名原图，面积缩图、限色、像素修整 | `02f6c915285030aab94c527673a5753d9ed320167b24a2a1c32d94f65977f9db` | T |
+| LR-MAGE_A-SRC | `art_source/sprites/lian_redraw/mage_a_original.png` | OpenAI image_gen | `a47b68b444e52cca7e165084988a18fde9dd05b9098244057861881da0107166` | T |
+| LR-MAGE_A-HERO | `art_source/sprites/lian_redraw/mage_a.png` | 同名原图，面积缩图、限色、像素修整 | `e45dacd1ad80ad43b20ba34924670ac31c6e49362a919efa848cba093bf80d76` | T |
+
+## 璃安 A 定稿与双职业动画（2026-11-19）
+
+用户通过 A。下列 SHA-256 对应当前资源；前批同路径记录保留为历史版本。战士源自 LR-A-HERO，法师源自同比例 LR-MAGE_A-HERO。图层拆分、关键姿态、关节变形、发梢与披风摆动、武器边缘及握把修整使用 Pillow / OpenCV。授权与公开使用条件沿用本台账 T 类；审阅附件为相应资产的衍生预览。
+
+| ID | 路径 | 交付物 | SHA-256 | 类别 |
+|---|---|---|---|---|
+| LR2-001 | `game/assets/art/sprites/lian_warrior/idle.png` | PNG | `9f5ff0f6a9a51c59a506635b978498e7508407fab86ef29f2452b5390e9bd5d7` | T |
+| LR2-002 | `art_source/sprites/lian_warrior/idle.ora` | ORA | `ffdbba94150b4d86cf5cdead204fc41f57341f831615f2c091bbbe09fbac307f` | T |
+| LR2-003 | `game/assets/art/sprites/lian_warrior/run.png` | PNG | `0b832560722287cf31852d6b6898c3d229f0ec68c077420e335da9f816de77b1` | T |
+| LR2-004 | `art_source/sprites/lian_warrior/run.ora` | ORA | `9412c04ff70dcf4bde800e7eedc5b322be5f75a461c80fe77ae23f411d1c4c37` | T |
+| LR2-005 | `game/assets/art/sprites/lian_warrior/jump.png` | PNG | `0520387cc59946109b737816e3e3c9965536ab365574d2003cbc3ba8d53cbe90` | T |
+| LR2-006 | `art_source/sprites/lian_warrior/jump.ora` | ORA | `4edee471899b72b4ca842735627d372ab067346f28c86f3830e0d7298867d462` | T |
+| LR2-007 | `game/assets/art/sprites/lian_warrior/fall.png` | PNG | `39b3e99f7f29ec55713b1d8165e01aa433c89941c8144854b6ccc26ea2e0848c` | T |
+| LR2-008 | `art_source/sprites/lian_warrior/fall.ora` | ORA | `b02062ff9b91a2191efffefe900d4d06ae26351994b46644277faf85fdc2a64b` | T |
+| LR2-009 | `game/assets/art/sprites/lian_warrior/land.png` | PNG | `45ba62a99cf86eec5fbdb995557c90cc4e7ebecd5b153bbf42640a6965d59b3c` | T |
+| LR2-010 | `art_source/sprites/lian_warrior/land.ora` | ORA | `303f8df13f848e01d1485eff867cca3679016311ded3d14a8a58447689e725c8` | T |
+| LR2-011 | `game/assets/art/sprites/lian_warrior/dodge.png` | PNG | `28af967e25e7c30a167cbb8daee477ba72409ceb0d4a915ab8ca080b6669cdfc` | T |
+| LR2-012 | `art_source/sprites/lian_warrior/dodge.ora` | ORA | `dec393d8ca94588c28ccbe633a4ec7f6ce53b439be868438c5b79a742d7c9938` | T |
+| LR2-013 | `game/assets/art/sprites/lian_warrior/hurt.png` | PNG | `34abfa27e4870c783e4eebfe07a7f4028f21776e8211f05a22055a776e498f6b` | T |
+| LR2-014 | `art_source/sprites/lian_warrior/hurt.ora` | ORA | `a02e68bce80ff1587a32afeb6ffe82cef9068b126768e971bcf5b3cc0cff7465` | T |
+| LR2-015 | `game/assets/art/sprites/lian_warrior/death.png` | PNG | `4b41589510351417da526ffdec4666bacb84d9b619721bd1a09dcdbce2768595` | T |
+| LR2-016 | `art_source/sprites/lian_warrior/death.ora` | ORA | `2fea1aea11f338788a2f98d0b1272b9a94a9a7b5bfd47328761abe4bba8ddacd` | T |
+| LR2-017 | `game/assets/art/sprites/lian_warrior/interact.png` | PNG | `0aef19eb272b9e8bbdbf4d08a426ed613becea8a2a4b1883aeaaa47eec6c0b6c` | T |
+| LR2-018 | `art_source/sprites/lian_warrior/interact.ora` | ORA | `1b6b1c82e5128d6838773bd78f2e46ef894a884695b8296e8515383bb229cf3b` | T |
+| LR2-019 | `game/assets/art/sprites/lian_warrior/attack_1.png` | PNG | `e724135e69f4d6932e091a80a2f916dd9797c4d7aea195173e670908f4bcb69d` | T |
+| LR2-020 | `art_source/sprites/lian_warrior/attack_1.ora` | ORA | `c3a55a24b8a2f0eed2382685a96e65ff1e67bd31468a491631f9ecf840e9763b` | T |
+| LR2-021 | `game/assets/art/sprites/lian_warrior/attack_2.png` | PNG | `249b855d5eaadeea44f8153f335bae1030c73eb9c084a43257afa042a63a94c5` | T |
+| LR2-022 | `art_source/sprites/lian_warrior/attack_2.ora` | ORA | `2ff8314c3ebcb40f3f5e1abc4772e0476c6e051344efb3f7bb1434b9c4b88fbe` | T |
+| LR2-023 | `game/assets/art/sprites/lian_warrior/attack_3.png` | PNG | `701a38ceb5a9ab36115a4c6522caad48c85c992622de890c4c2fd72571e48712` | T |
+| LR2-024 | `art_source/sprites/lian_warrior/attack_3.ora` | ORA | `f9d4b3a77e632890ba5dd90db92de9a6a4fd368452f22720bc6ac53dbe4b19b2` | T |
+| LR2-025 | `game/assets/art/sprites/lian_warrior/block.png` | PNG | `82954e054f51819268e1ddde2f8ab52ceec608c559fa327ee5d5fa77debdc0ab` | T |
+| LR2-026 | `art_source/sprites/lian_warrior/block.ora` | ORA | `5839f73f2b5fcfe83723ba1c6c5bd6dba0b19050b9200c46675352fca43b94b6` | T |
+| LR2-027 | `game/assets/art/sprites/lian_warrior/block_hold.png` | PNG | `e5365422c31945738422ed8820c6b41e82e683c0f3f9f7c88016c18677897b3e` | T |
+| LR2-028 | `art_source/sprites/lian_warrior/block_hold.ora` | ORA | `37f5538461b046deb136d878acdaace80473570d0c493f7c98c7f9661cb9cade` | T |
+| LR2-029 | `game/assets/art/sprites/lian_warrior/skill_dash.png` | PNG | `490271cdec3874c02de691605db6e56e8e0fa9f85e8b856e2fded215ca77bbd2` | T |
+| LR2-030 | `art_source/sprites/lian_warrior/skill_dash.ora` | ORA | `301881c8c6d2a484782b73f823815ca24fde5478a7a426c623295918d2ff8bce` | T |
+| LR2-031 | `game/assets/art/sprites/lian_warrior/skill_heavy.png` | PNG | `d6534e9eff56616325a4e4bd3187fe18eaf58fa0a7cd60ffaba44687ac44de8a` | T |
+| LR2-032 | `art_source/sprites/lian_warrior/skill_heavy.ora` | ORA | `389c9ed01eaa35b749b4547ebaf3d81ae463a74f65db289bcd0c9c802f4d683a` | T |
+| LR2-033 | `game/assets/art/sprites/lian_warrior/skill_multi.png` | PNG | `d432e6b10c7971bdf07998b248c2ac731228742507bda992292fdf7c04f4501f` | T |
+| LR2-034 | `art_source/sprites/lian_warrior/skill_multi.ora` | ORA | `76414f7f414e8edeb7e22f4b98bb9988b1161f6a58a16ebc29c1cd192713d5c5` | T |
+| LR2-035 | `game/assets/art/sprites/lian_warrior/skill_spin.png` | PNG | `9a1f594403e0de43c358a4085a6b06cc3c99ea1790d63a652638555383c8caad` | T |
+| LR2-036 | `art_source/sprites/lian_warrior/skill_spin.ora` | ORA | `fad82e1a2cc750aff5e31e4f58aea1263be77023e88ef620add0a8b2e4be467e` | T |
+| LR2-037 | `game/assets/art/sprites/lian_mage/idle.png` | PNG | `3cb25a920a044cf910e450147843037755164d6fcbe263112e2d16ca6a3af2b1` | T |
+| LR2-038 | `art_source/sprites/lian_mage/idle.ora` | ORA | `43b0ad1ac498f50b18cef8a1475079dea1e81e047f4e32d4dcd1286586c94c44` | T |
+| LR2-039 | `game/assets/art/sprites/lian_mage/run.png` | PNG | `e16dada40f4bca6e3f29cbbaaf34952c082b1e0fe33716097ad33373044ed8d3` | T |
+| LR2-040 | `art_source/sprites/lian_mage/run.ora` | ORA | `448ba830c503d0a43db47fdcd658c23299377259c01aa3bb316fc67b6ccd0c75` | T |
+| LR2-041 | `game/assets/art/sprites/lian_mage/jump.png` | PNG | `0ddcc3f2656e4a9f4b248762236f65529598ba90e0aeb64a3adf3fd11ee75bba` | T |
+| LR2-042 | `art_source/sprites/lian_mage/jump.ora` | ORA | `f879d6e5a07c241499e069a6108be6055d28d3faae3b5cf56b1014ccb4548c9d` | T |
+| LR2-043 | `game/assets/art/sprites/lian_mage/fall.png` | PNG | `e73362c51e6d2c8bc242aea1c480a4218161ab5f74687d01cea601ca74983ff1` | T |
+| LR2-044 | `art_source/sprites/lian_mage/fall.ora` | ORA | `803d9a9c9811924da74bb6b01d33c7d27d09b481b2a670ed06a9a9533e3b4b57` | T |
+| LR2-045 | `game/assets/art/sprites/lian_mage/land.png` | PNG | `4c54f892302b4757f0a734d68cd6f55b54735e717f62d3f51a480c36c450f680` | T |
+| LR2-046 | `art_source/sprites/lian_mage/land.ora` | ORA | `fdc5d430825951413e97481820a25e34b83a95ce697b7deb82c87f94631193c0` | T |
+| LR2-047 | `game/assets/art/sprites/lian_mage/dodge.png` | PNG | `4eee02005deced493b0a0302a7702c9bb6e831ef90dceef66c7e456fcf7b8652` | T |
+| LR2-048 | `art_source/sprites/lian_mage/dodge.ora` | ORA | `2133808da8b3064779e1b1004baa2f6e8a7bcb1aa99965c1b46f6b5e66d30bdb` | T |
+| LR2-049 | `game/assets/art/sprites/lian_mage/hurt.png` | PNG | `00fa07a66fe101d0f63c150f76b741495b43b59c3b45bbebd3f2451b707054fc` | T |
+| LR2-050 | `art_source/sprites/lian_mage/hurt.ora` | ORA | `bbcb9f3178bb8499d0d54d73d9553e843a5f8c7808fdf2b92da0e9359e509c91` | T |
+| LR2-051 | `game/assets/art/sprites/lian_mage/death.png` | PNG | `561d4c58271afc017ee8aa6b89a71d38ecfeaa6233044e7831633c9d4bc2ced4` | T |
+| LR2-052 | `art_source/sprites/lian_mage/death.ora` | ORA | `f0e90cff991a84eedaab5a96e9c114e0cdd84e04acc4b28f8a240f14bf4df648` | T |
+| LR2-053 | `game/assets/art/sprites/lian_mage/interact.png` | PNG | `d5e37b1e179726a12286fe7c4970f111c3c6838b49afdae9646e9b23c5cd5d89` | T |
+| LR2-054 | `art_source/sprites/lian_mage/interact.ora` | ORA | `a1152e59023814d5e87f9a8dfd3ff8e8a47ee3ad9b82c6d54fe90674d813f5cf` | T |
+| LR2-055 | `game/assets/art/sprites/lian_mage/cast.png` | PNG | `00ec0c0e4a3b3eab7a6cb9b077c3c2870aaea34b2cde4462b62799873d072a79` | T |
+| LR2-056 | `art_source/sprites/lian_mage/cast.ora` | ORA | `61d12dd1ee1a1bd69c7a5c5b59d6a440a40e0bac6efb01b4dc6445c5cc9b8fc6` | T |
+| LR2-057 | `game/assets/art/sprites/lian_mage/charge.png` | PNG | `22fd42cfcd76f76865536da4d9e3446bdda73cb1b8ea15ec70f93082c5b72061` | T |
+| LR2-058 | `art_source/sprites/lian_mage/charge.ora` | ORA | `ae6cc7f829ce1787fe2a302dfd784dfd994edfebad3e5c832237946ea0081bf7` | T |
+| LR2-059 | `game/assets/art/sprites/lian_mage/charge_hold.png` | PNG | `5c7025ff9a7ab8008abf8160d0e76615050f6fb49ef85fa0f1cee7921e9f3325` | T |
+| LR2-060 | `art_source/sprites/lian_mage/charge_hold.ora` | ORA | `21f2c79bb1379842d39a09f0319e96b40feef7e5723f9cf2c710cfef08366f7e` | T |
+| LR2-061 | `game/assets/art/sprites/lian_mage/cast_charged.png` | PNG | `c2bcb70daa475562df74995a1abb82ed14a570592dfbffce9880e11c473d7d54` | T |
+| LR2-062 | `art_source/sprites/lian_mage/cast_charged.ora` | ORA | `65d952c0b8443684b4ce291d93b28d0b2ec1986d0f9f5ddcb2dde056920067f6` | T |
+| LR2-063 | `game/assets/art/sprites/lian_mage/skill_area.png` | PNG | `7e140f649afcf3f812f9c41a9dd44b5f1df00b01f60a4886a05f37c110f30895` | T |
+| LR2-064 | `art_source/sprites/lian_mage/skill_area.ora` | ORA | `be24b0ccf26756c1cc5d99b18f65ff9b439c04d2426c38e27b50b7654991107e` | T |
+| LR2-065 | `game/assets/art/sprites/lian_mage/skill_ring.png` | PNG | `429aba5dd4e5c3802127bd074b88f01094b4ab6382851e167a6b62fcac1a93e1` | T |
+| LR2-066 | `art_source/sprites/lian_mage/skill_ring.ora` | ORA | `ce8ed141f186c50b091af78683ec038599dfdda47b5e13fff4cec410037009a9` | T |
+| LR2-067 | `game/assets/art/sprites/lian_mage/skill_chain.png` | PNG | `0e224e6a5e3fcd7aeff620a2e38f3972a38567354eb37e410f535534185dee11` | T |
+| LR2-068 | `art_source/sprites/lian_mage/skill_chain.ora` | ORA | `4302946b38e3101137548f88e2f48116eff9cbc8f88d2e8e67ac78ffde9b8308` | T |
+| LR2-069 | `art_source/sprites/lian_redraw/model_sheet_a.png` | 主帧比例与配色表 | `72004b713e10500a5584b75d9ce360f0a6fa30d2c6dc6ed4f96fe34c07781aaa` | T |
+
 ## 发版门禁
 
 - [ ] 最终构建素材与本台账逐项对应。
