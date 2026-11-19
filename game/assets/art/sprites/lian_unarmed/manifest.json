@@ -1,0 +1,66 @@
+{
+  "character": "lian_unarmed",
+  "frame_size": [
+    48,
+    64
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "file": "run.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "jump": {
+      "file": "jump.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "fall": {
+      "file": "fall.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": true
+    },
+    "land": {
+      "file": "land.png",
+      "frames": 2,
+      "fps": 15,
+      "loop": false
+    },
+    "dodge": {
+      "file": "dodge.png",
+      "frames": 4,
+      "fps": 18,
+      "loop": false
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "file": "death.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "interact": {
+      "file": "interact.png",
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "_timing_source": "docs/art/Animation_Integration_Spec.md \u00c2\u00a71\u00e2\u20ac\u201c1.2; game/core/combat_rules.gd WARRIOR.combo and MAGE; game/scenes/player/player.gd RUN_SPEED, DODGE_TIME, DODGE_IFRAMES; game/scenes/player/player_combat.gd setup, _warrior, _mage and _cast; game/data/skills.json skills"
+}

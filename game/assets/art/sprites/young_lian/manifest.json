@@ -1,0 +1,18 @@
+{
+  "character": "young_lian",
+  "frame_size": [
+    32,
+    44
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 2,
+      "fps": 3,
+      "loop": true
+    }
+  },
+  "_timing_source": "Final batch A1-A3 art timing; game/scenes/npc/npc.gd movement, no simulation events."
+}

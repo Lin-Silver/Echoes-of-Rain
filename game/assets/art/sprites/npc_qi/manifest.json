@@ -1,0 +1,30 @@
+{
+  "character": "npc_qi",
+  "frame_size": [
+    48,
+    64
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frames": 6,
+      "fps": 8,
+      "loop": true
+    },
+    "talk": {
+      "file": "talk.png",
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    }
+  },
+  "_timing_source": "Final batch A1-A3 art timing; game/scenes/npc/npc.gd movement, no simulation events."
+}
