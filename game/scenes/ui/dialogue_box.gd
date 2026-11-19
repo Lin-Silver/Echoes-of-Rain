@@ -62,9 +62,23 @@ func _ready() -> void:
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.theme = UiTheme.theme
 	add_child(_panel)
+	# Portrait (game/assets/art/portraits, 256 px shown at 128 = 2x density)
+	# left of the text, only when the speaker has one.
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_panel.add_child(row)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(128, 128)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_END
+	_portrait.visible = false
+	row.add_child(_portrait)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	_panel.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
 	var head := HBoxContainer.new()
 	v.add_child(head)
 	_speaker = Label.new()
@@ -163,7 +177,7 @@ func play(sequence_id: String) -> void:
 func show_lines(keys: Array, speaker_key: String = "") -> void:
 	await _open()
 	for k in keys:
-		await _show_text(tr(speaker_key) if speaker_key != "" else "", tr(k), "", String(k))
+		await _show_text(tr(speaker_key) if speaker_key != "" else "", tr(k), "", String(k), speaker_key)
 	_close()
 
 
@@ -213,7 +227,7 @@ func _run_steps(steps: Array) -> void:
 
 
 func _say(line_id: String) -> void:
-	await _show_text(speaker_name(Loc.line_speaker(line_id)), Loc.line_text(line_id), "", line_id)
+	await _show_text(speaker_name(Loc.line_speaker(line_id)), Loc.line_text(line_id), "", line_id, Loc.line_speaker(line_id))
 
 
 ## Narrator/caption lines have no name plate.
@@ -223,8 +237,24 @@ static func speaker_name(spk: String) -> String:
 	return TranslationServer.translate(spk)
 
 
-func _show_text(speaker: String, text: String, tag: String, line_id: String = "") -> void:
+## Speaker id -> portrait folder. Inner monologue shows Lian too.
+const PORTRAITS := {"PC_LIAN": "lian", "SPK_LIAN_INNER": "lian", "NPC_LING": "ling", "NPC_QI": "qi",
+	"NPC_YAN": "yan", "NPC_LI": "li", "NPC_GU": "gu", "NPC_CHE": "ache"}
+var _portrait: TextureRect
+
+
+## The neutral portrait for a speaker id, or null.
+static func portrait_for(speaker_id: String, expression: String = "neutral") -> Texture2D:
+	if not PORTRAITS.has(speaker_id):
+		return null
+	var path := "res://assets/art/portraits/%s/%s.png" % [PORTRAITS[speaker_id], expression]
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+func _show_text(speaker: String, text: String, tag: String, line_id: String = "", speaker_id: String = "") -> void:
 	current_line = line_id
+	_portrait.texture = portrait_for(speaker_id)
+	_portrait.visible = _portrait.texture != null
 	_mode = "line"
 	_choices.visible = false
 	_input.visible = false
@@ -350,7 +380,7 @@ func _free_talk(npc_id: String) -> void:
 			await _show_text("", tr("AI_RESPONSE_REJECTED"), tag)
 			continue
 		var speech: String = result["speech"] if not result["speech_blocked"] else tr("AI_SPEECH_WITHHELD")
-		await _show_text(npc_name, speech, tag)
+		await _show_text(npc_name, speech, tag, "", npc_id)
 		last_ai["decision_line"] = ""
 		last_ai["confirmed"] = []
 		last_ai["counter_taken"] = false

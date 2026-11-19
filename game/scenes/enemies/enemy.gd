@@ -84,12 +84,88 @@ func _ready() -> void:
 	_body.polygon = _shape_points()
 	_body.color = color
 	add_child(_body)
+	# Formal art (game/assets/art/sprites/<id>) replaces the placeholder shape.
+	_art = ArtSprites.sprite(art_dir())
+	if _art != null:
+		_art.name = "Art"
+		add_child(_art)
+		_body.visible = false
+		_update_art()
 	# Telegraph marker: always shown before an attack, independent of colour.
 	_warn = Polygon2D.new()
 	_warn.polygon = PackedVector2Array([Vector2(-5, -body_size.y - 22), Vector2(5, -body_size.y - 22), Vector2(0, -body_size.y - 10)])
 	_warn.color = Color(1.0, 0.35, 0.25)
 	_warn.visible = false
 	add_child(_warn)
+
+
+## --- Formal art -------------------------------------------------------------
+var _art: AnimatedSprite2D
+var _hurt_t := 0.0
+## Strip for a hit while not attacking ("guard" for a blocked front hit).
+var art_hurt := "hurt"
+
+
+func art_dir() -> String:
+	return ArtSprites.ROOT + "/sprites/" + enemy_id.to_lower()
+
+
+## The art's facing (strips face right); most enemies face where they move.
+func art_facing() -> int:
+	return facing
+
+
+## Maps a generic strip name to this enemy's own (wolf "pounce", ...).
+func art_name(want: String) -> String:
+	return want
+
+
+func art_anim() -> String:
+	var want := "idle"
+	match state:
+		"dead":
+			want = "death"
+		"telegraph":
+			want = "telegraph"
+		"attack":
+			want = "attack"
+		"recover":
+			want = "recover"
+		"stagger":
+			want = "stagger"
+		"chase":
+			want = "run"
+		_:
+			want = "walk" if absf(velocity.x) > 5.0 else "idle"
+	if _hurt_t > 0.0 and state in ["idle", "chase", "recover", "stagger"]:
+		want = art_hurt
+	return _art_pick(art_name(want))
+
+
+## The first strip this set has: the wanted one, then a close substitute.
+func _art_pick(want: String) -> String:
+	var sf := _art.sprite_frames
+	var subs := {"run": "walk", "walk": "idle", "stagger": "hurt", "recover": "idle", "guard": "hurt", "hurt": "idle"}
+	var a := want
+	for i in 4:
+		if sf.has_animation(a):
+			return a
+		a = String(subs.get(a, "idle"))
+	return String(sf.get_animation_names()[0])
+
+
+func _update_art() -> void:
+	if _art == null:
+		return
+	_art.flip_h = art_facing() < 0
+	var a := art_anim()
+	if _art.animation != a:
+		_art.play(a)
+
+
+func _process(delta: float) -> void:
+	_hurt_t = maxf(_hurt_t - delta, 0.0)
+	_update_art()
 
 
 func _shape_points() -> PackedVector2Array:
@@ -207,6 +283,7 @@ func receive_hit(hit: Hit) -> int:
 	velocity += hit.knockback * 0.5
 	damaged.emit(dmg, reaction)
 	Audio.enemy_hit(self, hit.element, reaction)
+	_hurt_t = 0.2
 	_flash()
 	if hp == 0 and not immortal:
 		_set_state("dead")
@@ -239,3 +316,6 @@ func _flash() -> void:
 	var tw := create_tween()
 	_body.color = Color.WHITE
 	tw.tween_property(_body, "color", color, 0.12)
+	if _art != null:
+		_art.modulate = Color(2.2, 2.2, 2.2)
+		tw.parallel().tween_property(_art, "modulate", Color.WHITE, 0.12)

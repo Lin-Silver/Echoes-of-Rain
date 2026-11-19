@@ -48,6 +48,9 @@ class RainWolf extends Enemy:
 		color = Color(0.42, 0.5, 0.58)
 		loot_table = "RAIN_WOLF"
 
+	func art_name(want: String) -> String:
+		return "pounce" if want == "attack" else want
+
 
 ## Training dummy near the library (GDD §4.1): never attacks, never dies.
 class TrainingDummy extends Enemy:
@@ -58,6 +61,9 @@ class TrainingDummy extends Enemy:
 		move_speed = 0.0
 		patrol_half_width = 0.0
 		body_size = Vector2(24, 52)
+
+	func art_name(want: String) -> String:
+		return "hit" if want == "hurt" else "idle"
 		color = Color(0.62, 0.48, 0.32)
 
 
@@ -166,6 +172,7 @@ class HeavyGuard extends Enemy:
 		var h := hit.copy()
 		if from_front and _armor_break <= 0.0 and not reacts:
 			h.damage *= 0.5
+		art_hurt = "guard" if from_front and _armor_break <= 0.0 and not reacts else "hurt"
 		return super.receive_hit(h)
 
 
@@ -207,6 +214,17 @@ class BreakableRock extends Enemy:
 
 	func _physics_process(_delta: float) -> void:
 		pass
+
+	## Three sizes of art; the closest to this boulder's footprint.
+	func art_dir() -> String:
+		var size := "small" if _w <= 32.0 else ("tall" if _h > 64.0 else "medium")
+		return ArtSprites.ROOT + "/sprites/breakable_rock/" + size
+
+	func art_facing() -> int:
+		return 1
+
+	func art_anim() -> String:
+		return "broken" if hp == 0 else ("intact" if hp >= max_hp else "cracked")
 
 	func receive_hit(hit: Hit) -> int:
 		var h := hit.copy()
@@ -276,6 +294,9 @@ class MossShell extends Enemy:
 		if (s == "chase" or s == "idle") and is_instance_valid(_passing):
 			remove_collision_exception_with(_passing)
 			_passing = null
+
+	func art_facing() -> int:
+		return shell_dir
 
 	func hit_from_front(hit: Hit) -> bool:
 		if not is_instance_valid(hit.source):
@@ -437,6 +458,13 @@ class ForestRootbinder extends Enemy:
 		if s != "attack":
 			_sweep.deactivate()
 			_grasp.deactivate()
+
+	func art_name(want: String) -> String:
+		if want == "telegraph":
+			return "telegraph_" + mode
+		if want == "attack":
+			return mode
+		return want
 
 	func _start_attack() -> void:
 		if mode == "sweep":

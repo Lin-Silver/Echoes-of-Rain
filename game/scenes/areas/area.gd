@@ -207,8 +207,17 @@ func _build_background() -> void:
 		p.z_index = -10
 		var s := Sprite2D.new()
 		s.texture = load(PLACEHOLDER_DIR + layer[0])
+		# Formal art (game/assets/art/backgrounds/<area>_far|_mid.png, 1920x1080
+		# at 2x density) replaces the placeholder layer when it is there.
+		var art := "res://assets/art/backgrounds/%s_%s.png" % [def["id"], "far" if layer[1] < 0.3 else "mid"]
 		s.centered = false
 		s.position = Vector2(0, size_px.y - 540)
+		if ResourceLoader.exists(art):
+			s.texture = load(art)
+			s.scale = Vector2(0.5, 0.5)
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			# The art's bottom edge is street level (the mid layer's terrace wall).
+			s.position.y = ground_y_at(spawn_point().x) - 540.0
 		p.add_child(s)
 		add_child(p)
 

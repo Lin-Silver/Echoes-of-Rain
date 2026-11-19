@@ -275,6 +275,10 @@ func try_skill(id: String, charged: bool) -> String:
 	skill_used.emit(id)
 	Audio.skill(id, String(s["kind"]), String(s.get("element", "")), charged)
 	_cast(s, charged)
+	var anim := String(SKILL_ANIMS.get(String(s["kind"]), ""))
+	if anim == "cast" and charged:
+		anim = "cast_charged"
+	player.act(anim, _skill_busy, id)
 	return ""
 
 
@@ -426,6 +430,7 @@ func _warrior(delta: float, block_held: bool) -> void:
 			_queued_next = false
 			_enter("windup")
 			Audio.play("swing_%d" % (_combo_index + 1))
+			_act_swing()
 		return
 	_phase_time += delta
 	if _attack_buffer > 0.0 and (_phase == "active" or _phase == "recover") and _combo_index < 2:
@@ -438,7 +443,7 @@ func _warrior(delta: float, block_held: bool) -> void:
 				_hitbox.position = Vector2.ZERO
 				_hitbox.scale = Vector2(step["reach"].x / 40.0, step["reach"].y / 30.0)
 				_hitbox.activate(Hit.make(physical_damage(step["damage"]), player, Vector2(step["knockback"] * player.facing, -60)))
-				_swing.visible = true
+				_swing.visible = player.art_dir == ""  # the formal art draws its own slash
 				_enter("active")
 		"active":
 			if _phase_time >= step["active"]:
@@ -455,6 +460,19 @@ func _warrior(delta: float, block_held: bool) -> void:
 					_combo_index += 1
 					_enter("windup")
 					Audio.play("swing_%d" % (_combo_index + 1))
+					_act_swing()
+
+
+## Strip shown for each skill kind (docs/art/Animation_Integration_Spec.md §1).
+const SKILL_ANIMS := {"dash_strike": "skill_dash", "heavy_strike": "skill_heavy", "counter": "skill_heavy",
+	"spin": "skill_spin", "multi_strike": "skill_multi", "projectile": "cast", "area_ahead": "skill_area",
+	"area_ticks": "skill_area", "starfall": "skill_area", "self_ring": "skill_ring", "chain": "skill_chain"}
+
+
+## The swing strip lasts its whole wind-up + active + recover window.
+func _act_swing() -> void:
+	var step: Dictionary = CombatRules.WARRIOR["combo"][_combo_index]
+	player.act("attack_%d" % (_combo_index + 1), float(step["windup"]) + float(step["active"]) + float(step["recover"]))
 
 
 func _enter(p: String) -> void:
@@ -502,6 +520,7 @@ func _fire(charged: bool) -> void:
 	if charged:
 		_gain(-_cost(float(def["mana"])))
 	Audio.play("cast_charged" if charged else "cast_bolt")
+	player.act("cast_charged" if charged else "cast")
 	var p := Projectile.new()
 	p.setup(Hit.make(spell_damage(def["damage"]), player, Vector2(60 * player.facing, -20)), Vector2(def["speed"] * player.facing, 0),
 		Color(1.0, 0.85, 0.5) if charged else Color(0.7, 0.85, 1.0), 6.0 if charged else 4.0, ENEMY_HURT_MASK)

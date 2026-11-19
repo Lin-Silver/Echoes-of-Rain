@@ -59,11 +59,7 @@ func _ready() -> void:
 	shape.shape = rect
 	shape.position = Vector2(0, -25)
 	add_child(shape)
-	_sprite = AnimatedSprite2D.new()
-	_sprite.sprite_frames = _build_frames()
-	_sprite.position = Vector2(0, -32)
-	_sprite.play("idle")
-	add_child(_sprite)
+	_setup_sprite()
 	_detector = Area2D.new()
 	_detector.collision_layer = 0
 	_detector.collision_mask = 2
@@ -102,6 +98,92 @@ func _on_area_entered(a: Area2D) -> void:
 func _on_area_exited(a: Area2D) -> void:
 	_candidates.erase(a)
 	_refresh_target()
+
+
+## Formal art (game/assets/art/sprites/lian_*) when it is there, else the
+## placeholder sheet. Before a class is chosen Lian uses the warrior set.
+const ART_DIRS := {"WARRIOR": "res://assets/art/sprites/lian_warrior", "MAGE": "res://assets/art/sprites/lian_mage"}
+var art_dir := ""
+var _act := ""
+var _act_until := 0.0
+var _land_until := 0.0
+var _clock := 0.0
+
+
+func _setup_sprite() -> void:
+	if is_instance_valid(_sprite):
+		remove_child(_sprite)
+		_sprite.queue_free()
+	var cls := String(GameState.data["player"].get("class_id", "UNCHOSEN"))
+	art_dir = String(ART_DIRS.get(cls, ART_DIRS["WARRIOR"]))
+	_sprite = ArtSprites.sprite(art_dir)
+	if _sprite == null:
+		art_dir = ""
+		_sprite = AnimatedSprite2D.new()
+		_sprite.sprite_frames = _build_frames()
+		_sprite.position = Vector2(0, -32)
+	_sprite.name = "Sprite"
+	add_child(_sprite)
+	move_child(_sprite, 0)
+	_sprite.play("idle")
+
+
+## A one-off action (attack, skill, cast, interact) shown over movement for
+## `seconds` (default: the strip's own length), with the VFX its manifest
+## names (`vfx`, or `vfx_variants[variant]`, a list = waves).
+func act(anim: String, seconds: float = 0.0, variant: String = "") -> void:
+	if art_dir == "" or not _sprite.sprite_frames.has_animation(anim):
+		return
+	_act = anim
+	_act_until = _clock + maxf(seconds, ArtSprites.duration(art_dir, anim))
+	_sprite.stop()
+	_sprite.play(anim)
+	var def: Dictionary = ArtSprites.manifest(art_dir)["animations"].get(anim, {})
+	var src: Variant = def.get("vfx_variants", {}).get(variant, def.get("vfx", ""))
+	var paths: Array = src if src is Array else [src]
+	for i in paths.size():
+		if String(paths[i]) == "":
+			continue
+		var fx := ArtSprites.vfx(String(paths[i]))
+		if fx == null:
+			continue
+		var gap := float(ArtSprites.manifest(String(paths[i]).get_base_dir()).get("wave_interval_seconds", 0.2))
+		fx.flip_h = facing < 0
+		fx.z_index = 1
+		fx.name = "Vfx_" + anim
+		fx.animation_finished.connect(fx.queue_free)
+		add_child(fx)
+		if i == 0:
+			fx.play()
+		else:
+			fx.visible = false
+			get_tree().create_timer(gap * i, false).timeout.connect(func() -> void:
+				if is_instance_valid(fx):
+					fx.visible = true
+					fx.play())
+
+
+## Which strip the formal art shows now (actions first, then states).
+func art_anim() -> String:
+	if combat != null and combat.hp <= 0:
+		return "death"
+	if _act != "" and _clock < _act_until:
+		return _act
+	_act = ""
+	if combat != null and combat.blocking:
+		return "block" if combat._block_time < 2.0 / 12.0 else "block_hold"
+	var charge := combat.charge_ratio() if combat != null else 0.0
+	if charge > 0.0:
+		return "charge_hold" if charge >= 1.0 else "charge"
+	if combat != null and combat._hurt_iframes > PlayerCombat.HURT_IFRAMES - 0.2:
+		return "hurt"
+	if _dodge_time > 0.0:
+		return "dodge"
+	if not is_on_floor():
+		return "jump" if velocity.y < 0.0 else "fall"
+	if _clock < _land_until:
+		return "land"
+	return "run" if absf(velocity.x) > 10.0 else "idle"
 
 
 func _build_frames() -> SpriteFrames:
@@ -148,6 +230,7 @@ func _physics_process(delta: float) -> void:
 		if _consume("interact"):
 			if is_instance_valid(interact_target):
 				_note_interact("target")
+				act("interact")
 				interact_target.call("interact", self)
 			else:
 				_note_interact("no_target")
@@ -165,6 +248,7 @@ func _physics_process(delta: float) -> void:
 
 ## Deterministic simulation step (also driven directly by tests).
 func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge: bool) -> void:
+	_clock += delta
 	_dodge_cooldown = maxf(_dodge_cooldown - delta, 0.0)
 	_iframes = maxf(_iframes - delta, 0.0)
 	invulnerable = _iframes > 0.0
@@ -230,6 +314,7 @@ func _step_sounds(delta: float, was_on_floor: bool, fall_speed: float) -> void:
 		return
 	if not was_on_floor and fall_speed > 260.0:
 		Audio.play("land")
+		_land_until = _clock + 0.13
 		_step_px = 0.0
 		return
 	if _dodge_time > 0.0 or absf(velocity.x) < 40.0:
@@ -312,12 +397,18 @@ func refresh_class() -> void:
 	combat.class_id = String(GameState.data["player"]["class_id"])
 	combat.setup_stats()
 	combat.heal_full()
+	_setup_sprite()
 
 
 func _update_anim() -> void:
 	if _sprite == null:
 		return
 	_sprite.flip_h = facing < 0
+	if art_dir != "":
+		var a := art_anim()
+		if _sprite.animation != a and _sprite.sprite_frames.has_animation(a):
+			_sprite.play(a)
+		return
 	var anim := "idle"
 	if _dodge_time > 0.0:
 		anim = "dodge"

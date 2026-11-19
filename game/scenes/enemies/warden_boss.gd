@@ -93,6 +93,45 @@ func _ready() -> void:
 	_core.polygon = pts
 	_core.color = Color(0.35, 0.55, 0.65)
 	add_child(_core)
+	_core.visible = _art == null
+
+
+## Formal art: one composited set per phase (sprites/warden_echo/phase_N).
+func art_dir() -> String:
+	return ArtSprites.ROOT + "/sprites/warden_echo/phase_%d" % (phase + 1)
+
+
+## The Warden turns to face Lian.
+func art_facing() -> int:
+	if is_instance_valid(target):
+		return 1 if target.global_position.x >= global_position.x else -1
+	return -1
+
+
+func art_anim() -> String:
+	var a := attack.to_lower()
+	var want := "idle"
+	match stage:
+		"warn":
+			want = "telegraph_" + a
+		"act":
+			want = "exposed" if attack == "EXPOSE" else a
+		"rec":
+			want = "recover"
+		"stagger", "transition":
+			want = stage
+		"dead":
+			want = "dead"
+	return _art_pick(want)
+
+
+func _update_art() -> void:
+	if _art != null and String(_art.get_meta("art_dir", "")) != art_dir():
+		var sf := ArtSprites.frames(art_dir())
+		if sf != null:
+			_art.sprite_frames = sf
+			_art.set_meta("art_dir", art_dir())
+	super._update_art()
 
 
 func _shape_points() -> PackedVector2Array:
