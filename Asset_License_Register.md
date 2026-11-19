@@ -31,13 +31,13 @@
 |---|---|---|---|---|---|---|
 | ART-B0-01 | `game/assets/art/backgrounds/town_far.png` | OpenAI 内置 image_gen（模型版本未披露） + Pillow 10.1.0 | [提示词 town_far](docs/Art_Delivery_Report_0.md#town_far) · 生成 ID `3861b0b4-22be-4b3c-843d-18a7488e9e41` | 最近邻调整至 1920×1080、限色、边带重绘、Alpha 二值化 | `290d35e938d9f5cbd3b0e01e7bfcf378e2bcb524783c67c9237ef61f8ea9d4bf` | T |
 | ART-B0-02 | `game/assets/art/backgrounds/town_mid.png` | OpenAI 内置 image_gen（模型版本未披露） + Pillow 10.1.0 | [提示词 town_mid](docs/Art_Delivery_Report_0.md#town_mid) · 生成 ID `0a3f09ad-e220-440a-af7d-c721a5a140fa` | 最近邻调整至 1920×1080、限色、边带重绘、Alpha 二值化、下移 80 像素并调暖窗灯 | `b733b140e8bcbafca418e5b559522be59ed47802b53f4eb1ea462bf4fee4f958` | T |
-| ART-B0-03 | `game/assets/art/sprites/lian_warrior/attack_1.png` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 逐帧绘制像素、分层和校准脚底，校验眼睛、吊坠、披风与长发 | `ef5b2e5347a8e3e78c74623fdf74dc02e24cb8cf793646d080cff58718ce3849` | P |
-| ART-B0-04 | `game/assets/art/sprites/lian_warrior/idle.png` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 逐帧绘制像素、分层和校准脚底，校验眼睛、吊坠、披风与长发 | `fa57b5095784ccff72a56e0efd04e417ff63673b2da382a9c72736581343386d` | P |
+| ART-B0-03 | `game/assets/art/sprites/lian_warrior/attack_1.png` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 重画从后脑至腰带的银灰发束及动作拖尾，保留原帧规格 | `d70e52e8c27aa6c3a243ab75046279731a331e37a86f7ba5b6596230fd34dd8b` | P |
+| ART-B0-04 | `game/assets/art/sprites/lian_warrior/idle.png` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 重画从后脑至腰带的银灰发束及动作拖尾，保留原帧规格 | `183c2fae4b01633e882b421e5872b2a7b8d7f49c4fd6682ca7c47cf426398d1e` | P |
 | ART-B0-05 | `game/assets/art/sprites/lian_warrior/manifest.json` | Codex | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 记录世界帧尺寸、密度、帧数、时序与事件帧 | `47821958cd0b87aa905fb052ab98b58d2c042bdb67c2bb9f6704dde9428e2596` | P |
-| ART-B0-06 | `game/assets/art/sprites/lian_warrior/run.png` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 逐帧绘制像素、分层和校准脚底，校验眼睛、吊坠、披风与长发 | `9308cd9e3b7236568fd3360eb70e33a61fb4b361d5c0bf524193a56687426349` | P |
+| ART-B0-06 | `game/assets/art/sprites/lian_warrior/run.png` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 重画从后脑至腰带的银灰发束及动作拖尾，保留原帧规格 | `9bc75a61b1180a6d31a8d3254e300f35c6b58d6c84eb704946f7193d7d81e727` | P |
 | ART-B0-07 | `game/assets/art/sprites/rain_wolf/manifest.json` | Codex | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 记录世界帧尺寸、密度、帧数、时序与事件帧 | `d888a50ce6151245a1196b110582b71c0e6a7094ced1527dba4198d2c2e45508` | P |
 | ART-B0-08 | `game/assets/art/sprites/rain_wolf/pounce.png` | Codex + Pillow 10.1.0 | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 逐帧绘制压低重心、露齿与起扑，分层和校准脚底 | `1e7d0cd45541ad1d535582e9d42a5986c1d3bff8eb2251fae8d1efcf5e766aba` | P |
-| ART-B0-09 | `game/assets/art/sprites/rain_wolf/telegraph.png` | Codex + Pillow 10.1.0 | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 逐帧绘制压低重心、露齿与起扑，分层和校准脚底 | `8d8e77817c9e9e59be975eae74be7af63b64116230e78b4ebcdfff447f28117e` | P |
+| ART-B0-09 | `game/assets/art/sprites/rain_wolf/telegraph.png` | Codex + Pillow 10.1.0 | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 重画下伏前胸、后躯、贴耳及绷直尾部，保留原帧规格 | `bf5c68b96aded66363273df50c1f23c02eae5e4df06c33cb2b4baa2ddadb5007` | P |
 | ART-B0-10 | `game/assets/art/tiles/tiles_town.json` | Codex + Pillow 10.1.0 | 制作清单 §0、§3 S1；Art Guide §1；town.json | 逐格登记 22 个用途与 10 个留空格 | `32fd6d8aa170b85680b9d504edafc62a9a8b6ac140b336dfc0a2932b403ca08d` | P |
 | ART-B0-11 | `game/assets/art/tiles/town.png` | Codex + Pillow 10.1.0 | 制作清单 §0、§3 S1；Art Guide §1；town.json | 按 64×64 网格绘制湿石、木板和嵌块 | `0ff6c444d006500ccbbe8bc5e0caaefe0aab71aeed8f09a0798151763a682fe3` | P |
 | ART-B0-12 | `art_source/backgrounds/town_far.ora` | OpenAI 内置 image_gen（模型版本未披露） + Pillow 10.1.0 | [提示词 town_far](docs/Art_Delivery_Report_0.md#town_far) · 生成 ID `3861b0b4-22be-4b3c-843d-18a7488e9e41` | 最近邻调整至 1920×1080、限色、边带重绘、Alpha 二值化、存为两层 OpenRaster | `443b98badd674afef37253c7315ff761646666c60e15cc9d22421368047ad299` | T |
@@ -47,11 +47,11 @@
 | ART-B0-16 | `art_source/concept/lian_turnaround.png` | OpenAI 内置 image_gen（模型版本未披露） | [提示词 lian_turnaround](docs/Art_Delivery_Report_0.md#lian_turnaround) · 生成 ID `ed55d8c4-5ac5-4cab-aee1-27a9ad8448ae` | 内置模式生成原图，原样保存 | `88a36280a7aa272c6f9ef5c762bac40a76d8f9c8e5cec0228c047b7868e00338` | T |
 | ART-B0-17 | `art_source/concept/ling_a.png` | OpenAI 内置 image_gen（模型版本未披露） | [提示词 ling_a](docs/Art_Delivery_Report_0.md#ling_a) · 生成 ID `5e610cad-c676-4893-84d9-2a5fc6f0d9f0` | 内置模式生成原图，原样保存 | `e169132b5dc04e8de2943bfe393c5da82fa4d6c2283e9c7eec08e9ed3a6ef0df` | T |
 | ART-B0-18 | `art_source/concept/ling_b.png` | OpenAI 内置 image_gen（模型版本未披露） | [提示词 ling_b](docs/Art_Delivery_Report_0.md#ling_b) · 生成 ID `cb579fe8-42d5-4300-b737-bcb9715722b5` | 内置模式生成原图，原样保存 | `2b161d01c1c62273fc6357f95a6c307cf23408e7d44840f6816eccefe8bb9b77` | T |
-| ART-B0-19 | `art_source/sprites/lian_warrior/attack_1.ora` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 逐帧绘制像素、分层和校准脚底，校验眼睛、吊坠、披风与长发 | `590ed0084809f3492869586905c205e838d43694fa2a05a27bf03c1a6e234cd8` | P |
-| ART-B0-20 | `art_source/sprites/lian_warrior/idle.ora` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 逐帧绘制像素、分层和校准脚底，校验眼睛、吊坠、披风与长发 | `3a3d69d77c5ea52a0e4ae08623daf6952c54ab8351adb8c1fadd090cd761ae32` | P |
-| ART-B0-21 | `art_source/sprites/lian_warrior/run.ora` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 逐帧绘制像素、分层和校准脚底，校验眼睛、吊坠、披风与长发 | `ee1a98669ed5bfb988ee61a5ba3a4c94e54cad8c08924a3152b2429ad321036e` | P |
+| ART-B0-19 | `art_source/sprites/lian_warrior/attack_1.ora` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 重画从后脑至腰带的银灰发束及动作拖尾，保留原帧规格 | `7ff92177838ddaae14c7c1804f63e9b0c7a1439a7139bba677a5cc05e43c10b2` | P |
+| ART-B0-20 | `art_source/sprites/lian_warrior/idle.ora` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 重画从后脑至腰带的银灰发束及动作拖尾，保留原帧规格 | `e8cf7d514e6aca0fa91e41acb91d9959207c4f9db08ca9f9e3a47c83705ede35` | P |
+| ART-B0-21 | `art_source/sprites/lian_warrior/run.ora` | Codex + Pillow 10.1.0 | Art Guide §1；制作清单 C1；动画规格 §1–1.1；首段连击和走速常量 | 重画从后脑至腰带的银灰发束及动作拖尾，保留原帧规格 | `f9bd1a42bf8bde50e0b23fa2b2963ff09c12db7a45968bf4f9565342effc4145` | P |
 | ART-B0-22 | `art_source/sprites/rain_wolf/pounce.ora` | Codex + Pillow 10.1.0 | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 逐帧绘制压低重心、露齿与起扑，分层和校准脚底 | `354114ea21df80cf1ade37b03d1cd6321e180e42baeeb4679f32d7ad941709e2` | P |
-| ART-B0-23 | `art_source/sprites/rain_wolf/telegraph.ora` | Codex + Pillow 10.1.0 | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 逐帧绘制压低重心、露齿与起扑，分层和校准脚底 | `8d6a6361a5b5ea324f0b57965daee9efc69496c25056bf6bef632b6de94f71a8` | P |
+| ART-B0-23 | `art_source/sprites/rain_wolf/telegraph.ora` | Codex + Pillow 10.1.0 | 制作清单 E1；动画规格 §2；RainWolf.configure 与 Enemy._start_attack | 重画下伏前胸、后躯、贴耳及绷直尾部，保留原帧规格 | `2e753148d3e306796517468fc62c9dfedfdb20a6572a011ad83b7414c6316a33` | P |
 | ART-B0-24 | `art_source/tiles/town.ora` | Codex + Pillow 10.1.0 | 制作清单 §0、§3 S1；Art Guide §1；town.json | 按 64×64 网格绘制湿石、木板和嵌块 | `6a13e6564f5974513feb6d4f260a239864d5e1b53f5d9853ec0d5d276d6c5cd2` | P |
 | ART-B0-25 | `build/art-preview/lian_warrior/contact_sheet.png` | Pillow 10.1.0 | 本批 C1/E1 帧条与 manifest、动画规格 §1–§3 | 按源像素切帧，合成接触表或叠加判定框 | `9a7c9e8ad76723f82d32c95c89fc3c00eba2ca1da18ffe2bb7d3c5c45ca579b7` | P |
 | ART-B0-26 | `build/art-preview/lian_warrior/contact_sheet_boxes.png` | Pillow 10.1.0 | 本批 C1/E1 帧条与 manifest、动画规格 §1–§3 | 按源像素切帧，合成接触表或叠加判定框 | `e0ff11c5975d92e9061d8046b350d47cd760905bfe3f3ec7fd52c41a429acbdc` | P |
@@ -281,6 +281,16 @@
 | AUD-200 | `game/assets/audio/sfx/wolf_warn.ogg` | Claude Code 编写的 `tools/audio/` 合成代码 | `sfx.py` 音效 `wolf_warn` | 无采样；振荡器、滤波噪声、拨弦与 FM 合成，代码内卷积混响；响度标准化后编码 OGG | `988c1748f5d8381988fd97e02d5b8bc971dc736d18aa3820c3a7ce77a00d045f` | P |
 | AUD-201 | `game/assets/audio/audio_manifest.json` | Claude Code 编写的 `tools/audio/` 合成代码 | `build_all.py` 写出的清单（路径、时长、响度、峰值、哈希） | 自动生成，不手改 | 见 Git 历史（随文件一起变化） | P |
 <!-- audio-rows:end -->
+
+## 第 0 批修订预览 · 2026-11-19
+
+第 0 批上表使用修订后的工作版本。旧版文件哈希见原交付报告。
+
+| ID | 文件 | 创作工具 | 参考 | 编辑 | SHA-256 | 展示／商用／再分发 |
+|---|---|---|---|---|---|---|
+| ART-B0R-01 | `build/art-preview/revision0/lian_design_comparison.png` | Pillow 10.1.0 | 璃安设定板（工具与生成 ID 见 ART-B0 对应设定板行）及两版帧条 | 最近邻放大、并排检查 | `0f4eeec376a58d94050674837b349f0a274c7e894ee6f127449d724419611247` | T |
+| ART-B0R-02 | `build/art-preview/revision0/lian_warrior/contact_sheet.png` | Pillow 10.1.0 | 项目第 0 批原版与修订像素帧 | 最近邻放大、并排检查 | `4b4373e66ca7b93c0b0d5068f0c1ccb3bf4609e38f5f24309a042ba88050c51e` | P |
+| ART-B0R-03 | `build/art-preview/revision0/wolf_telegraph_silhouettes.png` | Pillow 10.1.0 | 项目第 0 批原版与修订像素帧 | 最近邻放大、并排检查 | `63a875f9f70109e617e49a9f9476bc34d41c1af591378ed458f7e44c243c80ab` | P |
 
 ## 发版门禁
 
