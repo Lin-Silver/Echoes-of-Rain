@@ -239,6 +239,38 @@
   "en": "You stop waiting for an answer. Whatever comes back now will be ignored.",
   "zh_CN": "你不再等待回答。之后传回的回答将被忽略。"
  },
+ "PROMISE_MOVE": {
+  "en": "go to %s",
+  "zh_CN": "去%s"
+ },
+ "PROMISE_ASK": {
+  "en": "ask %s in person",
+  "zh_CN": "当面问%s"
+ },
+ "PROMISE_TELL": {
+  "en": "tell %s: %s",
+  "zh_CN": "告诉%s：%s"
+ },
+ "PROMISE_NOTE": {
+  "en": "leave a note at %s",
+  "zh_CN": "在%s留字条"
+ },
+ "PROMISE_JOIN": {
+  "en": "; ",
+  "zh_CN": "，"
+ },
+ "AI_PROMISE_CONFIRM": {
+  "en": "Keep this as an appointment with %s: %s?",
+  "zh_CN": "把这件事记成和%s的约定吗：%s？"
+ },
+ "AI_PROMISE_SKIP": {
+  "en": "No, don't record it",
+  "zh_CN": "不，不用记"
+ },
+ "AI_PROMISE_KEEP": {
+  "en": "Yes, we agreed",
+  "zh_CN": "记下，我们说好了"
+ },
  "AI_UNAVAILABLE": {
   "en": "Free AI dialogue is currently unavailable. Scripted conversation still works.",
   "zh_CN": "自由 AI 对话暂不可用，预设对话仍可正常进行。"

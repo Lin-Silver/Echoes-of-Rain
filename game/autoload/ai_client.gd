@@ -63,7 +63,7 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 	var npc_state: Dictionary = s["npcs"][npc_id]
 	var memories: Array = []
 	for m in npc_state["memories"].slice(-12):
-		memories.append({"event_id": String(m["event_id"]).left(96), "summary": String(m["summary"]).left(360), "kind": memory_kind(m, npc_state.get("action_plan"))})
+		memories.append({"event_id": String(m["event_id"]).left(96), "summary": memory_text(s, npc_id, m).left(360), "kind": memory_kind(s, npc_id, m)})
 	# Every context field is limited to what THIS NPC has a source for
 	# (KnowledgeFilter, default deny): world events, evidence, and templates
 	# whose conditions it could know about. Its own memories and disclosable
@@ -124,21 +124,79 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 	return out
 
 
-## The memory's basis as the model sees it (R15). Free-text model memories
-## from saves made before Round 15 ("ai_dialogue") were never checked: they
-## stay in the save untouched and are sent as "legacy" (labelled unverified).
-## A promise whose exact action is a committed step of her plan is sent as
-## kept ("promise_kept"), so it is never read back as still to do.
-static func memory_kind(m: Dictionary, plan: Variant = null) -> String:
+## The memory's basis as the model sees it, decided by the game's records
+## (R16), never by what the model wrote:
+##   player_request  Lian's own words;
+##   promise / promise_kept / promise_failed  a bound promise, by what really
+##                   happened (ProposalValidator.promise_status);
+##   event           an event that happened (story, contacts, event refs);
+##   legacy          an AI memory the game cannot stand behind: free text from
+##                   Round 14 ("ai_dialogue"), Round 15 model summaries
+##                   (kind "event" with a req- id, a promise with no binding
+##                   and no plan of its own request). Old saves keep them.
+static func memory_kind(s: Dictionary, npc_id: String, m: Dictionary) -> String:
 	var k := String(m.get("kind", "event"))
-	if k == "ai_dialogue":
-		return "legacy"
-	if k == "promise" and typeof(m.get("promise")) == TYPE_DICTIONARY and typeof(plan) == TYPE_DICTIONARY:
-		var pr: Dictionary = m["promise"]
-		for st in plan.get("steps", []):
-			if String(st.get("status", "")) == "committed" and String(st["action_id"]) == String(pr.get("action_id", "")) 					and String(st["target_id"]) == String(pr.get("target_id", "")) and String(st.get("claim_id", "")) == String(pr.get("claim_id", "")):
-				return "promise_kept"
+	var ai := String(m.get("event_id", "")).begins_with("req-")
+	match k:
+		"ai_dialogue":
+			return "legacy"
+		"player_request":
+			return k
+		"event_ref":
+			return "event"
+		"promise":
+			match ProposalValidator.promise_status(s, npc_id, m):
+				"kept":
+					return "promise_kept"
+				"failed":
+					return "promise_failed"
+				"pending":
+					return "promise"
+			return "legacy"
+	if ai and k == "event":
+		return "legacy"  # a Round 15 model "event": the model's own text
+	# Game-written memories (story, npc_contact from executed plan steps, …)
+	# keep their kind, even when their ids come from an AI plan.
 	return k if k.length() <= 24 and k == k.to_lower() and not k.contains(" ") else "event"
+
+
+## The text the model sees for a memory. A promise the game bound is shown
+## from its structured steps (the game's own words); anything the game cannot
+## stand behind keeps its stored text, labelled by its kind.
+static func memory_text(s: Dictionary, npc_id: String, m: Dictionary) -> String:
+	var pr: Variant = m.get("promise")
+	if String(m.get("kind", "")) == "promise" and typeof(pr) == TYPE_DICTIONARY and String(pr.get("binding", "")) != "":
+		return promise_text(pr.get("steps", []))
+	return String(m.get("summary", ""))
+
+
+## "go to the library; tell Qi: …" from structured steps (localised names).
+static func promise_text(steps: Array) -> String:
+	var parts: Array = []
+	for st in steps:
+		var t := String(st.get("target_id", ""))
+		match String(st.get("action_id", "")):
+			"MOVE_TO_KNOWN_LOCATION":
+				parts.append(TranslationServer.translate("PROMISE_MOVE") % _loc_name(t))
+			"ASK_KNOWN_NPC":
+				parts.append(TranslationServer.translate("PROMISE_ASK") % _npc_name(t))
+			"SHARE_CLAIM":
+				var c := WorldRegistry.claim(String(st.get("claim_id", "")))
+				parts.append(TranslationServer.translate("PROMISE_TELL") % [_npc_name(t), TranslationServer.translate(String(c.get("summary_key", "")))])
+			"LEAVE_NOTE":
+				parts.append(TranslationServer.translate("PROMISE_NOTE") % _loc_name(t))
+	return TranslationServer.translate("PROMISE_JOIN").join(parts)
+
+
+static func _loc_name(id: String) -> String:
+	var l := WorldRegistry.location(id)
+	return TranslationServer.translate(String(l.get("name_key", id)))
+
+
+static func _npc_name(id: String) -> String:
+	if id == "PLAYER":
+		return TranslationServer.translate("PC_LIAN")
+	return TranslationServer.translate(String(WorldRegistry.npc(id).get("name_key", id)))
 
 
 ## Messages this NPC may pass on right now, and to whom: the same knowledge,

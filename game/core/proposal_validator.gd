@@ -56,7 +56,17 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 	var plan_seen := false
 	var applied: Array = state["event_ledger"]["applied_event_ids"]
 	var proposals: Array = resp["proposals"]
+	result["confirm"] = []
+	var accepted_plan := {}  # R16: the plan accepted in THIS response (a promise binds to it)
+	var order: Array = []
 	for i in proposals.size():
+		var pk := String(proposals[i].get("kind", "")) if typeof(proposals[i]) == TYPE_DICTIONARY else ""
+		if pk != "remember_event":
+			order.append(i)
+	for i in proposals.size():
+		if not order.has(i):
+			order.append(i)
+	for i in order:
 		var p: Variant = proposals[i]
 		var kind := String(p.get("kind", "")) if typeof(p) == TYPE_DICTIONARY else ""
 		var reason := ""
@@ -77,9 +87,11 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 						ops = r["ops"]
 						trust_seen = true
 					"remember_event":
-						var r := _memory(state, npc_id, npc_state, request, p, eid)
+						var r := _memory(state, npc_id, npc_state, request, p, eid, accepted_plan)
 						reason = r["reason"]
 						ops = r["ops"]
+						if r.has("confirm"):
+							result["confirm"].append(r["confirm"])  # the player decides; nothing committed here
 					"action_plan":
 						# One active plan per NPC: a second plan in the same
 						# response is refused explicitly, never silently overwritten.
@@ -90,7 +102,9 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 							reason = r["reason"]
 							ops = r["ops"]
 							plan_seen = reason == ""
-			if reason == "":
+							if plan_seen:
+								accepted_plan = ops[0]["plan"]
+			if reason == "" and not ops.is_empty():
 				seen_events[eid] = true
 				result["commits"].append({"event_id": eid, "kind": kind, "ops": ops})
 		if reason != "":
@@ -98,22 +112,26 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 	return result
 
 
-## A model memory is kept only with a basis the game can check (R15):
-##   player_said - what Lian said: the game stores HER words from the request
-##                 (kind player_request), never the model's paraphrase, so a
-##                 request can never be stored as the NPC's promise;
-##   promise     - the NPC accepted to do something: a structured
-##                 {action_id, target_id[, claim_id]} that passes the same
-##                 checks as a plan step (a place she cannot go, a person she
-##                 cannot reach, a message she may not pass on -> refused);
-##   event       - something that happened: source_event_id must be one of
-##                 this NPC's own memories, or a committed event it knows.
-## Anything else (including no basis) is refused; nothing is stored.
+## A model memory is kept only for what the game itself can stand behind.
+## The model's free text is never stored as fact (R16: a legal action or a
+## real event id must not vouch for an unrelated summary):
+##   player_said - Lian's own words from the request (kind player_request).
+##   promise     - the structured action must be a step of the action_plan
+##                 accepted in THIS response: the promise is then bound to
+##                 that whole plan (its steps frozen) and is kept or failed
+##                 by that plan's own events. Without a plan nothing is
+##                 committed: a plain appointment (MOVE to a place she can
+##                 go) is offered to the player to confirm ("confirm"), shown
+##                 as the game's own text; anything else needs a plan.
+##   event       - an event id proves only itself: one of her own memories is
+##                 already remembered (refused); a known world event is
+##                 stored as that id, without the model's text.
+## Anything else (including no basis) is refused.
 const MEMORY_BASES := ["player_said", "promise", "event"]
 const PROMISE_ACTIONS := ["MOVE_TO_KNOWN_LOCATION", "ASK_KNOWN_NPC", "SHARE_CLAIM", "LEAVE_NOTE"]
 
 
-static func _memory(state: Dictionary, npc_id: String, npc_state: Dictionary, request: Dictionary, p: Dictionary, eid: String) -> Dictionary:
+static func _memory(state: Dictionary, npc_id: String, npc_state: Dictionary, request: Dictionary, p: Dictionary, eid: String, plan: Dictionary = {}) -> Dictionary:
 	var fail := func(r: String) -> Dictionary: return {"reason": r, "ops": []}
 	var basis := String(p.get("basis", ""))
 	if not MEMORY_BASES.has(basis):
@@ -124,40 +142,97 @@ static func _memory(state: Dictionary, npc_id: String, npc_state: Dictionary, re
 		if said == "":
 			return fail.call("bad_summary")
 		return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": said, "kind": "player_request", "source": rid}]}
-	var summary := String(p.get("summary", ""))
-	if summary == "" or summary.length() > 360:
-		return fail.call("bad_summary")
-	if leaks_unknown_secret(npc_state, summary):
-		return fail.call("summary_leaks_secret")
 	if basis == "promise":
 		var pr: Variant = p.get("promise")
 		if typeof(pr) != TYPE_DICTIONARY:
 			return fail.call("promise_without_action")
-		var action := String(pr.get("action_id", ""))
-		var target := String(pr.get("target_id", ""))
-		var claim := String(pr.get("claim_id", ""))
-		if not PROMISE_ACTIONS.has(action):
+		var step := {"action_id": String(pr.get("action_id", "")), "target_id": String(pr.get("target_id", "")), "claim_id": String(pr.get("claim_id", ""))}
+		if not PROMISE_ACTIONS.has(step["action_id"]):
 			return fail.call("promise_action_not_allowed")
-		var npc_can := false
-		for tid in WorldRegistry.data()["templates"].keys():
-			var tpl: Dictionary = WorldRegistry.template(tid)
-			if tpl["npcs"].has(npc_id) and tpl["actions"].has(action):
-				npc_can = true
-		if not npc_can:
-			return fail.call("promise_action_not_allowed")
-		var err := check_step_target(state, npc_id, action, target, claim)
+		if not plan.is_empty():
+			var in_plan := false
+			for st in plan["steps"]:
+				if st["action_id"] == step["action_id"] and st["target_id"] == step["target_id"] and String(st.get("claim_id", "")) == step["claim_id"]:
+					in_plan = true
+			if not in_plan:
+				return fail.call("promise_not_in_plan")
+			var frozen: Array = []
+			for st in plan["steps"]:
+				frozen.append({"action_id": st["action_id"], "target_id": st["target_id"], "claim_id": String(st.get("claim_id", ""))})
+			return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": "", "kind": "promise", "source": rid,
+				"promise": {"binding": "plan", "plan_event_id": String(plan["event_id"]), "steps": frozen}}]}
+		if step["action_id"] != "MOVE_TO_KNOWN_LOCATION":
+			return fail.call("promise_needs_plan")
+		var err := check_step_target(state, npc_id, step["action_id"], step["target_id"], "")
 		if err != "":
 			return fail.call("promise_" + err)
-		return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "promise", "source": rid,
-			"promise": {"action_id": action, "target_id": target, "claim_id": claim}}]}
-	# One of this NPC's own memories (committed with it), or a committed event
-	# this NPC knows about.
+		return {"reason": "", "ops": [], "confirm": {"event_id": eid, "npc": npc_id, "source": rid,
+			"promise": {"binding": "confirmed", "steps": [step]}}}
 	var src := String(p.get("source_event_id", ""))
-	var own: bool = npc_state["memory_event_ids"].has(src)
-	var known: bool = state["event_ledger"]["applied_event_ids"].has(src) and KnowledgeFilter.known_events(state, npc_id).has(src)
-	if src == "" or not (own or known):
+	if src != "" and npc_state["memory_event_ids"].has(src):
+		return fail.call("already_remembered")
+	if src == "" or not (state["event_ledger"]["applied_event_ids"].has(src) and KnowledgeFilter.known_events(state, npc_id).has(src)):
 		return fail.call("event_not_known")
-	return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": summary, "kind": "event", "source": src}]}
+	return {"reason": "", "ops": [{"op": "remember", "npc": npc_id, "event_id": eid, "summary": src, "kind": "event_ref", "source": src}]}
+
+
+## Ops that store an appointment the player confirmed (see "confirm" above).
+static func confirmed_promise_ops(c: Dictionary) -> Array:
+	var pr: Dictionary = (c["promise"] as Dictionary).duplicate(true)
+	return [{"op": "remember", "npc": String(c["npc"]), "event_id": String(c["event_id"]), "summary": "", "kind": "promise",
+		"source": String(c["source"]), "promise": pr}]
+
+
+## What became of a promise, from the game's own records (R16). Bound to a
+## plan: "failed" once that plan has a failure event; "kept" only when every
+## step of THAT plan was committed with its own evidence (a move: its step
+## event; an ask: her contact memory; a tell: the step event AND the
+## receiver holding the report from her; a note: its step event); else
+## "pending". A confirmed appointment: "kept" when she has arrived there
+## after it (recorded by the move itself). Old promises without a binding:
+## "unverified" unless the current plan is the one from the same request.
+static func promise_status(state: Dictionary, npc_id: String, m: Dictionary) -> String:
+	var pr: Variant = m.get("promise")
+	if typeof(pr) != TYPE_DICTIONARY:
+		return "unverified"
+	var binding := String(pr.get("binding", ""))
+	var npc_state: Dictionary = state["npcs"][npc_id]
+	if binding == "confirmed":
+		return "kept" if String(pr.get("kept_by", "")) != "" else "pending"
+	var plan_id := String(pr.get("plan_event_id", ""))
+	var steps: Array = pr.get("steps", [])
+	if binding == "":
+		# Round 15 promise: only the plan of the same request may speak for it.
+		var cur: Variant = npc_state.get("action_plan")
+		if typeof(cur) != TYPE_DICTIONARY or not String(cur["event_id"]).begins_with(String(m.get("source", "?")) + ":"):
+			return "unverified"
+		plan_id = String(cur["event_id"])
+		steps = cur["steps"]
+	if plan_id == "" or steps.is_empty():
+		return "unverified"
+	var applied: Array = state["event_ledger"]["applied_event_ids"]
+	for e in applied:
+		if String(e).begins_with(plan_id + ":fail"):
+			return "failed"
+	for i in steps.size():
+		var st: Dictionary = steps[i]
+		var ev := "%s:s%d" % [plan_id, i]
+		if not applied.has(ev):
+			return "pending"
+		match String(st["action_id"]):
+			"ASK_KNOWN_NPC":
+				if not npc_state["memory_event_ids"].has(ev + ":a"):
+					return "pending"
+			"SHARE_CLAIM":
+				var to := String(st["target_id"])
+				if to != "PLAYER":
+					var got := false
+					for rc in state["npcs"].get(to, {}).get("received_claims", []):
+						if String(rc.get("claim", "")) == String(st.get("claim_id", "")) and String(rc.get("sender", "")) == npc_id:
+							got = true
+					if not got:
+						return "pending"
+	return "kept"
 
 
 static func _check_envelope(r: Dictionary) -> String:

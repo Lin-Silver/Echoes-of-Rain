@@ -91,26 +91,33 @@ func test_a_real_promise_is_kept_and_recalled() -> void:
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "promise",
 			"summary": "答应了明天早上和璃安一起去钟塔路（还没做）", "promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_BELL_TOWER_ROAD"}}]}
 	var r := GameState.apply_ai_response("NPC_LING", req, resp)
-	eq(r["committed"].size(), 1, "a promise she can keep is stored")
+	# R16: without a plan an appointment is the player's to confirm (the
+	# dialogue box asks); nothing is stored by the model alone.
+	eq(r["committed"].size(), 0, "not stored by the model alone (R16)")
+	eq(r["confirm"].size(), 1, "offered to the player to confirm")
+	check(GameState.confirm_promise(r["confirm"][0]), "the player confirms it")
 	eq(_mems()[0]["kind"], "promise", "kind: promise")
-	eq(_mems()[0]["promise"]["target_id"], "TOWN_BELL_TOWER_ROAD", "with the checked action")
+	eq(_mems()[0]["promise"]["steps"][0]["target_id"], "TOWN_BELL_TOWER_ROAD", "with the checked action")
 	_reload()
 	var nxt: Dictionary = AiClient.build_request("NPC_LING", "你还记得刚才我们约好了什么吗？")
 	eq(nxt["context"]["memory_summaries"][0]["kind"], "promise", "turn 2: recalled as her promise")
-	eq(nxt["context"]["memory_summaries"][0]["summary"], "答应了明天早上和璃安一起去钟塔路（还没做）", "with its text")
+	eq(nxt["context"]["memory_summaries"][0]["summary"], AiClient.promise_text(_mems()[0]["promise"]["steps"]), "in the game's own words (R16), not the model's text")
 
 
+## Superseded in Round 16 (QA: a step-matching rule let an older plan, or a
+## mere arrival, mark a promise kept). An R15-shaped promise without a binding
+## is now judged only by the plan of its own request; with any other plan it
+## is unverified ("legacy"). The full lifecycle is in test_round16_memory.gd.
 func test_a_kept_promise_is_sent_as_kept() -> void:
 	_early_town()
-	var m := {"event_id": "x:p1", "summary": "答应去图书馆告诉祈（还没做）", "kind": "promise",
+	var m := {"event_id": "x:p1", "summary": "答应去图书馆告诉祈（还没做）", "kind": "promise", "source": "x",
 		"promise": {"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY", "claim_id": ""}}
-	var plan := {"status": "in_progress", "steps": [{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY", "claim_id": "", "status": "planned"}]}
-	eq(AiClient.memory_kind(m, plan), "promise", "step not done yet: still a promise")
-	plan["steps"][0]["status"] = "committed"
-	eq(AiClient.memory_kind(m, plan), "promise_kept", "the same step committed: kept")
-	plan["steps"][0]["target_id"] = "TOWN_SQUARE"
-	eq(AiClient.memory_kind(m, plan), "promise", "a different place does not count")
-	eq(AiClient.memory_kind(m, null), "promise", "no plan: still a promise")
+	GameState.data["npcs"]["NPC_LING"]["memories"].append(m)
+	GameState.data["npcs"]["NPC_LING"]["action_plan"] = {"event_id": "older:p0", "status": "completed",
+		"steps": [{"action_id": "MOVE_TO_KNOWN_LOCATION", "target_id": "TOWN_LIBRARY", "claim_id": "", "status": "committed"}]}
+	eq(AiClient.memory_kind(GameState.data, "NPC_LING", m), "legacy", "another request's plan cannot keep it (was promise_kept)")
+	GameState.data["npcs"]["NPC_LING"]["action_plan"] = null
+	eq(AiClient.memory_kind(GameState.data, "NPC_LING", m), "legacy", "no plan: unverified")
 
 
 func test_event_memory_needs_a_known_source() -> void:
@@ -122,14 +129,18 @@ func test_event_memory_needs_a_known_source() -> void:
 	var rev := int(GameState.data["story_revision"])
 	var ok := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": rev, "speech": "见过了。",
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "event", "summary": "在图书馆见过祈。", "source_event_id": "T:PLAN:s1:a"}]}
-	eq(GameState.apply_ai_response("NPC_LING", req, ok)["committed"].size(), 1, "a memory resting on her real meeting is kept")
+	var r0 := GameState.apply_ai_response("NPC_LING", req, ok)
+	# R16: an event id proves only itself; her meeting is already her memory,
+	# so the model's text resting on it adds nothing and is not stored.
+	eq(r0["committed"].size(), 0, "a model text resting on her own memory is not stored (R16)")
+	eq(r0["rejected"][0]["reason"], "already_remembered", "already remembered")
 	req = AiClient.build_request("NPC_LING", "你问过顾了吗？")
 	var bad := {"schema_version": 1, "request_id": req["request_id"], "reference_revision": int(GameState.data["story_revision"]), "speech": "嗯。",
 		"proposals": [{"kind": "remember_event", "event_id": String(req["request_id"]) + ":p0", "basis": "event", "summary": "问过顾了。", "source_event_id": "T:NEVER:s1:a"}]}
 	var r := GameState.apply_ai_response("NPC_LING", req, bad)
 	eq(r["rejected"][0]["reason"], "event_not_known", "an event that never happened is refused")
 	var kinds: Array = AiClient.build_request("NPC_LING", "x")["context"]["memory_summaries"].map(func(x: Dictionary) -> String: return String(x["kind"]))
-	eq(kinds, ["npc_contact", "event"], "the context says both happened (and nothing else)")
+	eq(kinds, ["npc_contact"], "the context has the meeting itself (and nothing else)")
 
 
 func test_legacy_free_text_memory_in_an_old_save_is_kept_but_marked_unverified() -> void:

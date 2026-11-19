@@ -79,11 +79,11 @@
       {
         "kind": "remember_event",
         "event_id": "EV_LING_MEM_1",
-        "summary": "答应了璃安明早一起去钟塔路（还没做）。",
+        "summary": "答应了璃安去图书馆问祈那份旧记录（还没做）。",
         "basis": "promise",
         "promise": {
           "action_id": "MOVE_TO_KNOWN_LOCATION",
-          "target_id": "TOWN_BELL_TOWER_ROAD"
+          "target_id": "TOWN_LIBRARY"
         }
       }
     ]

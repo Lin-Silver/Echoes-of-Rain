@@ -107,6 +107,12 @@ func apply_ai_response(npc_id: String, request: Dictionary, response: Variant) -
 	return result
 
 
+## The player confirmed an appointment the NPC offered (ProposalValidator
+## "confirm"): stored as the game's own text, once (replay-safe event id).
+func confirm_promise(c: Dictionary) -> bool:
+	return commit(String(c["event_id"]), ProposalValidator.confirmed_promise_ops(c), "ai")
+
+
 ## Story helper used by scripted scenes.
 func commit_story(event_id: String, ops: Array) -> bool:
 	return commit(event_id, ops, "story")

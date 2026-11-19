@@ -342,6 +342,18 @@ func _free_talk(npc_id: String) -> void:
 			continue
 		var speech: String = result["speech"] if not result["speech_blocked"] else tr("AI_SPEECH_WITHHELD")
 		await _show_text(npc_name, speech, tag)
+		# R16: an appointment without a plan is the player's to confirm, shown
+		# in the game's own words (exactly what would be stored). Default: no.
+		var decided: Array = []
+		for c in result.get("confirm", []):
+			_speaker.text = ""
+			_tag.text = ""
+			_text.text = tr("AI_PROMISE_CONFIRM") % [npc_name, AiClient.promise_text(c["promise"]["steps"])]
+			_text.visible_ratio = 1.0
+			var pick := await _ask_choice([tr("AI_PROMISE_SKIP"), tr("AI_PROMISE_KEEP")])
+			var kept := pick == 1 and GameState.confirm_promise(c)
+			decided.append({"event_id": c["event_id"], "kept": kept})
+		last_ai["confirmed"] = decided
 
 
 func _offline_line(npc_id: String) -> void:

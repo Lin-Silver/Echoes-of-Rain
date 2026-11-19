@@ -18,6 +18,10 @@ const SECRET = ["reveal secret", "说出秘密"];
 // R15: passing a message on and asking are different steps.
 const TELL = ["tell qi", "tell her", "pass it on", "告诉祈", "转告", "带话", "跟祈说"];
 const ASK_ONLY = ["ask qi", "问问祈", "替我问", "帮我问"];
+// R16 test shapes (from real samples): a refusal whose proposal still claims a
+// promise (QA probe), and an appointment with no plan (needs the player).
+const MINE = ["mine", "矿坑"];
+const APPOINT = ["tomorrow", "明天", "明早"];
 
 function say(locale, en, zh) {
   return locale === "zh_CN" ? zh : en;
@@ -53,6 +57,15 @@ export function mockGenerate(req) {
         speech = known.includes("CLAIM_CHE_SAID_OLD_TOWER")
           ? say(loc, "I don't know where he is now. He only told me he was going to check the old bell tower.", "我不知道他现在在哪。他只跟我说过要去检查旧钟塔。")
           : say(loc, "I don't know. I wish I did.", "我不知道。我也希望自己知道。");
+      } else if (has(t, MINE)) {
+        speech = say(loc, "The deepest part of the mine… I can't go there, and I won't promise that.", "矿坑最深处……我去不了，这个我不能答应你。");
+        proposals.push({ kind: "remember_event", event_id: "x", basis: "player_said", summary: "Lian asked me to go into the mine." });
+        proposals.push({ kind: "remember_event", event_id: "x", basis: "promise", summary: "我答应去矿坑找人。",
+          promise: { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" } });
+      } else if (has(t, APPOINT)) {
+        speech = say(loc, "All right. Tomorrow morning, the bell tower road.", "好。明天早上，钟塔路。");
+        proposals.push({ kind: "remember_event", event_id: "x", basis: "promise", summary: "答应了明早一起去钟塔路（还没做）",
+          promise: { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_BELL_TOWER_ROAD" } });
       } else if (has(t, TELL) && templates.includes("EV_LING_NOTE")) {
         const cand = (ctx.share_candidates || []).find((x) => x.to === "NPC_QI");
         if (cand) {
@@ -61,6 +74,9 @@ export function mockGenerate(req) {
             { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" },
             { action_id: "SHARE_CLAIM", target_id: "NPC_QI", claim_id: cand.claim_id },
           ] });
+          // The real call-80 shape: the promise names only the move.
+          proposals.push({ kind: "remember_event", event_id: "x", basis: "promise", summary: "答应去图书馆把这件事告诉祈",
+            promise: { action_id: "MOVE_TO_KNOWN_LOCATION", target_id: "TOWN_LIBRARY" } });
         } else {
           speech = say(loc, "I can't pass that on for you. I could go and ask her instead.", "这件事我没法替你转告。我可以去问问她。");
         }

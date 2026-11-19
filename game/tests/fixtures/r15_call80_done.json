@@ -1,0 +1,293 @@
+{
+	"event_ledger": {
+		"applied_event_ids": [
+			"SETUP",
+			"req-0b1a37cbd1b496a7:p0",
+			"req-0b1a37cbd1b496a7:p1",
+			"req-0b1a37cbd1b496a7:p0:s0",
+			"req-0b1a37cbd1b496a7:p0:s1"
+		],
+		"event_log": [
+			{
+				"event_id": "SETUP",
+				"ops": [
+					"set_flag",
+					"set_player",
+					"learn_skill",
+					"learn_skill",
+					"init_loadout",
+					"set_flag",
+					"meet_npc",
+					"meet_npc",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"set_flag",
+					"npc_location"
+				],
+				"revision": 1,
+				"source": "story"
+			},
+			{
+				"event_id": "req-0b1a37cbd1b496a7:p0",
+				"ops": [
+					"set_plan"
+				],
+				"revision": 2,
+				"source": "ai"
+			},
+			{
+				"event_id": "req-0b1a37cbd1b496a7:p1",
+				"ops": [
+					"remember"
+				],
+				"revision": 3,
+				"source": "ai"
+			},
+			{
+				"event_id": "req-0b1a37cbd1b496a7:p0:s0",
+				"ops": [
+					"npc_location",
+					"plan_step"
+				],
+				"revision": 4,
+				"source": "npc_action"
+			},
+			{
+				"event_id": "req-0b1a37cbd1b496a7:p0:s1",
+				"ops": [
+					"learn_claim",
+					"plan_step"
+				],
+				"revision": 5,
+				"source": "npc_action"
+			}
+		],
+		"processed_request_ids": [
+			"req-0b1a37cbd1b496a7"
+		]
+	},
+	"game_version": "0.1.0-dev",
+	"metadata": {
+		"content_hash": "79c0651a6c877d49725029a26c59424b65478fd20b3f563fe653abf22bd70a34",
+		"created_at": "2026-11-18T06:36:17",
+		"play_time_sec": 30,
+		"saved_at": "2026-11-19T00:41:16"
+	},
+	"npcs": {
+		"NPC_CHE": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_PRISM_CRACKED",
+				"CLAIM_CHE_IN_MAINTENANCE_BAY",
+				"CLAIM_CHE_ALIVE",
+				"CLAIM_MAINTENANCE_LOG_PLANS",
+				"CLAIM_GUARDIAN_MISIDENTIFIES"
+			],
+			"location_id": "TOWER_MAINTENANCE_BAY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 45
+		},
+		"NPC_GU": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_GU_SIMPLIFIED_CIRCUIT"
+			],
+			"location_id": "TOWN_SQUARE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 30
+		},
+		"NPC_LI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_FOREST_ANOMALY_SEEN"
+			],
+			"location_id": "FOREST_ENTRANCE",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 25
+		},
+		"NPC_LING": {
+			"action_plan": {
+				"created_revision": 2,
+				"event_id": "req-0b1a37cbd1b496a7:p0",
+				"status": "completed",
+				"steps": [
+					{
+						"action_id": "MOVE_TO_KNOWN_LOCATION",
+						"claim_id": "",
+						"status": "committed",
+						"target_id": "TOWN_LIBRARY"
+					},
+					{
+						"action_id": "SHARE_CLAIM",
+						"claim_id": "CLAIM_CHE_SAID_OLD_TOWER",
+						"status": "committed",
+						"target_id": "NPC_QI"
+					}
+				],
+				"template_id": "EV_LING_NOTE"
+			},
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_LING_NOTE": 1
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_CHE_SAID_OLD_TOWER"
+			],
+			"location_id": "TOWN_LIBRARY",
+			"memories": [
+				{
+					"event_id": "req-0b1a37cbd1b496a7:p1",
+					"kind": "promise",
+					"promise": {
+						"action_id": "MOVE_TO_KNOWN_LOCATION",
+						"claim_id": "",
+						"target_id": "TOWN_LIBRARY"
+					},
+					"revision": 3,
+					"source": "req-0b1a37cbd1b496a7",
+					"summary": "你答应去图书馆找祈，告诉她阿澈说过要去检查旧钟塔"
+				}
+			],
+			"memory_event_ids": [
+				"req-0b1a37cbd1b496a7:p1"
+			],
+			"met": true,
+			"received_claims": [],
+			"trust_hidden": 40
+		},
+		"NPC_QI": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {},
+			"known_claims": [
+				"CLAIM_CHE_MISSING"
+			],
+			"location_id": "TOWN_LIBRARY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": true,
+			"received_claims": [
+				{
+					"claim": "CLAIM_CHE_SAID_OLD_TOWER",
+					"claim_type": "reported_claim",
+					"disclosure_scope": "private",
+					"evidence_id": "",
+					"origin": "NPC_LING",
+					"revision": 5,
+					"sender": "NPC_LING"
+				}
+			],
+			"trust_hidden": 35
+		},
+		"NPC_YAN": {
+			"action_plan": null,
+			"ai_trust_window": {
+				"beat": 0,
+				"gained": 0,
+				"lost": 0
+			},
+			"inventory": {
+				"ITEM_REPAIR_KIT": 1,
+				"MAT_ORE_COMMON": 3
+			},
+			"known_claims": [
+				"CLAIM_CHE_MISSING",
+				"CLAIM_MINE_READINGS_ODD"
+			],
+			"location_id": "TOWN_SMITHY",
+			"memories": [],
+			"memory_event_ids": [],
+			"met": false,
+			"received_claims": [],
+			"trust_hidden": 40
+		}
+	},
+	"player": {
+		"area": "town",
+		"class_id": "WARRIOR",
+		"currency": 0,
+		"equipment": {},
+		"inventory": {},
+		"items": [],
+		"learned_skills": [
+			"W_A01",
+			"W_A02"
+		],
+		"loadout": [
+			"W_A01",
+			"W_A02"
+		],
+		"location_id": "TOWN_NOTICE_BOARD",
+		"position": [
+			911,
+			448
+		]
+	},
+	"save_version": 1,
+	"story_revision": 5,
+	"world": {
+		"activated_fast_travel": [],
+		"activated_respawn": [],
+		"boss_defeated": false,
+		"dropped_currency": null,
+		"evidence": {},
+		"evidence_ids": [],
+		"fast_travel_unlocked": false,
+		"flags": {
+			"ARRIVAL_NOTICE_SEEN": true,
+			"C01_STALL_SEEN": true,
+			"CLASS_2": true,
+			"FIRST_BELL_ANOMALY": true,
+			"MEET_LING": true,
+			"QUEST_INVESTIGATIONS_OPEN": true,
+			"S04_DECLINED": true,
+			"S04_INVITED": true
+		},
+		"journal_hints": [],
+		"kills": {},
+		"last_respawn": "",
+		"milestones": [],
+		"notes": [],
+		"story_beat": 1
+	}
+}
