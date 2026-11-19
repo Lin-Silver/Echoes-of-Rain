@@ -1,0 +1,46 @@
+{
+  "frames": [
+    {
+      "file": "C00.png",
+      "scene_id": "C00",
+      "story_node": "C00-04",
+      "spoiler": false
+    },
+    {
+      "file": "C00_pendant.png",
+      "scene_id": "C00",
+      "story_node": "C00-06",
+      "spoiler": false
+    },
+    {
+      "file": "C26.png",
+      "scene_id": "C26",
+      "story_node": "C26",
+      "spoiler": false
+    },
+    {
+      "file": "E01.png",
+      "scene_id": "E01",
+      "story_node": "E01-01",
+      "spoiler": true
+    },
+    {
+      "file": "E02.png",
+      "scene_id": "E02",
+      "story_node": "E02-01",
+      "spoiler": true
+    },
+    {
+      "file": "E03.png",
+      "scene_id": "E03",
+      "story_node": "E03-01",
+      "spoiler": true
+    },
+    {
+      "file": "C32.png",
+      "scene_id": "C32",
+      "story_node": "C32-01",
+      "spoiler": false
+    }
+  ]
+}

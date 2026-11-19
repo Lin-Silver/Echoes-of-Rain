@@ -7,15 +7,15 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 |---|---|---|---|---|---|
 | `game/assets/art/vfx/boss/crystals_one.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `bea3f97437e639d69cbb4ada87e6240f50ab284bc7d30df6ffe4af0f7bf85277` | P |
 | `game/assets/art/vfx/boss/crystals_two.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `ff2f8330563441f8d8304b6eb60f1147832b46951f652ebb5fe47e03a80dc1df` | P |
-| `game/assets/art/vfx/boss/echo.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `179a30f802be19b6d5dc32a44b30be47339bf91ede780f2f414ff3f8c1de8f28` | P |
+| `game/assets/art/vfx/boss/echo.png` | 1536×192 | 项目已登记角色或敌人帧条轮廓 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `179a30f802be19b6d5dc32a44b30be47339bf91ede780f2f414ff3f8c1de8f28` | T |
 | `game/assets/art/vfx/boss/exposed.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `789eb1f47c6b30ca712b714177ffcb779e3f93741dc9b0be88ef6d9cd3912480` | P |
 | `game/assets/art/vfx/boss/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `69ba8ba55be72ed3b3b775462c7dd1c7b67c09104fb29154fb309737ec8d3256` | P |
 | `game/assets/art/vfx/boss/ripple.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `0c4c261f0a7913beb580a4b32d3b39120c6f1eff2c37b7728303f486aa358cd9` | P |
 | `game/assets/art/vfx/boss/slam.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `22d21284ae97f9591ddad11d49d250f52022ebdd41391b21a1f6eaf5ab03c7a3` | P |
 | `game/assets/art/vfx/boss/sweep.png` | 1536×192 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `30198d907fbe59754288294935672c6c847c6d4f44ff9b294e6a61dbad1bfb5e` | P |
-| `game/assets/art/vfx/defeat/enemy_dissolve.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `8a05f8aab5ebe20d3a92e592e95f81ccfcae41a4c5ebf6c1c10319f83bd2c5a9` | P |
-| `game/assets/art/vfx/defeat/fall_light.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `6b281657b4da6dace8656b65104445349944e774ee10411637961343426af9f6` | P |
-| `game/assets/art/vfx/defeat/hurt_flash.png` | 384×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `d0179180771678a4ab2203d769d612e9af81243b927125c92e44adb23c8f037e` | P |
+| `game/assets/art/vfx/defeat/enemy_dissolve.png` | 640×128 | 项目已登记角色或敌人帧条轮廓 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `8a05f8aab5ebe20d3a92e592e95f81ccfcae41a4c5ebf6c1c10319f83bd2c5a9` | T |
+| `game/assets/art/vfx/defeat/fall_light.png` | 640×128 | 项目已登记角色或敌人帧条轮廓 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `6b281657b4da6dace8656b65104445349944e774ee10411637961343426af9f6` | T |
+| `game/assets/art/vfx/defeat/hurt_flash.png` | 384×128 | 项目已登记角色或敌人帧条轮廓 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `d0179180771678a4ab2203d769d612e9af81243b927125c92e44adb23c8f037e` | T |
 | `game/assets/art/vfx/defeat/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `f61448613e779a6a8c18782ac01b02f3ef5abd6a4dc56b1bc56d54a026728370` | P |
 | `game/assets/art/vfx/elements/fire_aura.png` | 1024×256 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `6a563cd8e365f70a77ebd37a9e98504cb9874595b3a87903f08f03848f952773` | P |
 | `game/assets/art/vfx/elements/frost_aura.png` | 1024×256 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `846446a685097411407f36dca4a868e8fcc8cb157f43b15ed4d143425bd57cbd` | P |
@@ -39,7 +39,7 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/vfx/interaction/memory_resonance.png` | 768×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `80dbee7c84d11d6c56dbbce88959e0d283c34ca576f390870464baa590c2b2e9` | P |
 | `game/assets/art/vfx/interaction/pickup.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `7924c8127b3d3c6ade89f4ff4e383178a0d87baccf4f843dc9b6a1a1e26d7727` | P |
 | `game/assets/art/vfx/interaction/teleport.png` | 768×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `3e7c2957f60c0050fb341872cb7a25f418a157da79c5052514be1b6b6580cba1` | P |
-| `game/assets/art/vfx/movement/dodge_afterimage.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `3e44d69aa81b0cc17fa48028f3f9407bb0aa9e22bc0e2417f41c772dd827587b` | P |
+| `game/assets/art/vfx/movement/dodge_afterimage.png` | 512×128 | 项目已登记角色或敌人帧条轮廓 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `3e44d69aa81b0cc17fa48028f3f9407bb0aa9e22bc0e2417f41c772dd827587b` | T |
 | `game/assets/art/vfx/movement/landing_dust.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `7d1133ce40b0ba34707ee2bac0395a34d11f63d26e8af3faba08152594e0f98d` | P |
 | `game/assets/art/vfx/movement/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `beaff367fe260c8d4e1a2c3a9f2a11acde73e1cc4f822bd4b55caa663f5dc28f` | P |
 | `game/assets/art/vfx/projectiles/basic_fly.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `d5a4ab59b93c878843c28932a1a371c51c7bed5370c53276c0f065b5ea23c396` | P |

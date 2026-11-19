@@ -12,7 +12,7 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/backgrounds/archive_far.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `c3fdddc13aaa6769a4fdcc72fca1837e681d8f5dab5c2b4ec858863af98e4a24` | T |
 | `game/assets/art/backgrounds/archive_mid.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `b00328d50f34798f6a8c80c1592b8d8494fbeb41e4e60ddbee943423280b3baf` | T |
 | `game/assets/art/backgrounds/dream_far.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `f9a39537b5911b780620a63b26e401009c63781dd774948264ea565bf6c5fbd9` | T |
-| `game/assets/art/backgrounds/dream_mid.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `9b8c9af83fd8c18b8d9890513be71052941237c34cf7d1627bff6756fa71532f` | T |
+| `game/assets/art/backgrounds/dream_mid.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `321528ba673fe88370cd90298c610cf857e8ee0e6af6d8db58aabb1ff80ba01a` | T |
 | `game/assets/art/backgrounds/forest_far.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `1a1eaae5a9379700f6a4b664dc89effd08637b71a9527e1003343cb91b1e89b2` | T |
 | `game/assets/art/backgrounds/forest_mid.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `5b2523fc19863dfe11c7c1b2af200478d5e775199a85d5c8606bebdd8a6cfac6` | T |
 | `game/assets/art/backgrounds/forest_near.png` | 1920×360 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `ae6f5d92f939c272f0c7f2e0a7e0b68833056832e9dca70bcb30951b575141ea` | T |
@@ -79,7 +79,7 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/props/lever/manifest.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `429f66bee760c5d713881747b763c0780610249d69d5a5867ce2cf2b493606cd` | P |
 | `game/assets/art/props/lever/off.png` | 64×96 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `6a314455f26ed66367023f4717e39877d20757a4c49b6aeb794f73398ddf899b` | T |
 | `game/assets/art/props/lever/on.png` | 64×96 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `b13900ece5dc09993601773619358528659f70a3313c4fb67b7d943f7980b31f` | T |
-| `game/assets/art/props/lift/idle.png` | 192×32 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e55355e98d1d726311ff1ecee1e45c67ccbab9179f10042c4ebc27dfc12e81a5` | T |
+| `game/assets/art/props/lift/idle.png` | 192×32 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e55355e98d1d726311ff1ecee1e45c67ccbab9179f10042c4ebc27dfc12e81a5` | P |
 | `game/assets/art/props/lift/manifest.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `347d7290fe4d4bc036d7bb53da5a38aa57de7d417fc35fdda92f6de683626cde` | P |
 | `game/assets/art/props/logbook/idle.png` | 64×96 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `587720dab2ada03eaf6ae7d27d90e251363d12a2f4a4bec580e303fa7ef8f0e5` | T |
 | `game/assets/art/props/logbook/manifest.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `bb2a75c8980ad99172e5f1fd970caccaec740313c795f14f85a5022ff53a3587` | P |
@@ -117,10 +117,10 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/props/tower_gate/open.png` | 192×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `dfad92045e2c21f37097a6c1c215c74f8f440fed4436ddd97aec89796ea99a62` | T |
 | `game/assets/art/props/vine/idle.png` | 64×80 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `d0bdfa03771f2315aca51e0bbf3312215d2bfcd6afffcaaa2325a915ef424b43` | T |
 | `game/assets/art/props/vine/manifest.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e18e07fd39bce209c15f3fc09db1ec1c04ef40af0c70b1a5b8d30834c0bd0ab3` | P |
-| `game/assets/art/tiles/archive.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `b567cefd22d742bd1ec178131f4567a9732975444228dee8464ae2cbba4bebd2` | T |
-| `game/assets/art/tiles/dream.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `dede3a49cd3e6d41b944b3dafa9cf1bef83026fef984162066791ee48bcc0c1e` | T |
-| `game/assets/art/tiles/forest.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e7ddfb4d45f017b84abbe456e6a0ab5b0028f6f9c8037b6be3641d70f5e649d6` | T |
-| `game/assets/art/tiles/mine.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `afc7e25d9b91cd094cbcdcb7a68131ee806f7c3466ad9a564cb84914d0119a17` | T |
+| `game/assets/art/tiles/archive.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `f07f18abe463b7b299fbc977fb58660683de669017c5bdcd4e97d51e2bce89f5` | P |
+| `game/assets/art/tiles/dream.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `a3bf1f23dd62470c2d291c476aed63004076992de4d678f7668ee120f391aa52` | P |
+| `game/assets/art/tiles/forest.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `6e188e7119e5db97c4b2c15764c959b74f24a37205fa00915d6464134613f758` | P |
+| `game/assets/art/tiles/mine.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `daca20c8083f8c56c9b2171a60e085bfec575374b177742efc2f281243d5b587` | P |
 | `game/assets/art/tiles/tiles_archive.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `5cdc5760d3afd0d0ae401891b76e2494652caef463122c1542c36a5908f21762` | P |
 | `game/assets/art/tiles/tiles_dream.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e3c1ac4e23f249d1c1a592e92085a42a33021c59acbe5d69fdc7a564ad817aa8` | P |
 | `game/assets/art/tiles/tiles_forest.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `d7c51e5c7cef5015e233aba5b04567b0ebcb128c039d8171cdca48502a511215` | P |
@@ -128,14 +128,14 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/tiles/tiles_tower.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `4f5e0aee62b26d81e476c279e761a4af5b08fdfd29d3ad763d78eb0a9191cbc3` | P |
 | `game/assets/art/tiles/tiles_tower_core.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `d936471292115d64df684e101c8e252ca6a9aaf4f1fdf50413442dd6a9bd6144` | P |
 | `game/assets/art/tiles/tiles_tower_inner.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `f2ea0e8d021936d5a5085fd3d8370aa615012243c9f744534cbb576e8088f46a` | P |
-| `game/assets/art/tiles/tower.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `27a53080a46ccad82537166c12e0acbcb0e65be3ff17844dca80e2f0e027a84e` | T |
-| `game/assets/art/tiles/tower_core.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `0b4b30c32409df5b7045bad8abb89074b0a1fa7c429f74c866360ccdea67a6e8` | T |
-| `game/assets/art/tiles/tower_inner.png` | 512×256 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `918bf7467b04dc6e074b2c5a4067a46f83bf413ea2fde6d95462412dc703c3bb` | T |
-| `game/assets/art/weather/fog.png` | 1920×540 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `42b875195a8c11737c25b322826dacd0e63afceb8dfc195dc7b84deb5e38e222` | T |
-| `game/assets/art/weather/lamp_halo.png` | 192×192 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `b33c7a39da1b72f3da0b6ed498ebb4821410f22841db68e982f8d86a113ccd85` | T |
+| `game/assets/art/tiles/tower.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `5efd1d37d5d0df0722532b085bc22fdc683f45d148bb3690b3f95a22f2e8bdb0` | P |
+| `game/assets/art/tiles/tower_core.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `2236edc2be17d794a92205da94733fde335cfd26d237d340c0b3153ff8cf248f` | P |
+| `game/assets/art/tiles/tower_inner.png` | 512×256 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `41d576cfbd9d88dc8e18a09af0740e48e3a6d1395432c5dc1b3665bde93f8871` | P |
+| `game/assets/art/weather/fog.png` | 1920×540 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `42b875195a8c11737c25b322826dacd0e63afceb8dfc195dc7b84deb5e38e222` | P |
+| `game/assets/art/weather/lamp_halo.png` | 192×192 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `c8c74f355c2de6031639049052562f0b2392f725dc4766fa75940e68bd37626e` | P |
 | `game/assets/art/weather/layers.json` | JSON | 项目网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `6d5faaa03b8b295f64dbdefa0b602846dde6a8a4041b9f3dad15fd461d06eb3f` | P |
-| `game/assets/art/weather/puddle.png` | 192×48 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `a4a514b11d391a62614ced8bf2fe17dcb3e55ae738fa07efaf6df8bb2fadd85a` | T |
-| `game/assets/art/weather/rain_heavy.png` | 512×128 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e45ad5ec84ea0e63b8557fd10a8ceb3bdf0bda46780ce8e28b77d86c577e75cc` | T |
-| `game/assets/art/weather/rain_light.png` | 512×128 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `8e6dd197f0848d342f77d86e36ad81d48cf706914fa3ddaf5d5abab59a443677` | T |
-| `game/assets/art/weather/rain_medium.png` | 512×128 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `719800953cea72e222a6a6e0f6dafaa709bb165569b119f91b61ebab0269db6f` | T |
-| `game/assets/art/weather/window_light.png` | 128×128 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `379c93520064993e42a7b0a58ca1b1af3713076c0dff61395ca8c868e2443e7e` | T |
+| `game/assets/art/weather/puddle.png` | 192×48 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `7f369e2902bd3732c93ef2c2af8372bbe6bed4f0d65501912b0cee9abaa0ed10` | P |
+| `game/assets/art/weather/rain_heavy.png` | 512×128 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e45ad5ec84ea0e63b8557fd10a8ceb3bdf0bda46780ce8e28b77d86c577e75cc` | P |
+| `game/assets/art/weather/rain_light.png` | 512×128 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `8e6dd197f0848d342f77d86e36ad81d48cf706914fa3ddaf5d5abab59a443677` | P |
+| `game/assets/art/weather/rain_medium.png` | 512×128 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `719800953cea72e222a6a6e0f6dafaa709bb165569b119f91b61ebab0269db6f` | P |
+| `game/assets/art/weather/window_light.png` | 128×128 | 原创网格制图 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `85fe892b83e0a1181a9e7038b3c5d5647d77d70e29b573a2b2858f804da249ab` | P |

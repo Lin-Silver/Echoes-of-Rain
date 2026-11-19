@@ -1,0 +1,10 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "density": 2,
+  "frames": 8,
+  "fps": 8,
+  "loop": true
+}

@@ -1,0 +1,13 @@
+{
+  "source_size": [
+    224,
+    32
+  ],
+  "density": 2,
+  "margins": {
+    "left": 20,
+    "right": 20,
+    "top": 12,
+    "bottom": 12
+  }
+}
