@@ -1,0 +1,103 @@
+# Chapter 1 playtest kit (first human session)
+
+Goal: measure, as a first-time player, how long Chapter 1 really takes, where the game's guidance works or fails, and how it feels. Nothing here gives away a puzzle answer or what happens later. The checkpoints are only things you will see on screen anyway.
+
+## Start
+
+Double-click `tools\playtest_web.bat`, or run it from a terminal:
+
+```
+tools\playtest_web.bat
+```
+
+- It serves `build\playtest-web` on `http://127.0.0.1:8070/`.
+- It opens Chrome with the project-local profile `build\playtest-profile`. Your normal Chrome profile and its data are not touched.
+- Press a key in the batch window when you are done; that stops the local server.
+- To start completely fresh, delete `build\playtest-profile`.
+
+Doing the same by hand (two terminals):
+
+```
+python -m http.server 8070 --bind 127.0.0.1 --directory "D:\Echoes of Rain\build\playtest-web"
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="D:\Echoes of Rain\build\playtest-profile" --no-first-run http://127.0.0.1:8070/
+```
+
+**Build:** source `cba1540`, PCK SHA-256 `e94c3c81d3f82117794740b8d95f1f4cf74722bc6666b9d227b1293c5d5f0fce` (a copy of `build/r16-web-cba1540`).
+
+**Language:** English by default; Settings → Language → 简体中文 on the title screen.
+
+**Saving:**
+- The game autosaves at checkpoints. Esc → Save works too.
+- Saves live in the playtest profile's browser storage.
+- Esc → Export Save makes a file copy, useful if you want to resume elsewhere.
+
+## What works offline in this build
+
+- **Works offline:** the whole Chapter 1 main path:
+  - prologue, town, the investigations, the tower;
+  - fights, saves, endings and the free exploration after the chapter;
+  - all scripted dialogue and choices.
+- **Free AI talk is offline:** no gateway runs and there is no model budget this round. If you pick free talk, the game says "Free AI dialogue is currently unavailable. Scripted conversation still works." The **AI wait** column should therefore stay at 0.
+- **Not part of this session:**
+  - a Chinese input method (free talk is offline);
+  - a real private/incognito window (record separately if you try one: the game should warn that the browser keeps no saves);
+  - real-model waiting times.
+
+## Controls
+
+A/D move · Space jump · S+Space drop through · Shift dodge · J attack · Q block · 1–3 skills · 4 ultimate · E use/talk · Tab bag · L journal · Esc menu
+
+## How to time
+
+- One stopwatch for the whole session. Write the clock time at each checkpoint, then fill in the minutes of each kind for that segment. Rough is fine; nearest minute.
+- **Main-path active:** moving and acting toward the current goal line (top left), including fights.
+- **Free exploration:** looking around, side paths, chests, talking to people with no goal in mind.
+- **Reading story:** dialogue and cutscene text.
+- **AI wait:** waiting for a free-talk answer (offline here: 0).
+- **Stuck:** you did not know what to do or how; count from when you noticed until you got going again. Note where.
+- Breaks away from the game are not counted; pause with Esc.
+- Do not look up answers. If you would normally give up, write it down as a stuck point and say what made you continue.
+
+## Timing sheet
+
+| # | Segment ends when… | Clock at end | Main-path active (min) | Free exploration (min) | Reading story (min) | AI wait (min) | Stuck (min) and where | Defeats | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | You press New Game | | — | — | — | — | — | — | |
+| 1 | You first control Lian freely in the town | | | | | | | | |
+| 2 | The goal line first lists places to investigate | | | | | | | | |
+| 3 | First site: the goal line says the evidence is secured (site: ______) | | | | | | | | |
+| 4 | Second site: evidence secured (site: ______) | | | | | | | | |
+| 5 | Third site, if you do it (site: ______) | | | | | | | | |
+| 6 | The goal line first sends you somewhere that is not one of those sites | | | | | | | | |
+| 7 | The screen says Chapter 1 is complete | | | | | | | | |
+| | **Totals** | | | | | | | | |
+
+Free exploration after the chapter is optional; time it separately if you do it: ______ min.
+
+## Stuck-point log
+
+| Clock | Where | What I was trying to do | How long | What got me going again (no outside help) |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+
+## After the session (1 = poor, 5 = good)
+
+| | 1–5 | One sentence why |
+|---|---|---|
+| Moving and jumping | | |
+| Fighting (reading attacks, hits, dodging, blocking) | | |
+| Knowing what to do next (goal line, people, places) | | |
+| Story pacing (too much or too little text, when) | | |
+| Length: did any part feel padded or rushed? | | |
+
+Which ending did you get, without naming it in the sheet if you share it before others play: ______
+
+## Reading the result
+
+- Mainline target: about 60 minutes, excluding side content.
+  - Compare it with **Main-path active + Reading story + Stuck** for rows 1–7.
+  - Exploration is reported separately.
+- Automated bot runs are **not** a substitute for this number; they don't read, explore or get stuck.
+- Nothing will be padded to reach a time. If the chapter is short, the useful outcome is knowing which parts are thin.
