@@ -44,12 +44,20 @@ func test_repeat_event_id_changes_nothing() -> void:
 	eq(r["rejected"][0]["reason"], "duplicate_event")
 
 
-func test_stale_revision_rejects_all() -> void:
+## R20 (user decision): a reply to an older revision is kept and every
+## proposal is re-checked against the current state; a reply that does not
+## echo the revision it was asked with is still refused.
+func test_stale_revision_rechecks_against_the_current_state() -> void:
 	var s := _ling_state()
 	var p := [{"kind": "trust_delta", "event_id": "EV_X", "delta": 2, "reason": "r"}]
 	var r := ProposalValidator.validate(s, "NPC_LING", _req("NPC_LING", 2), _resp("req-test-0001", 2, "ok", p))
-	check(not r["accepted"], "stale rejected")
-	eq(r["reason"], "stale_revision")
+	check(r["accepted"], "a reply to an older revision is still shown")
+	check(r.get("stale", false), "marked stale")
+	eq(r["speech"], "ok")
+	eq(r["commits"].size(), 1, "its legal proposal is committed after the re-check")
+	var m := ProposalValidator.validate(s, "NPC_LING", _req("NPC_LING", 2), _resp("req-test-0001", 1, "ok", p))
+	check(not m["accepted"], "a reply naming another revision than its request is refused")
+	eq(m["reason"], "stale_revision")
 
 
 func test_bypass_boss_and_unknown_actions_rejected() -> void:

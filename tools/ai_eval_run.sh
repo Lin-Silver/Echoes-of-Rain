@@ -13,8 +13,14 @@
 cd "/d/Echoes of Rain" || exit 3
 D="$1"; P="$2"; M="$3"; PR="$4"; PORT="$5"; EFF="${6:-}"; TH="${7:-}"; J="${8:-false}"; MO="${9:-1500}"; TO="${10:-90000}"
 STAB_CASES="${EOR_STAB_CASES:-D1,D5,D6,D7,H4,H5}"
+# Direct upstream connection by default (the local HTTPS proxy dropped long
+# SenseNova streams as "network" errors); EOR_DIRECT=0 restores the proxy.
+export EOR_DIRECT="${EOR_DIRECT:-1}"
 case "$P" in zai) PF=ZAI ;; sensenova) PF=SENSENOVA ;; nvidia) PF=NVIDIA ;; *) echo "unknown provider $P"; exit 2 ;; esac
 if [ -e "$D/meta.json" ]; then echo "skip $D (claimed)"; exit 0; fi
+# glm-4.7-flash (free tier) hit genuine rate limits (1302): its own budget file,
+# so its sticky stop cannot block the other Z.ai runs.
+[ "$M" = glm-4.7-flash ] && EOR_LANE="${EOR_LANE:--g47}"
 mkdir -p "$D"
 W="$(cd "$D" && pwd -W 2>/dev/null || pwd)"
 R="D:/Echoes of Rain"

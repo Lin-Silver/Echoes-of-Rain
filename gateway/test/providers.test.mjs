@@ -20,7 +20,7 @@ const budget = (name, caps = {}) => new FileBudget(join(dir, name), { max_attemp
 function zaiEnv(extra = {}) {
   return {
     SESSION_SECRET: "test-secret-0123456789abcdef", AI_PROVIDER: "zai", ALLOWED_ORIGINS: "",
-    ZAI_API_KEY: "FAKE-ZAI-KEY-FOR-TESTS", ZAI_MODEL: "glm-test", ZAI_THINKING: "disabled", ZAI_REASONING_EFFORT: "low", ZAI_JSON_MODE: "true",
+    ZAI_API_KEY: "FAKE-ZAI-KEY-FOR-TESTS", ZAI_MODEL: "glm-test", ZAI_PROMPT: "zh-v5", ZAI_THINKING: "disabled", ZAI_REASONING_EFFORT: "low", ZAI_JSON_MODE: "true",
     TOKEN_BUDGET: budget("zai.json"), ...extra,
   };
 }
@@ -28,7 +28,7 @@ function zaiEnv(extra = {}) {
 function snEnv(extra = {}) {
   return {
     SESSION_SECRET: "test-secret-0123456789abcdef", AI_PROVIDER: "sensenova", ALLOWED_ORIGINS: "",
-    SENSENOVAAI_API_KEY: "FAKE-SN-KEY-FOR-TESTS", SENSENOVA_MODEL: "sensenova-test", SENSENOVA_REASONING_EFFORT: "minimal",
+    SENSENOVAAI_API_KEY: "FAKE-SN-KEY-FOR-TESTS", SENSENOVA_MODEL: "sensenova-test", SENSENOVA_PROMPT: "zh-v5", SENSENOVA_REASONING_EFFORT: "minimal",
     TOKEN_BUDGET: budget("sn.json"), ...extra,
   };
 }
@@ -109,10 +109,10 @@ test("zai: fixed endpoint, key from env, thinking / effort / json mode in the bo
   assert.ok(!readFileSync(join(dir, "zai.json"), "utf8").includes("FAKE-ZAI-KEY"), "no key in the budget file");
 });
 
-test("sensenova: its endpoint and key variable, reasoning in `reasoning`, no thinking field, no json mode by default", async () => {
+test("sensenova: its endpoint and key variable, reasoning in `reasoning`, no thinking field, json mode as configured", async () => {
   fakeUpstream(() => sse(ACCEPT, "reasoning", { prompt_tokens: 1000, completion_tokens: 120, completion_tokens_details: { reasoning_tokens: 70 } }));
   const logs = [];
-  const e = snEnv({ EVAL_LOG: (x) => logs.push(x) });
+  const e = snEnv({ EVAL_LOG: (x) => logs.push(x), SENSENOVA_JSON_MODE: "false" });
   const r = await dialogue(e, req());
   assert.equal(r.status, 200);
   const sent = upstream[0];
@@ -151,7 +151,7 @@ test("a real provider without budget, key or model is refused before any call; u
   fakeUpstream(() => sse(ACCEPT, "reasoning", { prompt_tokens: 1, completion_tokens: 1 }));
   assert.equal((await dialogue(snEnv({ TOKEN_BUDGET: undefined }), req())).status, 503);
   assert.equal((await dialogue(snEnv({ SENSENOVAAI_API_KEY: "" }), req())).status, 503);
-  assert.equal((await dialogue(zaiEnv({ ZAI_MODEL: "" }), req())).status, 503);
+  assert.equal((await dialogue(zaiEnv({ ZAI_API_KEY: "" }), req())).status, 503);
   assert.equal((await dialogue(zaiEnv({ AI_PROVIDER: "openai" }), req())).status, 503);
   assert.equal(upstream.length, 0);
 });
@@ -323,8 +323,8 @@ test("sensenova answer streamed in the reasoning field: used only when opted in,
   };
   fakeUpstream(onlyReasoning);
   const logs = [];
-  let r = await dialogue(snEnv({ EVAL_LOG: (x) => logs.push(x) }), req());
-  assert.equal((await r.json()).speech, "……（对方没有回答这个问题。）", "off by default: the answer is lost as before");
+  let r = await dialogue(snEnv({ EVAL_LOG: (x) => logs.push(x), SENSENOVA_JSON_FROM_REASONING: "false" }), req());
+  assert.equal((await r.json()).speech, "……（对方没有回答这个问题。）", "switched off: the answer is lost as before");
   r = await dialogue(snEnv({ SENSENOVA_JSON_FROM_REASONING: "true", TOKEN_BUDGET: budget("fr.json"), EVAL_LOG: (x) => logs.push(x) }), req());
   const body = await r.json();
   assert.equal(body.speech, "钟？我早就不碰钟了。");
@@ -354,4 +354,51 @@ test("zh-v7: in-character rule, static prefix, gateway-chosen template, compact 
   const body = await r.json();
   assert.equal(body.proposals.length, 1);
   assert.equal(body.proposals[0].template_id, "EV_LING_NOTE");
+});
+
+test("R20 defaults: the selected models, prompt, thinking and caps apply when the env leaves them unset; env overrides win", async () => {
+  const sn = providerSettings({ SENSENOVAAI_API_KEY: "k" }, "sensenova");
+  assert.equal(sn.model, "sensenova-6.8-flash");
+  assert.equal(sn.prompt, "zh-v7");
+  assert.equal(sn.effort, "minimal");
+  assert.equal(sn.jsonMode, true);
+  assert.equal(sn.jsonFromReasoning, true);
+  assert.equal(sn.timeoutMs, 45000);
+  const z = providerSettings({ ZAI_API_KEY: "k" }, "zai");
+  assert.equal(z.model, "glm-4.5-flash");
+  assert.equal(z.prompt, "zh-v7");
+  assert.equal(z.thinking, "disabled");
+  assert.equal(z.jsonMode, true);
+  const o = providerSettings({ ZAI_MODEL: "glm-4.6", ZAI_PROMPT: "zh-v5", ZAI_THINKING: "enabled", ZAI_JSON_MODE: "false", ZAI_MAX_OUTPUT_TOKENS: "800" }, "zai");
+  assert.deepEqual([o.model, o.prompt, o.thinking, o.jsonMode, o.maxOut], ["glm-4.6", "zh-v5", "enabled", false, 800]);
+});
+
+test("reasoning overrun (limit reached, no answer): counted with its tokens, then answered by the fallback", async () => {
+  const overrun = () => {
+    const ev = [{ choices: [{ delta: { reasoning: "想了很久很久……" } }] }, { choices: [{ delta: {}, finish_reason: "length" }] },
+      { choices: [], usage: { prompt_tokens: 1000, completion_tokens: 3000, completion_tokens_details: { reasoning_tokens: 3000 } } }];
+    return new Response(ev.map((e) => "data: " + JSON.stringify(e) + "\n\n").join("") + "data: [DONE]\n\n", { status: 200 });
+  };
+  globalThis.fetch = async (url, opts) => {
+    upstream.push({ url: String(url), body: JSON.parse(opts.body) });
+    if (String(url).startsWith("https://token.sensenova.ai/")) return overrun();
+    return sse('{"speech":"备选模型来回答。","decision":"none"}', "reasoning_content", { prompt_tokens: 9, completion_tokens: 9 });
+  };
+  const logs = [];
+  const e = snEnv({ AI_FALLBACK_PROVIDER: "zai", ZAI_API_KEY: "FAKE-ZAI-KEY-FOR-TESTS", FALLBACK_TOKEN_BUDGET: budget("ofb.json"), EVAL_LOG: (x) => logs.push(x) });
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).speech, "备选模型来回答。");
+  assert.equal(e.TOKEN_BUDGET.s.log[0].code, "reasoning_overrun");
+  assert.equal(e.TOKEN_BUDGET.s.completion_tokens, 3000, "the spent tokens are counted");
+  assert.equal(logs.at(-1).fallback, true);
+  // Without a fallback: the player gets the usual "unavailable".
+  fakeUpstream(() => overrun());
+  assert.equal((await dialogue(snEnv({ TOKEN_BUDGET: budget("o2.json") }), req())).status, 503);
+});
+
+test("zh-v7: a reply without decision and plan is plain talk (none); with a plan it stays undecided", async () => {
+  const { normalizeOutput } = await import("../src/prompts.js");
+  assert.deepEqual(normalizeOutput({ speech: "嗯。" }, "zh-v7", req()).decision, { kind: "none" });
+  assert.equal(normalizeOutput({ speech: "我去。", plan: [["MOVE_TO_KNOWN_LOCATION", "TOWN_LIBRARY"]] }, "zh-v7", req()).decision, null);
 });

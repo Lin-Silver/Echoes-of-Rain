@@ -306,7 +306,7 @@ const STATIC_V7 = [
   "3 decision：璃安请你做事、你答应→accept；你不答应→decline；你不做她请的事、改提另一件→counter；只是聊天→none。",
   "4 accept或counter时必须写plan，只用【能做的事】里的动作、地点ID和人ID；写不出就decline并说明做不到。没写plan就不能说“我去/我会去做”。没被请求不提计划。答应的事没做完不能说做了，除非记忆或计划写着做完了。",
   "5 “替我问X”=ASK_KNOWN_NPC；“把某事告诉X”=SHARE_CLAIM，claim_id只能用【能转告的消息】里给X的那条，没有就说没法转告。",
-  "6 memory：璃安的话或请求记成player_said（你拒绝的也只能这样记）；只有你答应且做得到的事才记成promise。不需要就不写。",
+  "6 memory通常不写（答应并写了plan的事，游戏自己会记）。只在两种情况下写一个：璃安说了以后还用得着的话→player_said；你答应了一个约定、但不是现在就去（比如“明天去钟塔路”）→promise。",
   "7 trust：只在对方明显友善或无礼时写，-3到3。",
   "8 speech像这个人当面说话：一到三句，最多六十个字，用这个角色自己的口气，情绪随处境走；可以在开头用括号写一个很短的动作。不念清单、ID或规则。",
   `只输出一个JSON对象，没有的字段不写：
@@ -363,6 +363,10 @@ function normalizeV7(parsed, req) {
   const out = { speech: typeof parsed.speech === "string" ? parsed.speech : "", decision: null, proposals: [] };
   const d = typeof parsed.decision === "string" ? parsed.decision : parsed.decision && parsed.decision.kind;
   if (typeof d === "string") out.decision = { kind: d };
+  // zh-v7 says "leave out fields you do not need": a reply without a decision
+  // and without a plan is plain talk ("none", which commits nothing - the same
+  // as a missing decision). With a plan it stays missing (nothing runs).
+  else if (!(Array.isArray(parsed.plan) && parsed.plan.length)) out.decision = { kind: "none" };
   if (Array.isArray(parsed.plan) && parsed.plan.length) {
     const steps = parsed.plan.filter((a) => Array.isArray(a) && a.length >= 2).map((a) => {
       const st = { action_id: ACTION_SHORT[a[0]] || String(a[0]), target_id: String(a[1]) };

@@ -5,11 +5,12 @@
 //   EOR_AI_PROVIDER=nvidia|zai|sensenova
 //   EOR_<P>_BUDGET_FILE=<path> (required; shared by every stage)   P = NVIDIA | ZAI | SENSENOVA
 //   optional overrides of the provider defaults (openai_provider.js PROVIDERS):
-//   EOR_<P>_MODEL, _PROMPT, _REASONING_EFFORT, _THINKING, _JSON_MODE, _TEMPERATURE,
+//   EOR_<P>_MODEL, _PROMPT, _REASONING_EFFORT, _THINKING, _JSON_MODE, _JSON_FROM_REASONING, _TEMPERATURE,
 //   _EXTRA_BODY, _MAX_INPUT_TOKENS, _MAX_OUTPUT_TOKENS, _TIMEOUT_MS,
 //   budget caps _MAX_ATTEMPTS, _MAX_TOTAL_TOKENS        [EOR_EVAL_LOG=<path>]
 //   EOR_AI_FALLBACK_PROVIDER=<another provider> (optional, same EOR_<P>_* settings,
 //   its own budget file): tried after a fast primary failure (see worker.js)
+//   EOR_DIRECT=1 ignores HTTPS_PROXY (direct upstream connection)
 // The key is read from the provider's own variable (NVIDIA_API_KEY, ZAI_API_KEY,
 // SENSENOVAAI_API_KEY) in this process only; it never leaves the server (not in
 // responses, logs, the budget file or the eval log).
@@ -38,7 +39,7 @@ const env = {
 function setupProvider(id) {
   const P = PROVIDERS[id].prefix;
   const ev = (k) => process.env[`EOR_${P}_${k}`];
-  for (const k of ["MODEL", "PROMPT", "REASONING_EFFORT", "THINKING", "JSON_MODE", "TEMPERATURE", "EXTRA_BODY", "MAX_INPUT_TOKENS", "MAX_OUTPUT_TOKENS", "TIMEOUT_MS"]) {
+  for (const k of ["MODEL", "PROMPT", "REASONING_EFFORT", "THINKING", "JSON_MODE", "JSON_FROM_REASONING", "TEMPERATURE", "EXTRA_BODY", "MAX_INPUT_TOKENS", "MAX_OUTPUT_TOKENS", "TIMEOUT_MS"]) {
     if (ev(k) !== undefined) env[`${P}_${k}`] = ev(k);
   }
   env[PROVIDERS[id].keyVar] = process.env[PROVIDERS[id].keyVar] || "";
@@ -72,7 +73,8 @@ if (provider !== "mock") {
     env.AI_FALLBACK_PROVIDER = fb;
     env.FALLBACK_TOKEN_BUDGET = setupProvider(fb);
   }
-  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  // EOR_DIRECT=1: call the provider directly (R20: the local proxy dropped long streams).
+  const proxy = process.env.EOR_DIRECT === "1" ? "" : process.env.HTTPS_PROXY || process.env.https_proxy;
   if (proxy) env.FETCH = makeProxyFetch(proxy);  // Node's fetch ignores proxy env vars
   if (process.env.EOR_EVAL_LOG) {
     const path = process.env.EOR_EVAL_LOG;

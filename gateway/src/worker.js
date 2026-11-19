@@ -28,6 +28,9 @@ const MAX_BODY = 32 * 1024;
 let limits = null;
 // Provider failures that return fast and spend nothing (see handleDialogue).
 const FAST_FAILURES = ["upstream_overloaded", "rate_limited", "insufficient_balance", "quota_exhausted", "auth_rejected", "no_key"];
+// Not fast, but nothing usable came back and the client still waits long
+// enough for the (fast) fallback: a reasoning model that used up its limit.
+const RECOVERABLE = [...FAST_FAILURES, "reasoning_overrun"];
 
 export function resetLimits(opts) {
   limits = new Limits(opts);
@@ -166,11 +169,12 @@ async function handleDialogue(request, env) {
         break;
       } catch (e) {
         const code = e instanceof ProviderError ? e.code : "provider_error";
-        c.budget.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0 });
+        c.budget.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0,
+          prompt_tokens: e?.detail?.usage?.prompt_tokens || 0, completion_tokens: e?.detail?.usage?.completion_tokens || 0 });
         log({ route: "upstream", provider: c.id, model: c.ps.model, error: code, timing: e?.detail?.timing || null });
         evalLog(env, c.ps, body, { error: code, detail: e?.detail || null });
         last = { status: code === "rate_limited" ? 429 : 503, error: "provider_unavailable" };
-        if (!FAST_FAILURES.includes(code)) break;
+        if (!RECOVERABLE.includes(code)) break;
       }
     }
     if (!used) {

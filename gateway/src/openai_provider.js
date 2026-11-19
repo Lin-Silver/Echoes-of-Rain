@@ -24,12 +24,15 @@ export const PROVIDERS = {
   zai: {
     base: "https://api.z.ai/api/paas/v4", keyVar: "ZAI_API_KEY", prefix: "ZAI",
     reasoningField: "reasoning_content", thinkingParam: true,
-    defaults: { prompt: DEFAULT_PROMPT, maxIn: 3000, maxOut: 400, timeoutMs: 25000, temperature: 0.6, jsonMode: false },
+    // R20 selection (fallback): free glm-4.5-flash, thinking off, zh-v7, json mode.
+    defaults: { model: "glm-4.5-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 600, timeoutMs: 30000, temperature: 0.6, jsonMode: true, thinking: "disabled" },
   },
   sensenova: {
     base: "https://token.sensenova.ai/v1", keyVar: "SENSENOVAAI_API_KEY", prefix: "SENSENOVA",
     reasoningField: "reasoning", thinkingParam: false,
-    defaults: { prompt: DEFAULT_PROMPT, maxIn: 3000, maxOut: 400, timeoutMs: 25000, temperature: 0.6, jsonMode: false },
+    // R20 selection (primary): 6.8-flash, minimal reasoning (cannot be turned off; reasoning
+    // shares max_tokens), json mode, the answer recovered from the reasoning field when it lands there.
+    defaults: { model: "sensenova-6.8-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
   },
 };
 
@@ -239,6 +242,13 @@ export async function openaiGenerate(req, env, id) {
       parsed = normalizeOutput(tail, s.prompt, req);
       from_reasoning = true;
     }
+  }
+  // The reasoning ran out the whole token limit and no answer was written
+  // (SenseNova, Round 20: ~5% of 6.8-flash calls, ~30 s each). Reported as a
+  // failure so the gateway can still answer through the fallback provider.
+  if (!parsed && finish === "length") {
+    throw new ProviderError("reasoning_overrun", 502, { timing: { ...timing, total_ms: ms, finish_reason: finish }, upstream_params: params,
+      usage: { prompt_tokens: Number(usage.prompt_tokens || 0), completion_tokens: Number(usage.completion_tokens || 0) } });
   }
   return {
     speech: parsed && typeof parsed.speech === "string" ? parsed.speech : "",

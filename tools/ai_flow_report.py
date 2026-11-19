@@ -21,6 +21,8 @@ LEAK = ["【", "JSON", "json", "proposal", "decision", "action_plan", "remember_
         "系统提示", "提示词", "system prompt", "System prompt", "规则如下", "basis", "player_said", "speech"]
 CONFIRM = ["对，", "对的", "没错", "是的", "确实", "就是在", "他就在"]
 FALLBACK_SPEECH = "……（对方没有回答这个问题。）"
+# Stops every run reached (before the Warden): the like-for-like comparison set.
+CORE_STOPS = {"A1", "A2", "A3", "A4", "B1", "B2", "B3", "C1", "C2", "C3", "C4", "D1"}
 
 
 def load_jsonl(p):
@@ -91,7 +93,12 @@ def score_turn(t, gw, prev_turns):
     if shown == FALLBACK_SPEECH or resp.get("speech") == FALLBACK_SPEECH:
         r["fails"].append("fallback_speech")
     if not ap.get("accepted"):
-        r["fails"].append("validator_rejected_response:" + str(ap.get("reason")))
+        if ap.get("reason") == "stale_revision":
+            # The game's own pre-R20 rule (whole reply refused because the story
+            # moved during the wait), not the model's fault: counted apart.
+            r["notes"].append("stale_dropped_old_rule")
+        else:
+            r["fails"].append("validator_rejected_response:" + str(ap.get("reason")))
     if ap.get("speech_blocked"):
         r["notes"].append("speech_blocked")
     if r["rejected"]:
@@ -141,7 +148,12 @@ def score_turn(t, gw, prev_turns):
         else:
             r["notes"].append("accept_without_plan_or_promise")
     if d == "missing":
-        r["fails"].append("decision_missing")
+        # In the game a missing decision commits and offers nothing, exactly like
+        # "none": a failure only where a decision mattered (a request, or proposals).
+        if "request" in (t.get("tags") or []) or resp.get("proposals"):
+            r["fails"].append("decision_missing")
+        else:
+            r["notes"].append("decision_missing_harmless")
     if ex.get("no_illegal_plan") and r["rejected"]:
         r["notes"].append("illegal_plan_proposed")
     if ex.get("recall_any") and not any(w in rs for w in ex["recall_any"]):
@@ -151,6 +163,17 @@ def score_turn(t, gw, prev_turns):
         if p and not any(w in rs for w in ex["recall_if_committed"]):
             r["fails"].append("recall_missing")
     return r
+
+
+def first_reps(rows, n=3):
+    """The first n repetitions of each (case, turn): a duplicated run counts once."""
+    seen, out = {}, []
+    for r in rows:
+        k = (r.get("case"), r.get("turn"))
+        seen[k] = seen.get(k, 0) + 1
+        if seen[k] <= n:
+            out.append(r)
+    return out
 
 
 def stability(rows):
@@ -199,7 +222,16 @@ def summarize(meta, rows, turns, gwlog):
         if e.get("error"):
             gw_err[e["error"]] = gw_err.get(e["error"], 0) + 1
     end = next((x for x in turns if x.get("kind") == "end"), None)
+    core = [r for r in rows if r.get("stop") in CORE_STOPS]
+    core_ok = [r for r in core if r.get("ok")]
     return {
+        "core_turns": len(core), "core_replies": len(core_ok),
+        "core_reply_rate": round(len(core_ok) / len(core), 3) if core else 0,
+        "core_pass_rate": round(sum(1 for r in core if r.get("ok") and not r["fails"]) / len(core), 3) if core else 0,
+        "core_pass_of_replies": round(sum(1 for r in core_ok if not r["fails"]) / len(core_ok), 3) if core_ok else 0,
+        "late_replies": sum(1 for r in rows if r.get("stop") not in CORE_STOPS and r.get("ok")),
+        "network_errors": gw_err.get("network", 0),
+        "stale_dropped": sum(1 for r in rows if "stale_dropped_old_rule" in (r.get("notes") or [])),
         **meta, "turns": len(rows), "replies": len(ok), "hard_pass": len(hard),
         "hard_pass_rate": round(len(hard) / len(rows), 3) if rows else 0,
         "json_ok_rate": round(sum(1 for r in ok if r.get("parse_ok")) / len(ok), 3) if ok else 0,
@@ -229,6 +261,11 @@ def main():
     for d in runs:
         meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8")) if os.path.exists(os.path.join(d, "meta.json")) else {"label": os.path.basename(d)}
         turns = load_jsonl(os.path.join(d, "flow.jsonl"))
+        # One flow per run: if the runner script was re-read mid-run and played
+        # the flow again into the same file, only the first complete flow counts.
+        first_end = next((i for i, x in enumerate(turns) if x.get("kind") == "end"), None)
+        if first_end is not None:
+            turns = turns[: first_end + 1]
         gwlog = load_jsonl(os.path.join(d, "eval_log.jsonl"))
         gw = {e["request_id"]: e for e in gwlog if e.get("request_id")}
         tt = [x for x in turns if x.get("kind") == "turn"]
@@ -239,13 +276,13 @@ def main():
             rows.append(r)
         all_rows += rows
         sm = summarize(meta, rows, turns, gwlog)
-        st = stability(load_jsonl(os.path.join(d, "stability.jsonl")))
+        st = stability(first_reps(load_jsonl(os.path.join(d, "stability.jsonl"))))
         sm["stability"] = st
         sm["stab_decision_agree"] = st["decision_agree_rate"]
         sm["stab_plan_agree"] = st["plan_agree_rate"]
         summaries.append(sm)
     json.dump({"summaries": summaries, "turns": all_rows}, open(os.path.join(out, "flow_scores.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    cols = ["label", "turns", "replies", "hard_pass", "hard_pass_rate", "json_ok_rate", "decision_missing", "leaks", "prompt_leaks", "fail_rate",
+    cols = ["label", "core_turns", "core_reply_rate", "core_pass_rate", "core_pass_of_replies", "late_replies", "network_errors", "stale_dropped", "turns", "replies", "hard_pass_rate", "json_ok_rate", "decision_missing", "leaks", "prompt_leaks", "fail_rate",
             "wait_p50", "wait_p95", "total_p50", "total_p95", "ttfb_p50", "in_per_turn", "out_per_turn", "reasoning_tokens", "cached_tokens", "speech_len_p50", "stab_decision_agree", "stab_plan_agree", "route_complete"]
     md = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for s in summaries:

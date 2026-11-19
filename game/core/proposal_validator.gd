@@ -37,9 +37,14 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 		result["reason"] = "duplicate_request"
 		return result
 	var req_rev := int(request.get("context", {}).get("story_revision", -1))
-	if int(resp["reference_revision"]) != req_rev or req_rev != int(state["story_revision"]):
-		result["reason"] = "stale_revision"
+	if int(resp["reference_revision"]) != req_rev:
+		result["reason"] = "stale_revision"  # not an answer to the request we sent
 		return result
+	# R20 (user decision): the story moved on while the model was thinking
+	# (usually an unrelated NPC step). The reply is still shown; every proposal
+	# below is checked against the CURRENT state, as always, and whatever is no
+	# longer legal is dropped. Previously the whole reply was refused.
+	result["stale"] = req_rev != int(state["story_revision"])
 	if not reg["npcs"].has(npc_id) or npc_id != String(request.get("npc_id", "")):
 		result["reason"] = "npc_mismatch"
 		return result

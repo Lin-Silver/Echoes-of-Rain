@@ -5,12 +5,28 @@ main = "src/worker.js"
 compatibility_date = "2026-10-01"
 
 [vars]
+# "mock" until a real provider can be budgeted in the Worker: a real provider
+# needs an atomic cross-instance TOKEN_BUDGET (task T05, Durable Object), which
+# the deployed Worker does not have yet, so it would answer provider_not_configured.
+# Round 20 selection (docs/progress/Round_20_AI_NPC_Model_Eval.md):
+#   AI_PROVIDER = "sensenova"        AI_FALLBACK_PROVIDER = "zai"
 AI_PROVIDER = "mock"
 ALLOWED_ORIGINS = ""
 TOKEN_TTL_SEC = "900"
 BUDGET_UNITS = "500"
 TURNSTILE_REQUIRED = "false"
 
+# Optional per-provider overrides (vars; defaults in src/openai_provider.js PROVIDERS):
+#   SENSENOVA_MODEL  SENSENOVA_PROMPT  SENSENOVA_REASONING_EFFORT  SENSENOVA_JSON_MODE
+#   SENSENOVA_JSON_FROM_REASONING  SENSENOVA_MAX_OUTPUT_TOKENS  SENSENOVA_MAX_INPUT_TOKENS
+#   SENSENOVA_TIMEOUT_MS  SENSENOVA_TEMPERATURE  SENSENOVA_EXTRA_BODY
+#   ZAI_MODEL  ZAI_PROMPT  ZAI_THINKING  ZAI_REASONING_EFFORT  ZAI_JSON_MODE
+#   ZAI_MAX_OUTPUT_TOKENS  ZAI_MAX_INPUT_TOKENS  ZAI_TIMEOUT_MS  ZAI_TEMPERATURE  ZAI_EXTRA_BODY
+#   (NVIDIA_* the same; NVIDIA has no default model)
+
 # Required secrets (not committed):
-#   SESSION_SECRET    random 32+ bytes
-#   TURNSTILE_SECRET  only when TURNSTILE_REQUIRED = "true"
+#   SESSION_SECRET        random 32+ bytes
+#   TURNSTILE_SECRET      only when TURNSTILE_REQUIRED = "true"
+#   SENSENOVAAI_API_KEY   when AI_PROVIDER or AI_FALLBACK_PROVIDER is "sensenova"
+#   ZAI_API_KEY           when AI_PROVIDER or AI_FALLBACK_PROVIDER is "zai" (a standard API key, not a Coding Plan key)
+#   NVIDIA_API_KEY        when "nvidia"

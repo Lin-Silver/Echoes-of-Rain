@@ -81,7 +81,10 @@ func test_delayed_and_duplicate_ai_results_do_nothing() -> void:
 	var resp := _plan_response(req, "T:DELAYED_PLAN")
 	GameState.commit("T:RES", [{"op": "milestone", "id": "RESOLUTION_7"}], "story", false)  # the story moves on meanwhile
 	var r := GameState.apply_ai_response("NPC_CHE", req, resp)
-	eq(r["reason"], "stale_revision", "a delayed result is refused")
+	# R20: the delayed reply is shown, but its plan is checked against the state
+	# now (the story holds A-Che on his way home) and refused.
+	check(r["accepted"] and r.get("stale", false), "a delayed reply is shown, marked stale")
+	check(r["rejected"].size() == 1 and String(r["rejected"][0]["reason"]) != "", "its plan is refused by the current state")
 	check(GameState.npc("NPC_CHE")["action_plan"] == null or typeof(GameState.npc("NPC_CHE")["action_plan"]) != TYPE_DICTIONARY, "no plan stored")
 	var req2 := AiClient.build_request("NPC_QI", "hello")
 	var resp2 := {"schema_version": 1, "request_id": req2["request_id"], "reference_revision": req2["context"]["story_revision"], "decision": {"kind": "accept"}, "speech": "...",

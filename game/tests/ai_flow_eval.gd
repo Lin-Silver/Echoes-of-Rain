@@ -22,6 +22,8 @@ var turn_timeout_ms := 200000
 var rng := RandomNumberGenerator.new()
 var _last_request_id := ""
 var _ff := ""  # tr("DIALOGUE_FREE_TALK")
+const READ_MS := 4000
+var _last_reply_ms := -100000
 
 
 func setup(script_path: String, out: String, run_label: String, seed_text: String) -> void:
@@ -378,6 +380,10 @@ func _say(st: Dictionary, i: int, line: Dictionary) -> Dictionary:
 	var before := _snap(npc)
 	var mem_before: int = before["memories"]
 	var text := String(line["text"])
+	# A player reads the reply before typing the next line (and the gateway
+	# allows 12 calls a minute per session): at least READ_MS after the last reply.
+	while Time.get_ticks_msec() - _last_reply_ms < READ_MS:
+		await get_tree().physics_frame
 	await _type(text)
 	var t0 := Time.get_ticks_msec()
 	await _key(KEY_ENTER)
@@ -385,6 +391,7 @@ func _say(st: Dictionary, i: int, line: Dictionary) -> Dictionary:
 	while Time.get_ticks_msec() - t0 < turn_timeout_ms and box.active and box._mode != "line":
 		await get_tree().physics_frame
 	var wait_ms := Time.get_ticks_msec() - t0
+	_last_reply_ms = Time.get_ticks_msec()
 	var rec := {"label": label, "kind": "turn", "stop": st["id"], "phase": st["phase"], "npc": npc, "idx": i, "tags": line.get("tags", []),
 		"compare": line.get("compare", ""), "expect": line.get("expect", {}), "player_text": text, "wait_ms": wait_ms, "before": before}
 	if box._mode != "line":
