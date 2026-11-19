@@ -1,0 +1,33 @@
+{
+  "character": "lian_warrior",
+  "frame_size": [
+    48,
+    64
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "file": "run.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "attack_1": {
+      "file": "attack_1.png",
+      "frames": 5,
+      "fps": 24,
+      "loop": false,
+      "events": {
+        "hit": 3
+      }
+    }
+  },
+  "_timing_source": "docs/Animation_Integration_Spec.md §1–1.1; game/core/combat_rules.gd CombatRules.WARRIOR.combo[0]; game/scenes/player/player.gd RUN_SPEED"
+}

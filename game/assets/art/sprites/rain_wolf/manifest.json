@@ -1,0 +1,31 @@
+{
+  "character": "rain_wolf",
+  "frame_size": [
+    64,
+    40
+  ],
+  "density": 2,
+  "anchor": "feet_bottom_center",
+  "animations": {
+    "telegraph": {
+      "file": "telegraph.png",
+      "frames": 4,
+      "fps": 9,
+      "loop": false,
+      "events": {
+        "telegraph_end": 4
+      }
+    },
+    "pounce": {
+      "file": "pounce.png",
+      "frames": 4,
+      "fps": 12,
+      "loop": false,
+      "events": {
+        "takeoff": 1,
+        "hit": 1
+      }
+    }
+  },
+  "_timing_source": "docs/Animation_Integration_Spec.md §2; game/scenes/enemies/enemy_types.gd RainWolf.configure: telegraph_time=0.45, attack_time=0.35, lunge_speed=380, recover_time=0.7; game/scenes/enemies/enemy.gd _physics_process (telegraph/attack) and _start_attack; hold the last authored frame until phase change"
+}
