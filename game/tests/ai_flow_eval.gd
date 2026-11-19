@@ -94,6 +94,43 @@ func _core_fight() -> void:
 	await _stop("E1")
 
 
+## The tower interior as in test_playthrough, but a player's route: if an
+## accepted AI plan sent A-Che away after the rescue, Lian does not wait for
+## him in the watch room (the inherited test asserts he stays). Same actions
+## otherwise; checks are recorded, never fatal.
+func _tower_interior(wrong_tune: bool, wrong_gate: bool) -> void:
+	check(await bot.use_id("stair_grate"), "stair grate")
+	check(await bot.use_id("receiver"), "receiver before reading the records")
+	check(await bot.use_id("timing_record_a"), "timing record A")
+	check(await bot.use_id("timing_record_b"), "timing record B")
+	check(await bot.use_id("receiver", [1]), "tune to the 20 s second layer")
+	check(GameState.has_flag("E_T_VERIFIED"), "E_T verified")
+	check(await bot.walk_to(bot.tile_x(46)), "down the stairs into the bay")
+	await bot.wait_idle()
+	check(await bot.use_id("safety_door"), "read the safety door plate")
+	check(await bot.use_id("aux_breaker"), "cut the auxiliary load")
+	check(await bot.use_id("gate_lower"), "lower gate")
+	check(await bot.bay_climb_upper_gate(), "up the platforms to the upper gate")
+	check(await bot.use_id("gate_upper"), "upper gate")
+	check(await bot.bay_leave_platform(), "down from the platform")
+	check(await bot.walk_to(bot.tile_x(72)), "through the open door")
+	await bot.wait_idle()
+	check(GameState.has_flag("RESCUE_5"), "C24 committed")
+	await _core_fight()
+	var che: Npc = bot.world.area.npcs.get("NPC_CHE")
+	_note("after_boss", {"che_location": String(GameState.npc("NPC_CHE")["location_id"]), "che_body_here": che != null})
+	check(await bot.walk_to(bot.tile_x(20)), "back up to the watch room")
+	if che != null and is_instance_valid(che):
+		var target: float = bot.world.area.location_x("NPC_CHE", "TOWER_WATCH_ROOM")
+		for i in 60 * 60:
+			if not is_instance_valid(che) or absf(che.position.x - target) < 4.0:
+				break
+			await bot._frames(1)
+		if bot.world.area.npcs.has("NPC_CHE"):
+			check(await bot.use_npc("NPC_CHE"), "talk to A-Che: Lian tells him in person")
+	check(await bot.use_id("to_forecourt"), "out through the hatch")
+
+
 func _epilogue() -> void:
 	await super._epilogue()
 	for s in ["F1", "F2", "F3", "F4", "F5"]:
@@ -223,9 +260,21 @@ func _open_free_talk(npc: String, stop_id: String) -> String:
 		# Stand on the NPC's own interactable (as bot.use does); if a nearby
 		# object (notice board, panel) wins the E target, step a little aside.
 		var x0: float = n.interactable.global_position.x
-		# A companion follows Lian: stop and let her settle (up to ~2 s).
+		# A companion follows Lian: go where no device or door is in reach,
+		# stop, and let her catch up (as a player would to talk to her).
+		if is_companion_npc(npc):
+			await bot.walk_to(_quiet_x(bot.player().position.x), 8.0)
+			bot.player().input_override = null
+			for k in 240:
+				await bot._frames(1)
+				if bot.player().interact_target == n.interactable:
+					break
 		for off in [0.0, -14.0, 14.0, -26.0, 26.0, -64.0, 64.0]:
-			if not await bot.walk_to(n.interactable.global_position.x + off if is_companion_npc(npc) else x0 + off, 6.0):
+			if bot.player().interact_target == n.interactable:
+				break
+			if is_companion_npc(npc):
+				continue
+			if not await bot.walk_to(x0 + off, 6.0):
 				continue
 			bot.player().input_override = null
 			for k in 120:
@@ -250,6 +299,21 @@ func _open_free_talk(npc: String, stop_id: String) -> String:
 				m.close()
 			await bot._frames(3)
 	return "no_free_talk_option"
+
+
+## Nearest x (32 px steps) with no interactable within 140 px.
+func _quiet_x(from_x: float) -> float:
+	var xs: Array = []
+	for it in bot.world.area.interactables.values():
+		if is_instance_valid(it):
+			xs.append(it.global_position.x)
+	for d in range(0, 3000, 32):
+		for x in [from_x - d, from_x + d]:
+			if x < 64.0:
+				continue
+			if xs.all(func(ix: float) -> bool: return absf(ix - x) > 140.0):
+				return x
+	return from_x
 
 
 func is_companion_npc(npc: String) -> bool:
@@ -306,8 +370,9 @@ func _snap(npc: String) -> Dictionary:
 
 ## Types one line, waits for the reply on screen (the player's real wait),
 ## then plays the game's decision lines and answers its offers: a promise
-## confirmation with line.confirm (default 1 = keep), a counter-offer with
-## line.counter (default 1 = take). Returns {reply, still_open}.
+## confirmation with line.confirm, a counter-offer with line.counter (both
+## default 0 = the game's own default "no", so an NPC's unscripted suggestion
+## never changes the route between combinations). Returns {reply, still_open}.
 func _say(st: Dictionary, i: int, line: Dictionary) -> Dictionary:
 	var npc := String(st["npc"])
 	var before := _snap(npc)
@@ -376,7 +441,7 @@ func _say(st: Dictionary, i: int, line: Dictionary) -> Dictionary:
 			for b in box._choices.get_children():
 				labels.append(String(b.text))
 			var is_counter := labels.has(tr("AI_COUNTER_TAKE"))
-			var pick := int(line.get("counter", 1)) if is_counter else int(line.get("confirm", 1))
+			var pick := int(line.get("counter", 0)) if is_counter else int(line.get("confirm", 0))
 			offers.append({"text": box._text.text, "labels": labels, "picked": pick})
 			for k in pick:
 				await _key(KEY_DOWN)

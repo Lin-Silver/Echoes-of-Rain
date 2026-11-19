@@ -310,3 +310,48 @@ test("fallback: a fast primary failure (overload, no balance, stopped budget) mo
   route(() => new Response('{"error":{"code":"1305"}}', { status: 429 }));
   assert.equal((await dialogue(zaiEnv({ ZAI_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("solo.json") }), req())).status, 503);
 });
+
+test("sensenova answer streamed in the reasoning field: used only when opted in, content empty and the reasoning ends in an answer", async () => {
+  const { answerTail } = await import("../src/openai_provider.js");
+  assert.equal(answerTail('想一想……\n{"speech":"钟？我早就不碰钟了。","decision":{"kind":"none"},"proposals":[]}').speech, "钟？我早就不碰钟了。");
+  assert.equal(answerTail('草稿 {"speech":"a"} 然后再想想'), null, "a draft in the middle is not an answer");
+  assert.equal(answerTail('{"foo":1}'), null);
+  const onlyReasoning = () => {
+    const ev = [{ choices: [{ delta: { reasoning: '\n{"speech":"钟？我早就不碰钟了。","decision":{"kind":"none"},"proposals":[]}' } }] },
+      { choices: [{ delta: {}, finish_reason: "stop" }] }, { choices: [], usage: { prompt_tokens: 900, completion_tokens: 28, completion_tokens_details: { reasoning_tokens: 28 } } }];
+    return new Response(ev.map((e) => "data: " + JSON.stringify(e) + "\n\n").join("") + "data: [DONE]\n\n", { status: 200 });
+  };
+  fakeUpstream(onlyReasoning);
+  const logs = [];
+  let r = await dialogue(snEnv({ EVAL_LOG: (x) => logs.push(x) }), req());
+  assert.equal((await r.json()).speech, "……（对方没有回答这个问题。）", "off by default: the answer is lost as before");
+  r = await dialogue(snEnv({ SENSENOVA_JSON_FROM_REASONING: "true", TOKEN_BUDGET: budget("fr.json"), EVAL_LOG: (x) => logs.push(x) }), req());
+  const body = await r.json();
+  assert.equal(body.speech, "钟？我早就不碰钟了。");
+  assert.deepEqual(body.decision, { kind: "none" });
+  assert.equal(logs.at(-1).from_reasoning, true);
+});
+
+test("zh-v7: in-character rule, static prefix, gateway-chosen template, compact output mapped to the contract", async () => {
+  const { buildMessages, normalizeOutput, pickTemplate } = await import("../src/prompts.js");
+  const a = req({ allowed_template_ids: ["EV_LING_TRUST", "EV_LING_NOTE"] });
+  const m = buildMessages(a, "zh-v7");
+  const b = req();
+  b.npc_id = "NPC_GU";
+  const head = (x) => x[0].content.slice(0, x[0].content.indexOf("【角色】"));
+  assert.equal(head(m), head(buildMessages(b, "zh-v7")), "static prefix shared by every NPC");
+  assert.ok(m[0].content.includes("绝不说“抱歉，我无法提供……”"), "prompt-extraction is answered in character");
+  assert.ok(!m.map((x) => x.content).join("").includes("模板"), "the model is not asked to choose a template");
+  assert.equal(pickTemplate([{ action_id: "MOVE_TO_KNOWN_LOCATION" }, { action_id: "LEAVE_NOTE" }], ["EV_LING_TRUST", "EV_LING_NOTE"]), "EV_LING_NOTE");
+  assert.equal(pickTemplate([{ action_id: "OFFER_EXISTING_ITEM" }], ["EV_LING_NOTE"]), "", "no allowed template: none (the plan is then dropped)");
+  const n = normalizeOutput({ speech: "好", decision: "accept", plan: [["MOVE_TO_KNOWN_LOCATION", "TOWN_LIBRARY"], ["SHARE_CLAIM", "NPC_QI", "CLAIM_CHE_MISSING"]] }, "zh-v7", a);
+  assert.deepEqual(n.decision, { kind: "accept" });
+  assert.equal(n.proposals[0].template_id, "EV_LING_NOTE");
+  assert.equal(n.proposals[0].steps[1].claim_id, "CLAIM_CHE_MISSING");
+  // Through the gateway: a plan the model wrote without any template is shaped and kept.
+  fakeUpstream(() => sse('{"speech":"好，我去图书馆找祈。","decision":"accept","plan":[["MOVE_TO_KNOWN_LOCATION","TOWN_LIBRARY"],["ASK_KNOWN_NPC","NPC_QI"]]}', "reasoning", { prompt_tokens: 10, completion_tokens: 10 }));
+  const r = await dialogue(snEnv({ SENSENOVA_PROMPT: "zh-v7", SENSENOVA_JSON_MODE: "true" }), a);
+  const body = await r.json();
+  assert.equal(body.proposals.length, 1);
+  assert.equal(body.proposals[0].template_id, "EV_LING_NOTE");
+});

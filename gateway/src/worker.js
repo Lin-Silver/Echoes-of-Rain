@@ -193,7 +193,7 @@ function evalLog(env, ps, req, { out, response, error, detail, fallback }) {
   env.EVAL_LOG({ fallback: Boolean(fallback),
     request_id: req.request_id, npc_id: req.npc_id, provider: ps.id, model: ps.model, prompt: ps.prompt, settings: publicSettings(ps),
     player_text: req.player_text, context: req.context, messages: buildMessages(req, ps.prompt),
-    error: error || null, raw: out ? out.raw : null, parse_ok: out ? out.parse_ok : false,
+    error: error || null, raw: out ? out.raw : null, reasoning_text: out ? out.reasoning_text : null, parse_ok: out ? out.parse_ok : false, from_reasoning: out ? Boolean(out.from_reasoning) : false,
     raw_proposals: out ? out.proposals : [], usage: out ? out.usage : null, ms: out ? out.ms : 0,
     timing: out ? out.timing : detail?.timing || null, upstream_detail: detail || null,
     upstream_params: out ? out.upstream_params : detail?.upstream_params || null,

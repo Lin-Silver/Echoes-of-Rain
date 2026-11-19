@@ -2383,6 +2383,17 @@ func _che_leg() -> void:
 			GameState.commit("C28:" + r, [{"op": "set_flag", "key": r}], "story")
 			return
 	var loc := _npc_loc("NPC_CHE")
+	# R20 (user decision): he may already be back in town on his own, e.g. an
+	# accepted AI plan walked him there before the resolution. He counts as
+	# arrived (else the reunion, C30 and C31 could never happen) and walks to
+	# the square if he is elsewhere in town.
+	if _in_town(loc) and not ProposalValidator.moving(GameState.data, "NPC_CHE"):
+		var back: Array = [{"op": "set_flag", "key": "CHE_ARRIVED_TOWN"}, {"op": "journal_hint", "id": "NOTE_C28_LEG"}]
+		if loc != "TOWN_SQUARE":
+			back = _move_ops("NPC_CHE", "TOWN_SQUARE") + back
+		if GameState.commit("C28:ALREADY_IN_TOWN", back, "story"):
+			_arrive("NPC_CHE")
+		return
 	var i := CHE_JOURNEY.find(loc)
 	if i >= CHE_JOURNEY.size() - 1:
 		return

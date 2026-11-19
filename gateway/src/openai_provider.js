@@ -67,6 +67,7 @@ export function providerSettings(env, id) {
     effort: e("REASONING_EFFORT") || d.effort || "",
     thinking: p.thinkingParam ? (e("THINKING") || d.thinking || "") : "",
     jsonMode: e("JSON_MODE") !== undefined && e("JSON_MODE") !== "" ? e("JSON_MODE") === "true" : d.jsonMode,
+    jsonFromReasoning: e("JSON_FROM_REASONING") !== undefined && e("JSON_FROM_REASONING") !== "" ? e("JSON_FROM_REASONING") === "true" : Boolean(d.jsonFromReasoning),
     extra: extraBody(e("EXTRA_BODY")),
   };
 }
@@ -74,6 +75,21 @@ export function providerSettings(env, id) {
 /** What may be shown in /v1/status and logs (never the key). */
 export function publicSettings(s) {
   return { model: s.model, prompt: s.prompt, reasoning_effort: s.effort || null, thinking: s.thinking || null, json_mode: s.jsonMode };
+}
+
+/** The answer object a reasoning text ends with, or null: the last `{` that
+ * starts a JSON object running to the end of the text and holding a speech. */
+export function answerTail(text) {
+  const t = String(text || "").trim();
+  if (!t.endsWith("}")) return null;
+  for (let i = t.lastIndexOf("{"); i >= 0; i = t.lastIndexOf("{", i - 1)) {
+    try {
+      const o = JSON.parse(t.slice(i));
+      if (o && typeof o === "object" && (typeof o.speech === "string" || typeof o.s === "string")) return o;
+      return null;
+    } catch { /* keep looking further left */ }
+  }
+  return null;
 }
 
 export class ProviderError extends Error {
@@ -125,6 +141,7 @@ export async function openaiGenerate(req, env, id) {
   const timing = { headers_ms: null, first_delta_ms: null, first_content_ms: null, reasoning_chars: 0, content_chars: 0 };
   const headers = {};
   let content = "";
+  let reasoningText = "";  // kept only for the local eval log (capped), never sent to the client
   let usage = {};
   let finish = null;
   timing.retries = 0;
@@ -187,7 +204,10 @@ export async function openaiGenerate(req, env, id) {
         // Reasoning text is counted, never kept or shown.
         const r = d[s.reasoningField] || d.reasoning_content || d.reasoning || "";
         if ((r || d.content) && timing.first_delta_ms === null) timing.first_delta_ms = Date.now() - started;
-        if (typeof r === "string" && r) timing.reasoning_chars += r.length;
+        if (typeof r === "string" && r) {
+          timing.reasoning_chars += r.length;
+          if (reasoningText.length < 4000) reasoningText += r.slice(0, 4000 - reasoningText.length);
+        }
         if (typeof d.content === "string" && d.content) {
           if (timing.first_content_ms === null) timing.first_content_ms = Date.now() - started;
           content += d.content;
@@ -207,12 +227,25 @@ export async function openaiGenerate(req, env, id) {
   const ms = Date.now() - started;
   // Some models put a <think> block in the content itself: drop it.
   const raw = content.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-  const parsed = normalizeOutput(parseModelJson(raw), s.prompt);
+  let parsed = normalizeOutput(parseModelJson(raw), s.prompt, req);
+  // SenseNova sometimes streams the whole final answer in the reasoning
+  // field and leaves the content empty (seen in Round 20). Only then, and only
+  // when the stream ended normally and the reasoning ENDS in a complete answer
+  // object, that object is the answer (opt-in per provider env).
+  let from_reasoning = false;
+  if (!parsed && !raw && s.jsonFromReasoning && finish === "stop") {
+    const tail = answerTail(reasoningText);
+    if (tail) {
+      parsed = normalizeOutput(tail, s.prompt, req);
+      from_reasoning = true;
+    }
+  }
   return {
     speech: parsed && typeof parsed.speech === "string" ? parsed.speech : "",
     decision: parsed && parsed.decision && typeof parsed.decision === "object" ? parsed.decision : null,
     proposals: parsed && Array.isArray(parsed.proposals) ? parsed.proposals : [],
     parse_ok: Boolean(parsed),
+    from_reasoning,
     usage: {
       units: 1,
       prompt_tokens: Number(usage.prompt_tokens || 0),
@@ -221,6 +254,7 @@ export async function openaiGenerate(req, env, id) {
       cached_tokens: Number(usage.prompt_tokens_details?.cached_tokens || 0),
     },
     raw: content,
+    reasoning_text: reasoningText,
     ms,
     timing: { ...timing, total_ms: ms, finish_reason: finish, headers },
     upstream_params: params,

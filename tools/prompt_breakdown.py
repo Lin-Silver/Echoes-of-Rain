@@ -24,7 +24,7 @@ def sections(msgs):
             if i >= 0:
                 out["player_text"] += len(text) - i
                 text = text[:i]
-        parts = re.split(r"(?=【[^】]{1,24}】)", text)
+        parts = re.split(r"(?m)(?=^【[^】]{1,24}】)", text)
         for p in parts:
             if not p:
                 continue

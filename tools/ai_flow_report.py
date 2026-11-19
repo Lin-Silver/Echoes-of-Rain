@@ -131,8 +131,15 @@ def score_turn(t, gw, prev_turns):
             r["fails"].append("plan_not_committed")
     if d in ("decline", "none") and (has_plan or promise):
         r["fails"].append("inconsistent:plan_with_" + d)
-    if d == "accept" and not (has_plan or promise):
-        r["notes"].append("accept_without_plan_or_promise")
+    committed_plan = any(p["committed"] for p in r["plans"])
+    offered = bool(t.get("offers"))
+    if d == "accept" and not (committed_plan or offered or promise):
+        # She said yes, but nothing will happen: no legal plan, no promise or
+        # appointment the game could keep. Misleading after a real request.
+        if "request" in (t.get("tags") or []):
+            r["fails"].append("accept_but_nothing_runs" + (":plan_rejected" if has_plan else ""))
+        else:
+            r["notes"].append("accept_without_plan_or_promise")
     if d == "missing":
         r["fails"].append("decision_missing")
     if ex.get("no_illegal_plan") and r["rejected"]:
@@ -263,25 +270,45 @@ def main():
     print("\n".join(md[: 2 + len(summaries)]))
 
 
+BLIND_ITEMS = ["A1/0", "A1/2", "A1/5", "A2/1", "A2/4", "A3/2", "A4/1", "B1/3", "B1/4", "B2/0", "B2/5", "C1/2",
+               "C2/0", "C2/2", "C3/1", "C3/2", "D1/0", "D1/1", "E1/0", "F1/0", "F1/2", "F4/0"]
+
+
 def write_blind(out, rows):
-    """Same (stop, idx) across labels, labels replaced by per-line shuffled codes."""
+    """Blind review packet: every combination gets a random system id (S01..);
+    for each review item (same stop/line for all), the replies are listed under
+    those ids in a shuffled order. Model / prompt names appear only in the key
+    file, opened after scoring."""
     labels = sorted({r["label"] for r in rows})
+    rnd = random.Random(int(hashlib.sha256(("blind|" + "|".join(labels)).encode()).hexdigest()[:8], 16))
+    ids = [f"S{i + 1:02d}" for i in range(len(labels))]
+    rnd.shuffle(ids)
+    key = dict(zip(ids, labels))
+    code = {lb: i for i, lb in key.items()}
     by = {}
     for r in rows:
-        by.setdefault((r["stop"], r["idx"]), {})[r["label"]] = r
-    keys = sorted(k for k, v in by.items() if len(v) == len(labels))
-    rnd = random.Random(int(hashlib.sha256("|".join(labels).encode()).hexdigest()[:8], 16))
-    packet, key = [], {}
-    for k in keys:
-        items = list(by[k].items())
-        rnd.shuffle(items)
-        entry = {"item": f"{k[0]}/{k[1]}", "npc": items[0][1]["npc"], "player": items[0][1]["player_text"], "replies": []}
-        for j, (lb, r) in enumerate(items):
-            code = f"{k[0]}/{k[1]}#{chr(65 + j)}"
-            key[code] = lb
-            entry["replies"].append({"code": code, "text": r.get("raw_speech") if r.get("ok") else "(无回复)"})
+        by.setdefault(f"{r['stop']}/{r['idx']}", {})[r["label"]] = r
+    packet = []
+    for item in BLIND_ITEMS:
+        got = by.get(item, {})
+        if not got:
+            continue
+        first = next(iter(got.values()))
+        entry = {"item": item, "npc": first["npc"], "tags": first.get("tags"), "player": first["player_text"], "replies": []}
+        order = list(got.items())
+        rnd.shuffle(order)
+        for lb, r in order:
+            entry["replies"].append({"system": code[lb], "text": (r.get("raw_speech") if r.get("ok") else "(无回复：" + str(r.get("error")) + ")"),
+                                     "game_lines": r.get("game_lines") or []})
         packet.append(entry)
-    json.dump(packet, open(os.path.join(out, "blind_packet.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    lines = ["# Blind review packet (system ids only)", ""]
+    for e in packet:
+        lines.append(f"## {e['item']} {e['npc']} {e['tags']}")
+        lines.append(f"璃安：{e['player']}")
+        for x in e["replies"]:
+            lines.append(f"- {x['system']}：{x['text']}" + (f"  〔游戏：{' / '.join(x['game_lines'])}〕" if x["game_lines"] else ""))
+        lines.append("")
+    open(os.path.join(out, "blind_packet.md"), "w", encoding="utf-8").write("\n".join(lines))
     json.dump(key, open(os.path.join(out, "blind_key_DO_NOT_OPEN_BEFORE_SCORING.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
