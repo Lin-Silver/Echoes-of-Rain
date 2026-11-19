@@ -22,6 +22,18 @@ func _ready() -> void:
 	title.text = "SETTINGS_TITLE"
 	title.add_theme_font_size_override("font_size", 24)
 	v.add_child(title)
+	# The rows scroll (keyboard focus follows) so the panel fits 540 px with
+	# the audio sliders added.
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var outer := v
+	v = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
 
 	var lang := OptionButton.new()
 	lang.add_item("LANG_EN")
@@ -33,6 +45,11 @@ func _ready() -> void:
 	_row(v, "SETTINGS_MAP_MARKERS", _toggle("map_markers"))
 	_row(v, "SETTINGS_RAIN", _slider("rain_density", 0.0, 1.0))
 	_row(v, "SETTINGS_VOLUME", _slider("master_volume", 0.0, 1.0))
+	_row(v, "SETTINGS_MUSIC", _slider("music_volume", 0.0, 1.0))
+	_row(v, "SETTINGS_AMBIENCE", _slider("ambience_volume", 0.0, 1.0))
+	_row(v, "SETTINGS_SFX", _slider("sfx_volume", 0.0, 1.0))
+	_row(v, "SETTINGS_UI_SOUND", _slider("ui_volume", 0.0, 1.0))
+	_row(v, "SETTINGS_MUTE", _toggle("mute", false))
 	_row(v, "SETTINGS_AI", _toggle("ai_enabled"))
 	var url := LineEdit.new()
 	url.text = String(Settings.get_value("gateway_url", ""))
@@ -48,7 +65,7 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = "MENU_BACK"
 	back.pressed.connect(func() -> void: closed.emit())
-	v.add_child(back)
+	outer.add_child(back)
 	back.grab_focus.call_deferred()
 
 
@@ -63,9 +80,9 @@ func _row(parent: Node, key: String, control: Control) -> void:
 	parent.add_child(h)
 
 
-func _toggle(key: String) -> CheckButton:
+func _toggle(key: String, default_on: bool = true) -> CheckButton:
 	var c := CheckButton.new()
-	c.button_pressed = bool(Settings.get_value(key, true))
+	c.button_pressed = bool(Settings.get_value(key, default_on))
 	c.toggled.connect(func(on: bool) -> void: Settings.set_value(key, on))
 	return c
 

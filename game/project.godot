@@ -22,6 +22,7 @@ SaveManager="*res://autoload/save_manager.gd"
 AiClient="*res://autoload/ai_client.gd"
 NpcDirector="*res://autoload/npc_director.gd"
 UiTheme="*res://autoload/ui_theme.gd"
+Audio="*res://autoload/audio.gd"
 
 [display]
 

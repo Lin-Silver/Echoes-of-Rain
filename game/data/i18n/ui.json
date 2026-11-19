@@ -91,6 +91,26 @@
   "en": "Master volume",
   "zh_CN": "主音量"
  },
+ "SETTINGS_MUSIC": {
+  "en": "Music",
+  "zh_CN": "音乐"
+ },
+ "SETTINGS_AMBIENCE": {
+  "en": "Ambience",
+  "zh_CN": "环境声"
+ },
+ "SETTINGS_SFX": {
+  "en": "Sound effects",
+  "zh_CN": "音效"
+ },
+ "SETTINGS_UI_SOUND": {
+  "en": "Interface sounds",
+  "zh_CN": "界面音效"
+ },
+ "SETTINGS_MUTE": {
+  "en": "Mute all sound",
+  "zh_CN": "全部静音"
+ },
  "SETTINGS_AI": {
   "en": "Online AI dialogue",
   "zh_CN": "在线 AI 对话"

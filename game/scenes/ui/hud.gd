@@ -349,6 +349,7 @@ func set_prompt(text: String) -> void:
 
 
 func show_toast(text: String) -> void:
+	Audio.play("ui_toast")
 	var l := Label.new()
 	l.text = text
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -365,6 +366,7 @@ func show_toast(text: String) -> void:
 
 func toggle_journal() -> void:
 	_journal.visible = not _journal.visible
+	Audio.play("ui_journal" if _journal.visible else "ui_close")
 	move_child(_journal, get_child_count() - 1)  # above every HUD label
 	if _journal.visible:
 		_journal_text.text = journal_text()

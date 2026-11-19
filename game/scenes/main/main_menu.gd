@@ -10,6 +10,7 @@ var _confirm: PanelContainer
 
 
 func _ready() -> void:
+	Audio.enter_title()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.07, 0.1)

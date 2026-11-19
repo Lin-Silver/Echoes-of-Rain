@@ -101,6 +101,7 @@ func _ready() -> void:
 	NpcDirector.active = true
 	GameState.state_changed.connect(_on_state_changed)
 	SaveManager.persist_changed.connect(_on_persist_changed)
+	Audio.enter_area(self)
 	_refresh_coins_marker()
 	_refresh_notes()  # notes left earlier are there when a save is loaded
 	if area.def["id"] == "forest":
@@ -196,6 +197,7 @@ func _publish_qa() -> void:
 		o["boss"] = {"x": boss.position.x, "stage": boss.stage, "attack": boss.attack, "phase": boss.phase, "exposed": boss.exposed,
 			"t": boss.stage_time, "len": boss.stage_len, "wave": boss._wave, "zones": boss.zones, "ripples": rip,
 			"left": boss.arena_left, "right": boss.arena_right, "idx": boss._idx}
+	o["audio"] = Audio.snapshot()
 	JavaScriptBridge.eval("window.__eor_qa = " + JSON.stringify(o) + ";", true)
 
 
@@ -262,6 +264,7 @@ func _on_trigger(t: Dictionary) -> void:
 
 func _on_interactable(it: Interactable, _p: Node) -> void:
 	var def: Dictionary = it.get_meta("def")
+	Audio.interact(def)
 	match String(def["handler"]):
 		"examine":
 			_show([def["arg"]])
@@ -1673,6 +1676,7 @@ func _build_pause_menu() -> void:
 
 
 func _set_paused(p: bool) -> void:
+	Audio.play("ui_open" if p else "ui_close")
 	get_tree().paused = p
 	_pause_layer.visible = p
 	_pause_status.text = ""
@@ -1900,6 +1904,7 @@ func _use_travel_node(node_id: String) -> void:
 	if pick < 0 or pick >= dest.size():
 		return
 	var n: Dictionary = WorldRegistry.data()["travel_nodes"][dest[pick]]
+	Audio.play("travel")
 	change_area(String(n["area"]), "x:%d" % int(area.tile_x_pos(float(n["tile_x"]))))
 
 

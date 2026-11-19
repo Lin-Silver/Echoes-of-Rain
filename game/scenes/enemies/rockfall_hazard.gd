@@ -31,10 +31,14 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	var phase := fmod(_t, period)
 	var warn_start := period - warn - 0.25
-	_marker.visible = phase >= warn_start and phase < period - 0.25
+	var warned := phase >= warn_start and phase < period - 0.25
+	if warned and not _marker.visible:
+		Audio.play("rockfall_warn", global_position)
+	_marker.visible = warned
 	var hit_now := phase >= period - 0.25
 	if hit_now and not _active:
 		_active = true
+		Audio.play("rockfall_hit", global_position)
 		_hitbox.activate(Hit.make(damage, self, Vector2(0, -60)))
 	elif not hit_now and _active:
 		_active = false

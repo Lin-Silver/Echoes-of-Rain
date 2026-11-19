@@ -177,6 +177,7 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 	_jump_buffer = JUMP_BUFFER if want_jump else maxf(_jump_buffer - delta, 0.0)
 
 	if want_dodge and _dodge_cooldown <= 0.0 and _dodge_time <= 0.0:
+		Audio.play("dodge")
 		_dodge_time = DODGE_TIME
 		_iframes = DODGE_IFRAMES
 		_dodge_cooldown = DODGE_COOLDOWN
@@ -203,6 +204,7 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 		velocity.y = minf(velocity.y + g * delta, MAX_FALL_SPEED)
 		if _jump_buffer > 0.0 and _coyote > 0.0:
 			velocity.y = JUMP_VELOCITY
+			Audio.play("jump")
 			_jump_buffer = 0.0
 			_coyote = 0.0
 			_jumping = true
@@ -210,8 +212,32 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 			velocity.y *= JUMP_CUT_MULT
 			_jumping = false
 
+	var fall_speed := velocity.y
+	var was_on_floor := is_on_floor()
 	move_and_slide()
+	_step_sounds(delta, was_on_floor, fall_speed)
 	_update_anim()
+
+
+## Footsteps every STEP_PX of ground run, a landing after a real fall.
+const STEP_PX := 38.0
+var _step_px := 0.0
+
+
+func _step_sounds(delta: float, was_on_floor: bool, fall_speed: float) -> void:
+	if not is_on_floor():
+		_step_px = STEP_PX * 0.6
+		return
+	if not was_on_floor and fall_speed > 260.0:
+		Audio.play("land")
+		_step_px = 0.0
+		return
+	if _dodge_time > 0.0 or absf(velocity.x) < 40.0:
+		return
+	_step_px += absf(velocity.x) * delta
+	if _step_px >= STEP_PX:
+		_step_px = 0.0
+		Audio.footstep()
 
 
 ## Press edges captured from input events and consumed on the next physics

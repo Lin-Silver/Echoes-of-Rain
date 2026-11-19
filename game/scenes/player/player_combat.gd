@@ -263,6 +263,7 @@ func try_skill(id: String, charged: bool) -> String:
 		reason = "no_resource"
 	if reason != "":
 		skill_refused.emit(id, reason)
+		Audio.play("skill_refused")
 		return reason
 	resource -= cost
 	resource_changed.emit(resource, resource_max)
@@ -272,6 +273,7 @@ func try_skill(id: String, charged: bool) -> String:
 			_add_resonance(int(SkillRules.data()["resonance"]["per_alternate_element"]))
 		_last_element = s["element"]
 	skill_used.emit(id)
+	Audio.skill(id, String(s["kind"]), String(s.get("element", "")), charged)
 	_cast(s, charged)
 	return ""
 
@@ -406,6 +408,7 @@ func _warrior(delta: float, block_held: bool) -> void:
 		if not blocking:
 			blocking = true
 			_block_time = 0.0
+			Audio.play("guard_up")
 		else:
 			_block_time += delta
 	elif blocking:
@@ -422,6 +425,7 @@ func _warrior(delta: float, block_held: bool) -> void:
 			_combo_index = (_combo_index + 1) % 3 if _combo_window > 0.0 else 0
 			_queued_next = false
 			_enter("windup")
+			Audio.play("swing_%d" % (_combo_index + 1))
 		return
 	_phase_time += delta
 	if _attack_buffer > 0.0 and (_phase == "active" or _phase == "recover") and _combo_index < 2:
@@ -450,6 +454,7 @@ func _warrior(delta: float, block_held: bool) -> void:
 					_queued_next = false
 					_combo_index += 1
 					_enter("windup")
+					Audio.play("swing_%d" % (_combo_index + 1))
 
 
 func _enter(p: String) -> void:
@@ -471,8 +476,13 @@ func _mage(delta: float, pressed: bool, held: bool) -> void:
 	if pressed:
 		_charge_time = 0.0
 	elif held and _charge_time >= 0.0:
+		var full: float = def["charged_bolt"]["charge_time"]
+		if _charge_time < full and _charge_time + delta >= full:
+			Audio.play("charge_full")
 		_charge_time += delta
+		Audio.set_loop("cast_charge", _charge_time >= 0.15)
 	elif not held and _charge_time >= 0.0:
+		Audio.set_loop("cast_charge", false)
 		var charged: bool = _charge_time >= def["charged_bolt"]["charge_time"] and resource >= _cost(def["charged_bolt"]["mana"])
 		_charge_time = -1.0
 		if _bolt_cooldown <= 0.0 and _skill_busy <= 0.0:
@@ -491,6 +501,7 @@ func _fire(charged: bool) -> void:
 	_bolt_cooldown = CombatRules.MAGE["bolt"]["cooldown"]
 	if charged:
 		_gain(-_cost(float(def["mana"])))
+	Audio.play("cast_charged" if charged else "cast_bolt")
 	var p := Projectile.new()
 	p.setup(Hit.make(spell_damage(def["damage"]), player, Vector2(60 * player.facing, -20)), Vector2(def["speed"] * player.facing, 0),
 		Color(1.0, 0.85, 0.5) if charged else Color(0.7, 0.85, 1.0), 6.0 if charged else 4.0, ENEMY_HURT_MASK)
@@ -511,6 +522,7 @@ func receive_hit(hit: Hit) -> int:
 			_gain(CombatRules.WARRIOR["rage_per_parry"])
 			_since_parry = 0.0
 			parried.emit(hit.source)
+			Audio.play("parry")
 			if is_instance_valid(hit.source) and hit.source.has_method("on_parried"):
 				hit.source.on_parried()
 			return 0
@@ -520,6 +532,7 @@ func receive_hit(hit: Hit) -> int:
 	_hurt_iframes = HURT_IFRAMES
 	player.velocity += hit.knockback * (0.3 if guard > 0.0 else 1.0)
 	hp_changed.emit(hp, max_hp)
+	Audio.play("death" if hp == 0 else ("block" if guard > 0.0 else "hurt"))
 	if hp == 0:
 		died.emit()
 	return dmg

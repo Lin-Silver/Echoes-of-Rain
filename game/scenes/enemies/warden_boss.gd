@@ -136,6 +136,7 @@ func _set_stage(s: String, length: float) -> void:
 	stage = s
 	stage_time = 0.0
 	stage_len = length
+	Audio.boss_stage(self, s)
 
 
 func _timing(key: String) -> float:
@@ -260,11 +261,13 @@ func _tick_act() -> void:
 		var hit := Hit.make(float(ATTACKS["CRYSTALS"]["dmg"]), self, Vector2(0, -160.0))
 		hit.parryable = false
 		_fire_wave(1, hit)
+		Audio.play("boss_act_crystals")
 	elif attack == "RIPPLE2" and not _second_ripple and stage_time >= 0.7:
 		_second_ripple = true
 		var hit := Hit.make(float(ATTACKS["RIPPLE2"]["dmg"]), self, Vector2(0, -140.0))
 		hit.parryable = false
 		_spawn_ripples(hit)
+		Audio.play("boss_act_ripple")
 
 
 func _end_act() -> void:
@@ -376,6 +379,7 @@ func receive_hit(hit: Hit) -> int:
 	if not can_be_hurt():
 		last_reaction = ""  # a refused hit reacts with nothing (no stale bonus)
 		damaged.emit(0, "")
+		Audio.play("block", global_position, -6.0)
 		return 0
 	var h := hit.copy()
 	if exposed:
@@ -421,6 +425,7 @@ func _die() -> void:
 	exposed = false
 	stage = "dead"
 	state = "dead"
+	Audio.boss_stage(self, "dead")
 	_hitbox.deactivate()
 	defeated.emit(self)
 	var tw := create_tween()

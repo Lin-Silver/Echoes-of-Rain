@@ -185,6 +185,7 @@ func _target_in(r: float) -> bool:
 func _set_state(s: String) -> void:
 	state = s
 	_t = 0.0
+	Audio.enemy_state(self, s)
 
 
 func receive_hit(hit: Hit) -> int:
@@ -205,6 +206,7 @@ func receive_hit(hit: Hit) -> int:
 		hp = maxi(hp - dmg, 0)
 	velocity += hit.knockback * 0.5
 	damaged.emit(dmg, reaction)
+	Audio.enemy_hit(self, hit.element, reaction)
 	_flash()
 	if hp == 0 and not immortal:
 		_set_state("dead")

@@ -109,6 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_typing_tween.kill()
 			_text.visible_ratio = 1.0
 		else:
+			Audio.play("ui_tick")
 			_advance.emit()
 	elif _mode == "input" and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -132,6 +133,7 @@ func _on_ai_reply(ticket: int, result: Dictionary) -> void:
 func cancel_wait() -> void:
 	if _wait_ticket != -1:
 		_wait_ticket = -1
+		Audio.play("ai_cancel")
 		_ai_reply.emit({"ok": false, "cancelled": true})
 
 
@@ -329,7 +331,9 @@ func _free_talk(npc_id: String) -> void:
 		_input.release_focus()  # a focused (hidden) LineEdit would take the Esc
 		_mode = "waiting"
 		_wait_ticket = AiClient.begin_dialogue(npc_id, said)
+		Audio.set_loop("ai_wait", true)
 		var r: Dictionary = await _ai_reply
+		Audio.set_loop("ai_wait", false)
 		_mode = ""
 		_tag.text = ""
 		if r.get("cancelled", false):
