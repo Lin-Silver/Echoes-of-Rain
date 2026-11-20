@@ -4,6 +4,12 @@ extends PanelContainer
 
 signal closed
 
+## Player feedback (user decision 2026-11-19): a Google Form, opened in the
+## browser. Nothing is sent by the game itself and no key is involved.
+const FEEDBACK_URL := "https://docs.google.com/forms/d/e/1FAIpQLSfJV8WTFuFP0UA1XB6cbt6yQ9x-l9LICm9V_uJtG7dM_9eaoA/viewform"
+## How a URL is opened (tests replace it). Web: a new browser tab.
+static var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
+
 
 func _ready() -> void:
 	theme = UiTheme.theme
@@ -65,6 +71,16 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
 	v.add_child(note)
+	var feedback := Button.new()
+	feedback.name = "FeedbackButton"
+	feedback.text = "SETTINGS_FEEDBACK_OPEN"
+	feedback.pressed.connect(func() -> void: open_url.call(FEEDBACK_URL))
+	_row(v, "SETTINGS_FEEDBACK", feedback)
+	var fnote := Label.new()
+	fnote.text = "SETTINGS_FEEDBACK_NOTE"
+	fnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fnote.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
+	v.add_child(fnote)
 	var back := Button.new()
 	back.text = "MENU_BACK"
 	back.pressed.connect(func() -> void: closed.emit())

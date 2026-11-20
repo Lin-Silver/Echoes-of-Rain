@@ -123,6 +123,18 @@
   "en": "Free-text dialogue is sent to the game's AI service and processed by a third-party model provider. The story can always be completed offline.",
   "zh_CN": "自由输入的对话会发送到游戏 AI 服务并由第三方模型提供商处理。主线始终可以离线完成。"
  },
+ "SETTINGS_FEEDBACK": {
+  "en": "Feedback",
+  "zh_CN": "反馈"
+ },
+ "SETTINGS_FEEDBACK_OPEN": {
+  "en": "Write feedback",
+  "zh_CN": "写反馈"
+ },
+ "SETTINGS_FEEDBACK_NOTE": {
+  "en": "Opens a Google Form in your browser. No sign-in needed; contact info is optional.",
+  "zh_CN": "会在浏览器中打开 Google 表单（需要能访问 Google），无需登录，联系方式可不填。"
+ },
  "LANG_EN": {
   "en": "English",
   "zh_CN": "English"
