@@ -60,12 +60,8 @@ func _ready() -> void:
 	_row(v, "SETTINGS_UI_SOUND", _slider("ui_volume", 0.0, 1.0))
 	_row(v, "SETTINGS_MUTE", _toggle("mute", false))
 	_row(v, "SETTINGS_AI", _toggle("ai_enabled"))
-	var url := LineEdit.new()
-	url.text = String(Settings.get_value("gateway_url", ""))
-	url.custom_minimum_size = Vector2(260, 0)
-	url.text_submitted.connect(func(t: String) -> void: Settings.set_value("gateway_url", t.strip_edges()))
-	url.focus_exited.connect(func() -> void: Settings.set_value("gateway_url", url.text.strip_edges()))
-	_row(v, "SETTINGS_GATEWAY", url)
+	# R20: the AI gateway address is fixed in the build (Settings.FIXED_KEYS);
+	# the model behind it is chosen by the gateway, never by the player.
 	var note := Label.new()
 	note.text = "SETTINGS_AI_NOTE"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -108,6 +104,12 @@ func _toggle(key: String, default_on: bool = true) -> CheckButton:
 
 func _slider(key: String, lo: float, hi: float) -> HSlider:
 	var s := HSlider.new()
+	# The wheel scrolls the settings list; it must not change a value the
+	# pointer merely passes over (R20 fix). PASS hands the unhandled wheel on
+	# to the ScrollContainer (STOP would swallow it); clicks and drags still
+	# go to the slider.
+	s.scrollable = false
+	s.mouse_filter = Control.MOUSE_FILTER_PASS
 	s.min_value = lo
 	s.max_value = hi
 	s.step = 0.05

@@ -115,10 +115,6 @@
   "en": "Online AI dialogue",
   "zh_CN": "在线 AI 对话"
  },
- "SETTINGS_GATEWAY": {
-  "en": "AI gateway URL",
-  "zh_CN": "AI 网关地址"
- },
  "SETTINGS_AI_NOTE": {
   "en": "Free-text dialogue is sent to the game's AI service and processed by a third-party model provider. The story can always be completed offline.",
   "zh_CN": "自由输入的对话会发送到游戏 AI 服务并由第三方模型提供商处理。主线始终可以离线完成。"

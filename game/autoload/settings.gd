@@ -23,6 +23,11 @@ var values := {
 }
 
 
+## Fixed in the build, not player settings (R20): never read from or written
+## to settings.cfg, so a value stored by an older version is ignored. Tests may
+## still set them in memory.
+const FIXED_KEYS := ["gateway_url"]
+
 ## Tests use a sandboxed settings file and never read or write the player's.
 var path := REAL_PATH
 
@@ -58,6 +63,8 @@ func load_settings() -> void:
 	if cfg.load(path) != OK:
 		return
 	for key in values.keys():
+		if FIXED_KEYS.has(key):
+			continue
 		if cfg.has_section_key("settings", key):
 			var v: Variant = cfg.get_value("settings", key)
 			if typeof(v) == typeof(values[key]) or (typeof(values[key]) == TYPE_FLOAT and typeof(v) == TYPE_INT):
@@ -69,5 +76,6 @@ func load_settings() -> void:
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	for key in values.keys():
-		cfg.set_value("settings", key, values[key])
+		if not FIXED_KEYS.has(key):
+			cfg.set_value("settings", key, values[key])
 	cfg.save(path)
