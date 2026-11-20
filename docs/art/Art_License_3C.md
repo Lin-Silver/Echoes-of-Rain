@@ -27,11 +27,11 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/vfx/guard/block_hit.png` | 384×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `d4c07dcf94d41699cdac05034fc91a662e1c2ec6800737b5b222dcbdcd507fcf` | P |
 | `game/assets/art/vfx/guard/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `6ebadaefa4f58145b5064eecab4c2442148194bcf9a6cc65f86c71f22ce60424` | P |
 | `game/assets/art/vfx/guard/parry_flash.png` | 384×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `dd267c9abbeb078ed58951bcb33a2d5ea080a81341f6c1a91b677f5d4c04a290` | P |
-| `game/assets/art/vfx/hit_sparks/heavy.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `26235e881e9ba7056ccfad574dabfa6091363c5bf165161594dc88c0befbcbed` | P |
+| `game/assets/art/vfx/hit_sparks/heavy.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `842231c002a8f666b5e9d0a63d8145c6bf445086343e1a2df543dbac41ad044c` | P |
 | `game/assets/art/vfx/hit_sparks/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `eac9768cf21e43a1b0506d69473bcc45647bdad25b37e1e032753ffb959da1fa` | P |
-| `game/assets/art/vfx/hit_sparks/metal.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `8d6fe1faf6bc20fef7ed684c79abb23b92e0e95c8aa6a152e715e9653afa1577` | P |
-| `game/assets/art/vfx/hit_sparks/normal.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `ea119ea382f81b3a6ff06a615b1ca31e9d61cd6e981152a12f6e28f8102b2805` | P |
-| `game/assets/art/vfx/hit_sparks/stone.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `9123f70683d9df3f5d22c033b121673c5fb0c048f193f902f651878888b7e819` | P |
+| `game/assets/art/vfx/hit_sparks/metal.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `00c6b41b9782f51d738049dc827ae2489b223536b9085a6365191778908a14b5` | P |
+| `game/assets/art/vfx/hit_sparks/normal.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `c60e151c71a3a01b196ac0df407cab938caf68caeaa16f43a06f5f14236983fb` | P |
+| `game/assets/art/vfx/hit_sparks/stone.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `ff68b8e65a1b69b6c28825463d3c3cd40e167e221438d318b1af9eb5367bea54` | P |
 | `game/assets/art/vfx/interaction/anchor_active.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `7349df43f579a77f1f6a960f04fcded514c1959cccb45283d510fe093af3641a` | P |
 | `game/assets/art/vfx/interaction/checkpoint_active.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `ea068ecb4386672fa713439f4d4637a5f99ff36a4842abae94d5fda6d15abae5` | P |
 | `game/assets/art/vfx/interaction/chest_open.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `5052ef663923c637809197c697226401fe601e24eeec0860ee00eea767f297f5` | P |
@@ -42,14 +42,14 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/vfx/movement/dodge_afterimage.png` | 512×128 | 项目已登记角色或敌人帧条轮廓 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `3e44d69aa81b0cc17fa48028f3f9407bb0aa9e22bc0e2417f41c772dd827587b` | T |
 | `game/assets/art/vfx/movement/landing_dust.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `7d1133ce40b0ba34707ee2bac0395a34d11f63d26e8af3faba08152594e0f98d` | P |
 | `game/assets/art/vfx/movement/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `beaff367fe260c8d4e1a2c3a9f2a11acde73e1cc4f822bd4b55caa663f5dc28f` | P |
-| `game/assets/art/vfx/projectiles/basic_fly.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `d5a4ab59b93c878843c28932a1a371c51c7bed5370c53276c0f065b5ea23c396` | P |
-| `game/assets/art/vfx/projectiles/basic_impact.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `e59f207ee803993e2b435e175e8f1a1f6c07c83dc415353163e5e4a9f8b48b6c` | P |
-| `game/assets/art/vfx/projectiles/charged_fly.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `770e75423511cc7ec49e628c6aaa918e90cc81a65aeebf803e1e1d0e6e1193d5` | P |
-| `game/assets/art/vfx/projectiles/charged_impact.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `f12918403c1fa36c9f764c2eba3408ef201cdcb0e37a80b53c53fd034df90384` | P |
-| `game/assets/art/vfx/projectiles/fire_charged_fly.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `2dd0adae88dd08ac4c5d4e65094c46ed2009eb442e18a8e746f32a1bdb30ca99` | P |
-| `game/assets/art/vfx/projectiles/fire_charged_impact.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `d88c2070d5e440e4cda34f3c4db01923e295626641ed902ba26afd67331630ce` | P |
-| `game/assets/art/vfx/projectiles/fire_fly.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `8e8aa2c5a2113b5b9feff375a1be3ee4f2faecb718ee4349569a2e9efc800af7` | P |
-| `game/assets/art/vfx/projectiles/fire_impact.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `6f79d68cc4a9fd1c926f1e78e9aac3b40ddcd4fb2ed7131fa7ae03ba7bc2f255` | P |
-| `game/assets/art/vfx/projectiles/lightning_fly.png` | 512×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `1b586ca236e1fb26d96092dab57950af91ae44e4974496285cb0189e770348a2` | P |
-| `game/assets/art/vfx/projectiles/lightning_impact.png` | 640×128 | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `9bcee5c1cc9268a787011c367e3d6bf8d23a7804f10a62f87178afd28636019c` | P |
+| `game/assets/art/vfx/projectiles/basic_fly.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `3920c9aaa1c489abac2f944861a3c305809292e59030ce1c52ce060f1a62ebdf` | P |
+| `game/assets/art/vfx/projectiles/basic_impact.png` | 640×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `de579de4b9c7cc2553d5b688b05db7aa729059e0649ce23e508023a794f37af5` | P |
+| `game/assets/art/vfx/projectiles/charged_fly.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `02ccb0e29fac3c2355b18efe7cd9b60eed4602d0106cd0d8b3ca14f4bd6d22a0` | P |
+| `game/assets/art/vfx/projectiles/charged_impact.png` | 640×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `d162b1d026da897c4dcd729b000bb494bcc4a9a5dbc89cd704da8bcbe51100d5` | P |
+| `game/assets/art/vfx/projectiles/fire_charged_fly.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `899a6ccd977559fc795912a90766cd7ee8863699c632eb2421a00765538bae50` | P |
+| `game/assets/art/vfx/projectiles/fire_charged_impact.png` | 640×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `4e553f49e74b02e6da7d82eb7049e2f41569dc30f831d365e0df090f6eb6adc3` | P |
+| `game/assets/art/vfx/projectiles/fire_fly.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `e6de2ca4534aeac552b2d036ef9574662233e4a39cc8192ed27f059e2a324eb8` | P |
+| `game/assets/art/vfx/projectiles/fire_impact.png` | 640×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `844b96eb802b894efb78aa6edc40b2f55ec820500cf1ba9ec9d87fe57fc807fa` | P |
+| `game/assets/art/vfx/projectiles/lightning_fly.png` | 512×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `cf552c231ab4f16d4b5a8299cce2653edb36ba88cc7ce182f54c7a8b2d561524` | P |
+| `game/assets/art/vfx/projectiles/lightning_impact.png` | 640×128 | 项目网格制图 / Pillow | 保持原不透明轮廓，逐帧按边缘距离、笔画明部和核心分色，加入三级衰减边光。 | `790f53687b34683d3d01a6468578747c0fec8cb35059be254ed9c0675dbd9bc8` | P |
 | `game/assets/art/vfx/projectiles/manifest.json` | JSON | 项目网格制图 / Pillow | 清单 §4；原创像素轨迹、命中与消散时序。 | `1d4c0ada3e722a5466ff879552489d1acff5c02d5ff1ce05db9261fb02268c19` | P |

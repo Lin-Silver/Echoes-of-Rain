@@ -9,11 +9,11 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `art_source/cutscenes/batch3/inventory.png` | 1254×1254 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `44d55e6fb913e71f4922f6345368518350ed013317c934897fb06d7440ea08da` | T |
 | `art_source/cutscenes/batch3/skills.png` | 1774×887 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `5da0b113e81e2df6b564d50e05cd6f1068bf3e4c2753c9484cb2650e7d5932a6` | T |
 | `art_source/cutscenes/batch3/story.png` | 1774×887 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `872ba847a5acc38264558fd451dd3593e365e6900e0c4f5cb773ffe3908f67a7` | T |
-| `art_source/promo/cover_16x9.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `f4073e22ce44e747a5a45e99a4dfaf41b667e5c8b14a1228422c30466109ebd6` | T |
-| `art_source/promo/cover_1x1.png` | 1080×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `d616837922ffd9c2a6cfe49835538a807d3bb590569e8769131ba9bb28983129` | T |
+| `art_source/promo/cover_16x9.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 原封面 + 璃安设定图：无疤、下肋藏蓝短披风、旧银水滴；统一构图裁切；image_gen exec-e4a979f6-348f-4afe-9335-37b3212d666e；限色及 2× 最近邻。 | `a58d85f414d49b9176b3f6d78201fe768fbb9ff1e2c1177efcc6e4d33f6ae596` | T |
+| `art_source/promo/cover_1x1.png` | 1080×1080 | OpenAI 内置图像生成 / Pillow | 原封面 + 璃安设定图：无疤、下肋藏蓝短披风、旧银水滴；统一构图裁切；image_gen exec-e4a979f6-348f-4afe-9335-37b3212d666e；限色及 2× 最近邻。 | `f96b5fc0fe58af568bcd33500b4860f96ba31477638942813c5ef3b372ee8886` | T |
 | `game/assets/art/cutscenes/C00.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `2f3ae5508905cdd0d1ea6f8e09869e56619bad38407a4936cd8cba6d51a51bc4` | T |
-| `game/assets/art/cutscenes/C00_pendant.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `f20c50a9f68cce16c6ff4590255f06c8310cea828533491f03a7ec478240009d` | T |
-| `game/assets/art/cutscenes/C26.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `2f27290d630a625e7c82cd79ebf956b128fc24706d502e928a03f4a8207bd63e` | T |
+| `game/assets/art/cutscenes/C00_pendant.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | C00-06：手指与小旧银水滴同框，残刻不可读；image_gen exec-674995d0-a640-41dd-9b2b-b4408226ad43；限色及 2× 最近邻。 | `8281bdb092f87f0726c30f7576d232be4e97e6c8920700ec33689a74025ed6f2` | T |
+| `game/assets/art/cutscenes/C26.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | C26：按 warden_echo/phase_2/idle 首帧重绘蓝装甲、双臂与齿轮晶核；image_gen exec-bb31a3ce-3c37-4079-9668-ffe63baf764e；限色及 2× 最近邻。 | `99707063a5ac1c90e8c3805a2449dbab8f5715863a558500144a94af1a98e228` | T |
 | `game/assets/art/cutscenes/C32.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `299e6ca8c75a75722f2e6bd25c2e00b6e1bd5be72c66f71258df67776052415f` | T |
 | `game/assets/art/cutscenes/E01.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `ef5bcb847156ab60d26de17ecd0e8f823c8ebf5f36c68442b45969e43291b961` | T |
 | `game/assets/art/cutscenes/E02.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `d11dae7715a383686561758769c3f59fab13877a1f10d81117bdcf30a3983f97` | T |

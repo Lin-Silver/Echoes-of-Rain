@@ -57,3 +57,7 @@
 | projectiles/lightning_impact | 5 | True | False | 0.00% |
 
 仅素材预览；未接入正式游戏，未验证实际游玩。
+
+## 维护期修改单 01 · 2026-11-19
+
+projectiles 的 5 种飞行和 5 种命中，加上 hit_sparks 的普通、重击、石头、金属，共 14 条。增加阴影、中间色、亮芯和三级透明边光；逐帧对比，不透明轮廓与原帧一致。动画名、时序、manifest 和叠加方式均未改。两组官方预览各 0 错误。对照：`build/art-preview/maintenance1/fx_before_after.png`（上旧下新）；完整官方预览见同目录 `projectiles/contact_sheet.png` 和 `hit_sparks/contact_sheet.png`。各 PNG 已更新两份台账，沿用 P 条件；未验证实际战斗叠加。

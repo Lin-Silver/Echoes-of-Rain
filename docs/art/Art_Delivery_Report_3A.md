@@ -56,3 +56,7 @@
 
 仅素材预览；未接入正式游戏，未验证实际游玩。
 胸像对照：`build/art-preview/batch3/portrait_comparison.png`。战士逐帧对照（上有剑、下空手）：`build/art-preview/batch3/unarmed_comparison.png`。
+
+## 维护期修改单 01 · 2026-11-19
+
+顾的 idle、walk、talk 与镇民 C 的 idle、walk 按每帧头部位置补眉和眼窝暗点。阿澈原 idle_weak 和 idle 有位移区别，但同为双手下垂；仅重绘 idle_weak，改为明显低头前倾、屈肘护腹的两帧呼吸，普通 idle 未改。6 条 PNG 的新哈希与来源已同步到两份台账，沿用 T 条件。尺寸、二值 Alpha、逐帧脚底与孤立像素均通过；三个角色的官方预览各 0 错误。对照：`build/art-preview/maintenance1/npc_before_after.png`（上旧下新）；官方预览：同目录下 `npc_gu`、`npc_townsfolk_c`、`npc_che` 的 `contact_sheet.png`。
