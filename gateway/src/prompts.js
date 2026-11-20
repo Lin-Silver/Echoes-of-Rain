@@ -7,6 +7,7 @@
 // decides what may change the game.
 
 import { PERSONAS, CLAIMS, NPC_LOCATIONS, LOCATION_NAMES, TEMPLATE_ACTIONS, STYLE, EVENT_TEXT } from "./knowledge.js";
+import { STATIC_EN_V7, npcCardEn, turnContextEn } from "./prompts_en.js";
 
 /** Default prompt version: zh-v3 was chosen in Round 14; zh-v4 = zh-v3 plus
  * the Round 15 contract; zh-v5 = zh-v4 plus the Round 17 decision field. */
@@ -351,6 +352,8 @@ function shareBlockGrouped(c) {
 }
 
 V6["zh-v7"] = (req) => [STATIC_V7 + "\n\n" + npcCard(req.npc_id, false), turnContextV7(req)];
+// R20b: the same prompt in English, used for requests with context.locale "en".
+V6["en-v7"] = (req) => [STATIC_EN_V7 + "\n\n" + npcCardEn(req.npc_id), turnContextEn(req)];
 
 /** zh-v7: the first allowed template whose actions cover every step (the
  * gateway decides the container; the Godot Validator still checks it). */
@@ -407,7 +410,7 @@ const ACTION_SHORT = { MOVE: "MOVE_TO_KNOWN_LOCATION", ASK: "ASK_KNOWN_NPC", SHA
  * the result as for any other prompt. */
 export function normalizeOutput(parsed, version, req) {
   if (!parsed || typeof parsed !== "object") return null;
-  if (version === "zh-v7") return normalizeV7(parsed, req);
+  if (version === "zh-v7" || version === "en-v7") return normalizeV7(parsed, req);
   if (version !== "zh-v6-json" || typeof parsed.speech === "string") return parsed;
   const out = { speech: typeof parsed.s === "string" ? parsed.s : "", decision: null, proposals: [] };
   if (typeof parsed.d === "string") out.decision = { kind: parsed.d };
@@ -434,7 +437,18 @@ export function normalizeOutput(parsed, version, req) {
 
 /** Rough input size check before any call (CJK ~1 token per char, conservative). */
 export function estimateTokens(messages) {
-  return messages.reduce((n, m) => n + m.content.length, 0) + 32;
+  // CJK ~1 token per character; everything else ~1 token per 3 characters
+  // (English averages ~4: still conservative). R20b: one-per-character
+  // refused every English prompt as input_too_large.
+  let cjk = 0;
+  let other = 0;
+  for (const m of messages) {
+    for (const ch of m.content) {
+      if (/[　-鿿豈-﫿＀-￯]/.test(ch)) cjk += 1;
+      else other += 1;
+    }
+  }
+  return cjk + Math.ceil(other / 3) + 32;
 }
 
 /** Extracts the first JSON object from the model text (tolerates code fences). */

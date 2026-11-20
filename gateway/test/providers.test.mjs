@@ -274,43 +274,6 @@ test("zh-v6-json through the gateway: compact answer becomes a valid shaped repl
   assert.equal(body.proposals[0].steps.length, 2);
 });
 
-test("fallback: a fast primary failure (overload, no balance, stopped budget) moves to the fallback provider; a timeout does not", async () => {
-  const route = (zaiResp) => {
-    globalThis.fetch = async (url, opts) => {
-      upstream.push({ url: String(url), body: JSON.parse(opts.body), signal: opts.signal });
-      if (String(url).startsWith("https://api.z.ai/")) return zaiResp(opts);
-      return sse('{"speech":"备选模型的回答。","decision":{"kind":"none"},"proposals":[]}', "reasoning", { prompt_tokens: 7, completion_tokens: 7 });
-    };
-  };
-  const both = (extra = {}) => zaiEnv({ AI_FALLBACK_PROVIDER: "sensenova", SENSENOVAAI_API_KEY: "FAKE-SN-KEY-FOR-TESTS", SENSENOVA_MODEL: "sn-test",
-    FALLBACK_TOKEN_BUDGET: budget("fb.json"), ZAI_TIMEOUT_MS: "20000", ...extra });
-  const logs = [];
-  route(() => new Response('{"error":{"code":"1113","message":"Insufficient balance"}}', { status: 429 }));
-  const e = both({ EVAL_LOG: (x) => logs.push(x) });
-  const r = await dialogue(e, req());
-  assert.equal(r.status, 200);
-  assert.equal((await r.json()).speech, "备选模型的回答。");
-  assert.equal(e.FALLBACK_TOKEN_BUDGET.s.ok, 1);
-  assert.equal(e.TOKEN_BUDGET.s.log[0].code, "insufficient_balance");
-  assert.equal(logs.at(-1).fallback, true);
-  assert.equal(logs.at(-1).provider, "sensenova");
-  // A stopped primary budget: straight to the fallback, no primary call.
-  upstream = [];
-  const e2 = both({ TOKEN_BUDGET: budget("stopped.json") });
-  e2.TOKEN_BUDGET.s.stopped = "auth_rejected";
-  assert.equal((await dialogue(e2, req())).status, 200);
-  assert.ok(upstream.every((u) => !u.url.startsWith("https://api.z.ai/")));
-  // A timeout is not retried elsewhere.
-  upstream = [];
-  route((opts) => new Response(new ReadableStream({ start(c) { opts.signal.addEventListener("abort", () => c.error(Object.assign(new Error("a"), { name: "AbortError" }))); } }), { status: 200 }));
-  const e3 = both({ ZAI_TIMEOUT_MS: "60", FALLBACK_TOKEN_BUDGET: budget("fb3.json") });
-  assert.equal((await dialogue(e3, req())).status, 503);
-  assert.equal(e3.FALLBACK_TOKEN_BUDGET.s.attempts, 0, "no fallback after a timeout");
-  // No fallback configured: unchanged behaviour.
-  route(() => new Response('{"error":{"code":"1305"}}', { status: 429 }));
-  assert.equal((await dialogue(zaiEnv({ ZAI_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("solo.json") }), req())).status, 503);
-});
-
 test("sensenova answer streamed in the reasoning field: used only when opted in, content empty and the reasoning ends in an answer", async () => {
   const { answerTail } = await import("../src/openai_provider.js");
   assert.equal(answerTail('想一想……\n{"speech":"钟？我早就不碰钟了。","decision":{"kind":"none"},"proposals":[]}').speech, "钟？我早就不碰钟了。");
@@ -373,32 +336,63 @@ test("R20 defaults: the selected models, prompt, thinking and caps apply when th
   assert.deepEqual([o.model, o.prompt, o.thinking, o.jsonMode, o.maxOut], ["glm-4.6", "zh-v5", "enabled", false, 800]);
 });
 
-test("reasoning overrun (limit reached, no answer): counted with its tokens, then answered by the fallback", async () => {
+test("reasoning overrun (limit reached, no answer): counted with its tokens, reported as unavailable (no fallback)", async () => {
   const overrun = () => {
     const ev = [{ choices: [{ delta: { reasoning: "想了很久很久……" } }] }, { choices: [{ delta: {}, finish_reason: "length" }] },
       { choices: [], usage: { prompt_tokens: 1000, completion_tokens: 3000, completion_tokens_details: { reasoning_tokens: 3000 } } }];
     return new Response(ev.map((e) => "data: " + JSON.stringify(e) + "\n\n").join("") + "data: [DONE]\n\n", { status: 200 });
   };
-  globalThis.fetch = async (url, opts) => {
-    upstream.push({ url: String(url), body: JSON.parse(opts.body) });
-    if (String(url).startsWith("https://token.sensenova.ai/")) return overrun();
-    return sse('{"speech":"备选模型来回答。","decision":"none"}', "reasoning_content", { prompt_tokens: 9, completion_tokens: 9 });
-  };
-  const logs = [];
-  const e = snEnv({ AI_FALLBACK_PROVIDER: "zai", ZAI_API_KEY: "FAKE-ZAI-KEY-FOR-TESTS", FALLBACK_TOKEN_BUDGET: budget("ofb.json"), EVAL_LOG: (x) => logs.push(x) });
-  const r = await dialogue(e, req());
-  assert.equal(r.status, 200);
-  assert.equal((await r.json()).speech, "备选模型来回答。");
+  fakeUpstream(() => overrun());
+  const e = snEnv({ TOKEN_BUDGET: budget("o2.json") });
+  assert.equal((await dialogue(e, req())).status, 503, "the player gets the usual unavailable line");
   assert.equal(e.TOKEN_BUDGET.s.log[0].code, "reasoning_overrun");
   assert.equal(e.TOKEN_BUDGET.s.completion_tokens, 3000, "the spent tokens are counted");
-  assert.equal(logs.at(-1).fallback, true);
-  // Without a fallback: the player gets the usual "unavailable".
-  fakeUpstream(() => overrun());
-  assert.equal((await dialogue(snEnv({ TOKEN_BUDGET: budget("o2.json") }), req())).status, 503);
 });
 
 test("zh-v7: a reply without decision and plan is plain talk (none); with a plan it stays undecided", async () => {
   const { normalizeOutput } = await import("../src/prompts.js");
   assert.deepEqual(normalizeOutput({ speech: "嗯。" }, "zh-v7", req()).decision, { kind: "none" });
   assert.equal(normalizeOutput({ speech: "我去。", plan: [["MOVE_TO_KNOWN_LOCATION", "TOWN_LIBRARY"]] }, "zh-v7", req()).decision, null);
+});
+
+test("R20b: English requests get en-v7 (English rules, facts, names; same contract); Chinese ones keep the zh prompt", async () => {
+  const { buildMessages, normalizeOutput } = await import("../src/prompts.js");
+  const { promptFor, providerSettings: ps } = await import("../src/openai_provider.js");
+  const s = ps({ SENSENOVAAI_API_KEY: "k" }, "sensenova");
+  assert.equal(promptFor(s, req({ locale: "en" })), "en-v7");
+  assert.equal(promptFor(s, req({ locale: "zh_CN" })), "zh-v7");
+  assert.equal(promptFor(ps({ SENSENOVA_PROMPT_EN: "en-x" }, "sensenova"), req({ locale: "en" })), "en-x", "overridable from env");
+  const a = req({ locale: "en", known_claim_ids: ["CLAIM_CHE_MISSING"] });
+  const m = buildMessages(a, "en-v7");
+  const all = m.map((x) => x.content).join("\n");
+  assert.ok(all.includes("Reply in English") && all.includes("A-Che has been missing for two days."), "English rules and facts");
+  assert.ok(all.includes("accept") && all.includes("decline") && all.includes("counter") && all.includes("player_said"));
+  assert.ok(!all.includes("maintenance bay") && !all.includes("维护舱"), "no secret upstream");
+  const b = req({ locale: "en" });
+  b.npc_id = "NPC_YAN";
+  const head = (x) => x[0].content.slice(0, x[0].content.indexOf("[Character]"));
+  assert.equal(head(m), head(buildMessages(b, "en-v7")), "static prefix shared by every NPC");
+  assert.ok(m[1].content.endsWith(`"${a.player_text}"`));
+  assert.equal(normalizeOutput({ speech: "Fine.", decision: "accept", plan: [["MOVE_TO_KNOWN_LOCATION", "TOWN_LIBRARY"]] }, "en-v7", req({ allowed_template_ids: ["EV_LING_NOTE"] })).proposals[0].template_id, "EV_LING_NOTE");
+  // Through the gateway: an English request goes upstream with the English prompt.
+  fakeUpstream(() => sse('{"speech":"I don\'t know, and I won\'t guess.","decision":"none"}', "reasoning", { prompt_tokens: 9, completion_tokens: 9 }));
+  const r = await dialogue(snEnv({ SENSENOVA_PROMPT: "zh-v7" }), req({ locale: "en" }));
+  const jb = await r.json(); assert.equal(jb.speech, "I don't know, and I won't guess.", JSON.stringify(jb) + " " + r.status);
+  assert.ok(upstream.at(-1).body.messages[0].content.includes("Reply in English"));
+});
+
+test("R20b: vyce provider: fixed endpoint, VYCE_API_KEY from env", async () => {
+  fakeUpstream(() => sse(ACCEPT, "reasoning_content", { prompt_tokens: 9, completion_tokens: 9 }));
+  const e = { SESSION_SECRET: "test-secret-0123456789abcdef", AI_PROVIDER: "vyce", ALLOWED_ORIGINS: "", VYCE_API_KEY: "FAKE-VYCE-KEY", VYCE_MODEL: "wave", VYCE_PROMPT: "zh-v5", TOKEN_BUDGET: budget("vy.json") };
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  assert.equal(upstream[0].url, "https://vyceai.com/v1/chat/completions");
+  assert.equal(upstream[0].headers.Authorization, "Bearer FAKE-VYCE-KEY");
+  assert.ok(!JSON.stringify(await r.json()).includes("FAKE-VYCE"));
+});
+
+test("R20b: the size estimate counts English text at ~1 token per 3 characters, CJK at 1 per character", async () => {
+  const { estimateTokens } = await import("../src/prompts.js");
+  assert.equal(estimateTokens([{ content: "阿澈".repeat(100) }]), 232);
+  assert.equal(estimateTokens([{ content: "a".repeat(300) }]), 132);
 });

@@ -8,8 +8,6 @@
 //                                        i.e. the local dev server)
 //   Real-provider settings (key, model, prompt, thinking, caps): see
 //   openai_provider.js PROVIDERS (e.g. ZAI_API_KEY secret, ZAI_MODEL var).
-//   AI_FALLBACK_PROVIDER (optional) tried after a fast primary failure; it
-//                                        needs its own FALLBACK_TOKEN_BUDGET.
 //   ALLOWED_ORIGINS (comma list)          TOKEN_TTL_SEC (default 900)
 //   BUDGET_UNITS (default 500)            TURNSTILE_REQUIRED ("true" to enforce)
 //   TURNSTILE_SECRET (secret)
@@ -18,7 +16,7 @@ import { validateDialogueRequest, validateDialogueResponse, validProposal, valid
 import { leaksSecret } from "./knowledge.js";
 import { mockGenerate } from "./mock_provider.js";
 import { buildMessages } from "./prompts.js";
-import { openaiGenerate, providerSettings, publicSettings, ProviderError, REAL_PROVIDERS } from "./openai_provider.js";
+import { openaiGenerate, providerSettings, publicSettings, promptFor, ProviderError, REAL_PROVIDERS } from "./openai_provider.js";
 import { issueToken, verifyToken } from "./session.js";
 import { Limits } from "./limits.js";
 
@@ -26,11 +24,6 @@ export const VERSION = "0.1.0";
 // Largest legal request (12 CJK memory summaries + 48 event ids + text) is ~20 KB.
 const MAX_BODY = 32 * 1024;
 let limits = null;
-// Provider failures that return fast and spend nothing (see handleDialogue).
-const FAST_FAILURES = ["upstream_overloaded", "rate_limited", "insufficient_balance", "quota_exhausted", "auth_rejected", "no_key"];
-// Not fast, but nothing usable came back and the client still waits long
-// enough for the (fast) fallback: a reasoning model that used up its limit.
-const RECOVERABLE = [...FAST_FAILURES, "reasoning_overrun"];
 
 export function resetLimits(opts) {
   limits = new Limits(opts);
@@ -133,7 +126,6 @@ async function handleDialogue(request, env) {
   if (!reservation.ok) return json(request, env, 429, { error: reservation.reason });
 
   let out;
-  let used = null;
   if (provider === "mock") {
     try {
       out = mockGenerate(body);
@@ -143,48 +135,31 @@ async function handleDialogue(request, env) {
       return json(request, env, 503, { error: "provider_error" });
     }
   } else {
-    // Primary, then (R20) the fallback provider, which is tried only after a
-    // failure that came back fast and spent nothing: overloaded, throttled, no
-    // balance / quota, rejected key, or a stopped / exhausted budget. A
-    // timeout never falls back: a second wait would outlast the player's.
-    const chain = [{ id: provider, ps, budget: env.TOKEN_BUDGET }];
-    const fb = env.AI_FALLBACK_PROVIDER;
-    if (fb && fb !== provider && REAL_PROVIDERS.includes(fb) && env.FALLBACK_TOKEN_BUDGET) {
-      const fps = providerSettings(env, fb);
-      if (fps.key && fps.model) chain.push({ id: fb, ps: fps, budget: env.FALLBACK_TOKEN_BUDGET });
-    }
-    let last = null;
-    for (const [i, c] of chain.entries()) {
-      const tb = c.budget.reserve();
-      if (!tb.ok) {
-        last = { status: 429, error: tb.reason };
-        continue;
-      }
-      const meta = { provider: c.id, model: c.ps.model, prompt: c.ps.prompt, npc: body.npc_id, request_id: body.request_id, fallback: i > 0 };
-      try {
-        out = await openaiGenerate(body, env, c.id);
-        c.budget.settle({ ...meta, ok: true, prompt_tokens: out.usage.prompt_tokens, completion_tokens: out.usage.completion_tokens,
-          reasoning_tokens: out.usage.reasoning_tokens, cached_tokens: out.usage.cached_tokens, ms: out.ms });
-        used = c;
-        break;
-      } catch (e) {
-        const code = e instanceof ProviderError ? e.code : "provider_error";
-        c.budget.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0,
-          prompt_tokens: e?.detail?.usage?.prompt_tokens || 0, completion_tokens: e?.detail?.usage?.completion_tokens || 0 });
-        log({ route: "upstream", provider: c.id, model: c.ps.model, error: code, timing: e?.detail?.timing || null });
-        evalLog(env, c.ps, body, { error: code, detail: e?.detail || null });
-        last = { status: code === "rate_limited" ? 429 : 503, error: "provider_unavailable" };
-        if (!RECOVERABLE.includes(code)) break;
-      }
-    }
-    if (!used) {
+    // One fixed model (R20b, user decision): no fallback provider.
+    const tb = env.TOKEN_BUDGET.reserve();
+    if (!tb.ok) {
       lim.settle(0, true);
-      return json(request, env, last ? last.status : 503, { error: last ? last.error : "provider_unavailable" });
+      return json(request, env, 429, { error: tb.reason });
     }
-    lim.settle(1);
+    const meta = { provider, model: ps.model, prompt: promptFor(ps, body), npc: body.npc_id, request_id: body.request_id };
+    try {
+      out = await openaiGenerate(body, env, provider);
+      env.TOKEN_BUDGET.settle({ ...meta, ok: true, prompt_tokens: out.usage.prompt_tokens, completion_tokens: out.usage.completion_tokens,
+        reasoning_tokens: out.usage.reasoning_tokens, cached_tokens: out.usage.cached_tokens, ms: out.ms });
+      lim.settle(1);
+    } catch (e) {
+      const code = e instanceof ProviderError ? e.code : "provider_error";
+      // A reasoning overrun spent its tokens: they are counted.
+      env.TOKEN_BUDGET.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0,
+        prompt_tokens: e?.detail?.usage?.prompt_tokens || 0, completion_tokens: e?.detail?.usage?.completion_tokens || 0 });
+      lim.settle(0, true);
+      log({ route: "upstream", provider, model: ps.model, error: code, timing: e?.detail?.timing || null });
+      evalLog(env, ps, body, { error: code, detail: e?.detail || null });
+      return json(request, env, code === "rate_limited" ? 429 : 503, { error: "provider_unavailable" });
+    }
   }
   const response = shapeResponse(body, out);
-  if (used) evalLog(env, used.ps, body, { out, response, fallback: used.id !== provider });
+  if (ps) evalLog(env, ps, body, { out, response });
   const bad = validateDialogueResponse(response);
   if (bad) return json(request, env, 503, { error: "invalid_model_output" });
   return json(request, env, 200, response);
@@ -192,22 +167,17 @@ async function handleDialogue(request, env) {
 
 /** Local evaluation log (dev server only; never in the deployed Worker): the
  * exact upstream messages, the raw model text, and the shaped result. */
-function evalLog(env, ps, req, { out, response, error, detail, fallback }) {
+function evalLog(env, ps, req, { out, response, error, detail }) {
   if (typeof env.EVAL_LOG !== "function") return;
-  env.EVAL_LOG({ fallback: Boolean(fallback),
-    request_id: req.request_id, npc_id: req.npc_id, provider: ps.id, model: ps.model, prompt: ps.prompt, settings: publicSettings(ps),
-    player_text: req.player_text, context: req.context, messages: buildMessages(req, ps.prompt),
+  env.EVAL_LOG({
+    request_id: req.request_id, npc_id: req.npc_id, provider: ps.id, model: ps.model, prompt: promptFor(ps, req), settings: publicSettings(ps),
+    player_text: req.player_text, context: req.context, messages: buildMessages(req, promptFor(ps, req)),
     error: error || null, raw: out ? out.raw : null, reasoning_text: out ? out.reasoning_text : null, parse_ok: out ? out.parse_ok : false, from_reasoning: out ? Boolean(out.from_reasoning) : false,
     raw_proposals: out ? out.proposals : [], usage: out ? out.usage : null, ms: out ? out.ms : 0,
     timing: out ? out.timing : detail?.timing || null, upstream_detail: detail || null,
     upstream_params: out ? out.upstream_params : detail?.upstream_params || null,
     shaped: response || null,
   });
-}
-
-function fallbackTimeout(env) {
-  const fb = env.AI_FALLBACK_PROVIDER;
-  return fb && REAL_PROVIDERS.includes(fb) && fb !== env.AI_PROVIDER && env.FALLBACK_TOKEN_BUDGET ? providerSettings(env, fb).timeoutMs : 0;
 }
 
 /** Server-side post-processing of raw provider output. */
@@ -246,10 +216,9 @@ export default {
     } else if (url.pathname === "/v1/status" && request.method === "GET") {
       const ps = REAL_PROVIDERS.includes(env.AI_PROVIDER) ? providerSettings(env, env.AI_PROVIDER) : null;
       res = json(request, env, 200, { available: Boolean(env.SESSION_SECRET), provider: env.AI_PROVIDER || "mock", schema_version: 1, version: VERSION,
-        ...(ps ? { model: ps.model, prompt: ps.prompt,
-          // The client waits as long as this gateway allows its upstream call
-          // (with a fallback: a fast primary failure, then the fallback's call).
-          timeout_hint_sec: Math.ceil(Math.max(ps.timeoutMs, fallbackTimeout(env)) / 1000) + (fallbackTimeout(env) ? 10 : 5) } : {}) });
+        ...(ps ? { model: ps.model, prompt: ps.prompt, prompt_en: ps.promptEn,
+          // The client waits as long as this gateway allows its upstream call.
+          timeout_hint_sec: Math.ceil(ps.timeoutMs / 1000) + 5 } : {}) });
     } else if (url.pathname === "/v1/session" && request.method === "POST") {
       res = await handleSession(request, env);
     } else if (url.pathname === "/v1/npc/dialogue" && request.method === "POST") {

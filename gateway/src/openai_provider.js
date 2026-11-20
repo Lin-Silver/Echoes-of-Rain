@@ -24,7 +24,7 @@ export const PROVIDERS = {
   zai: {
     base: "https://api.z.ai/api/paas/v4", keyVar: "ZAI_API_KEY", prefix: "ZAI",
     reasoningField: "reasoning_content", thinkingParam: true,
-    // R20 selection (fallback): free glm-4.5-flash, thinking off, zh-v7, json mode.
+    // R20 candidate: free glm-4.5-flash, thinking off, zh-v7, json mode.
     defaults: { model: "glm-4.5-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 600, timeoutMs: 30000, temperature: 0.6, jsonMode: true, thinking: "disabled" },
   },
   sensenova: {
@@ -33,6 +33,12 @@ export const PROVIDERS = {
     // R20 selection (primary): 6.8-flash, minimal reasoning (cannot be turned off; reasoning
     // shares max_tokens), json mode, the answer recovered from the reasoning field when it lands there.
     defaults: { model: "sensenova-6.8-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
+  },
+  // R20b: VyceAI (OpenAI-compatible aggregator). Reasoning field read as either name.
+  vyce: {
+    base: "https://vyceai.com/v1", keyVar: "VYCE_API_KEY", prefix: "VYCE",
+    reasoningField: "reasoning_content", thinkingParam: false,
+    defaults: { prompt: DEFAULT_PROMPT, maxIn: 3000, maxOut: 1500, timeoutMs: 45000, temperature: 0.6, jsonMode: false },
   },
 };
 
@@ -63,6 +69,8 @@ export function providerSettings(env, id) {
     key: env[p.keyVar] || "",
     model: e("MODEL") || d.model || "",
     prompt: e("PROMPT") || d.prompt,
+    // English requests (context.locale "en") use their own prompt version.
+    promptEn: e("PROMPT_EN") || d.promptEn || "en-v7",
     maxIn: num(e("MAX_INPUT_TOKENS"), d.maxIn),
     maxOut: num(e("MAX_OUTPUT_TOKENS"), d.maxOut),
     timeoutMs: num(e("TIMEOUT_MS"), d.timeoutMs),
@@ -75,9 +83,14 @@ export function providerSettings(env, id) {
   };
 }
 
+/** The prompt version for this request: English requests use promptEn. */
+export function promptFor(s, req) {
+  return req && req.context && req.context.locale === "en" ? s.promptEn : s.prompt;
+}
+
 /** What may be shown in /v1/status and logs (never the key). */
 export function publicSettings(s) {
-  return { model: s.model, prompt: s.prompt, reasoning_effort: s.effort || null, thinking: s.thinking || null, json_mode: s.jsonMode };
+  return { model: s.model, prompt: s.prompt, prompt_en: s.promptEn, reasoning_effort: s.effort || null, thinking: s.thinking || null, json_mode: s.jsonMode };
 }
 
 /** The answer object a reasoning text ends with, or null: the last `{` that
@@ -135,7 +148,8 @@ export async function openaiGenerate(req, env, id) {
   const s = providerSettings(env, id);
   if (!s) throw new ProviderError("unknown_provider", 503);
   if (!s.key) throw new ProviderError("no_key", 503);
-  const messages = buildMessages(req, s.prompt);
+  const version = promptFor(s, req);
+  const messages = buildMessages(req, version);
   if (estimateTokens(messages) > s.maxIn) throw new ProviderError("input_too_large", 413);
   const params = upstreamParams(s);
   const ctrl = new AbortController();
@@ -230,7 +244,7 @@ export async function openaiGenerate(req, env, id) {
   const ms = Date.now() - started;
   // Some models put a <think> block in the content itself: drop it.
   const raw = content.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-  let parsed = normalizeOutput(parseModelJson(raw), s.prompt, req);
+  let parsed = normalizeOutput(parseModelJson(raw), version, req);
   // SenseNova sometimes streams the whole final answer in the reasoning
   // field and leaves the content empty (seen in Round 20). Only then, and only
   // when the stream ended normally and the reasoning ENDS in a complete answer
@@ -239,13 +253,13 @@ export async function openaiGenerate(req, env, id) {
   if (!parsed && !raw && s.jsonFromReasoning && finish === "stop") {
     const tail = answerTail(reasoningText);
     if (tail) {
-      parsed = normalizeOutput(tail, s.prompt, req);
+      parsed = normalizeOutput(tail, version, req);
       from_reasoning = true;
     }
   }
   // The reasoning ran out the whole token limit and no answer was written
   // (SenseNova, Round 20: ~5% of 6.8-flash calls, ~30 s each). Reported as a
-  // failure so the gateway can still answer through the fallback provider.
+  // failure (counted with its tokens), never as an empty reply.
   if (!parsed && finish === "length") {
     throw new ProviderError("reasoning_overrun", 502, { timing: { ...timing, total_ms: ms, finish_reason: finish }, upstream_params: params,
       usage: { prompt_tokens: Number(usage.prompt_tokens || 0), completion_tokens: Number(usage.completion_tokens || 0) } });

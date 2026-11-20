@@ -58,8 +58,10 @@ func run_flow(gateway: String) -> void:
 	await _new_run(false)
 	Settings.values["ai_enabled"] = true
 	Settings.values["gateway_url"] = gateway
-	Settings.values["locale"] = "zh_CN"
-	TranslationServer.set_locale("zh_CN")
+	# R20b: the script names the game language (zh_CN default, en for the English script).
+	var loc := String(spec.get("locale", "zh_CN"))
+	Settings.values["locale"] = loc
+	TranslationServer.set_locale(loc)
 	_ff = tr("DIALOGUE_FREE_TALK")
 	AiClient._token = ""
 	var status: String = await AiClient.check_status()
@@ -242,7 +244,8 @@ func _followup(id: String, i: int, last_reply: String) -> String:
 	var t := String(tpl[rng.randi_range(0, tpl.size() - 1)])
 	var q := last_reply.replace("\n", "").strip_edges()
 	q = q.substr(q.find("）") + 1) if q.begins_with("（") else q
-	q = q.left(10) if q != "" else "这个"
+	var en := String(spec.get("locale", "zh_CN")) == "en"
+	q = q.left(28 if en else 10) if q != "" else ("that" if en else "这个")
 	return t.replace("{q}", q)
 
 

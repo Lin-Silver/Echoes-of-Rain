@@ -12,7 +12,7 @@ import json,sys
 m=json.load(open(sys.argv[1]+'/meta.json',encoding='utf-8'))
 for k in ['provider','model','prompt','effort','thinking','max_out','timeout_ms']: print('%s=%s' % (k.upper(), json.dumps(str(m.get(k,'')))))
 print('JSONM=%s' % ('true' if m.get('json_mode') else 'false'))" "$D")"
-case "$PROVIDER" in zai) PF=ZAI ;; sensenova) PF=SENSENOVA ;; *) echo "unknown provider"; exit 2 ;; esac
+case "$PROVIDER" in zai) PF=ZAI ;; sensenova) PF=SENSENOVA ;; vyce) PF=VYCE ;; *) echo "unknown provider"; exit 2 ;; esac
 LANE="$LANE_ARG"
 [ "$MODEL" = glm-4.7-flash ] && LANE="-g47"
 W="$(cd "$D" && pwd -W 2>/dev/null || pwd)"
