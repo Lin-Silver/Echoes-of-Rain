@@ -202,6 +202,26 @@ func spawn_enemies() -> void:
 func _build_background() -> void:
 	if qa_isolated("background"):
 		return
+	# Lowest level first: a higher level's opaque far layer is drawn later and
+	# covers where the lower copy reaches up behind it.
+	var grounds := background_grounds()
+	grounds.sort()
+	grounds.reverse()
+	for ground in grounds:
+		_build_background_at(ground)
+
+
+## Ground lines the background art stands on: the start level, plus the lower
+## level of a two-level area (`ground_row`, the mine). Without the second, the
+## mine's lower level had no background at all (R22 fix).
+func background_grounds() -> Array:
+	var out: Array = [ground_y_at(spawn_point().x)]
+	if def.has("ground_row") and not out.has(float(def["ground_row"]) * tile):
+		out.append(float(def["ground_row"]) * tile)
+	return out
+
+
+func _build_background_at(ground: float) -> void:
 	var pal: Dictionary = def.get("palette", {})
 	for layer in [[pal.get("bg_far", "placeholder_bg_far.png"), 0.15], [pal.get("bg_mid", "placeholder_bg_mid.png"), 0.45]]:
 		var p := Parallax2D.new()
@@ -221,7 +241,7 @@ func _build_background() -> void:
 			s.scale = Vector2(0.5, 0.5)
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			# The art's bottom edge is street level (the mid layer's terrace wall).
-			s.position.y = ground_y_at(spawn_point().x) - 540.0
+			s.position.y = ground - 540.0
 			if layer[1] < 0.3:
 				_haze(p, s)
 			else:
@@ -385,7 +405,10 @@ func _build_near_and_fog() -> void:
 	if qa_isolated("background"):
 		return
 	var near := ArtSprites.ROOT + "/backgrounds/%s_near.png" % def["id"]
-	if ResourceLoader.exists(near):
+	# "near_layer": false switches a near layer off (the mine's, R22: its tunnel
+	# mouths end in hard vertical cuts, so the repeated strip showed a cut-off
+	# block over the floor; redraw ordered from art).
+	if ResourceLoader.exists(near) and def.get("near_layer", true):
 		var p := Parallax2D.new()
 		p.name = "Near"
 		p.scroll_scale = Vector2(1.2, 1.0)
