@@ -116,6 +116,18 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+## Before quitting: stop every voice and drop the cached streams. The engine
+## frees a stopped playback on a later frame, so a caller that quits must let
+## a few frames pass first, or the Ogg streams are reported as "resources
+## still in use at exit" (which failed tools/check_keyboard_choices.py).
+func stop_all() -> void:
+	for c in get_children():
+		if c is AudioStreamPlayer:
+			(c as AudioStreamPlayer).stop()
+			(c as AudioStreamPlayer).stream = null
+	_streams.clear()
+
+
 func _player(bus: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.bus = bus

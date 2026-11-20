@@ -2,6 +2,29 @@
 
 Factual task ledger. Status vocabulary: **VERIFIED** (implemented and checked by a real run/test listed here) · **IMPLEMENTED-UNVERIFIED** · **PARTIAL** · **NOT IMPLEMENTED** · **BLOCKED** · **FAILED**. A file existing is never a status.
 
+## Current status (2026-11-20, `main@4ccc33f` + this round)
+
+Supersedes the task rows of Rounds 1–4 below, which stay as the historical record. Details and evidence are in the round reports under `docs/progress/` (Rounds 5–21) and the independent reviews under `docs/qa/`. "Automated" means tests and scripted bots or browsers, **not a human playtest**.
+
+| Task | Status | Basis |
+|---|---|---|
+| T00–T01 | VERIFIED | Godot 4.7.2 project, 960×540, 32×32 tiles, fixed PC key layout (no remapping, user decision 2026-11-19). |
+| T02 | VERIFIED (local) | Web export (single-thread, custom shell) run in headless and windowed Chrome and Edge (Playwright), Rounds 6–21. Not hosted anywhere. |
+| T03 | VERIFIED (local) | Gateway endpoints and contract tests (`gateway/` `npm test` 54/54). Not deployed. |
+| T04 | VERIFIED | Versioned saves, integrity, backup recovery, export/import, IndexedDB in the browser (Rounds 6, 13); `world.explored` added in Round 21 with older saves upgrading. |
+| T05 | PARTIAL — deferred | Durable Object global budget NOT IMPLEMENTED; the user deferred all deployment and Cloudflare work (2026-11-20). |
+| T06–T08 | VERIFIED (automated) | Platforming, warrior/mage combat, 18 skills with library loadout, equipment, affixes, smith, loot, death drop. Balance not human-tested. |
+| T09–T11 | VERIFIED (automated, local gateway) | Six NPCs with free talk; proposals checked by the validator; real model chosen in Round 20 (SenseNova 6.8-flash, zh-v7/en-v7) through the local gateway only. AI off never blocks the mainline. |
+| T12 | VERIFIED (automated) | All areas (dream, town, forest, mine, archive, tower forecourt, inner tower, core) with final art (Round 19, Final Art Integration). Explored-area map (Round 21). |
+| T13–T14 | VERIFIED (automated) | C00–C05, F00–F04, M00–M04, S00–S04 from the script; any two evidence classes unlock the tower. |
+| T15 | VERIFIED (automated) | 6 common + 2 elite enemy types and the three-phase Warden. |
+| T16 | VERIFIED (automated) | C20–C32, E01–E03 (three endings), fixed-node travel after the Boss, and the optional events N01–N06 (Round 21; their `-X-` connecting lines await the writer's review). |
+| T17 | VERIFIED (art in game) | All chapter-one art delivered and wired; Round 21 map frame and HUD icons accepted. |
+| T18 | VERIFIED (automated) | Code-generated music, ambience and SFX (Round 18). Human listening NOT TESTED. |
+| T19 | NOT STARTED — deferred | ModelScope Static, production Worker, public URL: deferred by the user. |
+| T20 | PARTIAL | Full native suite 354 run / 333 passed / 0 failed / 21 skipped; e2e 12/12; browser checks. **Human playtest and the ~60-minute mainline timing (warrior and mage) NOT TESTED.** Alt/pointer not tested in Firefox (not installed). |
+| T21 | NOT STARTED | Video, screenshots, creator's notes, WeChat article; organiser questions in `Contest_QA.md` mostly open. |
+
 ## Environment (audited 2026-11-14)
 
 | Item | Real result |

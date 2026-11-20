@@ -33,4 +33,7 @@ func _ready() -> void:
 	print("KEYBOARD CHOICES RESULT plan=", world.current_plan())
 	SaveManager.delete_all()
 	TestSandbox.cleanup()
+	Audio.stop_all()  # stopped playbacks are freed on later frames, before the quit
+	for i in 10:
+		await get_tree().process_frame
 	get_tree().quit()

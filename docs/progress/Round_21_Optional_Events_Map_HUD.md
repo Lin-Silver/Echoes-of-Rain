@@ -54,7 +54,7 @@ N03–N06 were played in the real World by the scripted bot (native), not in the
 - `-X-` lines need the writer's review.
 - Alt in Firefox was not tested (Chrome and Edge only). Godot's Web runtime cancels the browser default for every key while the game has focus, which is why Chrome and Edge keep focus.
 - The town map is wide and low (110×17 tiles), so it is drawn small; readable, but a dedicated frame and icons (change order above) would polish it.
-- Pre-existing, not from this round: `tools/check_keyboard_choices.py` now fails 0/5 only because of an engine "8 resources still in use at exit" error; `--verbose` shows they are audio streams held by the `Audio` autoload (Round 18 audio). The keyboard flow itself still reaches its success marker.
+- Fixed after the round: `tools/check_keyboard_choices.py` failed 0/5 because audio streams were still held when the check quit (Round 18 audio). `Audio.stop_all()` plus a few frames before the check quits; 5/5 since.
 
 ## Art change order R21 (Codex, reviewed 2026-11-20)
 
