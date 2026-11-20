@@ -172,6 +172,8 @@ func test_action_bar_shows_keys_under_icons() -> void:
 		if c is Label:
 			menu_keys.append((c as Label).text)
 	eq(menu_keys, ["Tab", "L", "M", "Esc"], "menu keys under the buttons")
+	for b in hud._menu_buttons:  # R21 art (ui/icons/hud) delivered: icons, no text
+		check((b as Button).icon != null and (b as Button).text == "", "%s shows its icon" % b.name)
 	for c in hud._skill_bar.get_children() + hud._menu_bar.get_children():
 		var r := (c as Control).get_global_rect()
 		var top := hud._controls.get_global_rect().position.y

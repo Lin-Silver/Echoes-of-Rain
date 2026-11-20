@@ -55,3 +55,8 @@ N03–N06 were played in the real World by the scripted bot (native), not in the
 - Alt in Firefox was not tested (Chrome and Edge only). Godot's Web runtime cancels the browser default for every key while the game has focus, which is why Chrome and Edge keep focus.
 - The town map is wide and low (110×17 tiles), so it is drawn small; readable, but a dedicated frame and icons (change order above) would polish it.
 - Pre-existing, not from this round: `tools/check_keyboard_choices.py` now fails 0/5 only because of an engine "8 resources still in use at exit" error; `--verbose` shows they are audio streams held by the `Audio` autoload (Round 18 audio). The keyboard flow itself still reaches its success marker.
+
+## Art change order R21 (Codex, reviewed 2026-11-20)
+
+Delivered `ui/menus/map.png` + `map.json` and `ui/icons/hud/{inventory,journal,map,pause}.png` (report `docs/art/Art_Delivery_Report_R21_Map_HUD.md`). Review: sizes, RGBA, 0/255 alpha, transparent icon backgrounds, 20 px nine-patch margins and all six SHA-256 values in the license register match. In the Web export (headless Chrome, English and Chinese, 14/14 each) the frame stretches to the map panel without distortion and the terrain, names and legend stay readable; the four icons are legible at their in-game size and sit well with the skill slots. One deviation from the order: the icons have no 1 px dark outline; on the dark buttons they still read clearly, so it was accepted without a change order.
+

@@ -1310,3 +1310,16 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/ui/menus/skill_station.png` | 288×192 | 原创网格制图 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `ce9971efb29b46ad8142d2c25a69dfa5814025659aa55c8471297b3b5b3adeb7` | P |
 | `game/assets/art/ui/title_bg.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `89e722903605e2f2fe7511a1dbcbcc09ddf0e0bcb9564dd8628224cce76f896a` | T |
 | `game/assets/art/ui/title_logo.png` | 192×152 | 原创网格制图 / Pillow | 清单 §5、技能和物品数据、剧本场景索引。 | `3514db93fe54d429a4d15660fa3459a461804493c8f49a705011d173ccad0271` | P |
+
+## R21 地图框与 HUD · 2026-11-20
+
+Codex / Pillow 原创网格制图，以本项目菜单、技能槽和物品为风格参考；JSON 沿用调查簿布局。均沿用本台账 P 类展示、修改、商用及再分发条件。
+
+| 文件 | SHA-256 | 条件 |
+|---|---|---|
+| `game/assets/art/ui/menus/map.png` | `d51597c9bf600a046d0067cac79cca349fdd51b3fb2f9c8e6b4215e2eb6cc662` | P |
+| `game/assets/art/ui/menus/map.json` | `05a6863d751a402e6a210dbc08b242f5d0ad376b01fae7e97d7794980a79ae3d` | P |
+| `game/assets/art/ui/icons/hud/inventory.png` | `00da99a966c472a2b07d6ef209bb7876dcd5fd581dab8fa0dbc283dc0d49244b` | P |
+| `game/assets/art/ui/icons/hud/journal.png` | `dc67b7e092d087891a8f46001e9a84c95c0ec14e3b76bbe8801560d6bd5f1e25` | P |
+| `game/assets/art/ui/icons/hud/map.png` | `282c22cb50259f242d248a112299d4aef90a9e5d04ba6b766d551856cd94b8d9` | P |
+| `game/assets/art/ui/icons/hud/pause.png` | `91c6b6548975a2f29c9c63655b1a388a603a491386f604de6bf632ebc00581fb` | P |
