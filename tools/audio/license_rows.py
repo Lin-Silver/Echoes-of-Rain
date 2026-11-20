@@ -12,7 +12,7 @@ import sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-REG = os.path.join(ROOT, "Asset_License_Register.md")
+REG = os.path.join(ROOT, "docs", "art", "Asset_License_Register.md")
 START = "<!-- audio-rows:start -->"
 END = "<!-- audio-rows:end -->"
 

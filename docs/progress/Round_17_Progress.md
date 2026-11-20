@@ -2,7 +2,7 @@
 
 Basis:
 - the user's Round 17 request (baseline `main@43f16c9` accepted as the Round 16 offline mainline playtest baseline);
-- `docs/Claude_Code_Next_Prompt_Round_17.md`;
+- `docs/prompts/Claude_Code_Next_Prompt_Round_17.md`;
 - the independent QA probe `build/independent-r16-review/probe.gd` and `probe.log`.
 
 **Design decision (user):**
@@ -16,7 +16,7 @@ Basis:
 
 ## Commits
 
-All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines. The user's ledger (`docs/Dev_Progress_Ledger.md`, `eb4d164d…`), the independent QA files, the old prompts and the real save are untouched and not in any commit.
+All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines. The user's ledger (`docs/project/Dev_Progress_Ledger.md`, `eb4d164d…`), the independent QA files, the old prompts and the real save are untouched and not in any commit.
 
 | Commit | Content |
 |---|---|
@@ -141,7 +141,7 @@ Browser checks on `build/r17-web-feaae75` (source `feaae75`), mock gateway, Chro
   - The profile `build\playtest-profile` and its saves are never deleted.
   - Another port: `playtest_web.bat 8071`.
   - Checked: a busy port gives a clear refusal (exit 2) and the existing process keeps running; a normal start serves the build, and stopping leaves 8070 free (`build/r17-evidence/launcher/`, using `-NoBrowser` so no window opened).
-- **`docs/Playtest_Chapter1.md`:**
+- **`docs/qa/Playtest_Chapter1.md`:**
   - the human result is marked **NOT TESTED** until filled in;
   - stuck points where the player stopped are kept as results ("no: I stopped here"), and later rows are marked "not reached";
   - bot times are never a substitute.

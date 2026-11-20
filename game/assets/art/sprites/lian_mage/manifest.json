@@ -139,5 +139,5 @@
       "vfx_start_frame": 1
     }
   },
-  "_timing_source": "docs/Animation_Integration_Spec.md §1–1.2; game/core/combat_rules.gd WARRIOR.combo and MAGE; game/scenes/player/player.gd RUN_SPEED, DODGE_TIME, DODGE_IFRAMES; game/scenes/player/player_combat.gd setup, _warrior, _mage and _cast; game/data/skills.json skills"
+  "_timing_source": "docs/art/Animation_Integration_Spec.md §1–1.2; game/core/combat_rules.gd WARRIOR.combo and MAGE; game/scenes/player/player.gd RUN_SPEED, DODGE_TIME, DODGE_IFRAMES; game/scenes/player/player_combat.gd setup, _warrior, _mage and _cast; game/data/skills.json skills"
 }

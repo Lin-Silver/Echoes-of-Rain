@@ -11,7 +11,7 @@
 1. **本项目技能 `pixel-character-sprites`**（`.agents/skills/pixel-character-sprites/SKILL.md`）。可以用 `$pixel-character-sprites` 调用，也可以直接读这个文件。开头的「失败原因」逐条对应这次被否的问题，后面的比例、头发、脸、描边、配色、动画规则和停点都必须照做。
 2. `art_source/concept/lian_turnaround.png`：外观以这张设定板为准。
 3. `game/assets/art/portraits/lian/`：脸和发型参考。
-4. `docs/Animation_Integration_Spec.md`、两份现有 manifest：帧数、帧率和事件帧照旧，不改时序。
+4. `docs/art/Animation_Integration_Spec.md`、两份现有 manifest：帧数、帧率和事件帧照旧，不改时序。
 
 ## 这次被否的具体问题
 
@@ -44,7 +44,7 @@
 
 另外附一张法师持书的同比例草帧，证明换职业仍是同一个人。
 
-**交付后停下，写 `docs/Art_Delivery_Report_Lian_Redraw_Hero.md`，等用户选定 A、B 或 C 并回复「通过」。** 不改 manifest，不改游戏代码，也不替换 `game/assets/art/sprites/lian_*` 的现有文件。
+**交付后停下，写 `docs/art/Art_Delivery_Report_Lian_Redraw_Hero.md`，等用户选定 A、B 或 C 并回复「通过」。** 不改 manifest，不改游戏代码，也不替换 `game/assets/art/sprites/lian_*` 的现有文件。
 
 ## 第 2 步：用户选定后
 

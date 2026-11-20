@@ -1,6 +1,6 @@
 # Round 18 Audio Record (2026-11-18)
 
-Basis: the user's request to make the audio ("Start the audio"), after choosing code-generated sound over recorded or licensed material. The spec is `docs/Art_Audio_Production_List.md` §6.
+Basis: the user's request to make the audio ("Start the audio"), after choosing code-generated sound over recorded or licensed material. The spec is `docs/art/Art_Audio_Production_List.md` §6.
 
 **No NVIDIA call was made** (budget file unchanged at 80/80). The playtest build `build/playtest-web` (source `cba1540`) and `build/playtest-profile` are untouched; this round's build has its own folder.
 
@@ -11,7 +11,7 @@ Basis: the user's request to make the audio ("Start the audio"), after choosing 
 All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines.
 
 The following are not in any commit:
-- your ledger (`docs/Dev_Progress_Ledger.md`);
+- your ledger (`docs/project/Dev_Progress_Ledger.md`);
 - the independent QA files, the old prompts and the real save;
 - `Contest_QA.md`, which someone else changed during this round;
 - the Godot `.import` files for Codex's art batch 0 PNGs. My import run created them; they are left for that work.
@@ -208,7 +208,7 @@ The signal is measured by tapping every audio node the game connects to the spea
 - **Untested hook paths.** Some event sounds have no dedicated test: travel, lift, rubbing, receiver, prism and the resolution/epilogue music path. They are wired to existing events and their ids are checked to exist, but they have not been heard in a real run.
 - **No positional panning.** Distance only changes volume, not left/right. This keeps Web sample playback simple.
 - **DaVinci Resolve was not needed.** It could still be used later for an optional listening and mixing pass.
-- **Not yet in the playtest build.** The playtest build has no audio. To hear it in the game, serve `build/r18-web-85cbea5` (for example `tools/playtest_web.bat` pointed at that folder, or the manual `python -m http.server` command in `docs/Playtest_Chapter1.md` with this folder). Use a different profile folder if the playtest profile should stay as it is.
+- **Not yet in the playtest build.** The playtest build has no audio. To hear it in the game, serve `build/r18-web-85cbea5` (for example `tools/playtest_web.bat` pointed at that folder, or the manual `python -m http.server` command in `docs/qa/Playtest_Chapter1.md` with this folder). Use a different profile folder if the playtest profile should stay as it is.
 
 ## 5. Next
 

@@ -4,14 +4,14 @@
 
 ## 从哪里开始
 
-1. **Claude Code 主开发者首先读取** `CLAUDE.md` 和 `AGENTS.md`，再按其中顺序读取 `Agent.md`、`GDD.md`、`Chapter_01_Story.md`、**`Chapter_01_Full_Script.md`**。
-2. **先读 `Chapter_01_Full_Script.md` 与 `Narrative_Audit_v4.md`**：原剧情圣经保留事实权威，新文件补齐制作文本；若冲突需报告，不得以新编对白推翻43项已确认设计。
-3. **第一次真正动手前**，执行 `Agent_Handoff_Prompts.md` 的「首次启动：审计与最小可行原型」提示词。先识别真实仓库状态、锁定 Godot 版本、验证目标平台，再开始代码变更。
-4. `Implementation_Plan.md` 给出可执行任务、依赖关系、负责人、客观完成标准。每次只认领明确边界的一个任务或小任务包。
-5. `AI_NPC_Contract.md` 和 `contracts/` 是 AI 业务契约候选基线；Claude Code **先冻结 schema，再逐步实现 Godot 与 Worker**。`fixtures/` 是合成测试样例，不能冒称运行日志。
-6. `Art_Production_Guide.md` 是 GPT 生图、素材审查、切图及引擎导入规范；`Asset_License_Register.md` 是资源许可登记模板。
-7. `Verification_Plan.md` 是真实测试/发布门禁；`Post_Release_WeChat_Prompt.md` 只能在游戏完成之后执行。
-8. `Contest_QA.md` 记录官方群/技术支持需确认的问题；没有官方答复的都标为未确认。
+1. **Claude Code 主开发者首先读取** `CLAUDE.md` 和 `AGENTS.md`，再按其中顺序读取 `Agent.md`、`docs/design/GDD.md`、`docs/story/Chapter_01_Story.md`、**`docs/story/Chapter_01_Full_Script.md`**。
+2. **先读 `docs/story/Chapter_01_Full_Script.md` 与 `docs/story/Narrative_Audit_v4.md`**：原剧情圣经保留事实权威，新文件补齐制作文本；若冲突需报告，不得以新编对白推翻43项已确认设计。
+3. **第一次真正动手前**，执行 `docs/project/Agent_Handoff_Prompts.md` 的「首次启动：审计与最小可行原型」提示词。先识别真实仓库状态、锁定 Godot 版本、验证目标平台，再开始代码变更。
+4. `docs/design/Implementation_Plan.md` 给出可执行任务、依赖关系、负责人、客观完成标准。每次只认领明确边界的一个任务或小任务包。
+5. `docs/design/AI_NPC_Contract.md` 和 `contracts/` 是 AI 业务契约候选基线；Claude Code **先冻结 schema，再逐步实现 Godot 与 Worker**。`fixtures/` 是合成测试样例，不能冒称运行日志。
+6. `docs/art/Art_Production_Guide.md` 是 GPT 生图、素材审查、切图及引擎导入规范；`docs/art/Asset_License_Register.md` 是资源许可登记模板。
+7. `docs/design/Verification_Plan.md` 是真实测试/发布门禁；`docs/project/Post_Release_WeChat_Prompt.md` 只能在游戏完成之后执行。
+8. `docs/project/Contest_QA.md` 记录官方群/技术支持需确认的问题；没有官方答复的都标为未确认。
 
 ## 已确认的作品边界
 
@@ -27,43 +27,44 @@
 
 | 类别 | 状态 | 证据/下一动作 |
 |---|---|---|
-| 43 项策划选择 | **已由用户确认** | `GDD.md` §1.1 |
-| 剧情圣经 | **已记录固定世界真相及角色知识** | `Chapter_01_Story.md` |
-| 第一章完整剧本 | **本轮新补写的剧情制作文本**，含主要场景和固定对白；新细节待用户审阅，不是已演出或已实测游时 | `Chapter_01_Full_Script.md` |
+| 43 项策划选择 | **已由用户确认** | `docs/design/GDD.md` §1.1 |
+| 剧情圣经 | **已记录固定世界真相及角色知识** | `docs/story/Chapter_01_Story.md` |
+| 第一章完整剧本 | **本轮新补写的剧情制作文本**，含主要场景和固定对白；新细节待用户审阅，不是已演出或已实测游时 | `docs/story/Chapter_01_Full_Script.md` |
 | Godot 游戏与 Cloudflare 网关 | **未核查任何真实源码或运行记录** | 开工后先核查真实仓库 |
-| 魔搭 Static / WASM / IndexedDB / Turnstile | **设计路线已确认，目标平台兼容性尚未实测** | `Verification_Plan.md` |
-| 赛规官方问答 | **未取得本项目官方群专门答复** | `Contest_QA.md` |
+| 魔搭 Static / WASM / IndexedDB / Turnstile | **设计路线已确认，目标平台兼容性尚未实测** | `docs/design/Verification_Plan.md` |
+| 赛规官方问答 | **未取得本项目官方群专门答复** | `docs/project/Contest_QA.md` |
 | 游戏截图、完成视频、通关时长、性能 | **未验证** | 不能用概念图或合成数据填充 |
 
 ## 文档权威与冲突处理
 
-法律/适用平台条款/当期官方赛规 > `Agent.md` 的安全和验收约束 > `Chapter_01_Story.md` 的世界事实与剧情不变量 > `GDD.md` **已确认**的 43 项选择 > 已批准的接口契约 > 具体任务建议。若发现互相冲突，记录冲突并协调，不能凭模型个人喜好隐式更改。凡未被 43 项确认的具体数值、技能名字、故事台词、文件夹和 UI 结构，都是工程建议/候选，不自动升级为用户确定要求。
+法律/适用平台条款/当期官方赛规 > `Agent.md` 的安全和验收约束 > `docs/story/Chapter_01_Story.md` 的世界事实与剧情不变量 > `docs/design/GDD.md` **已确认**的 43 项选择 > 已批准的接口契约 > 具体任务建议。若发现互相冲突，记录冲突并协调，不能凭模型个人喜好隐式更改。凡未被 43 项确认的具体数值、技能名字、故事台词、文件夹和 UI 结构，都是工程建议/候选，不自动升级为用户确定要求。
 
 ## 文件清单
 
 | 文件 | 作用 |
 |---|---|
-| `History_Audit.md` | 43 项历史复核、旧版冲突与未定事项 |
+| `docs/README.md` | 文档目录索引（各子目录用途） |
+| `docs/project/History_Audit.md` | 43 项历史复核、旧版冲突与未定事项 |
 | `AGENTS.md` | 全部开发 Agent 的共享规则入口 |
 | `CLAUDE.md` | Claude Code 精简入口（链接同一份规范） |
 | `Agent.md` | 完整 Agent 开发规则、Git/版权/安全不变量 |
-| `GDD.md` | 43 项决策登记、玩法与技术规格 |
-| `Chapter_01_Story.md` | 作者固定世界真相、角色知识与主线 DAG |
-| `Chapter_01_Full_Script.md` | 新编完整逐场剧情、固定对白、分支、三结局与NPC个人事件的制作输入 |
-| `Godot_Local_Setup.md` | 本地Godot安装、导出模板、CLI和可选MCP说明 |
-| `Narrative_Audit_v4.md` | 剧情覆盖、冲突检查、未证实与待用户审阅项 |
-| `Story_Scene_Index.csv` | 剧情场景索引，43条制作状态均为SPEC_ONLY，不代表已实现 |
-| `Document_Validation.md` | 此次文档结构和JSON Schema实际静态核查记录 |
-| `Implementation_Plan.md` | 可认领的任务、依赖与交付次序 |
-| `AI_NPC_Contract.md` | 客户端/Worker/模型边界、Schema、事件验收 |
+| `docs/design/GDD.md` | 43 项决策登记、玩法与技术规格 |
+| `docs/story/Chapter_01_Story.md` | 作者固定世界真相、角色知识与主线 DAG |
+| `docs/story/Chapter_01_Full_Script.md` | 新编完整逐场剧情、固定对白、分支、三结局与NPC个人事件的制作输入 |
+| `docs/design/Godot_Local_Setup.md` | 本地Godot安装、导出模板、CLI和可选MCP说明 |
+| `docs/story/Narrative_Audit_v4.md` | 剧情覆盖、冲突检查、未证实与待用户审阅项 |
+| `docs/story/Story_Scene_Index.csv` | 剧情场景索引，43条制作状态均为SPEC_ONLY，不代表已实现 |
+| `docs/project/Document_Validation.md` | 此次文档结构和JSON Schema实际静态核查记录 |
+| `docs/design/Implementation_Plan.md` | 可认领的任务、依赖与交付次序 |
+| `docs/design/AI_NPC_Contract.md` | 客户端/Worker/模型边界、Schema、事件验收 |
 | `contracts/*.json` | 草案 JSON Schema，尚未等同已集成的 API |
 | `fixtures/*.json` | 供实现后转化为自动化用例的模拟数据 |
-| `Art_Production_Guide.md` | GPT 视觉生产、切图与像素资产质量门槛 |
-| `Agent_Handoff_Prompts.md` | Claude Code 独立开发、GPT 编剧/美术与 Codex 独立实机QA提示词 |
-| `Verification_Plan.md` | 测试证据、验收用例与发布门禁 |
-| `Asset_License_Register.md` | 许可台账模板，不是已经获得授权的清单 |
-| `Contest_QA.md` | 官网依据、35 项赛事/部署待确认 Q&A |
-| `Post_Release_WeChat_Prompt.md` | 实机截图/视频/创作手记/公众号执行提示词 |
+| `docs/art/Art_Production_Guide.md` | GPT 视觉生产、切图与像素资产质量门槛 |
+| `docs/project/Agent_Handoff_Prompts.md` | Claude Code 独立开发、GPT 编剧/美术与 Codex 独立实机QA提示词 |
+| `docs/design/Verification_Plan.md` | 测试证据、验收用例与发布门禁 |
+| `docs/art/Asset_License_Register.md` | 许可台账模板，不是已经获得授权的清单 |
+| `docs/project/Contest_QA.md` | 官网依据、35 项赛事/部署待确认 Q&A |
+| `docs/project/Post_Release_WeChat_Prompt.md` | 实机截图/视频/创作手记/公众号执行提示词 |
 
 ## 外部官方信息（核查于 2026-11-12）
 

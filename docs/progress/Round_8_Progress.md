@@ -1,6 +1,6 @@
 # Round 8 Progress Record (2026-11-15)
 
-Basis: `docs/Round_7_Independent_QA.md` and `docs/Claude_Code_Next_Prompt_Round_8.md`.
+Basis: `docs/qa/Round_7_Independent_QA.md` and `docs/prompts/Claude_Code_Next_Prompt_Round_8.md`.
 
 Commits on the existing branch (no new branch, nothing pushed or published):
 - `a36e813` — R8 fixes, keyboard-choice fix, C27 and E01–E03.

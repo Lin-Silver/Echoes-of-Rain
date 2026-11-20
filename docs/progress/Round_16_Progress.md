@@ -1,7 +1,7 @@
 # Round 16 Progress Record (2026-11-18)
 
 Basis:
-- the user's Round 16 request (baseline `main@7100bed` accepted) and `docs/Claude_Code_Next_Prompt_Round_16.md`;
+- the user's Round 16 request (baseline `main@7100bed` accepted) and `docs/prompts/Claude_Code_Next_Prompt_Round_16.md`;
 - the independent QA probe `build/independent-r15-review/probe.gd` and `probe.log`;
 - the real call-80 artifacts `build/r15-evidence/web-ai-tell/chrome/ai-tell-{call,done}.json`.
 
@@ -9,12 +9,12 @@ Basis:
 
 ## Commits
 
-All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines. The user's ledger (`docs/Dev_Progress_Ledger.md`, `eb4d164d…`), the independent QA files, the old prompts and the real save are untouched and not in any commit.
+All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines. The user's ledger (`docs/project/Dev_Progress_Ledger.md`, `eb4d164d…`), the independent QA files, the old prompts and the real save are untouched and not in any commit.
 
 | Commit | Content |
 |---|---|
 | `cba1540` | Memories and promises rest on the game's own records; promise outcome from the bound plan's events; player-confirmed appointments; hardened isolation wrapper; single test entry; browser tool `web_r16_check.py` |
-| (this record) | Playtest kit (`tools/playtest_web.bat`, `docs/Playtest_Chapter1.md`) and this record |
+| (this record) | Playtest kit (`tools/playtest_web.bat`, `docs/qa/Playtest_Chapter1.md`) and this record |
 
 Web build, exported through `tools/godot_isolated.sh` from `cba1540` (WASM `fc74679e…` and JS `33c94cb3…` unchanged):
 
@@ -154,7 +154,7 @@ The browser pass was interrupted several times when the session ended; a detache
   - It opens Chrome with the project-local profile `build\playtest-profile`, leaving your normal profile untouched.
   - A key press stops the server; the script ends with `pause`.
   - Smoke-tested on that exact folder in a throwaway profile: title, New Game, prologue, "AI: offline", no page errors (`playtest-smoke/`).
-- **Timing sheet and instructions:** `docs/Playtest_Chapter1.md`.
+- **Timing sheet and instructions:** `docs/qa/Playtest_Chapter1.md`.
   - Spoiler-free: checkpoints are only the goal lines and screens the player sees anyway.
   - Separate columns for main-path active time, free exploration, reading, AI wait and stuck time, plus a stuck-point log and a short feel rating.
 - **Offline scope:** the whole Chapter 1 main path, fights, saves, endings and the after-chapter exploration. AI free talk is offline (no gateway, no budget), and the game says so.

@@ -46,5 +46,5 @@
       "blend": "add"
     }
   },
-  "_timing_source": "game/core/combat_rules.gd WARRIOR.combo (reach widths 40, 44, 52); game/scenes/player/player_combat.gd setup and _warrior: _hitbox scales x by reach.x / 40; game/scenes/combat/hitbox.gd setup: shape.position = offset (28,-28) inside the scaled Area2D; docs/Animation_Integration_Spec.md §1.1 events"
+  "_timing_source": "game/core/combat_rules.gd WARRIOR.combo (reach widths 40, 44, 52); game/scenes/player/player_combat.gd setup and _warrior: _hitbox scales x by reach.x / 40; game/scenes/combat/hitbox.gd setup: shape.position = offset (28,-28) inside the scaled Area2D; docs/art/Animation_Integration_Spec.md §1.1 events"
 }

@@ -5,15 +5,15 @@
 ## Mandatory reading order
 
 1. `Agent.md` — security, compliance, Git and acceptance rules (highest project-level constraint).
-2. `Chapter_01_Story.md` — canonical lore, NPC knowledge limits and evidence DAG; **`Chapter_01_Full_Script.md`** — newly written full production screenplay, fixed scene lines, branches and three endings.
-3. `Narrative_Audit_v4.md` — reviewed coverage and proposed authored details; `Godot_Local_Setup.md` — native Godot/CLI/export setup; MCP optional.
-4. `GDD.md` — 43 confirmed decisions, gameplay specification, deployment and QA criteria.
-5. `Implementation_Plan.md` — ID-based backlog, dependency DAG, file ownership, deliverables.
-6. `AI_NPC_Contract.md`, `contracts/*.json` — proposed Godot/Worker interface contract; align schemas before implementation.
-7. `Verification_Plan.md` — tests and evidence, `Art_Production_Guide.md` — GPT art/asset checks, `Asset_License_Register.md` — license template.
-8. `Agent_Handoff_Prompts.md` — Claude Code development prompt, GPT author/art role, Codex independent code review and actual playtest.
-9. `History_Audit.md` — previous-draft conflicts; `Contest_QA.md` — organizer unknowns.
-10. `Post_Release_WeChat_Prompt.md` — execute **only after** real playable build and evidence are available.
+2. `docs/story/Chapter_01_Story.md` — canonical lore, NPC knowledge limits and evidence DAG; **`docs/story/Chapter_01_Full_Script.md`** — newly written full production screenplay, fixed scene lines, branches and three endings.
+3. `docs/story/Narrative_Audit_v4.md` — reviewed coverage and proposed authored details; `docs/design/Godot_Local_Setup.md` — native Godot/CLI/export setup; MCP optional.
+4. `docs/design/GDD.md` — 43 confirmed decisions, gameplay specification, deployment and QA criteria.
+5. `docs/design/Implementation_Plan.md` — ID-based backlog, dependency DAG, file ownership, deliverables.
+6. `docs/design/AI_NPC_Contract.md`, `contracts/*.json` — proposed Godot/Worker interface contract; align schemas before implementation.
+7. `docs/design/Verification_Plan.md` — tests and evidence, `docs/art/Art_Production_Guide.md` — GPT art/asset checks, `docs/art/Asset_License_Register.md` — license template.
+8. `docs/project/Agent_Handoff_Prompts.md` — Claude Code development prompt, GPT author/art role, Codex independent code review and actual playtest.
+9. `docs/project/History_Audit.md` — previous-draft conflicts; `docs/project/Contest_QA.md` — organizer unknowns.
+10. `docs/project/Post_Release_WeChat_Prompt.md` — execute **only after** real playable build and evidence are available.
 
 If a file is missing or this is only a planning directory, report that fact; do not pretend a Godot repository, Web release, Cloudflare Worker or running test already exists.
 
@@ -37,7 +37,7 @@ If a file is missing or this is only a planning directory, report that fact; do 
 - **Do not create any new Git branch unless the user explicitly asks.** Never force-push, discard user changes or modify releases without authorization. Use English filenames. Any `.bat` created must end with `pause`.
 - Preserve existing changes; edit narrowly, report every changed file and actual executable tests with success/failure details. Mark unrun tests **NOT RUN** and unfinished features **NOT IMPLEMENTED**.
 - Avoid model-driven game-state mutation, prompt-as-authentication, client API Keys, unlimited upstream spending, unauthorized third-party assets, and fake screenshots.
-- Code license, asset license, external Cloudflare inference contest eligibility, AI NPC open-source timing/scope and promotion rights require organizer/user decisions: read `Contest_QA.md` and preserve outstanding questions.
+- Code license, asset license, external Cloudflare inference contest eligibility, AI NPC open-source timing/scope and promotion rights require organizer/user decisions: read `docs/project/Contest_QA.md` and preserve outstanding questions.
 - Keep the user-confirmed design intact; separate **confirmed requirements**, **implementation proposals**, **verified implementation**, and **acceptance evidence**.
 
 ## Claude Code developer, GPT narrative/art and Codex independent QA
@@ -45,7 +45,7 @@ If a file is missing or this is only a planning directory, report that fact; do 
 - **Claude Code is the sole implementation and integration lead** for `game/**`, `web/**`, `gateway/**`, `contracts/**`, NPC data, tests, and build/release preparation. This supersedes older Codex/Claude directory-owner assignments. Codex has the **dedicated independent reviewer / real-run QA role** at playable milestones; it should test actual builds, report reproducible defects and retest after Claude Code fixes. Codex does not co-own source files or replace Claude Code as implementer.
 - **GPT** is the author of the full scene-by-scene draft and preferred creator of original concept art, art direction and image drafts. Those images are not automatically production-ready tiles/sprites or authentic gameplay screenshots; Claude Code must validate sizes, transparent pixels, frame grids, rights and Godot imports.
 - Maintain one versioned `contracts/**` interface and update both Godot and Worker callers plus tests when it changes; no unsynchronized fork. New branches/worktrees require explicit user permission.
-- First perform real repository audit `T00`, then implement and verify the next dependency-ready task. See `Agent_Handoff_Prompts.md` for a full-project first prompt. Report actual changed paths, tested outcomes, commit if made, and blockers. Production publication requires user approval.
+- First perform real repository audit `T00`, then implement and verify the next dependency-ready task. See `docs/project/Agent_Handoff_Prompts.md` for a full-project first prompt. Report actual changed paths, tested outcomes, commit if made, and blockers. Production publication requires user approval.
 
 ## Immediate scope
 

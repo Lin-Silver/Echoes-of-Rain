@@ -1,13 +1,13 @@
 # 给 Codex：《雨界回声》第一章正式图像制作
 
-你负责《雨界回声》第一章的**正式图像资产**制作：角色、敌人与 Boss、场景、道具、特效、UI 和演出图。完整清单和规格见 `docs/Art_Audio_Production_List.md` §0–§5，以它为准；本提示只说明分工、顺序和验收。音频不在你的范围内。
+你负责《雨界回声》第一章的**正式图像资产**制作：角色、敌人与 Boss、场景、道具、特效、UI 和演出图。完整清单和规格见 `docs/art/Art_Audio_Production_List.md` §0–§5，以它为准；本提示只说明分工、顺序和验收。音频不在你的范围内。
 
 ## 先读
 
 1. `AGENTS.md`、`Agent.md`：仓库规则。
 2. `Art_Production_Guide.md`：美术圣经、固定外观、分工边界。
-3. `docs/Art_Audio_Production_List.md`：本轮清单、尺寸、帧数、目录、授权要求。
-4. `docs/Animation_Integration_Spec.md`：帧条、锚点、时间契约和 manifest 格式。
+3. `docs/art/Art_Audio_Production_List.md`：本轮清单、尺寸、帧数、目录、授权要求。
+4. `docs/art/Animation_Integration_Spec.md`：帧条、锚点、时间契约和 manifest 格式。
 5. `Chapter_01_Story.md`、`Chapter_01_Full_Script.md`：人物身份与场景氛围。只用来定外观，不改剧情。
 6. 运行中的参照：`game/data/world/areas/*.json`（每区道具和位置），`game/scenes/enemies/*.gd`（敌人行为和预警），`game/data/skills.json`（技能与元素）。
 
@@ -59,7 +59,7 @@
 
 - **帧条：** `game/assets/art/sprites/<角色或敌人>/<anim>.png`，同目录放 `manifest.json`。
   - `frame_size` 写**世界**尺寸，加 `"density": 2`。
-  - `events` 写命中帧、释放帧等。命中帧号以 `docs/Animation_Integration_Spec.md` 为准；其他角色和敌人没有规格的，按代码中的预警、出手、恢复时长推出来，并在 manifest 的 `"_timing_source"` 写明依据的代码文件和常量。
+  - `events` 写命中帧、释放帧等。命中帧号以 `docs/art/Animation_Integration_Spec.md` 为准；其他角色和敌人没有规格的，按代码中的预警、出手、恢复时长推出来，并在 manifest 的 `"_timing_source"` 写明依据的代码文件和常量。
 - **瓦片：** `game/assets/art/tiles/<area>.png`，8×4 格、每格 64×64 源像素，并附 `tiles_<area>.json` 标明每格用途。
 - **背景：** `game/assets/art/backgrounds/<area>_far.png`、`_mid.png`、`_near.png`。左右边缘**无缝**：把图首尾相接，拼缝要看不出来。
 - **道具：** `game/assets/art/props/<名称>.png`，多状态或多帧用横向帧条。
@@ -79,7 +79,7 @@
    预览工具按世界尺寸检查。如果它还不认识 `density: 2`，就如实写进报告，由 Claude Code 补上，不要改它。
 3. **场景检查：** 背景首尾拼接图、瓦片 3×3 拼接样张（检查接缝），交付到 `build/art-preview/`。
 4. **一致性：** 用同一张对照表并排检查璃安的每一帧，发长、披风、吊坠、瞳色是否一致。
-5. **报告：** `docs/Art_Delivery_Report_<批次>.md`，写明：交付文件清单、哈希、尺寸、预览图路径、已知问题、需要我决定的事项。只写真实做完和看过的内容；没做或没验证的，标「未做」或「未验证」。
+5. **报告：** `docs/art/Art_Delivery_Report_<批次>.md`，写明：交付文件清单、哈希、尺寸、预览图路径、已知问题、需要我决定的事项。只写真实做完和看过的内容；没做或没验证的，标「未做」或「未验证」。
 
 ## 不要做的事
 

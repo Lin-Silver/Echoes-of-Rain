@@ -1,6 +1,6 @@
 # 《雨界回声》第一章：美术与音频制作清单
 
-> 2026-11-18，依据 `main@4e3e62a` 的实际运行代码和数据整理（`game/data/world/areas/*.json`、`game/scenes/**`、`game/core/combat_rules.gd`、`game/scenes/enemies/*.gd`、`game/data/skills.json`、`game/data/items.json`），并对照 `Art_Production_Guide.md`、`docs/Animation_Integration_Spec.md`、GDD §10 和第 34 项决定。
+> 2026-11-18，依据 `main@4e3e62a` 的实际运行代码和数据整理（`game/data/world/areas/*.json`、`game/scenes/**`、`game/core/combat_rules.gd`、`game/scenes/enemies/*.gd`、`game/data/skills.json`、`game/data/items.json`），并对照 `Art_Production_Guide.md`、`docs/art/Animation_Integration_Spec.md`、GDD §10 和第 34 项决定。
 >
 > **现状。** 游戏中 49 张图全部是程序占位图（`game/assets/placeholder/`）。敌人、Boss、技能特效和大部分 UI 由代码画几何形状。项目里没有任何音频文件，只有一个总音量设置，没有音频总线。
 
@@ -12,7 +12,7 @@
 | 画风 | 高细节电影化像素风；硬像素边，**无抗锯齿外沿、无半透明毛边**（光效图层除外）；有限调色板；按区域设定色板（见 §3） |
 | 透明 | 真 Alpha PNG，无底色、无阴影底板、无文字、无水印 |
 | 朝向与锚点 | 角色和敌人一律**朝右**（游戏用 `flip_h` 镜像）。**脚底贴帧最底行、水平居中**，所有帧接地点一致 |
-| 动画交付 | 每个动画一条**横向帧条**，帧与帧之间无间隔，帧尺寸完全一致，另附 `manifest.json`（格式见 `docs/Animation_Integration_Spec.md` §3：frame_size 按**世界**尺寸写，另加 `"density": 2`） |
+| 动画交付 | 每个动画一条**横向帧条**，帧与帧之间无间隔，帧尺寸完全一致，另附 `manifest.json`（格式见 `docs/art/Animation_Integration_Spec.md` §3：frame_size 按**世界**尺寸写，另加 `"density": 2`） |
 | 目录 | 正式资产放在 `game/assets/art/<类别>/<名称>/`。**不覆盖** `game/assets/placeholder/`，占位图在正式图接入并验收前保留 |
 | 源稿 | 可编辑源文件（.aseprite / .psd / 分层 PNG）放在 `art_source/<同路径>/`；概念图放在 `art_source/concept/`，不进入游戏包 |
 | 授权 | 每个交付文件在 `Asset_License_Register.md` 登记一行：作者或生成工具、提示词或参考来源、编辑、SHA-256、分发条件。授权不明者不进包 |
@@ -31,7 +31,7 @@
 | C9 | 镇民 ×3 种外观 | 同上 | idle 2@3，walk 6@8 | 现为 1 种占位镇民 |
 | C10 | 梦境中幼年璃安剪影 | 32×44 → 64×88 | idle 2@3 | 梦境场景 |
 
-时间窗以代码为准：出手帧对齐判定开始时刻，见 `docs/Animation_Integration_Spec.md` §1。
+时间窗以代码为准：出手帧对齐判定开始时刻，见 `docs/art/Animation_Integration_Spec.md` §1。
 
 **主要角色还需立绘**（对话框用）：璃安、铃、祈、岩、黎、顾、阿澈，每人 1 张中性像 + 2–3 种表情，源 256×256 透明，胸像。对话框目前没有立绘位，接入时由 Claude Code 加。
 
@@ -101,7 +101,7 @@
 
 ## 6. 音频
 
-> **状态（2026-11-18）：** 第一版已由 `tools/audio/` 程序合成并接入游戏，记录见 `docs/Round_18_Audio.md`。曲目比下表短（每首约 0:40–1:31，循环），以控制网页包体；**人工试听尚未做**。
+> **状态（2026-11-18）：** 第一版已由 `tools/audio/` 程序合成并接入游戏，记录见 `docs/progress/Round_18_Audio.md`。曲目比下表短（每首约 0:40–1:31，循环），以控制网页包体；**人工试听尚未做**。
 
 ### 6.1 音乐（循环，OGG Vorbis，带循环点）
 

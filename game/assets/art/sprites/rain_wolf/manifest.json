@@ -76,5 +76,5 @@
       "phase_seconds": 0.4
     }
   },
-  "_timing_source": "game/scenes/enemies/enemy_types.gd RainWolf.configure: telegraph=.45, attack=.35, recover=.7, stagger=.9, move_speed=55, lunge_speed=380; game/scenes/enemies/enemy.gd: _physics_process, _start_attack, _flash and receive_hit; docs/Animation_Integration_Spec.md §2"
+  "_timing_source": "game/scenes/enemies/enemy_types.gd RainWolf.configure: telegraph=.45, attack=.35, recover=.7, stagger=.9, move_speed=55, lunge_speed=380; game/scenes/enemies/enemy.gd: _physics_process, _start_attack, _flash and receive_hit; docs/art/Animation_Integration_Spec.md §2"
 }

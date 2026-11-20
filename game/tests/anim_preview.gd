@@ -1,5 +1,5 @@
 extends Node2D
-## Isolated sprite test-fitting (docs/Animation_Integration_Spec.md §4).
+## Isolated sprite test-fitting (docs/art/Animation_Integration_Spec.md §4).
 ##   godot --path game res://tests/anim_preview.tscn -- --sprites=res://assets/art/sprites/<char> --out=<dir>
 ##     [--vfx=res://assets/art/vfx/<set>]   overlays that set's animation of the same name, frame-synced
 ## Without --sprites it previews the current placeholder sheet (as a smoke test).

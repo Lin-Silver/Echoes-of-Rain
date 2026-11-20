@@ -1,6 +1,6 @@
 # Round 9 Progress Record (2026-11-15)
 
-Basis: `docs/Round_8_Independent_QA.md` and `docs/Claude_Code_Next_Prompt_Round_9.md`.
+Basis: `docs/qa/Round_8_Independent_QA.md` and `docs/prompts/Claude_Code_Next_Prompt_Round_9.md`.
 
 Commits on the existing branch (no new branch, nothing pushed or published):
 - `250c6c7` — R9-01..R9-03.

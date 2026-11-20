@@ -1,10 +1,10 @@
 # Agent.md — 《雨界回声》全局开发 Agent 规范与参赛约束
 
-> **v3.0｜2026-11-12｜开发主责已切换 Claude Code，设计规范不代表任何仓库功能已实现。** 根据可访问的历史上下文、既有文档和用户确认的 43 项决定复核；差异见 `History_Audit.md`。适用于 Claude Code 主开发者、独立实机QA的 Codex、GPT 编剧及视觉制作、人工开发者和发布验收执行者。对应入口 `AGENTS.md` / `CLAUDE.md`，玩法规格 `GDD.md`，剧情真相 `Chapter_01_Story.md`，新增逐场剧本 `Chapter_01_Full_Script.md`，工程计划 `Implementation_Plan.md`，AI 契约 `AI_NPC_Contract.md`，测试 `Verification_Plan.md`，视觉 `Art_Production_Guide.md`，发布 `Post_Release_WeChat_Prompt.md`，未决赛规 `Contest_QA.md`。
+> **v3.0｜2026-11-12｜开发主责已切换 Claude Code，设计规范不代表任何仓库功能已实现。** 根据可访问的历史上下文、既有文档和用户确认的 43 项决定复核；差异见 `docs/project/History_Audit.md`。适用于 Claude Code 主开发者、独立实机QA的 Codex、GPT 编剧及视觉制作、人工开发者和发布验收执行者。对应入口 `AGENTS.md` / `CLAUDE.md`，玩法规格 `docs/design/GDD.md`，剧情真相 `docs/story/Chapter_01_Story.md`，新增逐场剧本 `docs/story/Chapter_01_Full_Script.md`，工程计划 `docs/design/Implementation_Plan.md`，AI 契约 `docs/design/AI_NPC_Contract.md`，测试 `docs/design/Verification_Plan.md`，视觉 `docs/art/Art_Production_Guide.md`，发布 `docs/project/Post_Release_WeChat_Prompt.md`，未决赛规 `docs/project/Contest_QA.md`。
 
 ## 1. 约束优先级与真实状态
 
-法律/平台服务条款/当前官方参赛规则 > 本文安全、版权、不可伪造验收约束 > `Chapter_01_Story.md` 固定世界真相与事件 DAG > `GDD.md` 的 43 项已确认决策及玩法规格 > 当前开发任务 > Agent 的自主建议。**文档发生矛盾不能悄悄二选一，必须指出并请求针对冲突的决定。** 已确认设计优先级高于老版本建议，所有未实测的 API、功能、参数标记为“待实现/待验证”。
+法律/平台服务条款/当前官方参赛规则 > 本文安全、版权、不可伪造验收约束 > `docs/story/Chapter_01_Story.md` 固定世界真相与事件 DAG > `docs/design/GDD.md` 的 43 项已确认决策及玩法规格 > 当前开发任务 > Agent 的自主建议。**文档发生矛盾不能悄悄二选一，必须指出并请求针对冲突的决定。** 已确认设计优先级高于老版本建议，所有未实测的 API、功能、参数标记为“待实现/待验证”。
 
 没有仓库访问或没有检查工程时，不得声称已读文件树、运行 Godot、通过测试、部署魔搭或访问 Cloudflare。开始任何代码修改前先检查真实路径、Git 工作树、现有结构、导出预设、真实测试命令和资源许可证；不得补造不存在的命令、脚本、环境变量、API 密钥、版本号或测试日志。
 
@@ -15,7 +15,7 @@
 - 作品为**原创、可独立游玩的大型第一章 Demo**，不许偷换成单纯 AI 聊天网页、短垂直演示或只有剧情文本的作品。
 - 第一章**不含支线的主线时长目标至少约 60 分钟**；需要实际新存档试玩计时验证。约 6 小时是尚未承诺的长期设想，不得通过重复刷怪、跑图、不可跳过对话、AI 等待凑时间。
 - 先满足可玩性、完整主线、双职业可通关、NPC 行为闭环、存档可靠和公开部署，再决定如何填充美术或支线。不能为了 deadline 将未实现功能写进宣传或“完成列表”。
-- 已确认 43 项的索引和边界见 `GDD.md` §1.1。不要依据旧版 GDD 擅自恢复首章符文、首章转职、4 技能池、低分辨率、45–75 分钟承诺或旧 Boss 称谓。
+- 已确认 43 项的索引和边界见 `docs/design/GDD.md` §1.1。不要依据旧版 GDD 擅自恢复首章符文、首章转职、4 技能池、低分辨率、45–75 分钟承诺或旧 Boss 称谓。
 
 ## 3. 必须遵守的剧情与角色不变量
 
@@ -45,7 +45,7 @@ F 沉没森林、M 旧矿坑、S 镇内档案三路允许重排并互相影响�
 | 动画 | 关键动作逐帧，普通动作复用、特效组合；电影化关键过场、传统 RPG 普通对话 |
 | 声音 | 探索氛围音乐与战斗配乐动态切换、分层雨/钟声和战斗反馈；**全部人物没有配音/TTS** |
 
-候选技能名称、具体键位、攻击倍率、掉落概率、装备槽数、难度倍数及游戏时间均须依据 `GDD.md` 的未定标记处理，不得自行解释为用户确认的精确数值。
+候选技能名称、具体键位、攻击倍率、掉落概率、装备槽数、难度倍数及游戏时间均须依据 `docs/design/GDD.md` 的未定标记处理，不得自行解释为用户确认的精确数值。
 
 ## 5. NPC 行为与世界状态边界
 
@@ -112,7 +112,7 @@ repo/
 
 **用户最新确认：Claude Code 是唯一主要代码负责人、工程集成负责人**，负责 `game/**`（Godot）、`web/**`（HTML/JS）、`gateway/**`（Workers）、`contracts/**`、NPC/剧情结构化数据、各类测试及发布准备；无须等待 Codex 才能修改 Godot 工程。GPT 优先制作原创角色设定、场景视觉、像素素材初稿与宣传封面，需交由 Claude Code 检查资产格式、动画网格、版权及运行效果；不得以概念图冒充游戏截图。Codex 不拥有默认代码目录所有权，**专责独立审查 Claude Code 的真实源码/构建，实机游玩、报告缺陷并复验**；Claude Code 负责修改与修复。Codex 若缺少图形/浏览器控制能力必须标记实机项目 NOT TESTED，不得冒称游戏绝对无 Bug。GPT 负责本次新增的完整剧情编剧稿和原创生图，Claude Code 按批准剧本实施。即使由同一 Agent 编辑多个组件，公共契约变更也必须同步更新生产者、消费者、示例和测试，不能任意破坏兼容性；如真实仓库存在别人的未提交变更，须先审计并避免覆盖。
 
-首次真实开发任务详见 `Agent_Handoff_Prompts.md`；任务 ID/依赖和完成条件详见 `Implementation_Plan.md`。`AI_NPC_Contract.md` 的所有 Schema 与事件枚举都是**草案**，先共同确认再冻结，更新时同时修改相应 mock、测试和消费端。视觉资产质量/许可要求见 `Art_Production_Guide.md` 和 `Asset_License_Register.md`。正式发布必须按 `Verification_Plan.md` 留下真实证据。
+首次真实开发任务详见 `docs/project/Agent_Handoff_Prompts.md`；任务 ID/依赖和完成条件详见 `docs/design/Implementation_Plan.md`。`docs/design/AI_NPC_Contract.md` 的所有 Schema 与事件枚举都是**草案**，先共同确认再冻结，更新时同时修改相应 mock、测试和消费端。视觉资产质量/许可要求见 `docs/art/Art_Production_Guide.md` 和 `docs/art/Asset_License_Register.md`。正式发布必须按 `docs/design/Verification_Plan.md` 留下真实证据。
 
 ## 7. 开发 Agent 的一次任务报告格式
 
@@ -124,7 +124,7 @@ repo/
 
 评分：AI 游戏可玩性 30、AI 运用 25、完成度 20、创意呈现 15、创作手记 10。官方注明**最佳 AI NPC 奖**要求有记忆/游戏状态感知、可量化关系状态、规则可校验的实际行动，并且**获奖项目须开源**；单纯聊天不足。官方允许使用 AI 生成及开源资源，但必须披露并有合法使用权；作品须为本次活动期间首次公开发布、不能重复使用其他比赛成果。知识产权原则上归参赛者；活动有宣传展示条款；**提交 AI NPC 方向作品**还触发对华硕无偿非独占的品牌活动与宣传推广使用授权描述，签署/适用范围需确认。
 
-**尚未由条文明确或未完成实测**：最佳 AI NPC 开源的实施时点、代码/资产/Worker 范围及许可证；外部 Workers + 第三方模型 API 是否符合本次作品参赛；魔搭静态部署在 iframe/跨源下存储、Turnstile、CSP 的可行性；官方授权条款的具体权利边界；公开首发对于已有概念帖或开源代码的判定；未成年人报名授权等。**先问主办方并保存答复，再定发布策略**。全部 Q、建议群询问话术及可引用来源见 `Contest_QA.md`。
+**尚未由条文明确或未完成实测**：最佳 AI NPC 开源的实施时点、代码/资产/Worker 范围及许可证；外部 Workers + 第三方模型 API 是否符合本次作品参赛；魔搭静态部署在 iframe/跨源下存储、Turnstile、CSP 的可行性；官方授权条款的具体权利边界；公开首发对于已有概念帖或开源代码的判定；未成年人报名授权等。**先问主办方并保存答复，再定发布策略**。全部 Q、建议群询问话术及可引用来源见 `docs/project/Contest_QA.md`。
 
 ### 8.1 授权台账硬要求
 
@@ -139,8 +139,8 @@ repo/
 - Godot 官方 Web 导出：https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
 - Cloudflare Workers Secrets：https://developers.cloudflare.com/workers/configuration/secrets/
 - Cloudflare Durable Objects：https://developers.cloudflare.com/durable-objects/get-started/
-- 赛事与平台待确认问题：`Contest_QA.md`
-- 多 Agent 工作边界与可复制首条任务：`Agent_Handoff_Prompts.md`
-- 所有历史决定的复核差异：`History_Audit.md`
+- 赛事与平台待确认问题：`docs/project/Contest_QA.md`
+- 多 Agent 工作边界与可复制首条任务：`docs/project/Agent_Handoff_Prompts.md`
+- 所有历史决定的复核差异：`docs/project/History_Audit.md`
 
 **最终不可变原则：** 使用 AI 是为了让人物在固定的世界事实之中真实地记忆、选择并行动；不是为了让模型获得任意游戏执行权限。游戏必须先是真正可玩的单机动作 RPG，然后才是可信、可审计、能产生后果的 AI NPC 互动作品。

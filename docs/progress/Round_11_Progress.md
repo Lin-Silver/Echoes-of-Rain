@@ -1,6 +1,6 @@
 # Round 11 Progress Record (2026-11-17)
 
-Basis: `docs/Round_10_Independent_QA.md` and `docs/Claude_Code_Next_Prompt_Round_11.md`, reviewed baseline `60bd6ca`.
+Basis: `docs/qa/Round_10_Independent_QA.md` and `docs/prompts/Claude_Code_Next_Prompt_Round_11.md`, reviewed baseline `60bd6ca`.
 
 ## Commits
 
@@ -303,4 +303,4 @@ Placing the missing sources is a design choice of where/when: candidates are tow
 
 ## Erratum (added in Round 12)
 
-The T07 note above saying `skills.json` `loadout_locations` is empty is wrong: it is `["TOWN_LIBRARY"]`. See `docs/Round_12_Progress.md`.
+The T07 note above saying `skills.json` `loadout_locations` is empty is wrong: it is `["TOWN_LIBRARY"]`. See `docs/progress/Round_12_Progress.md`.

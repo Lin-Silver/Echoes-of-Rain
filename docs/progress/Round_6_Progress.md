@@ -1,6 +1,6 @@
 # Round 6 Progress Record (2026-11-15)
 
-Basis: independent review `docs/Round_5_Independent_QA.md` (baseline `4a47b27`). Commits on the existing branch (no new branch, nothing pushed or published):
+Basis: independent review `docs/qa/Round_5_Independent_QA.md` (baseline `4a47b27`). Commits on the existing branch (no new branch, nothing pushed or published):
 `df48b7a` (R6-01, R6-02 fixes), `46d23ec` (C22–C24 tower interior).
 Everything below is **scripted automation** (Godot bot; Playwright driving the real Chrome/Edge binaries headless). No human playtest happened this round.
 

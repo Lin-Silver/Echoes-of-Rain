@@ -1,6 +1,6 @@
 # Round 7 Progress Record (2026-11-15)
 
-Basis: `docs/Round_6_Independent_QA.md` and `docs/Claude_Code_Next_Prompt_Round_7.md`.
+Basis: `docs/qa/Round_6_Independent_QA.md` and `docs/prompts/Claude_Code_Next_Prompt_Round_7.md`.
 
 Commits on the existing branch (no new branch, nothing pushed or published):
 - `27b3f58` — C25–C26 Warden, victory, travel.

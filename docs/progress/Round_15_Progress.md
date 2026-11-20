@@ -1,13 +1,13 @@
 # Round 15 Progress Record (2026-11-18)
 
 Basis:
-- the user's Round 15 request: baseline `main@e88dd27` accepted, "fix the pillar now", and `docs/Claude_Code_Next_Prompt_Round_15.md`;
+- the user's Round 15 request: baseline `main@e88dd27` accepted, "fix the pillar now", and `docs/prompts/Claude_Code_Next_Prompt_Round_15.md`;
 - the independent QA reproduction `build/independent-r14-review/fresh.py` and `fresh.log`;
 - the real Round 14 sample `build/r14-evidence/web-ai-real-2/chrome/ai-refuse-{call,after}.json`.
 
 ## Commits
 
-All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines. The user's ledger (`docs/Dev_Progress_Ledger.md`, `eb4d164d…`), the independent QA files, the old prompts and the real save are untouched and not in any commit.
+All on the existing `main`: no branch or worktree, nothing pushed or published, no attribution lines. The user's ledger (`docs/project/Dev_Progress_Ledger.md`, `eb4d164d…`), the independent QA files, the old prompts and the real save are untouched and not in any commit.
 
 | Commit | Content |
 |---|---|

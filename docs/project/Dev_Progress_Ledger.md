@@ -103,6 +103,8 @@ Bot game time for the slice ≈ 1.4 min each (skips reading, no exploration) —
 
 ## Round 4 (2026-11-14) — Old Mine M00–M04 → E_M, route independence, save compatibility
 
+Independent QA for `0141da6`: [test results and repair handoff](Round_4_Independent_QA.md). Local Chrome/Edge save flows were exercised; test save isolation and the stale mine callback remain open on the baseline.
+
 | ID | Status | Evidence / gaps |
 |---|---|---|
 | T12 | PARTIAL | + Old Mine (two levels, placeholder art): camp with public tool cabinet + rest lamp, machine room (gear, ore, rockfall hazard), lift shaft (stuck lift, fuse plate, west climbing niche under a grate), side shaft (hole, pocket, breakable boulder, crystal sentinel), lower corridor, raised maintenance platform, inspection room with heavy guard and console. Town exit to the mine. Tower NOT IMPLEMENTED. |

@@ -1,5 +1,5 @@
 extends "res://tests/epilogue_case.gd"
-## Round 10 regressions (docs/Round_9_Independent_QA.md):
+## Round 10 regressions (docs/qa/Round_9_Independent_QA.md):
 ##   R10-01 a save made during the companion note / C32 resumes and finishes
 ##   R10-02 plans accepted before the story took an NPC over are cancelled
 ##   R10-03 reunion, handover and C31 need real arrival, not a travel target

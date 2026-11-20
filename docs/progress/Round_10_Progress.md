@@ -1,6 +1,6 @@
 # Round 10 Progress Record (2026-11-17)
 
-Basis: `docs/Round_9_Independent_QA.md` and `docs/Claude_Code_Next_Prompt_Round_10.md`.
+Basis: `docs/qa/Round_9_Independent_QA.md` and `docs/prompts/Claude_Code_Next_Prompt_Round_10.md`.
 
 ## Commits
 

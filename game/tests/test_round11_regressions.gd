@@ -1,5 +1,5 @@
 extends "res://tests/epilogue_case.gd"
-## Round 11 regressions (docs/Round_10_Independent_QA.md):
+## Round 11 regressions (docs/qa/Round_10_Independent_QA.md):
 ##   R11-01 Qi away from her desk can no longer lock C30 -> C31 -> C32
 ##   R11-02 ordinary plan MOVEs take part in real contact (handover, SHARE)
 ##   R11-05 a visible NPC really crosses areas; arrivals here get a body

@@ -30,7 +30,7 @@ Measured on `game/assets/art/sprites/lian_warrior/idle.png` (de0a400 / 4416a24) 
    - an animated GIF at 2x;
    - the official preview contact sheet:
      `sh tools/godot_isolated.sh --path game res://tests/anim_preview.tscn -- --sprites=res://assets/art/sprites/<name> [--vfx=...] "--out=D:/Echoes of Rain/build/art-preview/<batch>/godot/<name>"`
-5. Only then the manifest, the license rows and the delivery report (as in `docs/Codex_Art_Prompt_Round18.md`).
+5. Only then the manifest, the license rows and the delivery report (as in `docs/prompts/Codex_Art_Prompt_Round18.md`).
 
 ## How to draw (method)
 
@@ -124,7 +124,7 @@ Shoulders about 1.6 head widths. Hands 4–5 px with a visible thumb. Lian's str
   - follow-through;
   - recovery.
   The sword path is an arc. The slash VFX (`game/assets/art/vfx/warrior_slashes`) carries the reach; the body sells the force.
-- **Timing:** the frame counts, fps and event frames come from `docs/Animation_Integration_Spec.md` and the code. Change art, not timing.
+- **Timing:** the frame counts, fps and event frames come from `docs/art/Animation_Integration_Spec.md` and the code. Change art, not timing.
 
 ## Self-check before reporting (write the answers in the report)
 
