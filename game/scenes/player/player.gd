@@ -102,7 +102,10 @@ func _on_area_exited(a: Area2D) -> void:
 
 ## Formal art (game/assets/art/sprites/lian_*) when it is there, else the
 ## placeholder sheet. Before a class is chosen Lian uses the warrior set.
-const ART_DIRS := {"WARRIOR": "res://assets/art/sprites/lian_warrior", "MAGE": "res://assets/art/sprites/lian_mage"}
+const ART_DIRS := {"WARRIOR": "res://assets/art/sprites/lian_warrior", "MAGE": "res://assets/art/sprites/lian_mage",
+	"UNCHOSEN": "res://assets/art/sprites/lian_unarmed"}
+## The dream (C00) is a memory: Lian as a child silhouette.
+const DREAM_ART := "res://assets/art/sprites/young_lian"
 var art_dir := ""
 var _act := ""
 var _act_until := 0.0
@@ -115,7 +118,9 @@ func _setup_sprite() -> void:
 		remove_child(_sprite)
 		_sprite.queue_free()
 	var cls := String(GameState.data["player"].get("class_id", "UNCHOSEN"))
-	art_dir = String(ART_DIRS.get(cls, ART_DIRS["WARRIOR"]))
+	art_dir = String(ART_DIRS.get(cls, ART_DIRS["UNCHOSEN"]))
+	if String(GameState.data["player"].get("area", "")) == "dream" and ArtSprites.frames(DREAM_ART) != null:
+		art_dir = DREAM_ART
 	_sprite = ArtSprites.sprite(art_dir)
 	if _sprite == null:
 		art_dir = ""
@@ -262,6 +267,7 @@ func step(delta: float, dir: float, want_jump: bool, jump_held: bool, want_dodge
 
 	if want_dodge and _dodge_cooldown <= 0.0 and _dodge_time <= 0.0:
 		Audio.play("dodge")
+		ArtSprites.burst(get_parent(), "movement", "dodge_afterimage", position + Vector2(0, -32), facing < 0)
 		_dodge_time = DODGE_TIME
 		_iframes = DODGE_IFRAMES
 		_dodge_cooldown = DODGE_COOLDOWN
@@ -315,6 +321,7 @@ func _step_sounds(delta: float, was_on_floor: bool, fall_speed: float) -> void:
 	if not was_on_floor and fall_speed > 260.0:
 		Audio.play("land")
 		_land_until = _clock + 0.13
+		ArtSprites.burst(get_parent(), "movement", "landing_dust", position + Vector2(0, -14))
 		_step_px = 0.0
 		return
 	if _dodge_time > 0.0 or absf(velocity.x) < 40.0:
@@ -406,7 +413,9 @@ func _update_anim() -> void:
 	_sprite.flip_h = facing < 0
 	if art_dir != "":
 		var a := art_anim()
-		if _sprite.animation != a and _sprite.sprite_frames.has_animation(a):
+		if not _sprite.sprite_frames.has_animation(a):
+			a = "idle"  # a set without that strip (the dream silhouette has only idle)
+		if _sprite.animation != a:
 			_sprite.play(a)
 		return
 	var anim := "idle"

@@ -115,3 +115,148 @@ static func vfx(path: String) -> AnimatedSprite2D:
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		s.material = mat
 	return s
+
+
+## --- Props and buildings ------------------------------------------------------
+
+## The art folder for a placeholder sprite name ("placeholder_prop_chest.png"
+## -> props/chest, "placeholder_building_library.png" -> buildings/library).
+static func dir_for_placeholder(sprite_name: String) -> String:
+	var stem := sprite_name.get_basename()
+	if stem.begins_with("placeholder_prop_"):
+		return ROOT + "/props/" + stem.trim_prefix("placeholder_prop_")
+	if stem.begins_with("placeholder_building_"):
+		return ROOT + "/buildings/" + stem.trim_prefix("placeholder_building_")
+	return ""
+
+
+## States that mean "not lit" (the glow layer stays off).
+const DARK_STATES := ["inactive", "off", "untuned", "closed"]
+
+
+## A prop or building: Body (one state strip) and, when the set has one, an
+## additive Glow. Bottom centre on the origin. null when the art is missing.
+static func prop(dir: String, state: String = "") -> Node2D:
+	if dir == "":
+		return null
+	var sf := frames(dir)
+	if sf == null:
+		return null
+	var m := manifest(dir)
+	var n := Node2D.new()
+	n.name = "Art"
+	n.set_meta("art_dir", dir)
+	for part in ["Body", "Glow"]:
+		if part == "Glow" and not sf.has_animation("glow"):
+			continue
+		var s := AnimatedSprite2D.new()
+		s.name = part
+		s.sprite_frames = sf
+		s.scale = Vector2.ONE / float(density(m))
+		s.position = Vector2(0, -float(m["frame_size"][1]) / 2.0)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if part == "Glow":
+			var mat := CanvasItemMaterial.new()
+			mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			s.material = mat
+			s.play("glow")
+		n.add_child(s)
+	set_prop_state(n, state)
+	return n
+
+
+## Shows `state` if the set has it, else its resting strip.
+static func set_prop_state(n: Node2D, state: String) -> void:
+	var body: AnimatedSprite2D = n.get_node("Body")
+	var sf := body.sprite_frames
+	var a := state
+	if a == "" or not sf.has_animation(a):
+		a = ""
+		for c in ["idle", "body", "loop", "closed", "off", "inactive", "untuned"]:
+			if sf.has_animation(c):
+				a = c
+				break
+		if a == "":
+			for c in sf.get_animation_names():
+				if c != "glow":
+					a = c
+					break
+	if body.animation != a or not body.is_playing():
+		body.play(a)
+	n.set_meta("art_state", a)
+	if n.has_node("Glow"):
+		(n.get_node("Glow") as CanvasItem).visible = not DARK_STATES.has(a)
+
+
+## --- Effects ---------------------------------------------------------------------
+
+## An effect from vfx/<set> centred on `at` (in the parent's space). One-shot
+## strips free themselves when done; looping ones stay until freed. null when
+## the art is missing (the game then simply shows no effect).
+static func burst(parent: Node, set: String, anim: String, at: Vector2, flip: bool = false, size: float = 1.0, z: int = 4) -> AnimatedSprite2D:
+	if parent == null or not is_instance_valid(parent):
+		return null
+	var dir := ROOT + "/vfx/" + set
+	var sf := frames(dir)
+	if sf == null or not sf.has_animation(anim):
+		return null
+	var m := manifest(dir)
+	var s := AnimatedSprite2D.new()
+	s.name = "Fx_" + anim
+	s.sprite_frames = sf
+	s.scale = Vector2.ONE * size / float(density(m))
+	s.position = at
+	s.flip_h = flip
+	s.z_index = z
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if String(m.get("blend", "")) == "add":
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		s.material = mat
+	if not sf.get_animation_loop(anim):
+		s.animation_finished.connect(s.queue_free)
+	parent.add_child(s)
+	s.play(anim)
+	return s
+
+
+## --- Interface ---------------------------------------------------------------------
+
+static var _halves := {}
+
+
+## A 2x-density UI image shown at its true size (halved with nearest), or null.
+static func half_texture(path: String) -> Texture2D:
+	if _halves.has(path):
+		return _halves[path]
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		var img: Image = (load(path) as Texture2D).get_image()
+		if img != null:
+			img.resize(maxi(img.get_width() / 2, 1), maxi(img.get_height() / 2, 1), Image.INTERPOLATE_NEAREST)
+			t = ImageTexture.create_from_image(img)
+	_halves[path] = t
+	return t
+
+
+## A 9-slice panel from ui/<name>.png with the margins in ui/<name>.json.
+static func nine(name: String) -> StyleBoxTexture:
+	var tex := half_texture(ROOT + "/ui/" + name + ".png")
+	var json_path := ROOT + "/ui/" + name + ".json"
+	if tex == null or not FileAccess.file_exists(json_path):
+		return null
+	var spec: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	var mg: Dictionary = spec.get("margins", {}) if spec is Dictionary else {}
+	var d := float(spec.get("density", 2)) if spec is Dictionary else 2.0
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	for side in [[SIDE_LEFT, "left"], [SIDE_RIGHT, "right"], [SIDE_TOP, "top"], [SIDE_BOTTOM, "bottom"]]:
+		var m := float(mg.get(side[1], 16)) / d
+		sb.set_texture_margin(side[0], m)
+		sb.set_content_margin(side[0], m + 2.0)
+	return sb
+
+
+## A 32 px icon (ui/icons/<kind>/<id>.png, 64 px source), or null.
+static func icon(kind: String, id: String) -> Texture2D:
+	return half_texture(ROOT + "/ui/icons/%s/%s.png" % [kind, id])

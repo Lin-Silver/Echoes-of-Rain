@@ -40,6 +40,10 @@ func _ready() -> void:
 	theme.set_stylebox("pressed", "Button", _box(Color(0.08, 0.1, 0.14, 0.95), COLOR_ACCENT))
 	theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), COLOR_ACCENT))
 	theme.set_stylebox("panel", "PanelContainer", _box(COLOR_PANEL, COLOR_BORDER))
+	# Formal UI art (ui/menus/pause): the default framed panel when present.
+	var art_panel := ArtSprites.nine("menus/pause")
+	if art_panel != null:
+		theme.set_stylebox("panel", "PanelContainer", art_panel)
 	theme.set_stylebox("normal", "LineEdit", _box(Color(0.03, 0.04, 0.06, 1), COLOR_BORDER))
 	theme.set_stylebox("focus", "LineEdit", _box(Color(0.03, 0.04, 0.06, 1), COLOR_ACCENT))
 	get_tree().root.theme = theme

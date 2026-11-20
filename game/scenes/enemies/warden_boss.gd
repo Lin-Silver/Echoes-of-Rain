@@ -282,7 +282,43 @@ func _activate() -> void:
 		"EXPOSE":
 			exposed = true
 			_clear_fx()
+	_attack_fx(0)
 	_set_stage("act", _timing("act"))
+
+
+## Formal effects for each strike (the code-drawn warning areas stay as the
+## second signal). Effects are left in the area.
+var _exposed_fx: AnimatedSprite2D
+
+
+func _attack_fx(wave: int) -> void:
+	var parent := get_parent()
+	var gy := position.y
+	match attack:
+		"SWEEP":
+			var x := arena_left + 64.0
+			while x < arena_right:
+				ArtSprites.burst(parent, "boss", "sweep", Vector2(x, gy - 48.0), art_facing() < 0)
+				x += 128.0
+		"SLAM", "ECHO":
+			if not zones.is_empty():
+				ArtSprites.burst(parent, "boss", attack.to_lower(), Vector2((float(zones[0][0]) + float(zones[0][1])) / 2.0, gy - 48.0))
+		"RIPPLE", "RIPPLE2":
+			for d in [-1.0, 1.0]:
+				ArtSprites.burst(parent, "boss", "ripple", Vector2(position.x + d * 70.0, gy - 48.0), d < 0.0)
+		"CRYSTALS":
+			for z in zones:
+				if int(z[2]) == wave:
+					ArtSprites.burst(parent, "boss", "crystals_one" if wave == 0 else "crystals_two", Vector2((float(z[0]) + float(z[1])) / 2.0, gy - 48.0))
+		"EXPOSE":
+			if not is_instance_valid(_exposed_fx):
+				_exposed_fx = ArtSprites.burst(self, "boss", "exposed", Vector2(0, -96), false, 1.0, 5)
+
+
+func _clear_exposed_fx() -> void:
+	if is_instance_valid(_exposed_fx):
+		_exposed_fx.queue_free()
+	_exposed_fx = null
 
 
 func _tick_act() -> void:
@@ -301,17 +337,20 @@ func _tick_act() -> void:
 		hit.parryable = false
 		_fire_wave(1, hit)
 		Audio.play("boss_act_crystals")
+		_attack_fx(1)
 	elif attack == "RIPPLE2" and not _second_ripple and stage_time >= 0.7:
 		_second_ripple = true
 		var hit := Hit.make(float(ATTACKS["RIPPLE2"]["dmg"]), self, Vector2(0, -140.0))
 		hit.parryable = false
 		_spawn_ripples(hit)
 		Audio.play("boss_act_ripple")
+		_attack_fx(0)
 
 
 func _end_act() -> void:
 	_clear_boxes()
 	exposed = false
+	_clear_exposed_fx()
 	if phase == 0 and attack == "SLAM" and not _hit_landed and not _p1_dodge_said:
 		_p1_dodge_said = true
 		caption.emit("C26-P1-02")
@@ -444,6 +483,7 @@ func _begin_transition() -> void:
 	zones = []
 	exposed = false
 	_echo_left = 0
+	_clear_exposed_fx()
 	_set_stage("transition", TRANSITION)
 	if phase == 0:
 		for k in ["C26-P2-01", "C26-P2-02", "C26-P2-03"]:
@@ -464,6 +504,7 @@ func _die() -> void:
 	exposed = false
 	stage = "dead"
 	state = "dead"
+	_clear_exposed_fx()
 	Audio.boss_stage(self, "dead")
 	_hitbox.deactivate()
 	defeated.emit(self)

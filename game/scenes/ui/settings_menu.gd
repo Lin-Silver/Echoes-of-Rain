@@ -7,6 +7,9 @@ signal closed
 
 func _ready() -> void:
 	theme = UiTheme.theme
+	var art_panel := ArtSprites.nine("menus/settings")
+	if art_panel != null:
+		add_theme_stylebox_override("panel", art_panel)
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 0.5

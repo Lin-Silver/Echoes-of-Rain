@@ -66,6 +66,9 @@ func _ready() -> void:
 	_journal.offset_bottom = -60
 	_journal.visible = false
 	_journal.theme = UiTheme.theme
+	var art_panel := ArtSprites.nine("menus/journal")
+	if art_panel != null:
+		_journal.add_theme_stylebox_override("panel", art_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_journal.add_child(scroll)
@@ -181,13 +184,13 @@ func _process(_delta: float) -> void:
 
 func bind_combat(c: PlayerCombat) -> void:
 	_combat = c
-	_skills_label = _label(Vector2(16, 64), 12)
+	_skills_label = _label(Vector2(16, 70), 12)
 	_skills_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	c.skill_refused.connect(func(_id: String, reason: String) -> void:
 		if reason in ["cooldown", "no_resource", "needs_dodge", "needs_parry", "needs_resonance"]:
 			show_toast(tr("SKILL_REFUSED_" + reason)))
-	_hp_bar = _bar(Vector2(16, 48), Color(0.78, 0.3, 0.3))
-	_res_bar = _bar(Vector2(16, 56), Color(0.85, 0.6, 0.25))
+	_hp_bar = _bar(Vector2(16, 48), Color(0.78, 0.3, 0.3), "hud/health")
+	_res_bar = _bar(Vector2(16, 60), Color(0.85, 0.6, 0.25), "hud/rage" if c.class_id == "WARRIOR" else "hud/mana")
 	c.hp_changed.connect(func(_h: int, _m: int) -> void: _update_bars())
 	c.resource_changed.connect(func(_v: float, _m: float) -> void: _update_bars())
 	_update_bars()
@@ -197,7 +200,16 @@ const BAR_W := 120.0
 
 
 ## Returns the fill rect of a simple pixel bar (background + fill).
-func _bar(pos: Vector2, col: Color) -> ColorRect:
+func _bar(pos: Vector2, col: Color, frame_art: String = "") -> ColorRect:
+	# Formal art frame (ui/hud/*) around the bar, drawn behind it.
+	var frame := ArtSprites.nine(frame_art) if frame_art != "" else null
+	if frame != null:
+		var f := Panel.new()
+		f.add_theme_stylebox_override("panel", frame)
+		f.position = pos - Vector2(6, 4)
+		f.size = Vector2(BAR_W + 14, 14)
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(f)
 	var bg := ColorRect.new()
 	bg.color = Color(0, 0, 0, 0.6)
 	bg.position = pos

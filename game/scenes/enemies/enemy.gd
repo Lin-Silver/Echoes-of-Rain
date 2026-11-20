@@ -166,6 +166,42 @@ func _update_art() -> void:
 func _process(delta: float) -> void:
 	_hurt_t = maxf(_hurt_t - delta, 0.0)
 	_update_art()
+	_update_aura_fx()
+
+
+## Hit spark by material (a projectile shows its own impact), the reaction
+## burst, and the dissolve when the enemy dies. Effects live in the area, so
+## they outlast an enemy that fades away.
+func _hit_fx(hit: Hit, reaction: String, dmg: int) -> void:
+	var parent := get_parent()
+	var at := position + Vector2(0, -body_size.y * 0.55)
+	var size := clampf(maxf(body_size.x, body_size.y) / 48.0, 0.8, 2.5)
+	if reaction != "":
+		ArtSprites.burst(parent, "elements", reaction, at, false, clampf(size, 0.8, 1.4))
+	if not hit.has_meta("projectile"):
+		var mat := String(Audio.ENEMY_MATERIAL.get(enemy_id, "hit_flesh"))
+		var kind := "metal" if mat == "hit_metal" else ("stone" if mat == "hit_stone" or mat == "hit_crystal" else ("heavy" if dmg >= 20 else "normal"))
+		ArtSprites.burst(parent, "hit_sparks", kind, at, hit.knockback.x < 0.0)
+	if hp == 0 and not immortal:
+		ArtSprites.burst(parent, "defeat", "enemy_dissolve", at, false, size)
+
+
+## The element clinging to the enemy (fire, frost, lightning) as a loop.
+var _aura_fx: AnimatedSprite2D
+var _aura_shown := ""
+
+
+func _update_aura_fx() -> void:
+	var want := aura if aura != "" and state != "dead" else ""
+	if want == _aura_shown:
+		return
+	_aura_shown = want
+	if is_instance_valid(_aura_fx):
+		_aura_fx.queue_free()
+	_aura_fx = null
+	if want != "":
+		_aura_fx = ArtSprites.burst(self, "elements", want + "_aura", Vector2(0, -body_size.y / 2.0), false,
+			clampf(maxf(body_size.x, body_size.y) / 80.0, 0.5, 1.6), 3)
 
 
 func _shape_points() -> PackedVector2Array:
@@ -284,6 +320,7 @@ func receive_hit(hit: Hit) -> int:
 	damaged.emit(dmg, reaction)
 	Audio.enemy_hit(self, hit.element, reaction)
 	_hurt_t = 0.2
+	_hit_fx(hit, reaction, dmg)
 	_flash()
 	if hp == 0 and not immortal:
 		_set_state("dead")

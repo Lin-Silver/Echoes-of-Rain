@@ -463,6 +463,11 @@ func _warrior(delta: float, block_held: bool) -> void:
 					_act_swing()
 
 
+## A guard/hurt effect beside Lian, left in the world where it happened.
+func _fx(set: String, anim: String, offset: Vector2) -> void:
+	ArtSprites.burst(player.get_parent(), set, anim, player.position + offset, player.facing < 0)
+
+
 ## Strip shown for each skill kind (docs/art/Animation_Integration_Spec.md §1).
 const SKILL_ANIMS := {"dash_strike": "skill_dash", "heavy_strike": "skill_heavy", "counter": "skill_heavy",
 	"spin": "skill_spin", "multi_strike": "skill_multi", "projectile": "cast", "area_ahead": "skill_area",
@@ -542,6 +547,7 @@ func receive_hit(hit: Hit) -> int:
 			_since_parry = 0.0
 			parried.emit(hit.source)
 			Audio.play("parry")
+			_fx("guard", "parry_flash", Vector2(18 * player.facing, -34))
 			if is_instance_valid(hit.source) and hit.source.has_method("on_parried"):
 				hit.source.on_parried()
 			return 0
@@ -552,6 +558,12 @@ func receive_hit(hit: Hit) -> int:
 	player.velocity += hit.knockback * (0.3 if guard > 0.0 else 1.0)
 	hp_changed.emit(hp, max_hp)
 	Audio.play("death" if hp == 0 else ("block" if guard > 0.0 else "hurt"))
+	if hp == 0:
+		_fx("defeat", "fall_light", Vector2(0, -24))
+	elif guard > 0.0:
+		_fx("guard", "block_hit", Vector2(16 * player.facing, -32))
+	else:
+		_fx("defeat", "hurt_flash", Vector2(0, -32))
 	if hp == 0:
 		died.emit()
 	return dmg

@@ -16,9 +16,46 @@ var _target_location := ""
 var _sprite: AnimatedSprite2D
 
 
+## Formal art: sprites/npc_<id> (idle, walk, talk; A-Che also idle_weak).
+func art_dir() -> String:
+	return ArtSprites.ROOT + "/sprites/npc_" + npc_id.trim_prefix("NPC_").to_lower()
+
+
+## The strip for what this NPC is doing now.
+func art_anim() -> String:
+	var sf := _sprite.sprite_frames
+	var a := "idle"
+	if is_walking():
+		a = "walk"
+	elif _is_speaking():
+		a = "talk"
+	elif npc_id == "NPC_CHE" and not GameState.has_flag("CHE_ARRIVED_TOWN"):
+		a = "idle_weak"  # trapped or just rescued, until he is home
+	return a if sf.has_animation(a) else "idle"
+
+
+func _is_speaking() -> bool:
+	var box := get_tree().get_first_node_in_group("dialogue_box")
+	return box != null and box.active and String(box.current_speaker) == npc_id
+
+
+func _process(_delta: float) -> void:
+	if _sprite != null and _sprite.has_meta("art_dir"):
+		var a := art_anim()
+		if _sprite.animation != a:
+			_sprite.play(a)
+
+
 func setup(id: String, sheet_path: String, area_node: Node) -> void:
 	npc_id = id
 	area = area_node
+	var art := ArtSprites.sprite(art_dir())
+	if art != null:
+		_sprite = art
+		_sprite.play("idle")
+		add_child(_sprite)
+		_add_interactable(id)
+		return
 	_sprite = AnimatedSprite2D.new()
 	var sf := SpriteFrames.new()
 	sf.set_animation_speed("default", 2.0)
@@ -32,6 +69,10 @@ func setup(id: String, sheet_path: String, area_node: Node) -> void:
 	_sprite.position = Vector2(0, -32)
 	_sprite.play("default")
 	add_child(_sprite)
+	_add_interactable(id)
+
+
+func _add_interactable(id: String) -> void:
 	interactable = Interactable.new()
 	interactable.action_key = "ACT_TALK"
 	interactable.label_key = WorldRegistry.npc(id).get("name_key", "")

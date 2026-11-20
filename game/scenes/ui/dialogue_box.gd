@@ -48,6 +48,7 @@ var last_ai := {}
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("dialogue_box")
 	AiClient.reply_ready.connect(_on_ai_reply)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.0
@@ -61,6 +62,18 @@ func _ready() -> void:
 	# Grow upward when choices/input make the content taller.
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.theme = UiTheme.theme
+	var art_panel := ArtSprites.nine("dialogue/panel")
+	if art_panel != null:
+		_panel.add_theme_stylebox_override("panel", art_panel)
+	# Story illustration (cutscenes/*.png) behind the box while its line plays.
+	_cutscene = TextureRect.new()
+	_cutscene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cutscene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cutscene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_cutscene.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cutscene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cutscene.visible = false
+	add_child(_cutscene)
 	add_child(_panel)
 	# Portrait (game/assets/art/portraits, 256 px shown at 128 = 2x density)
 	# left of the text, only when the speaker has one.
@@ -189,6 +202,7 @@ func _open() -> void:
 
 
 func _close() -> void:
+	_cutscene.visible = false
 	active = false
 	_mode = ""
 	_panel.visible = false
@@ -226,7 +240,32 @@ func _run_steps(steps: Array) -> void:
 			await _free_talk(String(step["free_talk"]))
 
 
+## --- Story illustrations ------------------------------------------------------
+## cutscenes/manifest.json ties each image to a story node (a line id). The
+## Warden's C26 lines are fight captions, not dialogue, so its image shows on
+## the last line before the fight (C25-06).
+const CUTSCENE_LINE_OVERRIDE := {"C26": "C25-06"}
+var _cutscene: TextureRect
+static var _cutscene_lines := {}
+
+
+static func cutscene_for(line_id: String) -> String:
+	if _cutscene_lines.is_empty():
+		var path := ArtSprites.ROOT + "/cutscenes/manifest.json"
+		var m: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		if m is Dictionary:
+			for f in m.get("frames", []):
+				var node := String(f.get("story_node", ""))
+				_cutscene_lines[String(CUTSCENE_LINE_OVERRIDE.get(node, node))] = ArtSprites.ROOT + "/cutscenes/" + String(f["file"])
+		_cutscene_lines["_loaded"] = ""
+	return String(_cutscene_lines.get(line_id, ""))
+
+
 func _say(line_id: String) -> void:
+	var pic := cutscene_for(line_id)
+	if pic != "" and ResourceLoader.exists(pic):
+		_cutscene.texture = load(pic)
+		_cutscene.visible = true
 	await _show_text(speaker_name(Loc.line_speaker(line_id)), Loc.line_text(line_id), "", line_id, Loc.line_speaker(line_id))
 
 
@@ -251,8 +290,13 @@ static func portrait_for(speaker_id: String, expression: String = "neutral") -> 
 	return load(path) if ResourceLoader.exists(path) else null
 
 
+## Speaker id of the line on screen (NPC bodies play their talk strip).
+var current_speaker := ""
+
+
 func _show_text(speaker: String, text: String, tag: String, line_id: String = "", speaker_id: String = "") -> void:
 	current_line = line_id
+	current_speaker = speaker_id
 	_portrait.texture = portrait_for(speaker_id)
 	_portrait.visible = _portrait.texture != null
 	_mode = "line"

@@ -39,10 +39,13 @@ func load_area(area_id: String) -> void:
 	size_px = Vector2(rows[0].length() * tile, rows.size() * tile)
 	_build_background()
 	_build_tiles(rows)
+	_build_tile_art()
 	_build_decor()
+	_build_checkpoint_art()
 	_build_triggers()
 	if not def.get("no_rain", false):
 		_build_rain()
+	_build_near_and_fog()
 	_build_lift()
 	_build_breakables()
 	_build_hazards()
@@ -73,6 +76,7 @@ func apply_conditional(flag: String) -> void:
 				else:
 					_tiles.set_cell(Vector2i(x, int(ct["row"])), 0, Vector2i(2 if ct["char"] == "=" else 0, 0))
 	_ground_cache.clear()
+	paint_tile_art()
 
 
 func tile_x_pos(tx: float) -> float:
@@ -218,8 +222,201 @@ func _build_background() -> void:
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			# The art's bottom edge is street level (the mid layer's terrace wall).
 			s.position.y = ground_y_at(spawn_point().x) - 540.0
+			if layer[1] < 0.3:
+				_haze(p, s)
+			else:
+				# A busy mid layer is dimmed a little so characters stand out.
+				var spread: float = haze_for(s.texture)[2]
+				var k := clampf(1.0 - (spread - 24.0) * 0.01, 0.75, 1.0)
+				s.modulate = Color(k, k, k * 1.02)
 		p.add_child(s)
 		add_child(p)
+
+
+## Busy far layers compete with 48x64 characters and attack warnings, so a
+## far layer is blended toward its own average colour in proportion to its
+## measured contrast (luminance spread): the calm town far layer (about 13)
+## is left alone, the busiest (about 46) gets the most haze.
+const HAZE_FROM := 14.0
+const HAZE_PER_UNIT := 0.012
+const HAZE_MAX := 0.45
+
+
+static func haze_for(tex: Texture2D) -> Array:
+	var img := tex.get_image()
+	if img == null:
+		return [Color.BLACK, 0.0, 0.0]
+	var sum := Color(0, 0, 0, 0)
+	var lum: Array = []
+	for gy in 12:
+		for gx in 16:
+			var c := img.get_pixel(int((gx + 0.5) * img.get_width() / 16.0), int((gy + 0.5) * img.get_height() / 12.0))
+			sum += c
+			lum.append(c.get_luminance() * 255.0)
+	var n := float(lum.size())
+	var mean := 0.0
+	for v in lum:
+		mean += v / n
+	var var_ := 0.0
+	for v in lum:
+		var_ += (v - mean) * (v - mean) / n
+	var avg := Color(sum.r / n, sum.g / n, sum.b / n, 1.0)
+	return [avg, clampf((sqrt(var_) - HAZE_FROM) * HAZE_PER_UNIT, 0.0, HAZE_MAX), sqrt(var_)]
+
+
+func _haze(p: Parallax2D, s: Sprite2D) -> void:
+	var h := haze_for(s.texture)
+	if float(h[1]) <= 0.0:
+		return
+	var veil := ColorRect.new()
+	veil.name = "Haze"
+	veil.color = Color(h[0], float(h[1]))
+	veil.position = s.position
+	veil.size = Vector2(960, 540)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(veil)
+	p.set_meta("haze", float(h[1]))
+
+
+## --- Tile art ---------------------------------------------------------------
+## The collision layer stays as it was; when tiles/<area>.png exists it is
+## hidden and a second, visual-only layer paints the art, picking each cell's
+## role (tiles_<area>.json, 22 roles) from its solid neighbours.
+var _tile_art: TileMapLayer
+## Fill, sides and undersides on their own darker layer, so the walkable
+## surface reads first and the repeating fill pattern recedes.
+var _tile_fill: TileMapLayer
+const FILL_SHADE := Color(0.6, 0.6, 0.66)
+var _tile_roles := {}
+
+
+func _build_tile_art() -> void:
+	var tex_path := ArtSprites.ROOT + "/tiles/%s.png" % def["id"]
+	var json_path := ArtSprites.ROOT + "/tiles/tiles_%s.json" % def["id"]
+	if not ResourceLoader.exists(tex_path) or not FileAccess.file_exists(json_path):
+		return
+	var spec: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if not spec is Dictionary:
+		return
+	var src_size := Vector2i(int(spec["source_tile_size"][0]), int(spec["source_tile_size"][1]))
+	var ts := TileSet.new()
+	ts.tile_size = src_size
+	var src := TileSetAtlasSource.new()
+	src.texture = load(tex_path)
+	src.texture_region_size = src_size
+	for t in spec["tiles"]:
+		if t["use"] != null:
+			src.create_tile(Vector2i(int(t["x"]), int(t["y"])))
+			_tile_roles[String(t["use"])] = Vector2i(int(t["x"]), int(t["y"]))
+	ts.add_source(src, 0)
+	_tile_art = TileMapLayer.new()
+	_tile_art.name = "GroundArt"
+	_tile_art.tile_set = ts
+	_tile_art.scale = Vector2(float(tile) / src_size.x, float(tile) / src_size.y)
+	_tile_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_tile_art.collision_enabled = false
+	_tile_art.z_index = _tiles.z_index
+	add_child(_tile_art)
+	_tile_fill = _tile_art.duplicate()
+	_tile_fill.name = "GroundFillArt"
+	_tile_fill.modulate = FILL_SHADE
+	add_child(_tile_fill)
+	_tiles.visible = false
+	paint_tile_art()
+
+
+func _solid_at(r: int, c: int) -> bool:
+	if r < 0:
+		return false
+	if r >= rows.size() or c < 0 or c >= String(rows[r]).length():
+		return true  # past the map edge counts as more ground (no side walls at borders)
+	return String(rows[r])[c] == "#"
+
+
+## The tile role of one map cell ("" for empty space).
+func tile_role(r: int, c: int) -> String:
+	var row := String(rows[r])
+	var ch := row[c]
+	if ch == "=":
+		var l := c > 0 and row[c - 1] == "="
+		var rt := c + 1 < row.length() and row[c + 1] == "="
+		return "plank_middle" if l == rt else ("plank_left" if rt else "plank_right")
+	if ch != "#":
+		return ""
+	var up := _solid_at(r - 1, c)
+	var lf := _solid_at(r, c - 1)
+	var rt2 := _solid_at(r, c + 1)
+	if not up:
+		if lf and rt2:
+			return "ground_top_middle"
+		if rt2:
+			return "ground_top_left"
+		if lf:
+			return "ground_top_right"
+		return "ground_top_isolated"
+	if not _solid_at(r + 1, c):
+		return "underside"
+	if not lf:
+		return "side_left"
+	if not rt2:
+		return "side_right"
+	return "fill_a" if (r * 7 + c * 3) % 5 != 0 else "fill_b"
+
+
+func paint_tile_art() -> void:
+	if _tile_art == null:
+		return
+	_tile_art.clear()
+	_tile_fill.clear()
+	for r in rows.size():
+		for c in String(rows[r]).length():
+			var role := tile_role(r, c)
+			if role != "" and _tile_roles.has(role):
+				var surface := role.begins_with("ground_top") or role.begins_with("plank")
+				(_tile_art if surface else _tile_fill).set_cell(Vector2i(c, r), 0, _tile_roles[role])
+
+
+## Foreground (town, forest, mine) in front of the action, kept see-through,
+## and a slow fog band in the rainy outdoor areas.
+const NEAR_ALPHA := 0.5
+
+
+func _build_near_and_fog() -> void:
+	if qa_isolated("background"):
+		return
+	var near := ArtSprites.ROOT + "/backgrounds/%s_near.png" % def["id"]
+	if ResourceLoader.exists(near):
+		var p := Parallax2D.new()
+		p.name = "Near"
+		p.scroll_scale = Vector2(1.2, 1.0)
+		p.repeat_size = Vector2(960, 0)
+		p.repeat_times = 3
+		p.z_index = 6
+		var s := Sprite2D.new()
+		s.texture = load(near)
+		s.centered = false
+		s.scale = Vector2(0.5, 0.5)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.position = Vector2(0, size_px.y - 180.0)
+		s.modulate.a = NEAR_ALPHA
+		p.add_child(s)
+		add_child(p)
+	var fog := ArtSprites.ROOT + "/weather/fog.png"
+	if not def.get("no_rain", false) and ResourceLoader.exists(fog):
+		var f := Parallax2D.new()
+		f.name = "Fog"
+		f.scroll_scale = Vector2(0.6, 1.0)
+		f.repeat_size = Vector2(960, 0)
+		f.repeat_times = 3
+		f.z_index = -5
+		var fs := Sprite2D.new()
+		fs.texture = load(fog)
+		fs.centered = false
+		fs.scale = Vector2(0.5, 0.5)
+		fs.position = Vector2(0, ground_y_at(spawn_point().x) - 270.0)
+		fs.modulate.a = 0.55
+		f.add_child(fs)
+		add_child(f)
 
 
 func _build_tiles(rows: Array) -> void:
@@ -258,6 +455,59 @@ func _build_tiles(rows: Array) -> void:
 	add_child(layer)
 
 
+## Art state of an interactable prop from the game's records: chests open
+## once looted, travel pillars light once activated. "" = resting state.
+func prop_state(i: Dictionary) -> String:
+	var w: Dictionary = GameState.data["world"]
+	match String(i.get("handler", "")):
+		"chest":
+			return "open" if GameState.has_event("CHEST:%s:%s" % [def["id"], i["id"]]) else "closed"
+		"travel_node":
+			return "active" if w["activated_fast_travel"].has(String(i.get("arg", ""))) else "inactive"
+		"tower_anchor":
+			return "active" if w["activated_fast_travel"].has("FT_TOWER_FORECOURT") else "inactive"
+	return ""
+
+
+## Re-reads the art state of every prop after a committed event.
+func refresh_prop_states(_event_id: String = "") -> void:
+	for id in interactables.keys():
+		var it: Node = interactables[id]
+		if is_instance_valid(it) and it.has_meta("art"):
+			ArtSprites.set_prop_state(it.get_meta("art"), prop_state(it.get_meta("def")))
+	for cp in _checkpoint_art.keys():
+		ArtSprites.set_prop_state(_checkpoint_art[cp], "active" if GameState.data["world"]["activated_respawn"].has(cp) else "inactive")
+
+
+var _checkpoint_art := {}
+
+
+## Checkpoints had no visual; the art gives them a post that lights when used.
+func _build_checkpoint_art() -> void:
+	for cp in def.get("checkpoints", []):
+		var art := ArtSprites.prop(ArtSprites.ROOT + "/props/checkpoint")
+		if art == null:
+			return
+		var x := tile_x_pos(float(cp["tile_x"]))
+		art.position = Vector2(x, ground_y_at(x))
+		art.z_index = -1
+		add_child(art)
+		_checkpoint_art[String(cp["id"])] = art
+	refresh_prop_states()
+	if not GameState.state_changed.is_connected(refresh_prop_states):
+		GameState.state_changed.connect(refresh_prop_states)
+
+
+func _add_lamp_light(at: Vector2) -> void:
+	var l := PointLight2D.new()
+	l.texture = _light_texture()
+	l.color = Color(1.0, 0.78, 0.45)
+	l.energy = 0.9
+	l.texture_scale = 2.2
+	l.position = at
+	add_child(l)
+
+
 ## Optional "if_flag" / "unless_flag" on decor and interactables.
 static func flags_allow(d: Dictionary) -> bool:
 	if d.has("if_flag") and not GameState.has_flag(d["if_flag"]):
@@ -276,10 +526,15 @@ func _spawn_interactable(i: Dictionary) -> Interactable:
 	it.position = Vector2(x, float(i["tile_y"]) * tile if i.has("tile_y") else ground_y_at(x))
 	it.setup(48, 64)
 	if i.has("sprite"):
-		var s := Sprite2D.new()
-		s.texture = load(PLACEHOLDER_DIR + i["sprite"])
-		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
-		it.add_child(s)
+		var art := ArtSprites.prop(ArtSprites.dir_for_placeholder(String(i["sprite"])), prop_state(i))
+		if art != null:
+			it.add_child(art)
+			it.set_meta("art", art)
+		else:
+			var s := Sprite2D.new()
+			s.texture = load(PLACEHOLDER_DIR + i["sprite"])
+			s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+			it.add_child(s)
 	add_child(it)
 	interactables[i["id"]] = it
 	return it
@@ -298,11 +553,19 @@ func _build_decor() -> void:
 	for d in def.get("decor", []):
 		if not flags_allow(d) or qa_isolated("decor"):
 			continue
+		var x := float(d["tile_x"]) * tile + tile / 2.0
+		var gy := float(d["tile_y"]) * tile if d.has("tile_y") else ground_y_at(x)
+		var art := ArtSprites.prop(ArtSprites.dir_for_placeholder(String(d["sprite"])))
+		if art != null:
+			art.position = Vector2(x, gy)
+			art.z_index = int(d.get("z", -1))
+			add_child(art)
+			if d.get("light", false) and not art.has_node("Glow"):
+				_add_lamp_light(Vector2(x, gy - 80.0))
+			continue
 		var s := Sprite2D.new()
 		s.texture = load(PLACEHOLDER_DIR + d["sprite"])
 		s.centered = false
-		var x := float(d["tile_x"]) * tile + tile / 2.0
-		var gy := float(d["tile_y"]) * tile if d.has("tile_y") else ground_y_at(x)
 		s.position = Vector2(x - s.texture.get_width() / 2.0, gy - s.texture.get_height())
 		s.z_index = int(d.get("z", -1))
 		add_child(s)
@@ -314,13 +577,25 @@ func _build_decor() -> void:
 			l.texture_scale = 2.2
 			l.position = Vector2(x, s.position.y + 10)
 			add_child(l)
+	var folk := 0
 	for e in def.get("extras", []):
+		var x := float(e["tile_x"]) * tile + tile / 2.0
+		# Townsfolk art: the three looks in turn (sprites/npc_townsfolk_a..c).
+		var art := ArtSprites.sprite(ArtSprites.ROOT + "/sprites/npc_townsfolk_" + "abc"[folk % 3]) \
+			if String(e["sprite"]).contains("townsfolk") else null
+		if art != null:
+			folk += 1
+			art.position.y += ground_y_at(x)
+			art.position.x = x
+			art.flip_h = e.get("flip", false)
+			art.play("idle")
+			add_child(art)
+			continue
 		var s := Sprite2D.new()
 		var at := AtlasTexture.new()
 		at.atlas = load(PLACEHOLDER_DIR + e["sprite"])
 		at.region = Rect2(0, 0, 48, 64)
 		s.texture = at
-		var x := float(e["tile_x"]) * tile + tile / 2.0
 		s.position = Vector2(x, ground_y_at(x) - 32)
 		s.flip_h = e.get("flip", false)
 		if e.has("modulate"):
@@ -388,10 +663,16 @@ func _build_lift() -> void:
 	shape.shape = rect
 	shape.position = Vector2(0, 8)
 	lift.add_child(shape)
-	var s := Sprite2D.new()
-	s.texture = load(PLACEHOLDER_DIR + "placeholder_prop_lift.png")
-	s.position = Vector2(0, 8)
-	lift.add_child(s)
+	var art := ArtSprites.prop(ArtSprites.ROOT + "/props/lift")
+	if art != null:
+		art.position = Vector2(0, 16)
+		art.scale.x = w / float(ArtSprites.manifest(ArtSprites.ROOT + "/props/lift")["frame_size"][0])
+		lift.add_child(art)
+	else:
+		var s := Sprite2D.new()
+		s.texture = load(PLACEHOLDER_DIR + "placeholder_prop_lift.png")
+		s.position = Vector2(0, 8)
+		lift.add_child(s)
 	var which := "stuck"
 	if GameState.has_flag("M_LIFT_FIXED"):
 		which = "bottom" if GameState.has_flag("MINE_LIFT_DOWN") else "top"

@@ -21,6 +21,9 @@ func open(m: String, loc: String) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel = PanelContainer.new()
 	_panel.theme = UiTheme.theme
+	var art_panel := ArtSprites.nine("menus/skill_station" if m == "skills" else "menus/inventory")
+	if art_panel != null:
+		_panel.add_theme_stylebox_override("panel", art_panel)
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.offset_left = 90
 	_panel.offset_right = -90
@@ -76,9 +79,10 @@ func _text(t: String, col: Color = UiTheme.COLOR_TEXT) -> Label:
 	return l
 
 
-func _button(t: String, cb: Callable, enabled: bool = true) -> Button:
+func _button(t: String, cb: Callable, enabled: bool = true, icon_tex: Texture2D = null) -> Button:
 	var b := Button.new()
 	b.text = t
+	b.icon = icon_tex
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.disabled = not enabled
@@ -127,12 +131,12 @@ func _inventory() -> void:
 				equipped_slot = s
 		var usable: bool = base["class"] == "" or base["class"] == p["class_id"]
 		if equipped_slot != "":
-			_button("%s %s — %s" % [tr("INV_EQUIPPED"), item_label(it), tr("INV_UNEQUIP")], _equip.bind(equipped_slot, ""))
+			_button("%s %s — %s" % [tr("INV_EQUIPPED"), item_label(it), tr("INV_UNEQUIP")], _equip.bind(equipped_slot, ""), true, ArtSprites.icon("items", String(it["base"])))
 		else:
 			var target := String(base["slot"])
 			if target == "accessory":
 				target = "accessory_1" if not p["equipment"].has("accessory_1") else "accessory_2"
-			_button("%s — %s" % [item_label(it), tr("INV_EQUIP")], _equip.bind(target, it["uid"]), usable)
+			_button("%s — %s" % [item_label(it), tr("INV_EQUIP")], _equip.bind(target, it["uid"]), usable, ArtSprites.icon("items", String(it["base"])))
 	var mats: PackedStringArray = []
 	for k in p["inventory"].keys():
 		if int(p["inventory"][k]) > 0:
@@ -159,7 +163,7 @@ func _skills() -> void:
 	for rec in SkillRules.data()["records"].keys():
 		var sid := SkillRules.record_skill(rec)
 		if int(p["inventory"].get(rec, 0)) > 0 and not p["learned_skills"].has(sid):
-			_button(tr("SKILL_LEARN") % tr(sid), _learn.bind(rec, sid), SkillRules.skill(sid)["class"] == p["class_id"])
+			_button(tr("SKILL_LEARN") % tr(sid), _learn.bind(rec, sid), SkillRules.skill(sid)["class"] == p["class_id"], ArtSprites.icon("skills", sid))
 	var lo: Array = p.get("loadout", []).duplicate()
 	for i in 3:
 		_text(tr("SKILL_SLOT") % [i + 1, tr(lo[i]) if i < lo.size() else tr("SKILL_EMPTY")])
@@ -170,7 +174,7 @@ func _skills() -> void:
 		# so filling it can never move another key.
 		for sid in p["learned_skills"] if _pending_slot < lo.size() else spare:
 			if SkillRules.skill(sid)["slot"] == "active":
-				_button(tr("SKILL_SET") % [tr(sid), _pending_slot + 1], _set_slot.bind(_pending_slot, sid))
+				_button(tr("SKILL_SET") % [tr(sid), _pending_slot + 1], _set_slot.bind(_pending_slot, sid), true, ArtSprites.icon("skills", sid))
 	else:
 		for i in 3:  # slots fill in order: the next empty slot opens if a learned active is left for it
 			_button(tr("SKILL_SLOT") % [i + 1, "…"], func() -> void:

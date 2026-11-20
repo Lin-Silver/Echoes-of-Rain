@@ -16,19 +16,42 @@ func _ready() -> void:
 	bg.color = Color(0.05, 0.07, 0.1)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	# Formal art: title background and the wordless logo above the title.
+	var art_y := 0
+	if ResourceLoader.exists(ArtSprites.ROOT + "/ui/title_bg.png"):
+		var pic := TextureRect.new()
+		pic.texture = load(ArtSprites.ROOT + "/ui/title_bg.png")
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(pic)
+	var logo_tex := ArtSprites.half_texture(ArtSprites.ROOT + "/ui/title_logo.png")
+	if logo_tex != null:
+		var logo := TextureRect.new()
+		logo.texture = logo_tex
+		logo.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		logo.position = Vector2(-logo_tex.get_width() / 2.0, 4)
+		logo.size = logo_tex.get_size()
+		add_child(logo)
+		art_y = 14
 	var title := Label.new()
 	title.text = "GAME_TITLE"
 	title.add_theme_font_size_override("font_size", 48)
 	title.add_theme_color_override("font_color", UiTheme.COLOR_ACCENT)
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	title.position = Vector2(-200, 70)
+	title.position = Vector2(-200, 70 + art_y)
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	title.add_theme_constant_override("outline_size", 6)
 	title.size = Vector2(400, 60)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 	var sub := Label.new()
 	sub.text = "GAME_SUBTITLE"
 	sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	sub.position = Vector2(-240, 136)
+	sub.position = Vector2(-240, 136 + art_y)
+	sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	sub.add_theme_constant_override("outline_size", 4)
 	sub.size = Vector2(480, 24)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(sub)

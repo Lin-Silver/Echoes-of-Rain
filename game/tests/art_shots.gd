@@ -22,6 +22,7 @@ func _ready() -> void:
 	await _forest()
 	await _mine_mage()
 	await _core()
+	await _extras()
 	print("ART_SHOTS done")
 	get_tree().quit(0)
 
@@ -132,3 +133,46 @@ func _core() -> void:
 	await bot._frames(20)
 	await _shot("08_core_warden_phase3_exposed")
 	b.stage = "dormant"
+
+
+## Title, hit effects, a bolt in flight, inventory icons, class cards, a story picture.
+func _extras() -> void:
+	await _start("forest", 600, "MAGE")
+	var p: Player = bot.world.player
+	var wolf := _enemy("RAIN_WOLF", 120)
+	await bot._frames(3)
+	wolf.receive_hit(Hit.make(6, p, Vector2(80, 0), "fire"))
+	p.combat._fire(true)
+	await bot._frames(5)
+	await _shot("09_forest_fire_hit_aura_charged_bolt")
+	await _start("town", 900, "WARRIOR")
+	GameState.commit("SHOT_ITEMS", [{"op": "grant_generated", "base": "EQ_SWORD_RAINEDGE", "quality": "rare", "seed": "shot"}], "system", false)
+	bot.world.open_menu("inventory")
+	await bot._frames(10)
+	await _shot("10_inventory_icons")
+	bot.world._menu.close()
+	await bot._frames(5)
+	var cards: CanvasLayer = bot.world._class_cards()
+	var box: DialogueBox = bot.world.dialogue
+	box._open()
+	box._show_text("", "...", "", "", "")
+	await bot._frames(10)
+	await _shot("11_class_cards")
+	if is_instance_valid(cards):
+		cards.queue_free()
+	box._close()
+	await bot._frames(3)
+	box._open()
+	var pic: String = DialogueBox.cutscene_for("C00-04")
+	box._cutscene.texture = load(pic)
+	box._cutscene.visible = true
+	box._show_text("", Loc.line_text("C00-04"), "", "C00-04", Loc.line_speaker("C00-04"))
+	await bot._frames(10)
+	await _shot("12_cutscene_C00")
+	box._close()
+	bot.world.queue_free()
+	await bot._frames(3)
+	var menu: Control = load("res://scenes/main/main_menu.gd").new()
+	add_child(menu)
+	await bot._frames(10)
+	await _shot("13_title")

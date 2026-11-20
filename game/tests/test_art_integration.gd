@@ -220,3 +220,92 @@ func test_dialogue_portraits() -> void:
 	check(not box._portrait.visible, "no portrait for a caption")
 	box.queue_free()
 	await get_tree().process_frame
+
+
+func test_npcs_unarmed_and_dream_sets() -> void:
+	GameState.new_game()
+	area = GameArea.new()
+	add_child(area)
+	area.load_area("town")
+	var ling := area.spawn_npc_at("NPC_LING", 400.0)
+	check(ling._sprite.has_meta("art_dir"), "Ling drawn with art")
+	eq(ling._sprite.animation, &"idle", "Ling idle")
+	ling.walk_to("TOWN_NOTICE_BOARD", 700.0)
+	await get_tree().process_frame
+	eq(ling._sprite.animation, &"walk", "Ling walks")
+	var che := area.spawn_npc_at("NPC_CHE", 500.0)
+	await get_tree().process_frame
+	eq(che._sprite.animation, &"idle_weak", "A-Che weak until he is home")
+	check(area.find_children("*", "AnimatedSprite2D", true, false).any(func(n: Node) -> bool: return String(n.get_meta("art_dir", "")).contains("npc_townsfolk_")), "townsfolk drawn with art")
+	player = Player.new()
+	area.add_child(player)
+	await get_tree().process_frame
+	eq(player.art_dir, "res://assets/art/sprites/lian_unarmed", "no class yet: unarmed Lian")
+	area.queue_free()
+	await get_tree().process_frame
+	GameState.data["player"]["area"] = "dream"
+	area = GameArea.new()
+	add_child(area)
+	area.load_area("dream")
+	player = Player.new()
+	area.add_child(player)
+	await get_tree().process_frame
+	eq(player.art_dir, Player.DREAM_ART, "the dream uses the child silhouette")
+	await _cleanup()
+
+
+func test_props_tiles_and_backdrops() -> void:
+	GameState.new_game()
+	area = GameArea.new()
+	add_child(area)
+	area.load_area("town")
+	var arts := area.find_children("*", "Node2D", true, false)
+	check(arts.any(func(n: Node) -> bool: return String(n.get_meta("art_dir", "")).ends_with("buildings/library")), "library building art")
+	check(arts.any(func(n: Node) -> bool: return String(n.get_meta("art_dir", "")).ends_with("props/lamp")), "lamp prop art")
+	check(not area._checkpoint_art.is_empty(), "checkpoint post drawn")
+	check(area._tile_art != null and not area._tiles.visible, "tile art painted, collision layer hidden")
+	check(area._tile_art.get_used_cells().size() > 0 and area._tile_fill.get_used_cells().size() > 0, "surface and fill cells")
+	area.queue_free()
+	await get_tree().process_frame
+	# Chest opens once looted.
+	area = GameArea.new()
+	add_child(area)
+	area.load_area("forest")
+	var chest_id := ""
+	for c in area.def.get("chests", []):
+		chest_id = String(c["id"])
+		break
+	if chest_id != "":
+		var it: Node = area.interactables[chest_id]
+		eq(String(it.get_meta("art").get_meta("art_state")), "closed", "chest closed")
+		GameState.commit("CHEST:forest:" + chest_id, [{"op": "currency", "amount": 1}], "system", false)
+		eq(String(it.get_meta("art").get_meta("art_state")), "open", "chest open after loot")
+	var far: Array = area.find_children("Haze", "ColorRect", true, false)
+	check(not far.is_empty(), "busy forest far layer gets haze")
+	await _cleanup()
+
+
+func test_effects_and_interface_art() -> void:
+	await _spawn("WARRIOR")
+	var w := _enemy("RAIN_WOLF", 150)
+	await _frames(1)
+	w.receive_hit(Hit.make(5, player))
+	check(area.get_children().any(func(n: Node) -> bool: return n.name.begins_with("Fx_normal")), "hit spark in the area")
+	w.receive_hit(Hit.make(1, player, Vector2.ZERO, "fire"))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(w.get_children().any(func(n: Node) -> bool: return n.name == &"Fx_fire_aura"), "fire aura on the wolf")
+	var p := Projectile.new()
+	p.setup(Hit.make(5, player, Vector2.ZERO, "fire"), Vector2(300, 0), Color.WHITE, 4.0, 8)
+	area.add_child(p)
+	eq(p.kind, "fire", "fire bolt art")
+	check(p.get_children().any(func(n: Node) -> bool: return n.name == &"Fx_fire_fly"), "fire bolt flies with its strip")
+	var q := Projectile.new()
+	q.setup(Hit.make(5, w), Vector2(-300, 0), Color.CYAN, 5.0, 4)
+	area.add_child(q)
+	check(not q.get_children().any(func(n: Node) -> bool: return n.name.begins_with("Fx_")), "enemy shots keep their own look")
+	check(ArtSprites.nine("dialogue/panel") is StyleBoxTexture, "dialogue frame")
+	eq(ArtSprites.icon("skills", "W_A01").get_size(), Vector2(32, 32), "skill icon at true size")
+	eq(DialogueBox.cutscene_for("E01-01"), "res://assets/art/cutscenes/E01.png", "ending illustration line")
+	eq(DialogueBox.cutscene_for("C25-06"), "res://assets/art/cutscenes/C26.png", "Warden before the fight")
+	await _cleanup()

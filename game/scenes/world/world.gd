@@ -107,9 +107,11 @@ func _ready() -> void:
 	if area.def["id"] == "forest":
 		GameState.commit("F:ENTERED", [{"op": "set_flag", "key": "F_ENTERED"}], "story")
 	elif area.def["id"] == "dream":
-		# C00: Lian as a child silhouette in the memory fragment.
-		player.scale = Vector2(0.75, 0.75)
-		player.modulate = Color(0.72, 0.8, 1.0)
+		# C00: Lian as a child silhouette in the memory fragment (the art set
+		# young_lian already is one; the placeholder is shrunk and tinted).
+		if player.art_dir != Player.DREAM_ART:
+			player.scale = Vector2(0.75, 0.75)
+			player.modulate = Color(0.72, 0.8, 1.0)
 	AiClient.check_status()
 	SaveManager.request_autosave("enter_area")
 	if area.def["id"] == "town":
@@ -342,10 +344,34 @@ func _meet_ling() -> void:
 
 
 func _choose_class() -> void:
+	var cards := _class_cards()
 	await play_sequence("C04")
+	if is_instance_valid(cards):
+		cards.queue_free()
 	if GameState.has_flag("CLASS_2") and player.combat.class_id == "UNCHOSEN":
 		player.refresh_class()
 		play_sequence("TUTORIAL_" + String(GameState.data["player"]["class_id"]))
+
+
+## The two class cards (ui/class_*.png) shown above the C04 choice.
+func _class_cards() -> CanvasLayer:
+	var tex_w := ArtSprites.half_texture(ArtSprites.ROOT + "/ui/class_warrior.png")
+	var tex_m := ArtSprites.half_texture(ArtSprites.ROOT + "/ui/class_mage.png")
+	if tex_w == null or tex_m == null:
+		return null
+	var layer := CanvasLayer.new()
+	layer.layer = 15
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	row.position = Vector2(480 - tex_w.get_width() - 12, 24)
+	for t in [tex_w, tex_m]:
+		var r := TextureRect.new()
+		r.texture = t
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		row.add_child(r)
+	layer.add_child(row)
+	add_child(layer)
+	return layer
 
 
 func _hook_enemy(en: Enemy) -> void:
@@ -794,9 +820,45 @@ func _on_lift_ride_used(_i: Interactable, _p: Node) -> void:
 
 
 func _on_state_changed(_event_id: String) -> void:
+	_event_fx(_event_id)
 	_sync_npcs()
 	if is_instance_valid(_lift_ride):
 		_lift_ride.enabled = GameState.has_flag("M_LIFT_FIXED")
+
+
+## Interaction effects for committed events (they really happened): chest
+## opened, item picked up, checkpoint or travel pillar lit, evidence secured.
+func _event_fx(event_id: String) -> void:
+	if not is_instance_valid(area) or not is_instance_valid(player):
+		return
+	var parts := event_id.split(":")
+	var at := Vector2.INF
+	var anim := ""
+	if event_id.begins_with("CHEST:") and parts.size() >= 3:
+		anim = "chest_open"
+		at = _interactable_pos(parts[2])
+	elif event_id.begins_with("PICK:") and parts.size() >= 3:
+		anim = "pickup"
+		at = _interactable_pos(parts[2])
+	elif event_id.begins_with("CP:") and parts.size() >= 2:
+		anim = "checkpoint_active"
+		var cp: Node = area._checkpoint_art.get(parts[1])
+		at = (cp as Node2D).position + Vector2(0, -24) if cp != null else player.position + Vector2(0, -24)
+	elif event_id.begins_with("FT:") or event_id == "C21:ANCHOR":
+		anim = "anchor_active"
+		at = player.position + Vector2(0, -32)
+	if anim == "":
+		var entries: Array = GameState.data["event_ledger"]["event_log"]
+		if not entries.is_empty() and entries[-1]["event_id"] == event_id and entries[-1]["ops"].has("add_evidence"):
+			anim = "memory_resonance"
+			at = player.position + Vector2(0, -40)
+	if anim != "":
+		ArtSprites.burst(area, "interaction", anim, at if at != Vector2.INF else player.position + Vector2(0, -32))
+
+
+func _interactable_pos(id: String) -> Vector2:
+	var it: Node = area.interactables.get(id)
+	return (it as Node2D).position + Vector2(0, -20) if is_instance_valid(it) else Vector2.INF
 
 
 func _h_side_shaft(_t: Dictionary) -> void:
@@ -1921,6 +1983,7 @@ func _use_travel_node(node_id: String) -> void:
 		return
 	var n: Dictionary = WorldRegistry.data()["travel_nodes"][dest[pick]]
 	Audio.play("travel")
+	ArtSprites.burst(area, "interaction", "teleport", player.position + Vector2(0, -32))
 	change_area(String(n["area"]), "x:%d" % int(area.tile_x_pos(float(n["tile_x"]))))
 
 
