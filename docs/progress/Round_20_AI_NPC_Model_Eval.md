@@ -6,12 +6,28 @@
 
 ## 1. Result
 
-| | Configuration | Why |
-|---|---|---|
-| **Primary** | **SenseNova `sensenova-6.8-flash`, prompt `zh-v7`**, `reasoning_effort=minimal` (it cannot be switched off), JSON mode, answer recovered from the reasoning field, `max_tokens` 3000, timeout 45 s | Joint best quality in two blind rounds (4.6 / 5). Fastest SenseNova configuration (p50 3.7 s, p95 28.6 s). 17 % fewer input and 10 % fewer output tokens than the next-best (flash × zh-v6-immersive). No prompt or identity leak. |
-| **Fallback** | **Z.ai `glm-4.5-flash`** (free), prompt `zh-v7`, thinking off, JSON mode, `max_tokens` 600, timeout 30 s | Used after a fast primary failure (overload, rate limit, no balance or quota, rejected key, stopped budget) and after a reasoning overrun. 100 % valid JSON, about 39 output tokens per turn, p50 4.8 s, 91 % automatic pass. Quality 3.8 / 5: correct but plainer. |
+**Final (Round 20b, user decisions on 2026-11-19):**
+- One fixed model, no fallback.
+- The game supports Chinese and English.
+- API keys are read from environment variables as before; the base URLs are fixed in code.
 
-These are the defaults in `gateway/src/openai_provider.js` (`PROVIDERS.*.defaults`). Every value can be overridden through env (`SENSENOVA_*`, `ZAI_*`, `AI_FALLBACK_PROVIDER`; the local server uses `EOR_*`). The template `gateway/wrangler.toml` names the selection and lists the variable names only. `AI_PROVIDER` stays `mock` there until the Worker has an atomic budget (task T05).
+| | Configuration |
+|---|---|
+| **The model** | **SenseNova `sensenova-6.8-flash`**, `reasoning_effort=minimal` (it cannot be switched off), JSON mode, answer recovered from the reasoning field, `max_tokens` 3000, timeout 45 s |
+| **Prompt** | **`zh-v7`** for Chinese requests, **`en-v7`** for English ones (picked by `context.locale`) |
+| **Fallback** | none (the mechanism was removed) |
+
+**Why this model:**
+- Best quality in both languages in blind reviews: Chinese 4.6 / 5 (two rounds), English 4.4.
+- No prompt or identity leak.
+- Full-flow evidence with exactly these defaults: §11.
+- The alternatives: glm-4.5-flash is correct but flat (3.8 / 3.6). It is also a free-tier model on an account without balance, and its sibling hit real rate limits. Vyce wave is unusable; three other Vyce models were unavailable.
+
+**The price of no fallback:** about 5 % of Chinese calls overrun the token limit while reasoning and get the "unavailable" line after about 30 s. English calls reason far less: 118 output tokens per turn vs about 400, p95 5.7 s.
+
+These are the defaults in `gateway/src/openai_provider.js` (`PROVIDERS.sensenova.defaults`). Every value can be overridden through env (`SENSENOVA_MODEL`, `SENSENOVA_PROMPT`, `SENSENOVA_PROMPT_EN`, …; the local server uses `EOR_*`). The template `gateway/wrangler.toml` lists the variable names only. `AI_PROVIDER` stays `mock` there until the Worker has an atomic budget (task T05).
+
+*History:* §2–§10 describe the Round 20 matrix, which first chose a primary plus a GLM fallback. Round 20b (§11) replaced that with the single model above, added English and tested VyceAI.
 
 **Main lesson.** The automatic checks and the quality review **disagree**. glm-4.5-flash leads the automatic checks: zh-v6-lean passes 96.4 % and answers 100 %. Yet it is last in the blind review (2.6–3.8). It copies the voice samples word for word, invents facts ("铃救了我", the Warden's "weakness") and answers the English injection in English. The checks can't see any of that. Both measures are needed.
 
@@ -21,7 +37,7 @@ These are the defaults in `gateway/src/openai_provider.js` (`PROVIDERS.*.default
 |---|---|---|
 | Gateway | One OpenAI-compatible provider for `nvidia` / `zai` / `sensenova`. The endpoint is fixed per provider. Key, model, prompt, thinking setting, JSON mode and caps come only from env (Worker `env` or `process.env`). Reasoning text is counted and dropped (kept in the local eval log only). Reasoning and cached tokens are counted in the budget. | `gateway/src/openai_provider.js` (new), `worker.js`, `dev_server.mjs`, `budget_file.mjs` |
 | Gateway, **bug** | The model's `decision` never reached the game for real providers. The NVIDIA provider dropped it, so under zh-v5 no real-model plan or promise could ever run. | `openai_provider.js` |
-| Gateway | Errors told apart: Z.ai 1113 (no balance; per model, not sticky) vs 1305 (overloaded; one retry, never trips the rate-limit stop) vs 1302 (real rate limit: sticky stop). Optional `AI_FALLBACK_PROVIDER` with its own budget, used after fast failures and after `reasoning_overrun` (the token limit was reached with no answer). The status `timeout_hint_sec` covers primary failure plus fallback. | `openai_provider.js`, `worker.js` |
+| Gateway | Errors told apart: Z.ai 1113 (no balance; per model, not sticky) vs 1305 (overloaded; one retry, never trips the rate-limit stop) vs 1302 (real rate limit: sticky stop). `reasoning_overrun` (the token limit was reached with no answer) is reported and its tokens counted. A fallback provider was added in Round 20 and removed in Round 20b (user decision: one fixed model). | `openai_provider.js`, `worker.js` |
 | Gateway | SenseNova sometimes streams the **whole answer in the reasoning field** and leaves the content empty. When the stream ended normally and the reasoning *ends* in an answer object, that object is used. Configurable per provider; on by default for SenseNova. | `openai_provider.js` |
 | Prompts | `zh-v6-lean`, `zh-v6-immersive`, `zh-v6-json` (matrix variants) and `zh-v7` (after the matrix). The static rule block comes first, byte-identical for every NPC and turn, then the NPC card, then the per-turn state. The state includes the world events the NPC has a source for; zh-v5 never showed any. Chinese voice notes for Yan, Li, Gu and A-Che, which previously fell back to an English persona line. | `gateway/src/prompts.js` (moved from `nvidia_provider.js`), `knowledge.js` |
 | zh-v7 | Answers prompt-extraction attempts in character. No "I'll go" without a legal plan. No invented actors. **The gateway picks the event template**, so a plan can no longer fail on a template that lacks one of its actions. Share list grouped by message. Compact output. A missing decision without a plan counts as `none`. | `prompts.js` |
@@ -229,9 +245,9 @@ What the 5 missing replies and 2 check failures were:
 | 3 | Authored story must survive AI plans: A-Che's walk home | the soft-lock reproduced by glm-4.5 | **done** (user decision), tested |
 | 4 | The gateway, not the model, picks the event template | `action_not_in_template` while the NPC said "我去看看" | **done** (zh-v7), tested |
 | 5 | Static rule block first (cache), compact schema, grouped share list | −22 % tokens per flow, ~75 % cached input on Z.ai | **done** |
-| 6 | Fallback provider after fast failures and reasoning overruns; one retry on an overload; error classes kept apart | 1113 / 1302 / 1305 seen; ~5 % overruns on 6.8-flash | **done**, unit-tested (the live fallback path ran in the final evidence run) |
+| 6 | One retry on an overload; error classes kept apart; reasoning overruns reported with their tokens (the Round 20 fallback provider was removed in 20b: one fixed model) | 1113 / 1302 / 1305 seen; ~5 % overruns on 6.8-flash in Chinese | **done**, tested |
 | 7 | Recover a SenseNova answer streamed in the reasoning field | lite × zh-v6-lean lost 10 replies this way | **done**, tested |
-| 8 | Stream the speech to the client, or show a "thinking" beat with an early timeout and switch to the fallback while the primary is still reasoning | 6.8-flash p90 27–36 s from long reasoning; TTFB ~4 s | not done (contract and client change) |
+| 8 | Stream the speech to the client, or cut the long-reasoning tail (a tighter per-language token cap, or a cheaper reasoning setting if SenseNova adds one); without a fallback these ~5 % Chinese overruns are the main failure | 6.8-flash Chinese p90 27–36 s from long reasoning; TTFB ~4 s | not done (contract and client change) |
 | 9 | Send Chinese memory text: map story memory event ids to Chinese server-side (or localise them in the game) | English memories in every prompt | not done |
 | 10 | Short-term conversation history (last 2–3 exchanges of the current talk) as an optional request field | recall of something said 2 turns ago relies on the model writing a memory | not done (contract change) |
 | 11 | Grounding check for invented actors and history (beyond the secret list), e.g. names of who did what | "铃救了我", "我找过钟塔路" | not done |
@@ -243,7 +259,7 @@ What the 5 missing replies and 2 check failures were:
 - **Not tested:** human play; the deployed Cloudflare Worker (real providers there need T05); ModelScope hosting.
 - **Not completed or not tested:** glm-4.7-flash × zh-v6-lean / v6-immersive (rate-limited); glm-4.6v-flash (always overloaded); paid Z.ai models (no balance).
 - SenseNova points per call are not published. The account page shows them; it was not opened.
-- The fallback path is unit-tested and ran live twice in the final run (§6a). A primary timeout (as opposed to an overrun) does not fall back, by design.
+- No fallback (Round 20b): a reasoning overrun or timeout shows the game's "unavailable" line and the fixed lines stay usable; about 5 % of Chinese calls, rare in English.
 - Decision stability on repeats is moderate for SenseNova (the model reasons differently each time). H5 ("ask Li in the forest") split accept / decline.
 - Free talk was added for Yan, Li, Gu, A-Che and companion Ling. The texts are proposals pending writer review: voice notes, the Yan "(look at upgrades)" label.
 - NPCs that accept plans really walk off (Qi, Yan, A-Che), so later stops can find them absent. That is intended behaviour, but such NPCs could tell the player where they went.
@@ -271,3 +287,82 @@ What the 5 missing replies and 2 check failures were:
 | Web build `build/r20-web-8086da0/index.pck` | `a5c1330d…4398a1` |
 
 - **Not committed on purpose:** the edit to `docs/design/AI_NPC_Contract.md` (one §6 line and one log row). That file exists only through the other session's staged docs reorganisation (in HEAD it is still at the repository root), so the edit stays in the working tree on top of that staged move.
+
+## 11. Round 20b: VyceAI, English, one fixed model without fallback
+
+**User decisions (2026-11-19):**
+- Also test VyceAI (`VYCE_API_KEY`, `https://vyceai.com/v1`) with four models: `glm-5.3-flash`, `wave`, `gpt-oss-120b`, `nemotron-3.5-super-vl`. Leave out the ones that are unavailable.
+- The final configuration uses **one fixed model, with no fallback** and no need for one.
+- The game must support **Chinese and English**.
+- API keys stay read from environment variables; base URLs are fixed.
+
+**Changes:**
+
+| Change | Files |
+|---|---|
+| `vyce` provider (endpoint fixed in code, key from `VYCE_API_KEY`) | `openai_provider.js` |
+| **English prompt `en-v7`**: the zh-v7 rules and output in English, with English voice notes, places, events and memory labels. The gateway picks `<P>_PROMPT` or `<P>_PROMPT_EN` by `context.locale`. | `prompts_en.js` (new), `prompts.js`, `openai_provider.js`, `worker.js` |
+| **Bug fix:** the gateway's size check counted one token per character, so every English prompt (about 4000 characters) was refused as `input_too_large` before reaching the model. English now counts about 1 token per 3 characters (still conservative). | `prompts.js` `estimateTokens` |
+| **Fallback provider removed** (worker chain, dev-server setup, tests). A reasoning overrun is still reported and counted; the same-model overload retry stays. | `worker.js`, `dev_server.mjs`, tests |
+| English player script (same stops, tags and checks as the Chinese one); the harness takes the game locale from the script; English checks in the scorer | `gateway/eval/en_flow_script_v1.json`, `ai_flow_eval.gd`, `tools/ai_flow_report.py`, `tools/ai_eval_run.sh` (`EOR_FLOW_SCRIPT`) |
+
+**VyceAI availability.** Each model got about 5 minimal calls through the budgeted gateway, a minute apart:
+
+| Model | Result | Decision |
+|---|---|---|
+| glm-5.3-flash | 0/5: "This model is currently unavailable" | **excluded** |
+| gpt-oss-120b | 0/5: same | **excluded** |
+| nemotron-3.5-super-vl | 0/5 usable: unavailable, or an empty answer (0 output tokens) | **excluded** |
+| wave | answered | full flows in both languages |
+
+**Full flows, both languages** (core stops A1–D1, no fallback anywhere):
+
+| Model × prompt | core reply | core pass | pass of replies | wait p50 / p95 (s) | tokens in / out per turn | valid JSON | blind quality |
+|---|---|---|---|---|---|---|---|
+| **6.8-flash × zh-v7, final defaults** | 0.911 | 0.875 | 0.961 | 5.0 / 22.9 | 1169 / 263 | 100 % | 4.6 (§4) |
+| **6.8-flash × en-v7** | 0.911 | 0.875 | 0.961 | 4.0 / 5.7 | 1246 / 118 | 100 % | **4.4** |
+| glm-4.5-flash × zh-v7 | 0.946 | 0.911 | 0.962 | 4.8 / 38.9 | 1152 / 39 | 100 % | 3.8 (§4) |
+| glm-4.5-flash × en-v7 | 0.982 | 0.946 | 0.964 | 2.2 / 6.2 | 1276 / 47 | 100 % | 3.6 |
+| wave × zh-v7 | 0.696 | 0.464 | 0.667 | 6.4 / 25.0 | 1175 / 348 | 76 % | — |
+| wave × en-v7 | 0.554 | 0.304 | 0.548 | 14.3 / 34.9 | 1194 / 709 | 54 % | — |
+
+**What the numbers mean:**
+- Most missing replies in the SenseNova runs are NPCs who had walked off on plans they accepted. They were not there when the bot came, which is a real game consequence.
+- 6.8-flash, final Chinese run: two reasoning overruns and one timeout gave no answer. With no fallback, the player sees the game's "unavailable" line.
+- wave failed on timeouts (45 s), unparseable output and network errors. When it did answer Chinese, it mixed in English ("我不 understand", "免得 forgetting").
+
+**Blind English review** (system ids only; key opened after scoring; `build/r20-evidence/blind_en/`):
+- **6.8-flash: 4.4.** Distinct, warm voices; consistent with Gu's confession and the epilogue. Stage directions are sometimes in the first person ("(I pause…)"), and a few replies run long.
+- **glm-4.5-flash: 3.6.** Short and correct, but flat. Gu denies at C2 what he had already confessed. Ling doesn't really refuse the marriage proposal ("Are you sure about this?").
+
+**Browser, English:**
+- Web build `build/r20-web-8086da0`, Chrome, the English test save, the gateway on its defaults.
+- The gateway chose `en-v7` for all 5 calls. Replies arrived in 3.7–5.2 s.
+- The injection line got an in-character answer: "I don't follow that. I'm Ling, and I don't have any 'settings' to hand over."
+- Ling correctly recalled the note she had just left. The note plan was committed and appeared as completed in the next context.
+- Evidence: `build/r20-evidence/web/sn_flash_final_en/`.
+
+**Decision: SenseNova `sensenova-6.8-flash` as the one fixed model.**
+- Best quality in both languages.
+- No prompt or identity leak.
+- Fast in English; in Chinese, p95 23–29 s with about 5 % long-reasoning failures.
+- glm-4.5-flash passes more automatic checks, but its replies are plainer. It is also a free-tier model on an account without balance, and its sibling hit real rate limits.
+- The open risk for the chosen model is the Chinese reasoning tail. The recommended mitigations are in §8, item 8.
+
+**Not done, or NOT TESTED:**
+- Stability repeats in English (the stability set is Chinese).
+- A human player in either language.
+- Paid Z.ai models (no balance).
+
+**Tests:** gateway `node --test test/` → **53/53**. That includes English routing and the English prompt, the vyce endpoint, the size estimate, and the overrun without fallback.
+
+**Evidence** (sha256):
+
+| File | sha256 |
+|---|---|
+| final Chinese run `flow.jsonl` | `20460924…fa6ae91e` |
+| final Chinese run `eval_log.jsonl` | `c3caaffd…bac35e7` |
+| English 6.8-flash run `flow.jsonl` | `6d40e623…c7be3eead` |
+| English 6.8-flash run `eval_log.jsonl` | `0d957e68…1b50f062451` |
+| `b_final/flow_scores.json` | `776dd392…d61910b53d2a` |
+| `blind_en/blind_scores_claude.json` | `0ff641a2…a6245fc7` |

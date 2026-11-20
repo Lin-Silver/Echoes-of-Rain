@@ -30,8 +30,9 @@ export const PROVIDERS = {
   sensenova: {
     base: "https://token.sensenova.ai/v1", keyVar: "SENSENOVAAI_API_KEY", prefix: "SENSENOVA",
     reasoningField: "reasoning", thinkingParam: false,
-    // R20 selection (primary): 6.8-flash, minimal reasoning (cannot be turned off; reasoning
-    // shares max_tokens), json mode, the answer recovered from the reasoning field when it lands there.
+    // R20 selection (the single fixed model, no fallback; Chinese zh-v7, English en-v7):
+    // 6.8-flash, minimal reasoning (cannot be turned off; reasoning shares max_tokens), json
+    // mode, the answer recovered from the reasoning field when it lands there.
     defaults: { model: "sensenova-6.8-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
   },
   // R20b: VyceAI (OpenAI-compatible aggregator). Reasoning field read as either name.
