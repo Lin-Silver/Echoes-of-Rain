@@ -67,6 +67,17 @@ export const EVENT_TEXT_EN = {
   LING_RECORDS_HANDED: "You handed your notes to Qi.",
   PROMISE_9: "You and Lian made a promise at the town gate.",
   COMPANION_JOINED: "You decided to travel with Lian.",
+  N01_DONE: "Lian gave you the public testimony book; residents' accounts went in by source (first-hand kept apart from passed-on).",
+  N02_DONE: "You and Lian wrote the bell tower notice: only the confirmed original purpose, with who is responsible marked as not yet verified.",
+  N02_NOTICE_POSTED: "Qi's notice is on the board: the tower was confirmed to be built to isolate; who is responsible is not yet verified.",
+  N03_DONE: "Lian found the roll of emergency repair tools A-Che left for you, and you agreed what to do with it.",
+  N04_LETTER: "You wrote Gu a letter about maintaining the forest machines and asked Lian to deliver it.",
+  N04_QI_CHECKED: "You checked Li's letter to Gu for Lian: the root changes are backed by patrol records; one accusation has no source.",
+  N04_DELIVERED: "Lian brought you Li's letter; you agreed to add root changes to the forest inspection sheet.",
+  N05_DONE: "You wrote on a repair form why you simplified the checks back then, and signed your own name.",
+  N05_PUBLIC: "Gu pinned his signed repair form at the archive door, stating why he simplified the checks back then.",
+  N05_RECORDED: "Gu's signed repair form has been filed in Qi's public record.",
+  N06_DONE: "Before setting out, A-Che showed Yan his new work plan, with who knows where he goes and when he will be back.",
 };
 
 const BAND_EN = {

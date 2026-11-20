@@ -80,6 +80,18 @@
             "type": "string",
             "maxLength": 64
           }
+        },
+        "explored": {
+          "description": "Map terrain the player has seen: area id -> indices of 4x4-tile chunks (row-major). Optional; older saves get {}.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       },
       "additionalProperties": true

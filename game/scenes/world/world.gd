@@ -22,6 +22,7 @@ var _settings: SettingsMenu
 var _busy := false
 var _menu: GameMenus
 var _coins_marker: Area2D
+var _map: MapScreen = null
 
 
 func _ready() -> void:
@@ -79,6 +80,7 @@ func _ready() -> void:
 	hud.area_name_key = area.def["name_key"]
 	add_child(hud)
 	hud.bind_combat(player.combat)
+	hud.action_requested.connect(_on_hud_action)
 	dialogue = DialogueBox.new()
 	dialogue.host = self
 	add_child(dialogue)
@@ -122,6 +124,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # menus outside the world use the pointer
 	NpcDirector.active = false
 	if NpcDirector.npc_move_requested.is_connected(_on_npc_move_requested):
 		NpcDirector.npc_move_requested.disconnect(_on_npc_move_requested)
@@ -145,6 +148,8 @@ func _physics_process(_delta: float) -> void:
 	camera.offset.x = move_toward(camera.offset.x, LOOK_AHEAD * player.facing, 4.0)
 	area.follow_camera(camera.get_screen_center_position())
 	_companion_follow()
+	if Engine.get_physics_frames() % 10 == 0:
+		_record_view()
 	if _qa_observe and Engine.get_physics_frames() % 2 == 0:
 		_publish_qa()
 
@@ -209,7 +214,7 @@ func _publish_qa() -> void:
 func handle_global_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_echo():
 		return
-	if dialogue.active or is_instance_valid(_menu):
+	if dialogue.active or is_instance_valid(_menu) or is_instance_valid(_map):
 		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -225,6 +230,84 @@ func handle_global_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("inventory") and not get_tree().paused and not _busy and not hud.journal_open():
 		get_viewport().set_input_as_handled()
 		open_menu("inventory")
+	elif event.is_action_pressed("map") and not get_tree().paused and not _busy:
+		get_viewport().set_input_as_handled()
+		open_map()
+
+
+## --- Pointer and action bar (R21) --------------------------------------------
+## The pointer is hidden during free play and shown while Alt is held, or while
+## any menu, dialogue, scene or pause screen is up. Runs every frame from
+## PauseInput, so it also updates while the game is paused.
+
+func update_pointer() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(hud):
+		return
+	var mode := Input.MOUSE_MODE_VISIBLE if pointer_visible() else Input.MOUSE_MODE_HIDDEN
+	if Input.mouse_mode != mode:
+		Input.mouse_mode = mode
+	var bar := Player.pointer_shown() and not ui_modal()
+	if hud.pointer_mode != bar:
+		hud.set_pointer_mode(bar)
+
+
+## A menu, dialogue, scene or pause screen is up (the pointer is needed).
+func ui_modal() -> bool:
+	return get_tree().paused or _busy or dialogue.active or is_instance_valid(_menu) or is_instance_valid(_map) \
+		or hud.journal_open() or not player.control_enabled
+
+
+func pointer_visible() -> bool:
+	return Player.pointer_shown() or ui_modal()
+
+
+## A menu button on the action bar (clickable only with the pointer shown).
+func _on_hud_action(action: String) -> void:
+	if dialogue.active or is_instance_valid(_menu) or is_instance_valid(_map) or get_tree().paused or _busy:
+		return
+	match action:
+		"inventory":
+			open_menu("inventory")
+		"journal":
+			hud.toggle_journal()
+		"map":
+			open_map()
+		"pause":
+			_set_paused(true)
+
+
+## --- Explored map (M) -------------------------------------------------------
+
+## What the camera shows now counts as seen (MapScreen keeps it per area).
+func _record_view() -> void:
+	var view := get_viewport().get_visible_rect().size
+	MapScreen.record_view(String(area.def["id"]), Rect2(camera.get_screen_center_position() - view / 2.0, view))
+
+
+func open_map() -> void:
+	if is_instance_valid(_map) or _busy or dialogue.active or is_instance_valid(_menu):
+		return
+	if hud.journal_open():
+		hud.toggle_journal()
+	_record_view()
+	_map = MapScreen.new()
+	_map.current_area = String(area.def["id"])
+	_map.player_pos = player.position
+	for npc_id in area.npcs.keys():
+		_map.npc_pos[npc_id] = (area.npcs[npc_id] as Node2D).position
+	_map.closed.connect(close_map)
+	Audio.play("ui_open")
+	get_tree().paused = true
+	add_child(_map)
+
+
+func close_map() -> void:
+	if not is_instance_valid(_map):
+		return
+	Audio.play("ui_close")
+	_map.queue_free()
+	_map = null
+	get_tree().paused = false
 
 
 ## --- Story routing -------------------------------------------------------
@@ -273,6 +356,8 @@ func _on_interactable(it: Interactable, _p: Node) -> void:
 		"notice_board":
 			if not GameState.has_flag("ARRIVAL_NOTICE_SEEN"):
 				play_sequence("C01_NOTICE")
+			elif GameState.has_flag("N02_NOTICE_POSTED"):  # N02: Qi's annotated notice
+				_show(["N02-X-BOARD", "N02-X-TOWNSFOLK"])
 			else:
 				_show(["C01-04"])
 		"library_door":
@@ -296,8 +381,9 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 		return
 	if await _c30_line(npc_id):
 		return
+	var optional := optional_event(npc_id)
 	if is_companion(npc_id):
-		play_sequence("LING_COMPANION_TALK")  # R20: her line, then free talk
+		play_sequence(optional if optional != "" else "LING_COMPANION_TALK")  # R20: her line, then free talk
 		return
 	match npc_id:
 		"NPC_LING":
@@ -306,7 +392,7 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 			elif _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
 				_s04_offer("S04-X-OFFER", "S04:DECLINED")
 			elif GameState.has_flag("MEET_LING"):
-				play_sequence("LING_TALK")
+				play_sequence(optional if optional != "" else "LING_TALK")
 			else:
 				_meet_ling()
 		"NPC_QI":
@@ -316,7 +402,7 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 				yan_talk()
 			else:  # R20: in person, Yan also talks freely (the smithy door still opens the menu)
 				_open_smith_after = false
-				await play_sequence("YAN_TALK")
+				await play_sequence(optional if optional != "" else "YAN_TALK")
 				if _open_smith_after:
 					open_menu("smith")
 		"NPC_GU":
@@ -327,12 +413,86 @@ func _on_npc_interact(_it: Interactable, _p: Node, npc_id: String) -> void:
 				if GameState.has_flag("CALIBRATION_SUPPORT"):
 					hud.show_toast(tr("TOAST_CARD"))
 			else:
-				play_sequence("CHE_TALK")
+				play_sequence(optional if optional != "" else "CHE_TALK")
 		"NPC_LI":
 			if GameState.has_flag("MEET_LI"):
-				play_sequence("LI_TALK")  # R20: her repeat line, then free talk
+				play_sequence(optional if optional != "" else "LI_TALK")  # R20: her repeat line, then free talk
 			else:
 				_h_f00({})
+
+
+## --- Optional character events N01-N06 (Chapter_01_Full_Script.md) ----------
+## None is ever needed to finish the chapter. Each is offered when Lian talks to
+## the person it belongs to and its trigger holds; the offer always has a "later"
+## answer that falls through to the ordinary talk. Returns the sequence to play,
+## or "" for the ordinary talk.
+static func optional_event(npc_id: String) -> String:
+	var f := func(k: String) -> bool: return GameState.has_flag(k)
+	match npc_id:
+		"NPC_LING":
+			if f.call("LING_LIBRARY_NIGHT") and f.call("N01_BOOK_FOUND") and not f.call("N01_DONE"):
+				return "N01"
+		"NPC_QI":
+			if f.call("N05_FOR_QI") and not f.call("N05_RECORDED"):
+				return "N05_QI"
+			if f.call("N04_LETTER") and not f.call("N04_QI_CHECKED") and not f.call("N04_DELIVERED"):
+				return "N04_QI"
+			if f.call("E_S_VERIFIED") and not f.call("N02_DONE"):
+				return "N02"
+		"NPC_YAN":
+			if f.call("N06_PLAN") and not f.call("N06_DONE") and _che_with_yan():
+				return "N06"
+			if f.call("N03_KIT") and not f.call("N03_DONE"):
+				return "N03"
+		"NPC_GU":  # only once S02 has been played (it always comes first)
+			if not f.call("S02_DONE"):
+				return ""
+			if f.call("N04_LETTER") and not f.call("N04_DELIVERED"):
+				return "N04_GU"
+			if (f.call("GU_CONFESSION") or f.call("WARDEN_6")) and not f.call("N05_DONE"):
+				return "N05"
+		"NPC_CHE":
+			if f.call("RESOLUTION_7") and f.call("EV_CHE_REUNION") and not f.call("N06_PLAN") \
+					and _in_town(_npc_loc("NPC_CHE")) and _in_town(_npc_loc("NPC_YAN")):
+				return "N06_CHE"
+		"NPC_LI":
+			if f.call("E_F_VERIFIED") and not f.call("N04_LETTER"):
+				return "N04_LI"
+	return ""
+
+
+## N06 needs A-Che really standing at the smithy with Yan (no summoning).
+static func _che_with_yan() -> bool:
+	return _npc_loc("NPC_CHE") == "TOWN_SMITHY" and _npc_loc("NPC_YAN") == "TOWN_SMITHY" \
+		and not ProposalValidator.moving(GameState.data, "NPC_CHE")
+
+
+## N06: A-Che walks to the smithy for real (an authored walk, visible in town).
+func _n06_walk() -> void:
+	if GameState.commit("N06:PLAN", _move_ops("NPC_CHE", "TOWN_SMITHY") + [{"op": "set_flag", "key": "N06_PLAN"},
+			{"op": "journal_hint", "id": "HINT_N06"}], "story"):
+		_arrive("NPC_CHE")
+
+
+## N01: the blank public testimony book on the square (after the library night).
+func _h_n01_book(def: Dictionary) -> void:
+	await play_sequence("N01_BOOK")
+	if GameState.has_flag("N01_BOOK_FOUND"):
+		var it: Node = area.interactables.get(def["id"])
+		if it:
+			area.interactables.erase(def["id"])
+			it.queue_free()
+			player.refresh_interactions.call_deferred()
+
+
+## N03: A-Che's old tool cabinet by the smithy; the roll inside is for Yan.
+func _h_n03_cabinet(_def: Dictionary) -> void:
+	if GameState.has_flag("N03_KIT"):
+		_show(["N03-X-EMPTY"])
+	elif GameState.has_flag("E_M_VERIFIED") or GameState.has_flag("RESCUE_5"):
+		play_sequence("N03_FIND")
+	else:
+		_show(["N03-X-LOCKED"])
 
 
 func _meet_ling() -> void:
@@ -628,6 +788,17 @@ func dialogue_call(name: String) -> void:
 		"s03_confession":
 			if npc_has_claim("NPC_QI", "CLAIM_GU_SIMPLIFIED_CIRCUIT"):
 				await dialogue._say("S03-X-CONFESSED")
+		"n06_walk":
+			_n06_walk()
+		"n05_volunteer":
+			# N05 after the battle without S02's confession: Gu chooses to say
+			# it himself (the script's "战后顾自愿公开"); never forced earlier.
+			if not GameState.has_flag("GU_CONFESSION"):
+				await dialogue._say("S02-A1")
+				await dialogue._say("S02-A2")
+				GameState.commit("N05:GU_VOLUNTEERS", [{"op": "set_flag", "key": "GU_CONFESSION"},
+					{"op": "journal_hint", "id": "CLAIM:NPC_GU:CLAIM_GU_SIMPLIFIED_CIRCUIT"},
+					{"op": "remember", "npc": "NPC_GU", "event_id": "N05:GU_VOLUNTEERS", "summary": "After the tower was settled, I told Lian of my own accord that I helped simplify the reverse-isolation checks long ago.", "kind": "confession"}], "story")
 
 
 func _h_f00(_t: Dictionary) -> void:
@@ -822,6 +993,9 @@ func _on_lift_ride_used(_i: Interactable, _p: Node) -> void:
 func _on_state_changed(_event_id: String) -> void:
 	_event_fx(_event_id)
 	_sync_npcs()
+	if is_instance_valid(area):
+		for it in area.refresh_interactables(true):  # e.g. N01's book after the library night
+			_wire(it)
 	if is_instance_valid(_lift_ride):
 		_lift_ride.enabled = GameState.has_flag("M_LIFT_FIXED")
 
@@ -939,6 +1113,10 @@ func _library(from_door: bool = true) -> void:
 		return
 	if _s04_pending() and String(GameState.npc("NPC_LING")["location_id"]) == "TOWN_LIBRARY":
 		_s04_offer("S04-X-OFFER", "S04:DECLINED")
+	elif (not from_door or npc_here("NPC_QI")) and optional_event("NPC_QI") != "":
+		# Qi herself, or the library door with Qi standing beside it (E often
+		# picks the door: they are a step apart).
+		play_sequence(optional_event("NPC_QI"))
 	elif GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
 		play_sequence("QI_TALK")
 	elif GameState.has_flag("MEET_LING"):
@@ -1086,6 +1264,8 @@ func _gu_talk() -> void:
 		play_sequence("GU_IDLE")
 	elif not GameState.has_flag("S02_DONE"):
 		play_sequence("S02")
+	elif optional_event("NPC_GU") != "":
+		play_sequence(optional_event("NPC_GU"))
 	elif not GameState.has_flag("GU_CONFESSION"):
 		play_sequence("GU_REVISIT")
 	else:

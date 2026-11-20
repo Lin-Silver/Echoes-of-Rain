@@ -140,7 +140,8 @@ func _read_input() -> Dictionary:
 			input_override[k] = false
 	elif player.control_enabled:
 		inp["attack"] = player._consume("attack")
-		inp["attack_held"] = Input.is_action_pressed("attack")
+		# With the pointer out (Alt), a held mouse button is not a held attack.
+		inp["attack_held"] = Input.is_physical_key_pressed(KEY_J) if Player.pointer_shown() else Input.is_action_pressed("attack")
 		inp["block"] = Input.is_action_pressed("block")
 		inp["ultimate"] = player._consume("ultimate")
 		for k in SKILL_KEYS:

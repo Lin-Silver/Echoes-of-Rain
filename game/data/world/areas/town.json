@@ -190,6 +190,23 @@
    "handler": "travel_node",
    "arg": "FT_TOWN_GATE",
    "sprite": "placeholder_prop_anchor.png"
+  },
+  {
+   "id": "testimony_book",
+   "tile_x": 38,
+   "action": "ACT_EXAMINE",
+   "handler": "n01_book",
+   "sprite": "placeholder_prop_logbook.png",
+   "if_flag": "LING_LIBRARY_NIGHT",
+   "unless_flag": "N01_BOOK_FOUND",
+   "live": true
+  },
+  {
+   "id": "che_cabinet",
+   "tile_x": 73,
+   "action": "ACT_EXAMINE",
+   "handler": "n03_cabinet",
+   "sprite": "placeholder_prop_cabinet.png"
   }
  ],
  "triggers": [

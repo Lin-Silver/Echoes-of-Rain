@@ -681,7 +681,10 @@
    "EV_CHE_REUNION",
    "CHE_TAKES_WATCH",
    "C30_DONE",
-   "S03_PUBLIC_NOTICE"
+   "S03_PUBLIC_NOTICE",
+   "N02_NOTICE_POSTED",
+   "N05_PUBLIC",
+   "N05_RECORDED"
   ],
   "public_after": {
    "C20_LINKED": [
@@ -737,6 +740,31 @@
    ],
    "COMPANION_JOINED": [
     "NPC_LING"
+   ],
+   "N01_DONE": [
+    "NPC_LING"
+   ],
+   "N02_DONE": [
+    "NPC_QI"
+   ],
+   "N03_DONE": [
+    "NPC_YAN"
+   ],
+   "N04_LETTER": [
+    "NPC_LI"
+   ],
+   "N04_QI_CHECKED": [
+    "NPC_QI"
+   ],
+   "N04_DELIVERED": [
+    "NPC_GU"
+   ],
+   "N05_DONE": [
+    "NPC_GU"
+   ],
+   "N06_DONE": [
+    "NPC_CHE",
+    "NPC_YAN"
    ]
   },
   "told": {

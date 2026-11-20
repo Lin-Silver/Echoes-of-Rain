@@ -1,7 +1,12 @@
 class_name Hud
 extends CanvasLayer
 ## Heads-up display: area/class, AI service status, optional quest tracker,
-## interaction prompt, toasts, and the investigation journal (L).
+## interaction prompt, toasts, the investigation journal (L), and the action
+## bar (skill slots and menu buttons, each with its key underneath).
+
+## A menu button on the action bar was clicked (pointer shown with Alt):
+## "inventory", "journal", "map" or "pause".
+signal action_requested(action: String)
 
 var _area: Label
 var _ai: Label
@@ -87,6 +92,7 @@ func _ready() -> void:
 	]
 	for l in _links:
 		l[0].connect(l[1])
+	_build_action_bar()
 	refresh()
 
 
@@ -168,18 +174,12 @@ var _skills_label: Label
 
 func _process(_delta: float) -> void:
 	_update_boss()
+	_skill_bar.visible = _combat != null and _combat.can_fight()
 	if _combat == null or _skills_label == null or not _combat.can_fight():
 		return
-	var parts: PackedStringArray = []
-	var lo: Array = _combat.equipped_actives()
-	for i in lo.size():
-		var cd := float(_combat.cooldowns.get(lo[i], 0.0))
-		parts.append("[%d] %s%s" % [i + 1, tr(lo[i]), " %.1f" % cd if cd > 0.0 else ""])
-	var u := SkillRules.equipped_ultimate(GameState.data["player"])
-	if u != "":
-		parts.append("[4] %s" % tr(u))
-	var res := "  ◆%d" % _combat.resonance if _combat.class_id == "MAGE" and _combat.resonance > 0 else ""
-	_skills_label.text = "   ".join(parts) + res + "    %s %d" % [tr("CURRENCY"), int(GameState.data["player"]["currency"])]
+	_update_skill_slots()
+	var res := "◆%d    " % _combat.resonance if _combat.class_id == "MAGE" and _combat.resonance > 0 else ""
+	_skills_label.text = res + "%s %d" % [tr("CURRENCY"), int(GameState.data["player"]["currency"])]
 
 
 func bind_combat(c: PlayerCombat) -> void:
@@ -408,8 +408,8 @@ func journal_text() -> String:
 	for eid in GameState.data["world"]["evidence_ids"]:
 		evidence.append("· " + tr(eid))
 	var out := "%s\n\n" % tr("JOURNAL_TITLE")
-	if facts.is_empty() and testimony.is_empty() and requests.is_empty():
-		out += tr("JOURNAL_EMPTY")
+	if facts.is_empty() and testimony.is_empty() and requests.is_empty() and notes.is_empty() and evidence.is_empty():
+		out += tr("JOURNAL_EMPTY") + "\n\n"
 	if not evidence.is_empty():
 		out += "[%s]\n%s\n\n" % [tr("JOURNAL_EVIDENCE"), "\n".join(evidence)]
 	if not facts.is_empty():
@@ -465,3 +465,133 @@ func _on_persist(state: String) -> void:
 	elif state == "ok" and (_persist_warned or imp):
 		_persist_warned = false
 		show_toast(tr("SAVE_IMPORT_STORED" if imp else "SAVE_STORED_AGAIN"))
+
+
+## --- Action bar (R21, user decision 2026-11-19) -----------------------------
+## PC shortcuts stay fixed (no remapping); each icon shows its key underneath.
+## Bottom left: the three active skills and the ultimate. Bottom right: bag,
+## journal, map and menu. The bar ignores the mouse unless the pointer is shown
+## (hold Alt), so a click during play is always an attack, never a menu.
+
+const SLOT := 36.0
+const SLOT_STEP := 42.0
+const BAR_Y := 540.0 - 24.0 - 62.0  # slot 36 + key label (23 px tall) below, above the controls hint
+const SKILL_ACTIONS := ["skill_1", "skill_2", "skill_3", "ultimate"]
+const MENU_ACTIONS := ["inventory", "journal", "map", "pause"]
+
+var _skill_bar: Control
+var _slots: Array = []  # {panel, icon, shade, cd, key, action}
+var _menu_bar: Control
+var _menu_buttons: Array = []
+var pointer_mode := false
+
+
+func _build_action_bar() -> void:
+	_skill_bar = Control.new()
+	_skill_bar.name = "SkillBar"
+	_skill_bar.position = Vector2(16, BAR_Y)
+	_skill_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_skill_bar)
+	for i in SKILL_ACTIONS.size():
+		var p := Panel.new()
+		p.name = "Slot%d" % (i + 1)
+		p.position = Vector2(i * SLOT_STEP, 0)
+		p.size = Vector2(SLOT, SLOT)
+		var frame := ArtSprites.nine("hud/skill_slot_%d" % (i + 1))
+		p.add_theme_stylebox_override("panel", frame if frame != null else UiTheme.theme.get_stylebox("normal", "Button"))
+		_skill_bar.add_child(p)
+		var icon := TextureRect.new()
+		icon.position = Vector2(2, 2)
+		icon.size = Vector2(32, 32)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(icon)
+		var shade := ColorRect.new()  # cooldown: darkens from the top, shrinking as it recovers
+		shade.color = Color(0, 0, 0, 0.6)
+		shade.position = Vector2(2, 2)
+		shade.size = Vector2(32, 0)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(shade)
+		var cd := _bar_label(Vector2(0, 12), SLOT)
+		cd.add_theme_color_override("font_color", UiTheme.COLOR_TEXT)
+		p.add_child(cd)
+		var key := _bar_label(Vector2(i * SLOT_STEP, SLOT + 1), SLOT)
+		key.text = key_text(SKILL_ACTIONS[i])
+		_skill_bar.add_child(key)
+		_slots.append({"panel": p, "icon": icon, "shade": shade, "cd": cd, "key": key, "action": SKILL_ACTIONS[i]})
+	_menu_bar = Control.new()
+	_menu_bar.name = "MenuBar"
+	_menu_bar.position = Vector2(960.0 - 16.0 - (MENU_ACTIONS.size() - 1) * SLOT_STEP - SLOT, BAR_Y)
+	_menu_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_menu_bar)
+	for i in MENU_ACTIONS.size():
+		var a: String = MENU_ACTIONS[i]
+		var b := Button.new()
+		b.name = "Btn_" + a
+		b.theme = UiTheme.theme
+		b.position = Vector2(i * SLOT_STEP, 0)
+		b.size = Vector2(SLOT, SLOT)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = "HUD_TIP_" + a.to_upper()
+		var art := ArtSprites.icon("hud", a)  # optional formal icon (ui/icons/hud/<action>.png)
+		if art != null:
+			b.icon = art
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 28)
+		else:
+			b.text = "HUD_BTN_" + a.to_upper()
+		b.pressed.connect(func() -> void: action_requested.emit(a))
+		_menu_bar.add_child(b)
+		var key := _bar_label(Vector2(i * SLOT_STEP, SLOT + 1), SLOT)
+		key.text = key_text(a)
+		_menu_bar.add_child(key)
+		_menu_buttons.append(b)
+	set_pointer_mode(false)
+
+
+func _bar_label(pos: Vector2, w: float) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = Vector2(w, 12)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## The key shown under an icon: the first keyboard binding ("Esc" for Escape).
+static func key_text(action: String) -> String:
+	var k := InputConfig.key_label(action)
+	return {"Escape": "Esc"}.get(k, k)
+
+
+## Pointer shown (Alt held, or a menu is open): menu buttons take clicks and
+## skill slots show their names. Otherwise the bar lets every click through.
+func set_pointer_mode(on: bool) -> void:
+	pointer_mode = on
+	for b in _menu_buttons:
+		(b as Button).mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+	for s in _slots:
+		(s["panel"] as Panel).mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_IGNORE
+
+
+func _update_skill_slots() -> void:
+	var lo: Array = _combat.equipped_actives()
+	var u := SkillRules.equipped_ultimate(GameState.data["player"])
+	for i in _slots.size():
+		var s: Dictionary = _slots[i]
+		var id: String = (String(lo[i]) if i < lo.size() else "") if i < 3 else u
+		var icon: TextureRect = s["icon"]
+		icon.texture = ArtSprites.icon("skills", id) if id != "" else null
+		var cd := float(_combat.cooldowns.get(id, 0.0)) if id != "" else 0.0
+		var total := float(SkillRules.data()["skills"].get(id, {}).get("cooldown", 0.0)) if id != "" else 0.0
+		var shade: ColorRect = s["shade"]
+		shade.size.y = 32.0 * clampf(cd / total, 0.0, 1.0) if total > 0.0 else 0.0
+		(s["cd"] as Label).text = ("%d" % ceili(cd)) if cd > 0.0 else ""
+		var p: Panel = s["panel"]
+		p.tooltip_text = tr(id) if id != "" else ""
+		icon.modulate = Color(1, 1, 1, 1) if cd <= 0.0 else Color(0.7, 0.7, 0.7, 1)

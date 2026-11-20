@@ -466,6 +466,8 @@ func prop_state(i: Dictionary) -> String:
 			return "active" if w["activated_fast_travel"].has(String(i.get("arg", ""))) else "inactive"
 		"tower_anchor":
 			return "active" if w["activated_fast_travel"].has("FT_TOWER_FORECOURT") else "inactive"
+		"n03_cabinet":
+			return "open" if GameState.has_flag("N03_KIT") else "closed"
 	return ""
 
 
@@ -541,9 +543,12 @@ func _spawn_interactable(i: Dictionary) -> Interactable:
 
 
 ## Spawns interactables whose flag condition became true since the load.
-func refresh_interactables() -> Array:
+## `live_only`: just those marked "live" (they may appear at any commit).
+func refresh_interactables(live_only: bool = false) -> Array:
 	var out: Array = []
 	for i in def.get("interactables", []):
+		if live_only and not i.get("live", false):
+			continue
 		if not interactables.has(i["id"]) and flags_allow(i):
 			out.append(_spawn_interactable(i))
 	return out

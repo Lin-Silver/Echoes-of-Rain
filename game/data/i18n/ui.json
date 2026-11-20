@@ -628,8 +628,8 @@
   "zh_CN": "法师"
  },
  "HUD_CONTROLS": {
-  "en": "A/D move · Space jump · S+Space drop · Shift dodge · J attack · Q block · 1-3 skills · 4 ult · E use · Tab bag · L journal · Esc menu",
-  "zh_CN": "A/D 移动 · 空格 跳跃 · S+空格 下跳 · Shift 闪避 · J 攻击 · Q 格挡 · 1-3 技能 · 4 终极 · E 互动 · Tab 背包 · L 调查簿 · Esc 菜单"
+  "en": "A/D move · Space jump · S+Space drop · Shift dodge · J/click attack · Q block · E use · hold Alt: pointer",
+  "zh_CN": "A/D 移动 · 空格 跳跃 · S+空格 下跳 · Shift 闪避 · J/左键 攻击 · Q 格挡 · E 互动 · 按住 Alt 显示鼠标"
  },
  "EXAMINE_LEDGER": {
   "en": "A stall ledger. Yesterday's entry is marked \"paid\" in the owner's own hand.",
@@ -1694,5 +1694,97 @@
  "NOTE_S04_LING_AWAY": {
   "en": "Ling wasn't in town when I came back. The library night can wait for her return; it doesn't hold up the investigation.",
   "zh_CN": "我回来时铃不在镇上。图书馆那一夜可以等她回来，不会耽误调查。"
+ },
+ "HINT_N01_BOOK": {
+  "en": "Give Ling the public testimony book (optional).",
+  "zh_CN": "把公共证言簿交给铃（可选）。"
+ },
+ "NOTE_N01": {
+  "en": "Ling now keeps the public testimony book: first-hand accounts kept apart from passed-on ones.",
+  "zh_CN": "铃开始用公共证言簿记录居民的说法：亲耳所闻和转述分开写。"
+ },
+ "NOTE_N02": {
+  "en": "Qi's bell tower notice is posted: only the confirmed purpose; who is responsible is not yet verified.",
+  "zh_CN": "祈的钟塔公告贴出来了：只写已确认的原用途，责任人尚待核实。"
+ },
+ "HINT_N03_KIT": {
+  "en": "Give Yan the tool roll A-Che left (optional).",
+  "zh_CN": "把阿澈留下的工具卷交给岩（可选）。"
+ },
+ "NOTE_N03": {
+  "en": "A-Che's tool roll is with Yan now.",
+  "zh_CN": "阿澈的工具卷交给了岩。"
+ },
+ "HINT_N04_LETTER": {
+  "en": "Give Gu Li's letter; you can ask Qi to check it first (optional).",
+  "zh_CN": "把黎的信交给顾；也可以先请祈核对（可选）。"
+ },
+ "NOTE_N04": {
+  "en": "Gu got Li's letter and will add root changes to the forest inspection sheet.",
+  "zh_CN": "顾收到了黎的信，答应在森林巡查表上加上根系变化。"
+ },
+ "HINT_N05_FORM": {
+  "en": "Give Qi Gu's signed repair form (optional).",
+  "zh_CN": "把顾签名的修补单交给祈（可选）。"
+ },
+ "NOTE_N05": {
+  "en": "Gu wrote on a repair form why he simplified the checks back then, and signed his name.",
+  "zh_CN": "顾在修补单上写下了当年简化检查的原因，签了自己的名字。"
+ },
+ "HINT_N06": {
+  "en": "A-Che is waiting at the smithy to show Yan his work plan with you (optional).",
+  "zh_CN": "阿澈在铁匠铺等你，一起给岩看他的工作计划（可选）。"
+ },
+ "NOTE_N06": {
+  "en": "Before setting out, A-Che showed Yan his work plan, with where he goes and when he will be back.",
+  "zh_CN": "阿澈出发前先把工作计划给岩看过，写清了去向和回程时间。"
+ },
+ "HUD_BTN_INVENTORY": {
+  "en": "Bag",
+  "zh_CN": "背包"
+ },
+ "HUD_BTN_JOURNAL": {
+  "en": "Log",
+  "zh_CN": "调查"
+ },
+ "HUD_BTN_MAP": {
+  "en": "Map",
+  "zh_CN": "地图"
+ },
+ "HUD_BTN_PAUSE": {
+  "en": "Menu",
+  "zh_CN": "菜单"
+ },
+ "HUD_TIP_INVENTORY": {
+  "en": "Bag and equipment",
+  "zh_CN": "背包与装备"
+ },
+ "HUD_TIP_JOURNAL": {
+  "en": "Investigation journal",
+  "zh_CN": "调查簿"
+ },
+ "HUD_TIP_MAP": {
+  "en": "Explored map",
+  "zh_CN": "已探索地图"
+ },
+ "HUD_TIP_PAUSE": {
+  "en": "Pause menu",
+  "zh_CN": "暂停菜单"
+ },
+ "MAP_LEGEND": {
+  "en": "▲ You   □ Way out   ● Checkpoint   ◆ Travel node   · People (only places you have seen)",
+  "zh_CN": "▲ 你   □ 出入口   ● 检查点   ◆ 传送节点   · 人物（只显示亲眼见过的地方）"
+ },
+ "MAP_HINT": {
+  "en": "←/→ or A/D: switch area · M / Esc: close",
+  "zh_CN": "←/→ 或 A/D 切换区域 · M / Esc 关闭"
+ },
+ "MAP_YOU_ARE_HERE": {
+  "en": "you are here",
+  "zh_CN": "你在这里"
+ },
+ "MAP_NOTHING_YET": {
+  "en": "Nowhere explored yet",
+  "zh_CN": "还没有探索过的地方"
  }
 }

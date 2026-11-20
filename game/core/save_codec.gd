@@ -55,6 +55,7 @@ static func fresh_state() -> Dictionary:
 			"last_respawn": "",
 			"kills": {},
 			"dropped_currency": null,
+			"explored": {},
 		},
 		"npcs": npcs,
 		"event_ledger": {
@@ -347,6 +348,16 @@ static func _check_world(w: Dictionary) -> String:
 			return "bad_dropped_currency"
 	if not _is_count_dict(w.get("kills")):
 		return "bad_kills"
+	# Seen map chunks per area (MapScreen): {area_id: [non-negative int, ...]}.
+	var ex: Variant = w.get("explored")
+	if typeof(ex) != TYPE_DICTIONARY:
+		return "bad_explored"
+	for k in ex.keys():
+		if typeof(k) != TYPE_STRING or not WorldRegistry.data().get("areas", {}).has(k) or typeof(ex[k]) != TYPE_ARRAY or ex[k].size() > 4096:
+			return "bad_explored"
+		for i in ex[k]:
+			if not _is_nonneg_int(i):
+				return "bad_explored"
 	return ""
 
 

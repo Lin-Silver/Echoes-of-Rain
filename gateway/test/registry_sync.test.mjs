@@ -13,3 +13,17 @@ test("NPC locations match the registry", () => {
 test("template actions match the registry", () => {
   for (const [id, t] of Object.entries(reg.templates)) assert.deepEqual(TEMPLATE_ACTIONS[id], t.actions, id);
 });
+
+test("every event an NPC can know has prompt text in both languages", async () => {
+  const { EVENT_TEXT } = await import("../src/knowledge.js");
+  const { EVENT_TEXT_EN } = await import("../src/prompts_en.js");
+  const ek = reg.event_knowledge;
+  const ids = new Set([...ek.public, ...Object.keys(ek.witnesses), ...Object.values(ek.public_after).flat(),
+    ...ek.heard_ending, ...Object.values(ek.by_memory).flat()]);
+  for (const t of Object.values(ek.told)) for (const v of Object.values(t)) v.forEach((x) => ids.add(x));
+  ids.delete("CLASS_2"); // a mechanics flag (class chosen), never described to the model
+  for (const id of ids) {
+    assert.ok(EVENT_TEXT[id], `zh text for ${id}`);
+    assert.ok(EVENT_TEXT_EN[id], `en text for ${id}`);
+  }
+});

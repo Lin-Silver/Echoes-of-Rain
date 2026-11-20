@@ -1,0 +1,1417 @@
+{
+ "_source": "Chapter_01_Full_Script.md N01-N06 (optional character events). Ids with -X- are engineering text not in the script (offers, choices, captions, connecting lines), pending writer review.",
+ "lines": {
+  "N01-01": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我以前只记想记住的人。现在发现，连不知道名字的人也会害怕忘记。",
+   "en": "I used to write down only the people I wanted to remember. Now I see that even people whose names I don't know are afraid of being forgotten."
+  },
+  "N01-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你不用替每个人背着过去。",
+   "en": "You don't have to carry everyone's past for them."
+  },
+  "N01-03": {
+   "speaker": "NPC_LING",
+   "zh_CN": "那就教他们自己写。我只负责把桌子搬到干燥的地方。",
+   "en": "Then I'll teach them to write it themselves. My job is just moving the table somewhere dry."
+  },
+  "N02-01": {
+   "speaker": "NPC_QI",
+   "zh_CN": "如果一张公告需要让人害怕才肯看，它也许本来就写错了重点。",
+   "en": "If a notice has to frighten people before they'll read it, maybe it got the point wrong to begin with."
+  },
+  "N02-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "那就让人们先看证据，再决定要不要生气。",
+   "en": "Then let people see the evidence first, and decide afterwards whether to be angry."
+  },
+  "N03-01": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "他总嫌我把工具摆得太整齐。现在柜子乱一点，我倒觉得踏实。",
+   "en": "He always said I kept my tools too tidy. Now the cabinet's a bit of a mess, and somehow that feels steadier."
+  },
+  "N03-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "他回来后会继续嫌你的。",
+   "en": "When he's back he'll go on complaining about it."
+  },
+  "N03-03": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "那我等着听。",
+   "en": "Then I'll be waiting to hear it."
+  },
+  "N04-01": {
+   "speaker": "NPC_LI",
+   "zh_CN": "我不要求每台机器都拆掉。我要的是有人记得，它们建在活着的林子里。",
+   "en": "I'm not asking for every machine to be torn out. I want someone to remember they were built in a living forest."
+  },
+  "N04-02": {
+   "speaker": "NPC_GU",
+   "zh_CN": "那就把巡查表加上根系变化，不再只记录金属是不是还亮着。",
+   "en": "Then the inspection sheet gets a line for root changes, not just whether the metal still shines."
+  },
+  "N05-01": {
+   "speaker": "NPC_GU",
+   "zh_CN": "最难写的不是“零件坏了”，是“我当年为什么以为这样就够了”。",
+   "en": "The hard part to write isn't 'the part failed'. It's 'why I thought, back then, that this was enough'."
+  },
+  "N05-02": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "你可以写下原因，但不能让原因替你承担责任。",
+   "en": "You can write down the reason, but you can't let the reason take the responsibility for you."
+  },
+  "N05-03": {
+   "speaker": "NPC_GU",
+   "zh_CN": "所以我要签自己的名字。",
+   "en": "That's why I'm signing my own name."
+  },
+  "N06-01": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "以前我怕耽误别人，所以总觉得自己去最快。",
+   "en": "I used to be afraid of holding people up, so I always thought going alone was fastest."
+  },
+  "N06-02": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "这次你终于肯把“别人”也当成能帮忙的人了。",
+   "en": "This time you've finally counted 'other people' as people who can help."
+  },
+  "N06-03": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "我要先学会留一张能让人找到我的纸。",
+   "en": "First I have to learn to leave a note that lets people find me."
+  },
+  "N01-X-BOOK": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "广场边的公共证言桌上，放着一本还没写过字的簿子，封面写着“谁都可以来记”。你把它收了起来，想着该交给铃。",
+   "en": "On the public testimony table by the square lies an unused notebook. The cover reads 'Anyone may write here'. You take it, thinking Ling should have it."
+  },
+  "N01-X-OFFER": {
+   "speaker": "NPC_LING",
+   "zh_CN": "这是……公共证言簿？正好，我手上有两条居民的说法对不上，可以先写进去。",
+   "en": "Is that... the public testimony book? Good timing. I have two residents' accounts that don't agree. They can go in first."
+  },
+  "N01-X-OPT-HELP": {
+   "speaker": "",
+   "zh_CN": "帮她按来源整理",
+   "en": "Help her sort them by source"
+  },
+  "N01-X-OPT-SELF": {
+   "speaker": "",
+   "zh_CN": "把簿子交给她，让她自己整理",
+   "en": "Hand her the book and let her sort them"
+  },
+  "N01-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "先聊别的",
+   "en": "Talk about something else first"
+  },
+  "N01-X-STATEMENTS": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "第一条：卖鱼的说“昨夜钟响了两次，我在摊子边亲耳听见”。第二条：送货的说“只响了一次——隔壁大婶告诉我的”。",
+   "en": "First: the fishmonger says 'The bell rang twice last night. I heard it myself at my stall.' Second: the carter says 'It rang once. The woman next door told me.'"
+  },
+  "N01-X-ASK": {
+   "speaker": "NPC_LING",
+   "zh_CN": "哪一条能标成“亲耳所闻”？",
+   "en": "Which one can be marked 'heard first-hand'?"
+  },
+  "N01-X-OPT-A": {
+   "speaker": "",
+   "zh_CN": "卖鱼的那条",
+   "en": "The fishmonger's"
+  },
+  "N01-X-OPT-B": {
+   "speaker": "",
+   "zh_CN": "送货的那条",
+   "en": "The carter's"
+  },
+  "N01-X-OPT-BOTH": {
+   "speaker": "",
+   "zh_CN": "两条都是",
+   "en": "Both"
+  },
+  "N01-X-RIGHT": {
+   "speaker": "NPC_LING",
+   "zh_CN": "对。第二条写“听说”，再记下是谁说的。两条都留着，谁也不删。",
+   "en": "Right. The second one gets 'heard from', with who said it. Both stay in. We don't cross anyone out."
+  },
+  "N01-X-WRONG-B": {
+   "speaker": "NPC_LING",
+   "zh_CN": "送货的是听邻居说的……那条得写“听说”。亲耳听见的是卖鱼的。",
+   "en": "The carter heard it from his neighbour... that one has to say 'heard from'. The fishmonger heard it herself."
+  },
+  "N01-X-WRONG-BOTH": {
+   "speaker": "NPC_LING",
+   "zh_CN": "不，送货的是转述的。转述也要记，只是得写清楚是从谁那里听来的。",
+   "en": "No, the carter is passing it on. We still write it down, just with who he heard it from."
+  },
+  "N01-X-SELF": {
+   "speaker": "NPC_LING",
+   "zh_CN": "好，我自己来。慢一点，但每一条都会写上是谁说的。",
+   "en": "All right, I'll do it myself. It'll take longer, but every entry will say who said it."
+  },
+  "N02-X-OFFER": {
+   "speaker": "NPC_QI",
+   "zh_CN": "钟塔的记录核对完了，我想贴一份公告。标题怎么写，你帮我看看？",
+   "en": "The tower records are checked. I want to post a notice. Will you help me with the heading?"
+  },
+  "N02-X-OPT-NOTE": {
+   "speaker": "",
+   "zh_CN": "“已确认：钟塔原本用于隔离。责任人：尚待核实”",
+   "en": "'Confirmed: the tower was built to isolate. Who is responsible: not yet verified'"
+  },
+  "N02-X-OPT-HEADLINE": {
+   "speaker": "",
+   "zh_CN": "“钟塔元凶找到了！”",
+   "en": "'Bell tower culprit found!'"
+  },
+  "N02-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "以后再说",
+   "en": "Another time"
+  },
+  "N02-X-NOTE-OK": {
+   "speaker": "NPC_QI",
+   "zh_CN": "好。确认的写确认，没确认的写没确认。",
+   "en": "Good. What's confirmed says confirmed. What isn't says it isn't."
+  },
+  "N02-X-CORRECTED": {
+   "speaker": "NPC_QI",
+   "zh_CN": "……不行。我们只知道钟塔原来是做什么的，没人证明过是谁的错。我把它划掉，按证据重写。",
+   "en": "...No. We only know what the tower was built for. Nobody has shown whose fault anything is. I'm crossing this out and writing it from the evidence."
+  },
+  "N02-X-BOARD": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "告示牌上新贴了祈的公告：“已确认：钟塔原本用于隔离。责任人：尚待核实。”下面附着档案编号。",
+   "en": "Qi's new notice is on the board: 'Confirmed: the tower was built to isolate. Who is responsible: not yet verified.' Archive numbers are listed underneath."
+  },
+  "N02-X-TOWNSFOLK": {
+   "speaker": "SPK_TOWNSFOLK",
+   "zh_CN": "原来不是“诅咒”啊……那就先看看档案再说。",
+   "en": "So it isn't a 'curse' after all... let's read the records first, then."
+  },
+  "N03-X-LOCKED": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "阿澈的旧工具柜。柜门上贴着一张纸：“别乱动——澈”。",
+   "en": "A-Che's old tool cabinet. A note on the door says: 'Don't touch. —Che'."
+  },
+  "N03-X-FIND": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "柜子最里面有一卷通用维修工具，布条上写着“给岩师傅，应急用”。",
+   "en": "At the back of the cabinet is a roll of general repair tools. The cloth tag reads 'For Master Yan, for emergencies'."
+  },
+  "N03-X-EMPTY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "柜子里只剩几根旧铁丝。",
+   "en": "Only a few bits of old wire are left in the cabinet."
+  },
+  "N03-X-SHOW": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你把阿澈的工具卷递给岩。",
+   "en": "You hand A-Che's tool roll to Yan."
+  },
+  "N03-X-OPT-RETURN": {
+   "speaker": "",
+   "zh_CN": "放回阿澈的柜子",
+   "en": "Put it back in A-Che's cabinet"
+  },
+  "N03-X-OPT-KEEP": {
+   "speaker": "",
+   "zh_CN": "请岩留着应急",
+   "en": "Ask Yan to keep it for emergencies"
+  },
+  "N03-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "以后再给他",
+   "en": "Give it to him later"
+  },
+  "N03-X-RETURN": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "那就放回去。等他回来，让他自己挑剔我摆得不对。",
+   "en": "Then back it goes. When he's home, he can complain I put it away wrong."
+  },
+  "N03-X-KEEP": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "好，我留着应急。真用得上的时候……我会先找人搭把手。",
+   "en": "All right, I'll keep it for emergencies. And if it comes to that... I'll ask someone to give me a hand first."
+  },
+  "N03-X-REWARD": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "岩从库存里拿出三块普通矿石塞给你：“锻造用得上。”",
+   "en": "Yan takes three pieces of common ore from his stock and presses them on you: 'For the forge.'"
+  },
+  "N04-X-OFFER": {
+   "speaker": "NPC_LI",
+   "zh_CN": "集流器的事你查清了。我给顾写了封信……你能替我带去吗？",
+   "en": "You got to the bottom of the collector. I've written a letter to Gu... will you take it to him?"
+  },
+  "N04-X-OPT-TAKE": {
+   "speaker": "",
+   "zh_CN": "替她带信",
+   "en": "Take the letter"
+  },
+  "N04-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "以后再说",
+   "en": "Another time"
+  },
+  "N04-X-TAKEN": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "你收下了黎的信。可以直接交给顾，也可以先请祈核对信里的说法。",
+   "en": "You take Li's letter. You can give it straight to Gu, or ask Qi to check what it says first."
+  },
+  "N04-X-OPT-QI": {
+   "speaker": "",
+   "zh_CN": "请祈先核对黎的信",
+   "en": "Ask Qi to check Li's letter first"
+  },
+  "N04-X-QI-CHECK": {
+   "speaker": "NPC_QI",
+   "zh_CN": "根系变化那几条，和森林巡护记录对得上。“机器是谁装错的”这一句没有来源，我在旁边标了出来。",
+   "en": "The parts about the roots match the forest patrol records. 'Whoever installed the machines wrong' has no source. I've marked it in the margin."
+  },
+  "N04-X-OPT-GU": {
+   "speaker": "",
+   "zh_CN": "把黎的信交给顾",
+   "en": "Give Gu Li's letter"
+  },
+  "N04-X-GU-READ": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "顾戴上眼镜，把信从头到尾看了两遍。",
+   "en": "Gu puts on his glasses and reads the letter through twice."
+  },
+  "N04-X-GU-CHECKED": {
+   "speaker": "NPC_GU",
+   "zh_CN": "祈标过来源了？那我就照着有来源的部分回。",
+   "en": "Qi has marked the sources? Then I'll answer the parts that have one."
+  },
+  "N04-X-GU-PAST": {
+   "speaker": "NPC_GU",
+   "zh_CN": "当年简化检查的事，我也会一并写进回信里。",
+   "en": "I'll put what I did to the checks back then into the reply as well."
+  },
+  "N04-X-GU-FUTURE": {
+   "speaker": "NPC_GU",
+   "zh_CN": "以前的事……我先只谈以后怎么维护。",
+   "en": "The past... for now I'll only talk about how it's maintained from here on."
+  },
+  "N05-X-FORM": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "顾从抽屉里拿出一张空白的修补单，笔在“原因”一栏上停了很久。",
+   "en": "Gu takes a blank repair form from his drawer. His pen hovers over the 'Reason' box for a long time."
+  },
+  "N05-X-OPT-QI": {
+   "speaker": "",
+   "zh_CN": "交给祈收进公开记录",
+   "en": "Give it to Qi for the public record"
+  },
+  "N05-X-OPT-TECH": {
+   "speaker": "",
+   "zh_CN": "只留作技术文档",
+   "en": "Keep it as a technical document only"
+  },
+  "N05-X-OPT-REFUSE": {
+   "speaker": "",
+   "zh_CN": "“我不会替你把它藏起来。”",
+   "en": "'I won't hide it for you.'"
+  },
+  "N05-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "以后再说",
+   "en": "Another time"
+  },
+  "N05-X-QI": {
+   "speaker": "NPC_GU",
+   "zh_CN": "签好了。你替我交给祈吧，她会照原样收进记录。",
+   "en": "It's signed. Take it to Qi for me. She'll file it as it is."
+  },
+  "N05-X-TECH": {
+   "speaker": "NPC_GU",
+   "zh_CN": "那我把它夹进维修手册。下一个修钟的人，会先看到这一页。",
+   "en": "Then it goes into the maintenance manual. The next person to repair the bell will see this page first."
+  },
+  "N05-X-POSTED": {
+   "speaker": "NPC_GU",
+   "zh_CN": "我自己把它贴到档案馆门口。签了名的东西，不该由别人替我递。",
+   "en": "I'll pin it up at the archive door myself. Something with my name on it shouldn't be carried by someone else."
+  },
+  "N05-X-QI-RECEIVE": {
+   "speaker": "NPC_QI",
+   "zh_CN": "顾签了名……我会照原样收进公开记录，不加一个形容词。",
+   "en": "Gu signed it... I'll file it in the public record as it is, without a single adjective."
+  },
+  "N05-X-OPT-GIVE": {
+   "speaker": "",
+   "zh_CN": "把顾的修补单交给祈",
+   "en": "Give Qi Gu's repair form"
+  },
+  "N06-X-PLAN": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "我写了张新的工作计划，想先给岩师傅和铃看看哪里有风险。你陪我去趟铁匠铺？",
+   "en": "I've written a new work plan. I want Master Yan and Ling to look it over for risks first. Will you come with me to the smithy?"
+  },
+  "N06-X-OPT-GO": {
+   "speaker": "",
+   "zh_CN": "陪他去铁匠铺",
+   "en": "Go to the smithy with him"
+  },
+  "N06-X-OPT-LATER": {
+   "speaker": "",
+   "zh_CN": "以后再说",
+   "en": "Another time"
+  },
+  "N06-X-GO": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "好，我先过去等你。",
+   "en": "Great. I'll go ahead and wait for you there."
+  },
+  "N06-X-SHOW": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "阿澈把计划摊在铁砧旁：去哪里、什么时候回来、出事找谁，一条条写得很清楚。",
+   "en": "A-Che spreads the plan out beside the anvil: where he's going, when he'll be back, who to find if something goes wrong, all written out line by line."
+  },
+  "N06-X-ASK": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "璃安，你也看看，还缺什么？",
+   "en": "Lian, you look too. What's missing?"
+  },
+  "N06-X-OPT-WHO": {
+   "speaker": "",
+   "zh_CN": "写上谁知道他的去向",
+   "en": "Add who knows where he's going"
+  },
+  "N06-X-OPT-TIME": {
+   "speaker": "",
+   "zh_CN": "加一个最晚回程时间",
+   "en": "Add a latest time to be back"
+  },
+  "N06-X-WHO": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "写我和铃。两个人都知道，就不怕一个人忘了。",
+   "en": "Put me and Ling. If two people know, it doesn't matter if one forgets."
+  },
+  "N06-X-TIME": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "过了时间没回来，我就去找你。这句也写上。",
+   "en": "If you're not back by then, I come looking. Write that down too."
+  },
+  "N06-X-LING": {
+   "speaker": "NPC_CHE",
+   "zh_CN": "铃那份，我自己送过去。",
+   "en": "I'll take Ling's copy to her myself."
+  }
+ },
+ "sequences": {
+  "N01_BOOK": {
+   "steps": [
+    {
+     "say": "N01-X-BOOK"
+    },
+    {
+     "commit": {
+      "event": "N01:BOOK",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "N01_BOOK_FOUND"
+       },
+       {
+        "op": "journal_hint",
+        "id": "HINT_N01_BOOK"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "N01": {
+   "steps": [
+    {
+     "say": "N01-X-OFFER"
+    },
+    {
+     "choice": [
+      {
+       "label": "N01-X-OPT-HELP",
+       "steps": [
+        {
+         "say": "N01-X-STATEMENTS"
+        },
+        {
+         "say": "N01-X-ASK"
+        },
+        {
+         "choice": [
+          {
+           "label": "N01-X-OPT-A",
+           "steps": [
+            {
+             "say": "N01-X-RIGHT"
+            },
+            {
+             "commit": {
+              "event": "N01:SORTED",
+              "ops": [
+               {
+                "op": "trust",
+                "npc": "NPC_LING",
+                "delta": 3
+               },
+               {
+                "op": "set_flag",
+                "key": "N01_SORTED_RIGHT"
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "label": "N01-X-OPT-B",
+           "steps": [
+            {
+             "say": "N01-X-WRONG-B"
+            },
+            {
+             "commit": {
+              "event": "N01:SORTED",
+              "ops": [
+               {
+                "op": "trust",
+                "npc": "NPC_LING",
+                "delta": 1
+               }
+              ]
+             }
+            }
+           ]
+          },
+          {
+           "label": "N01-X-OPT-BOTH",
+           "steps": [
+            {
+             "say": "N01-X-WRONG-BOTH"
+            },
+            {
+             "commit": {
+              "event": "N01:SORTED",
+              "ops": [
+               {
+                "op": "trust",
+                "npc": "NPC_LING",
+                "delta": 1
+               }
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "say": "N01-01"
+        },
+        {
+         "say": "N01-02"
+        },
+        {
+         "say": "N01-03"
+        },
+        {
+         "commit": {
+          "event": "N01:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N01_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N01_HELPED"
+           },
+           {
+            "op": "clear_hint",
+            "id": "HINT_N01_BOOK"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N01"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "N01:DONE",
+            "summary": "Lian brought me the public testimony book and helped me mark two residents' accounts by source: heard first-hand or passed on.",
+            "kind": "relationship"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N01-X-OPT-SELF",
+       "steps": [
+        {
+         "say": "N01-X-SELF"
+        },
+        {
+         "say": "N01-01"
+        },
+        {
+         "say": "N01-02"
+        },
+        {
+         "say": "N01-03"
+        },
+        {
+         "commit": {
+          "event": "N01:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N01_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N01_SELF"
+           },
+           {
+            "op": "clear_hint",
+            "id": "HINT_N01_BOOK"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N01"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_LING",
+            "event_id": "N01:DONE",
+            "summary": "Lian brought me the public testimony book; I sorted the residents' accounts by source myself.",
+            "kind": "relationship"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N01-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "LING_COMPANION_TALK",
+         "if_flag": "COMPANION_JOINED"
+        },
+        {
+         "play": "LING_TALK",
+         "unless_flag": "COMPANION_JOINED"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N02": {
+   "steps": [
+    {
+     "say": "N02-X-OFFER"
+    },
+    {
+     "choice": [
+      {
+       "label": "N02-X-OPT-NOTE",
+       "steps": [
+        {
+         "say": "N02-X-NOTE-OK"
+        },
+        {
+         "say": "N02-01"
+        },
+        {
+         "say": "N02-02"
+        },
+        {
+         "commit": {
+          "event": "N02:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N02_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N02_NOTICE_POSTED"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_QI",
+            "delta": 3
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N02"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_QI",
+            "event_id": "N02:DONE",
+            "summary": "Posted the tower notice with Lian: what is confirmed (the tower was built to isolate) apart from what is not (who is responsible).",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N02-X-OPT-HEADLINE",
+       "steps": [
+        {
+         "say": "N02-X-CORRECTED"
+        },
+        {
+         "say": "N02-01"
+        },
+        {
+         "say": "N02-02"
+        },
+        {
+         "commit": {
+          "event": "N02:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N02_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N02_NOTICE_POSTED"
+           },
+           {
+            "op": "set_flag",
+            "key": "N02_HEADLINE_CORRECTED"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_QI",
+            "delta": 1
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N02"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_QI",
+            "event_id": "N02:DONE",
+            "summary": "Lian suggested a frightening headline naming a culprit; I crossed it out and posted the notice from the evidence only.",
+            "kind": "conflict"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N02-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "QI_TALK"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N03_FIND": {
+   "steps": [
+    {
+     "say": "N03-X-FIND"
+    },
+    {
+     "commit": {
+      "event": "N03:KIT",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "N03_KIT"
+       },
+       {
+        "op": "journal_hint",
+        "id": "HINT_N03_KIT"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "N03": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "N03-X-OPT-RETURN",
+       "steps": [
+        {
+         "say": "N03-X-SHOW"
+        },
+        {
+         "say": "N03-01"
+        },
+        {
+         "say": "N03-02"
+        },
+        {
+         "say": "N03-03"
+        },
+        {
+         "say": "N03-X-RETURN"
+        },
+        {
+         "say": "N03-X-REWARD"
+        },
+        {
+         "commit": {
+          "event": "N03:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N03_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N03_RETURNED"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_YAN",
+            "delta": 3
+           },
+           {
+            "op": "material",
+            "id": "MAT_ORE_COMMON",
+            "amount": 3
+           },
+           {
+            "op": "clear_hint",
+            "id": "HINT_N03_KIT"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N03"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_YAN",
+            "event_id": "N03:DONE",
+            "summary": "Lian found the tool roll A-Che left for me; we put it back in his cabinet for when he is home.",
+            "kind": "relationship"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N03-X-OPT-KEEP",
+       "steps": [
+        {
+         "say": "N03-X-SHOW"
+        },
+        {
+         "say": "N03-01"
+        },
+        {
+         "say": "N03-02"
+        },
+        {
+         "say": "N03-03"
+        },
+        {
+         "say": "N03-X-KEEP"
+        },
+        {
+         "say": "N03-X-REWARD"
+        },
+        {
+         "commit": {
+          "event": "N03:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N03_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N03_KEPT"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_YAN",
+            "delta": 3
+           },
+           {
+            "op": "material",
+            "id": "MAT_ORE_COMMON",
+            "amount": 3
+           },
+           {
+            "op": "clear_hint",
+            "id": "HINT_N03_KIT"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N03"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_YAN",
+            "event_id": "N03:DONE",
+            "summary": "Lian found the tool roll A-Che left for me; I keep it for emergencies, and I will ask for help if I need it.",
+            "kind": "relationship"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N03-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "YAN_TALK"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N04_LI": {
+   "steps": [
+    {
+     "say": "N04-X-OFFER"
+    },
+    {
+     "choice": [
+      {
+       "label": "N04-X-OPT-TAKE",
+       "steps": [
+        {
+         "say": "N04-01"
+        },
+        {
+         "say": "N04-X-TAKEN"
+        },
+        {
+         "commit": {
+          "event": "N04:LETTER",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N04_LETTER"
+           },
+           {
+            "op": "journal_hint",
+            "id": "HINT_N04_LETTER"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_LI",
+            "event_id": "N04:LETTER",
+            "summary": "Gave Lian a letter for Gu: the forest machines must be maintained with the living forest in mind.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N04-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "LI_TALK"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N04_QI": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "N04-X-OPT-QI",
+       "steps": [
+        {
+         "say": "N04-X-QI-CHECK"
+        },
+        {
+         "commit": {
+          "event": "N04:QI_CHECKED",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N04_QI_CHECKED"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_QI",
+            "delta": 2
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_QI",
+            "event_id": "N04:QI_CHECKED",
+            "summary": "Checked Li's letter to Gu for Lian: the root changes match the patrol records; one accusation has no source and I marked it.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N02-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "QI_TALK"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N04_GU": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "N04-X-OPT-GU",
+       "steps": [
+        {
+         "say": "N04-X-GU-READ"
+        },
+        {
+         "say": "N04-X-GU-CHECKED",
+         "if_flag": "N04_QI_CHECKED"
+        },
+        {
+         "say": "N04-02"
+        },
+        {
+         "say": "N04-X-GU-PAST",
+         "if_flag": "GU_CONFESSION"
+        },
+        {
+         "say": "N04-X-GU-FUTURE",
+         "unless_flag": "GU_CONFESSION"
+        },
+        {
+         "commit": {
+          "event": "N04:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N04_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N04_DELIVERED"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 2
+           },
+           {
+            "op": "clear_hint",
+            "id": "HINT_N04_LETTER"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N04"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_GU",
+            "event_id": "N04:DONE",
+            "summary": "Lian brought me Li's letter. I will add root changes to the forest inspection sheet.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N02-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "GU_AFTER",
+         "if_flag": "GU_CONFESSION"
+        },
+        {
+         "play": "GU_REVISIT",
+         "unless_flag": "GU_CONFESSION"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N05": {
+   "steps": [
+    {
+     "call": "n05_volunteer"
+    },
+    {
+     "say": "N05-X-FORM"
+    },
+    {
+     "say": "N05-01"
+    },
+    {
+     "choice": [
+      {
+       "label": "N05-X-OPT-QI",
+       "steps": [
+        {
+         "say": "N05-02"
+        },
+        {
+         "say": "N05-03"
+        },
+        {
+         "say": "N05-X-QI"
+        },
+        {
+         "commit": {
+          "event": "N05:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N05_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N05_FOR_QI"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 3
+           },
+           {
+            "op": "journal_hint",
+            "id": "HINT_N05_FORM"
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N05"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_GU",
+            "event_id": "N05:DONE",
+            "summary": "Wrote down why I simplified the checks, signed it, and asked Lian to give the form to Qi for the public record.",
+            "kind": "confession"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N05-X-OPT-TECH",
+       "steps": [
+        {
+         "say": "N05-02"
+        },
+        {
+         "say": "N05-03"
+        },
+        {
+         "say": "N05-X-TECH"
+        },
+        {
+         "commit": {
+          "event": "N05:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N05_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N05_TECH_ONLY"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 2
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N05"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_GU",
+            "event_id": "N05:DONE",
+            "summary": "Wrote down why I simplified the checks and signed it; it stays in the maintenance manual, not the public record.",
+            "kind": "confession"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N05-X-OPT-REFUSE",
+       "steps": [
+        {
+         "say": "N05-02"
+        },
+        {
+         "say": "N05-03"
+        },
+        {
+         "say": "N05-X-POSTED"
+        },
+        {
+         "commit": {
+          "event": "N05:DONE",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N05_DONE"
+           },
+           {
+            "op": "set_flag",
+            "key": "N05_PUBLIC"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_GU",
+            "delta": 3
+           },
+           {
+            "op": "journal_hint",
+            "id": "NOTE_N05"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_GU",
+            "event_id": "N05:DONE",
+            "summary": "Lian would not hide my repair form for me. I signed it and pinned it up at the archive door myself.",
+            "kind": "confession"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N05-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "GU_AFTER",
+         "if_flag": "GU_CONFESSION"
+        },
+        {
+         "play": "GU_REVISIT",
+         "unless_flag": "GU_CONFESSION"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N05_QI": {
+   "steps": [
+    {
+     "choice": [
+      {
+       "label": "N05-X-OPT-GIVE",
+       "steps": [
+        {
+         "say": "N05-X-QI-RECEIVE"
+        },
+        {
+         "commit": {
+          "event": "N05:RECORDED",
+          "ops": [
+           {
+            "op": "set_flag",
+            "key": "N05_RECORDED"
+           },
+           {
+            "op": "trust",
+            "npc": "NPC_QI",
+            "delta": 3
+           },
+           {
+            "op": "clear_hint",
+            "id": "HINT_N05_FORM"
+           },
+           {
+            "op": "learn_claim",
+            "npc": "NPC_QI",
+            "claim": "CLAIM_GU_SIMPLIFIED_CIRCUIT",
+            "claim_type": "reported_claim",
+            "origin": "NPC_GU",
+            "sender": "NPC_GU",
+            "scope": "public_record"
+           },
+           {
+            "op": "remember",
+            "npc": "NPC_QI",
+            "event_id": "N05:RECORDED",
+            "summary": "Filed Gu's signed repair form in the public record, as written.",
+            "kind": "event"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "label": "N02-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "QI_TALK"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N06_CHE": {
+   "steps": [
+    {
+     "say": "N06-X-PLAN"
+    },
+    {
+     "choice": [
+      {
+       "label": "N06-X-OPT-GO",
+       "steps": [
+        {
+         "say": "N06-X-GO"
+        },
+        {
+         "call": "n06_walk"
+        }
+       ]
+      },
+      {
+       "label": "N06-X-OPT-LATER",
+       "steps": [
+        {
+         "play": "CHE_TALK"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "N06": {
+   "steps": [
+    {
+     "say": "N06-X-SHOW"
+    },
+    {
+     "say": "N06-01"
+    },
+    {
+     "say": "N06-02"
+    },
+    {
+     "say": "N06-03"
+    },
+    {
+     "say": "N06-X-ASK"
+    },
+    {
+     "choice": [
+      {
+       "label": "N06-X-OPT-WHO",
+       "steps": [
+        {
+         "say": "N06-X-WHO"
+        }
+       ]
+      },
+      {
+       "label": "N06-X-OPT-TIME",
+       "steps": [
+        {
+         "say": "N06-X-TIME"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "say": "N06-X-LING"
+    },
+    {
+     "commit": {
+      "event": "N06:DONE",
+      "ops": [
+       {
+        "op": "set_flag",
+        "key": "N06_DONE"
+       },
+       {
+        "op": "trust",
+        "npc": "NPC_CHE",
+        "delta": 3
+       },
+       {
+        "op": "trust",
+        "npc": "NPC_YAN",
+        "delta": 2
+       },
+       {
+        "op": "clear_hint",
+        "id": "HINT_N06"
+       },
+       {
+        "op": "journal_hint",
+        "id": "NOTE_N06"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_CHE",
+        "event_id": "N06:DONE",
+        "summary": "Showed Master Yan and Lian my new work plan before setting out; we wrote down who knows where I go and when I come back.",
+        "kind": "relationship"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_YAN",
+        "event_id": "N06:DONE",
+        "summary": "A-Che brought me his work plan to check for risks before going anywhere. He asked for help this time.",
+        "kind": "relationship"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

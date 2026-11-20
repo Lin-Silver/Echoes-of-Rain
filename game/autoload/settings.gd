@@ -25,8 +25,9 @@ var values := {
 
 ## Fixed in the build, not player settings (R20): never read from or written
 ## to settings.cfg, so a value stored by an older version is ignored. Tests may
-## still set them in memory.
-const FIXED_KEYS := ["gateway_url"]
+## still set them in memory. Difficulty is Standard only (user decision
+## 2026-11-19): no settings row, no other value.
+const FIXED_KEYS := ["gateway_url", "difficulty"]
 
 ## Tests use a sandboxed settings file and never read or write the player's.
 var path := REAL_PATH

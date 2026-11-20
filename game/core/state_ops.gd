@@ -140,6 +140,8 @@ static func apply(state: Dictionary, op: Dictionary) -> String:
 		"journal_hint":
 			if not state["world"]["journal_hints"].has(String(op["id"])):
 				state["world"]["journal_hints"].append(String(op["id"]))
+		"clear_hint":  # a request that has been dealt with (e.g. a letter delivered)
+			state["world"]["journal_hints"].erase(String(op["id"]))
 		"currency":
 			var c := int(state["player"]["currency"]) + int(op["amount"])
 			if c < 0:

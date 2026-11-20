@@ -350,9 +350,16 @@ func _note_interact(outcome: String) -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
+	if event is InputEventMouseButton and pointer_shown():
+		return  # Alt + click is for the HUD buttons, never an attack (R21)
 	for a in EDGE_ACTIONS:
 		if event.is_action_pressed(a):
 			_pressed_edges[a] = true
+
+
+## Alt held: the pointer is out for the HUD (R21).
+static func pointer_shown() -> bool:
+	return Input.is_key_pressed(KEY_ALT)
 
 
 func _consume(action: String) -> bool:
