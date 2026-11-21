@@ -1,6 +1,6 @@
 # Echoes of Rain — Verification Matrix and Release Gates
 
-> v0.3 · 2026-11-14 · **待运行的验收计划，当前一项游戏级测试都不能视为通过**。GDD §13 是上层功能清单，此文定义具体测试证据。JSON Schema 样例文件曾可用 `jsonschema` 静态校验，不等同客户端/Worker 集成通过。
+> v0.3 · 验收标准制定于 2026-11-14。GDD §13 是上层功能清单，此文定义验收所需证据。当前实际运行结果见[开发进度台账](../project/Dev_Progress_Ledger.md)。
 
 ## 1. 测试证据规范
 

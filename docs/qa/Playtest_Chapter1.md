@@ -2,6 +2,8 @@
 
 **Status: human result NOT TESTED yet.** Fill this in after playing; until then, no time, feel or stuck point here is a measurement. Automated bot runs never replace it.
 
+The separate [Chrome and real-model QA run](Real_AI_Browser_QA_20261120.md) reached the warrior ending and completed N01–N06. This kit is for timed human runs with scripted dialogue and the local offline launcher.
+
 Goal: measure, as a first-time player, how long Chapter 1 really takes, where the game's guidance works or fails, and how it feels. Nothing here gives away a puzzle answer or what happens later. The checkpoints are only things you will see on screen anyway.
 
 ## Start
@@ -16,7 +18,7 @@ tools\playtest_web.bat
 - **If 8070 is already in use**, it says by which process and starts nothing; nothing gets stopped. Close the earlier window, or use another port: `tools\playtest_web.bat 8071`.
 - It opens Chrome only once its own server really answers, with the project-local profile `build\playtest-profile`. Your normal Chrome profile and its data are not touched.
 - Press Enter in the window when you are done. That stops only the server this launcher started, and your saves in the profile are kept.
-- To start completely fresh, delete `build\playtest-profile` yourself; the launcher never deletes it.
+- For a new run, choose **New Game**. If the profile contains a run you want to keep, export that save first. Keep a separate export for each timed run.
 
 Doing the same by hand (two terminals):
 
@@ -25,9 +27,9 @@ python -m http.server 8070 --bind 127.0.0.1 --directory "D:\Echoes of Rain\build
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="D:\Echoes of Rain\build\playtest-profile" --no-first-run http://127.0.0.1:8070/
 ```
 
-**Build:** source `cba1540`, PCK SHA-256 `e94c3c81d3f82117794740b8d95f1f4cf74722bc6666b9d227b1293c5d5f0fce` (a copy of `build/r16-web-cba1540`). Later builds go into their own folders; this playtest folder and its profile stay as they are.
+**Build for the next timed run** is the 2026-11-20 export based on `75becd1` with the first-evidence HUD, Chinese toast, fresh dialogue panel and N03 return-line fixes. PCK SHA-256 `d384d10ae7dc3e791a2948684a01d0217f42a16019fef48ad01c4fe79f11106b`. It includes the art, audio, character events, map and HUD from Rounds 18–21. The build used for the real-model playthrough is archived in `build/evidence/real-ai-browser-20261120/tested-web/`, and the `cba1540` package remains in `build/playtest-web-cba1540/`. For a new baseline, validate the export separately, promote it to `build/playtest-web`, and record the hash here. The browser profile has its own directory.
 
-**Language:** English by default; Settings → Language → 简体中文 on the title screen.
+**Language:** English in a fresh profile. Choose Settings → Language → 简体中文 on the title screen.
 
 **Saving:**
 - The game autosaves at checkpoints. Esc → Save works too.
@@ -48,11 +50,12 @@ python -m http.server 8070 --bind 127.0.0.1 --directory "D:\Echoes of Rain\build
 
 ## Controls
 
-A/D move · Space jump · S+Space drop through · Shift dodge · J attack · Q block · 1–3 skills · 4 ultimate · E use/talk · Tab bag · L journal · Esc menu
+A/D move · Space jump · S+Space drop through · Shift dodge · J attack · Q block · 1–3 skills · 4 ultimate · E use/talk · Tab bag · L journal · M explored map · Esc menu · hold Alt for the pointer
 
 ## How to time
 
 - One stopwatch for the whole session. Write the clock time at each checkpoint, then fill in the minutes of each kind for that segment. Rough is fine; nearest minute.
+- Use a separate new-game run for each class. Keep both runs on Standard, choose two investigation routes and stop the mainline timer at the chapter completion notice. Record any optional event separately.
 - **Main-path active:** moving and acting toward the current goal line (top left), including fights.
 - **Free exploration:** looking around, side paths, chests, talking to people with no goal in mind.
 - **Reading story:** dialogue and cutscene text.

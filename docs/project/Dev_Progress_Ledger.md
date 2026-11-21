@@ -2,28 +2,46 @@
 
 Factual task ledger. Status vocabulary: **VERIFIED** (implemented and checked by a real run/test listed here) · **IMPLEMENTED-UNVERIFIED** · **PARTIAL** · **NOT IMPLEMENTED** · **BLOCKED** · **FAILED**. A file existing is never a status.
 
-## Current status (2026-11-20, `main@4ccc33f` + this round)
+## Current status (2026-11-20, `75becd1` plus QA follow-up)
 
 Supersedes the task rows of Rounds 1–4 below, which stay as the historical record. Details and evidence are in the round reports under `docs/progress/` (Rounds 5–21) and the independent reviews under `docs/qa/`. "Automated" means tests and scripted bots or browsers, **not a human playtest**.
 
 | Task | Status | Basis |
 |---|---|---|
 | T00–T01 | VERIFIED | Godot 4.7.2 project, 960×540, 32×32 tiles, fixed PC key layout (no remapping, user decision 2026-11-19). |
-| T02 | VERIFIED (local) | Web export (single-thread, custom shell) run in headless and windowed Chrome and Edge (Playwright), Rounds 6–21. Not hosted anywhere. |
+| T02 | VERIFIED (local) | Single-thread Web export, tested in Chrome and Edge. The local launcher and current build identity are listed in [the playtest kit](../qa/Playtest_Chapter1.md). |
 | T03 | VERIFIED (local) | Gateway endpoints and contract tests (`gateway/` `npm test` 54/54). Not deployed. |
 | T04 | VERIFIED | Versioned saves, integrity, backup recovery, export/import, IndexedDB in the browser (Rounds 6, 13); `world.explored` added in Round 21 with older saves upgrading. |
 | T05 | PARTIAL — deferred | Durable Object global budget NOT IMPLEMENTED; the user deferred all deployment and Cloudflare work (2026-11-20). |
 | T06–T08 | VERIFIED (automated) | Platforming, warrior/mage combat, 18 skills with library loadout, equipment, affixes, smith, loot, death drop. Balance not human-tested. |
-| T09–T11 | VERIFIED (automated, local gateway) | Six NPCs with free talk; proposals checked by the validator; real model chosen in Round 20 (SenseNova 6.8-flash, zh-v7/en-v7) through the local gateway only. AI off never blocks the mainline. |
+| T09–T11 | VERIFIED (automated and local Chrome) | Six NPCs support free talk. The archived full-playthrough Web build used the pinned `sensenova-6.8-flash` through the local gateway. Ling carried out a visible Chinese request and recalled it in English after reload. AI off leaves the mainline playable. |
 | T12 | VERIFIED (automated) | All areas (dream, town, forest, mine, archive, tower forecourt, inner tower, core) with final art (Round 19, Final Art Integration). Explored-area map (Round 21). |
-| T13–T14 | VERIFIED (automated) | C00–C05, F00–F04, M00–M04, S00–S04 from the script; any two evidence classes unlock the tower. |
-| T15 | VERIFIED (automated) | 6 common + 2 elite enemy types and the three-phase Warden. |
-| T16 | VERIFIED (automated) | C20–C32, E01–E03 (three endings), fixed-node travel after the Boss, and the optional events N01–N06 (Round 21; their `-X-` connecting lines await the writer's review). |
+| T13–T14 | VERIFIED (automated) | C00–C05 and F00–F04, M00–M04, S00–S04. Any two evidence classes unlock the tower. After the first evidence the HUD directs players already in town to another investigation and keeps the return-to-town option in the field. |
+| T15 | VERIFIED (automated) | 6 common + 2 elite enemy types and the three-phase Warden. Chapter 1 uses fixed Standard difficulty (user decision 2026-11-19). |
+| T16 | VERIFIED (automated and local Chrome) | C20–C32, E01–E03, fixed-node travel after the Boss, and N01–N06 have automated coverage. In Chrome, a new warrior completed Stabilize and one branch of each optional event. The bilingual `-X-` lines still await writer approval. |
 | T17 | VERIFIED (art in game) | All chapter-one art delivered and wired; Round 21 map frame and HUD icons accepted. |
-| T18 | VERIFIED (automated) | Code-generated music, ambience and SFX (Round 18). Human listening NOT TESTED. |
-| T19 | NOT STARTED — deferred | ModelScope Static, production Worker, public URL: deferred by the user. |
-| T20 | PARTIAL | Full native suite 354 run / 333 passed / 0 failed / 21 skipped; e2e 12/12; browser checks. **Human playtest and the ~60-minute mainline timing (warrior and mage) NOT TESTED.** Alt/pointer not tested in Firefox (not installed). |
+| T18 | VERIFIED (automated and local Chrome signal) | Code-generated music, ambience and SFX. Chrome detected audio during exploration and all three Warden phases. Human listening NOT TESTED. |
+| T19 | NOT STARTED — deferred | ModelScope Static, production Worker, and public URL are deferred by the user. |
+| T20 | PARTIAL | Current native suite 357 run / 336 passed / 0 failed / 21 skipped. Mock gateway end-to-end 12/12. Chrome and Edge each passed the 12-check Web smoke test. A separate complete Chrome warrior run covered the real model, IndexedDB reload, export, map input and foreground frame sampling. Both timed human runs and the target-device/browser matrix are pending. |
 | T21 | NOT STARTED | Video, screenshots, creator's notes, WeChat article; organiser questions in `Contest_QA.md` mostly open. |
+
+## QA follow-up verification (2026-11-20)
+
+- The first-evidence guidance and bundled Chinese toast font each reproduced a failure before the fix and passed in the full run after it. In town, the HUD now asks the player to find a second evidence category. The outdoor return option and two-evidence convergence guidance have regression coverage.
+- The HUD toasts inherit the bundled CJK theme. The Chinese screenshot in `build/qa-fixes-20261120/browser-final/chrome/02-town-hud.png` shows readable guidance and the library notification. The current export also passed old-save import, Alt/map input, IndexedDB and refresh/Continue checks.
+- The Godot runner stops audio and drains it on real-time frames before quitting. `tools/run_tests.sh` treats late shutdown errors as failures and forces local mock providers for e2e runs. The final native log `build/test-logs/20261120-035551-full.txt` and all five e2e logs with prefix `20261120-035616-e2e-` had clean shutdowns. The runner's intentional setup-error self-check, gateway unit tests (54/54), and contract checks also passed.
+- The local launcher served HTML, JavaScript, PCK and WASM with hashes matching the promoted package, and stopped its HTTP server on exit. See the [playtest kit](../qa/Playtest_Chapter1.md) for the build fingerprint.
+- The full Chrome run used S → F → tower → Stabilize → free exploration, then checked all six optional events. The [browser QA report](../qa/Real_AI_Browser_QA_20261120.md) records the real dialogue timings, visible decisions, saved progress, presentation findings and hardware measurements.
+- The browser run exposed stale dialogue above a new choice and a return line that assumed A-Che was away. The current local package includes both fixes. The new N03 regression failed on the old panel state and passed after the fix, consecutive keyboard choices passed 5/5 real-time runs, and the updated package passed Chrome and Edge smoke checks.
+
+## Remaining work
+
+- [ ] **T20 · Timed human playthroughs.** Start a new game with each class on Standard. Take two investigation routes through the ending, record active play, story reading, confusion and defeats, and exclude side events and AI wait from the mainline time. Compare the results with the ~60-minute target and revise substantive content if needed. The [playtest kit](../qa/Playtest_Chapter1.md) has the timing sheet.
+- [ ] **T16–T18 · Narrative and presentation review.** Approve the bilingual `-X-` connecting lines, check the remaining branches in play and rate pacing, combat warnings, music and rain by ear. Confirm the remaining prop-state and tile/weather scope. See [final art integration](../progress/Final_Art_Integration.md#known-gaps).
+- [ ] **T20 · Browser and performance acceptance.** Extend the Chrome measurements to the target devices and browser matrix. Check native Chinese IME, restricted/private storage, and Firefox Alt behavior and embedding if included in the supported matrix. Review the observed E-target competition when NPCs and props cluster.
+- [ ] **T11 · Real-model failure and latency acceptance.** The local Chrome success path is verified in both languages. Exercise the Chinese wait and timeout experience, cancellation and recovery with the fixed model or controlled failure conditions.
+- [ ] **T05/T19 · Deferred hosting and cost controls.** Implement atomic across-instance budgeting, validate the production Worker and configured access controls, then verify the public ModelScope build, HTTPS requests, IndexedDB and offline fallback on the real host once deployment is authorised.
+- [ ] **T21 · Release evidence and rights.** Reconcile the shipped assets against the licence register, include required notices, record applicable organiser answers, and prepare the final gameplay screenshots, video, creator's notes and WeChat article from the accepted build.
 
 ## Environment (audited 2026-11-14)
 

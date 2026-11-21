@@ -112,12 +112,14 @@ test("zai: fixed endpoint, key from env, thinking / effort / json mode in the bo
 test("sensenova: its endpoint and key variable, reasoning in `reasoning`, no thinking field, json mode as configured", async () => {
   fakeUpstream(() => sse(ACCEPT, "reasoning", { prompt_tokens: 1000, completion_tokens: 120, completion_tokens_details: { reasoning_tokens: 70 } }));
   const logs = [];
-  const e = snEnv({ EVAL_LOG: (x) => logs.push(x), SENSENOVA_JSON_MODE: "false" });
+  const e = snEnv({ EVAL_LOG: (x) => logs.push(x), SENSENOVA_JSON_MODE: "false",
+    SENSENOVA_EXTRA_BODY: '{"model":"override-test"}' });
   const r = await dialogue(e, req());
   assert.equal(r.status, 200);
   const sent = upstream[0];
   assert.equal(sent.url, "https://token.sensenova.ai/v1/chat/completions");
   assert.equal(sent.headers.Authorization, "Bearer FAKE-SN-KEY-FOR-TESTS");
+  assert.equal(sent.body.model, "sensenova-6.8-flash");
   assert.equal(sent.body.reasoning_effort, "minimal");
   assert.equal(sent.body.thinking, undefined, "SenseNova has no thinking switch");
   assert.equal(sent.body.response_format, undefined);

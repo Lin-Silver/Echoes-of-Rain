@@ -5,7 +5,7 @@
 //   EOR_AI_PROVIDER=nvidia|zai|sensenova|vyce
 //   EOR_<P>_BUDGET_FILE=<path> (required; shared by every stage)   P = NVIDIA | ZAI | SENSENOVA | VYCE
 //   optional overrides of the provider defaults (openai_provider.js PROVIDERS):
-//   EOR_<P>_MODEL, _PROMPT, _PROMPT_EN, _REASONING_EFFORT, _THINKING, _JSON_MODE, _JSON_FROM_REASONING, _TEMPERATURE,
+//   EOR_<P>_MODEL (except SenseNova), _PROMPT, _PROMPT_EN, _REASONING_EFFORT, _THINKING, _JSON_MODE, _JSON_FROM_REASONING, _TEMPERATURE,
 //   _EXTRA_BODY, _MAX_INPUT_TOKENS, _MAX_OUTPUT_TOKENS, _TIMEOUT_MS,
 //   budget caps _MAX_ATTEMPTS, _MAX_TOTAL_TOKENS        [EOR_EVAL_LOG=<path>]
 //   EOR_DIRECT=1 ignores HTTPS_PROXY (direct upstream connection)

@@ -228,8 +228,8 @@
   },
   "N03-X-RETURN": {
    "speaker": "NPC_YAN",
-   "zh_CN": "那就放回去。等他回来，让他自己挑剔我摆得不对。",
-   "en": "Then back it goes. When he's home, he can complain I put it away wrong."
+   "zh_CN": "那就放回去。要是摆得不对，让他自己来挑剔。",
+   "en": "Then back it goes. If I put it away wrong, he can complain to me himself."
   },
   "N03-X-KEEP": {
    "speaker": "NPC_YAN",
@@ -808,7 +808,7 @@
             "op": "remember",
             "npc": "NPC_YAN",
             "event_id": "N03:DONE",
-            "summary": "Lian found the tool roll A-Che left for me; we put it back in his cabinet for when he is home.",
+            "summary": "Lian found the tool roll A-Che left for me, and we put it back in his cabinet.",
             "kind": "relationship"
            }
           ]

@@ -1099,6 +1099,10 @@
   "en": "Find the collector deep in the Sunken Forest",
   "zh_CN": "前往沉没森林深处的集流器"
  },
+ "QUEST_CONTINUE_INVESTIGATION": {
+  "en": "Evidence secured. Investigate another site for a second kind of evidence.",
+  "zh_CN": "已取得一类证据。前往另一处调查地点，寻找第二类证据。"
+ },
  "QUEST_RETURN_TOWN": {
   "en": "Evidence secured. Return to town, or continue another investigation.",
   "zh_CN": "物证已取得。回镇，或继续其他调查。"

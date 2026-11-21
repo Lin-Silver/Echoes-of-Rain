@@ -195,6 +195,16 @@ func show_lines(keys: Array, speaker_key: String = "") -> void:
 
 
 func _open() -> void:
+	# A sequence may start with a choice, before any line sets its context.
+	current_line = ""
+	current_speaker = ""
+	_speaker.text = ""
+	_tag.text = ""
+	_text.text = ""
+	_portrait.visible = false
+	_more.visible = false
+	_choices.visible = false
+	_input.visible = false
 	active = true
 	_panel.visible = true
 	_accept_after = Time.get_ticks_msec() + 180

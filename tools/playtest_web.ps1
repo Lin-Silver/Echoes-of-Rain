@@ -25,7 +25,7 @@ if ($busy) {
 }
 $py = (Get-Command python -ErrorAction SilentlyContinue).Source
 if (-not $py) { Write-Host "python not found on PATH."; exit 1 }
-$server = Start-Process -FilePath $py -ArgumentList @("-m", "http.server", "$Port", "--bind", "127.0.0.1", "--directory", "`"$Web`"") -WindowStyle Minimized -PassThru
+$server = Start-Process -FilePath $py -ArgumentList @("-m", "http.server", "$Port", "--bind", "127.0.0.1", "--directory", "`"$Web`"") -WindowStyle Hidden -PassThru
 $ready = $false
 for ($i = 0; $i -lt 40 -and -not $ready; $i++) {
   Start-Sleep -Milliseconds 250

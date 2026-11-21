@@ -55,6 +55,7 @@ func _ready() -> void:
 	_controls.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
 	_controls.text = "HUD_CONTROLS"
 	_toasts = VBoxContainer.new()
+	_toasts.theme = UiTheme.theme
 	_toasts.anchor_left = 0.5
 	_toasts.anchor_right = 0.5
 	_toasts.offset_left = -300
@@ -165,7 +166,7 @@ func _current_quest_key() -> String:
 	if area_id == "mine" and not GameState.has_flag("E_M_VERIFIED"):
 		return "QUEST_MINE"
 	if not GameState.data["world"]["evidence_ids"].is_empty():
-		return "QUEST_RETURN_TOWN"
+		return "QUEST_CONTINUE_INVESTIGATION" if area_id == "town" else "QUEST_RETURN_TOWN"
 	return "QUEST_INVESTIGATE"
 
 

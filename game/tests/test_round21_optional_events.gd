@@ -195,6 +195,26 @@ func test_n03_tool_roll_for_yan() -> void:
 	await _stop()
 
 
+func test_n03_return_choice_starts_a_new_dialogue() -> void:
+	await _town([{"op": "set_flag", "key": "RESCUE_5"}, {"op": "set_flag", "key": "CHE_ARRIVED_TOWN"}], [], 70.0)
+	check(await bot.use_id("che_cabinet"), "read the cabinet before talking to Yan")
+	var box: DialogueBox = bot.world.dialogue
+	var observed: Array = []
+	bot.shot_choices = ["choice"]
+	bot.shot_lines = {"N03-X-RETURN": "return"}
+	bot.shot_cb = func(at: String) -> void:
+		observed.append(at)
+		if at == "choice":
+			eq(box._text.text, "", "no cabinet text belongs above the new choices")
+			eq(box.current_line, "", "no prior line remains active")
+		else:
+			eq(box.current_speaker, "NPC_YAN", "Yan delivers the return line")
+	check(await bot.use_npc("NPC_YAN", [0]), "return the tools after A-Che is back")
+	eq(observed, ["choice", "return"], "the new choice and return line were shown")
+	check(GameState.has_flag("N03_RETURNED"), "the return branch committed")
+	await _stop()
+
+
 func test_n04_li_letter_checked_by_qi_then_gu() -> void:
 	await _town([{"op": "set_flag", "key": "MEET_LI"}, {"op": "meet_npc", "npc": "NPC_LI"}, {"op": "set_flag", "key": "F_ENTERED"},
 		{"op": "set_flag", "key": "S02_DONE"}], ["E_F"], 6.0, "forest")

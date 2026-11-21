@@ -1,7 +1,7 @@
 // OpenAI-compatible chat-completions provider for the game gateway (NVIDIA,
 // Z.ai, SenseNova). Server-side only: the endpoint is fixed per provider in
-// code; the key, the model, the prompt version, the thinking setting and the
-// token caps come from the gateway's own environment (Worker `env`, or the
+// code; SenseNova also uses the fixed 6.8-flash model. The key and runtime
+// settings come from the gateway's own environment (Worker `env`, or the
 // local dev server's process.env copied into `env`). The browser can choose
 // none of them. Nothing here is a generic proxy: the messages are built from
 // the server-owned prompts (prompts.js) and the whitelisted request context.
@@ -9,7 +9,8 @@
 import { buildMessages, estimateTokens, parseModelJson, normalizeOutput, DEFAULT_PROMPT } from "./prompts.js";
 
 /**
- * Per-provider wiring. `prefix` names the env vars: <PREFIX>_MODEL, _PROMPT,
+ * Per-provider wiring. `prefix` names the env vars: <PREFIX>_MODEL (except
+ * SenseNova), _PROMPT,
  * _MAX_INPUT_TOKENS, _MAX_OUTPUT_TOKENS, _TIMEOUT_MS, _TEMPERATURE,
  * _REASONING_EFFORT, _THINKING (enabled|disabled; Z.ai only), _JSON_MODE
  * (true|false) and _EXTRA_BODY (JSON object, server env only).
@@ -65,10 +66,12 @@ export function providerSettings(env, id) {
   if (!p) return null;
   const e = (k) => env[`${p.prefix}_${k}`];
   const d = p.defaults;
+  const extra = extraBody(e("EXTRA_BODY"));
+  if (id === "sensenova") delete extra.model;
   return {
     id, base: p.base, reasoningField: p.reasoningField,
     key: env[p.keyVar] || "",
-    model: e("MODEL") || d.model || "",
+    model: id === "sensenova" ? d.model : e("MODEL") || d.model || "",
     prompt: e("PROMPT") || d.prompt,
     // English requests (context.locale "en") use their own prompt version.
     promptEn: e("PROMPT_EN") || d.promptEn || "en-v7",
@@ -80,7 +83,7 @@ export function providerSettings(env, id) {
     thinking: p.thinkingParam ? (e("THINKING") || d.thinking || "") : "",
     jsonMode: e("JSON_MODE") !== undefined && e("JSON_MODE") !== "" ? e("JSON_MODE") === "true" : d.jsonMode,
     jsonFromReasoning: e("JSON_FROM_REASONING") !== undefined && e("JSON_FROM_REASONING") !== "" ? e("JSON_FROM_REASONING") === "true" : Boolean(d.jsonFromReasoning),
-    extra: extraBody(e("EXTRA_BODY")),
+    extra,
   };
 }
 

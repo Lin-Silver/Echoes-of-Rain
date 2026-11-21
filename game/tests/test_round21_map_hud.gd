@@ -159,6 +159,33 @@ func test_map_switches_between_visited_areas() -> void:
 	await _stop(w)
 
 
+func test_quest_hint_after_first_evidence_depends_on_area() -> void:
+	var town := await _world()
+	eq(town.hud._quest.text, "QUEST_INVESTIGATE", "initial town guide offers all three routes")
+	check(GameState.commit("TEST:E_F", [{"op": "add_evidence", "id": "E_F", "source": "test"}], "story", false),
+		"record the first evidence")
+	eq(town.hud._quest.text, "QUEST_CONTINUE_INVESTIGATION", "already in town: direct the player to a second investigation")
+	check(GameState.commit("TEST:E_M", [{"op": "add_evidence", "id": "E_M", "source": "test"}], "story", false),
+		"record the second evidence")
+	eq(town.hud._quest.text, "QUEST_LINK_EVIDENCE", "two evidence categories: direct the player to the convergence")
+	await _stop(town)
+
+	var forest := await _world("forest")
+	check(GameState.commit("TEST:E_F", [{"op": "add_evidence", "id": "E_F", "source": "test"}], "story", false),
+		"record the forest evidence")
+	eq(forest.hud._quest.text, "QUEST_RETURN_TOWN", "away from town: keep the option to return")
+	await _stop(forest)
+
+
+func test_hud_toast_uses_the_bundled_cjk_font() -> void:
+	var w := await _world()
+	var hud: Hud = w.hud
+	hud.show_toast("铃往图书馆去了。")
+	var toast := hud._toasts.get_child(-1) as Label
+	check(UiTheme.font != null and toast.get_theme_font("font") == UiTheme.font, "HUD toast uses the font shipped in the Web export")
+	await _stop(w)
+
+
 func test_action_bar_shows_keys_under_icons() -> void:
 	var w := await _world()
 	var hud: Hud = w.hud

@@ -97,6 +97,13 @@ func _ready() -> void:
 		suite.queue_free()
 		await get_tree().process_frame
 		_lifecycle(failures, f + " (suite teardown)")
+	Audio.set_process(false)
+	Audio.stop_all()
+	# The audio thread runs in real time, even when --fixed-fps advances the game faster.
+	var audio_drain_deadline := Time.get_ticks_msec() + 150
+	while Time.get_ticks_msec() < audio_drain_deadline:
+		await get_tree().process_frame
+	_lifecycle(failures, "final audio teardown")
 	var total: int = counts["PASS"] + counts["FAIL"] + counts["SKIP"]
 	print("----")
 	for msg in failures:
