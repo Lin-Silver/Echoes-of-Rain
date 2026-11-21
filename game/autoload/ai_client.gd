@@ -40,6 +40,9 @@ func enabled() -> bool:
 
 
 func base_url() -> String:
+	if OS.has_feature("web") and OS.has_feature("modelscope"):
+		var location := JavaScriptBridge.get_interface("location")
+		return String(location.origin) if location != null else ""
 	return String(Settings.get_value("gateway_url", "")).trim_suffix("/")
 
 
@@ -283,14 +286,20 @@ func _ensure_session() -> bool:
 
 
 func _http(method: int, path: String, body: Variant, auth: bool, limit: float = TIMEOUT_SEC) -> Dictionary:
+	var endpoint := base_url()
+	if endpoint.is_empty():
+		return {"code": 0, "json": null}
 	var req := HTTPRequest.new()
 	req.timeout = limit
 	add_child(req)
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if auth:
-		headers.append("Authorization: Bearer " + _token)
+		if OS.has_feature("web") and OS.has_feature("modelscope"):
+			headers.append("X-EOR-Session: " + _token)
+		else:
+			headers.append("Authorization: Bearer " + _token)
 	var payload := "" if body == null else JSON.stringify(body)
-	var err := req.request(base_url() + path, headers, method, payload)
+	var err := req.request(endpoint + path, headers, method, payload)
 	if err != OK:
 		req.queue_free()
 		return {"code": 0, "json": null}

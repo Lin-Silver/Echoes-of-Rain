@@ -1323,3 +1323,7 @@ Codex / Pillow 原创网格制图，以本项目菜单、技能槽和物品为�
 | `game/assets/art/ui/icons/hud/journal.png` | `dc67b7e092d087891a8f46001e9a84c95c0ec14e3b76bbe8801560d6bd5f1e25` | P |
 | `game/assets/art/ui/icons/hud/map.png` | `282c22cb50259f242d248a112299d4aef90a9e5d04ba6b766d551856cd94b8d9` | P |
 | `game/assets/art/ui/icons/hud/pause.png` | `91c6b6548975a2f29c9c63655b1a388a603a491386f604de6bf632ebc00581fb` | P |
+
+## 魔搭创空间宣传封面 · 2026-11-20
+
+`art_source/promo/modelscope_cover.png` 为创空间宣传插画。使用 OpenAI 内置图像生成，参考项目既有 `art_source/promo/cover_16x9.png`。生成文件 ID 为 `exec-f437a143-271d-4ce6-b6dc-1f21faffd1c5`，SHA-256 为 `2e6f9aeba783acba197c3713bc3cd44718ec4ca21fbb16e4e603a610477e6b11`。按上文 T 类条件登记。生成说明见 [ModelScope Cover Prompt](../../art_source/promo/ModelScope_Cover_Prompt.md)。

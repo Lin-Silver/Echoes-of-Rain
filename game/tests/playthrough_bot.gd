@@ -17,6 +17,14 @@ var frames := 0
 var shot_cb: Callable          # optional: await shot_cb.call(name) for captures
 var shot_lines := {}            # dialogue line id -> capture name (taken when shown)
 var shot_choices: Array = []    # capture names for the next choices ("" = none)
+## Video pacing (0 = off, the default for every test): frames a fully typed
+## line stays up, plus frames per character; frames a choice list stays up.
+var line_hold := 0
+var hold_per_char := 0.0
+var choice_hold := 0
+var _held_text := ""
+var _held := 0
+var _choice_held := 0
 const WORLD := "res://scenes/world/world.tscn"
 
 
@@ -75,7 +83,17 @@ func _autopilot_dialogue() -> void:
 	if not box.active:
 		return
 	if box._mode == "line":
-		if box._typing_tween and box._typing_tween.is_running():
+		if line_hold > 0:  # video pacing: let the line type out, then leave it up to be read
+			if box._typing_tween and box._typing_tween.is_running():
+				return
+			if _held_text != box._text.text:
+				_held_text = box._text.text
+				_held = 0
+			_held += 1
+			if _held < line_hold + int(box._text.text.length() * hold_per_char):
+				return
+			_held_text = ""
+		elif box._typing_tween and box._typing_tween.is_running():
 			box._typing_tween.kill()
 			box._text.visible_ratio = 1.0
 		if shot_cb.is_valid():
@@ -93,6 +111,11 @@ func _autopilot_dialogue() -> void:
 	elif box._mode == "choice":
 		if not auto_answer or not box.awaiting_choice:
 			return  # answer only once the choice is really listening
+		if choice_hold > 0:
+			_choice_held += 1
+			if _choice_held < choice_hold:
+				return
+			_choice_held = 0
 		if shot_cb.is_valid() and not shot_choices.is_empty():
 			var cname: String = shot_choices.pop_front()
 			if cname != "":

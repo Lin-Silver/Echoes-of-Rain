@@ -2,7 +2,7 @@
 
 Factual task ledger. Status vocabulary: **VERIFIED** (implemented and checked by a real run/test listed here) · **IMPLEMENTED-UNVERIFIED** · **PARTIAL** · **NOT IMPLEMENTED** · **BLOCKED** · **FAILED**. A file existing is never a status.
 
-## Current status (2026-11-20, `75becd1` plus QA follow-up)
+## Current status (2026-11-20, `1d1879b`, Round 23 follow-up)
 
 Supersedes the task rows of Rounds 1–4 below, which stay as the historical record. Details and evidence are in the round reports under `docs/progress/` (Rounds 5–21) and the independent reviews under `docs/qa/`. "Automated" means tests and scripted bots or browsers, **not a human playtest**.
 
@@ -10,9 +10,9 @@ Supersedes the task rows of Rounds 1–4 below, which stay as the historical rec
 |---|---|---|
 | T00–T01 | VERIFIED | Godot 4.7.2 project, 960×540, 32×32 tiles, fixed PC key layout (no remapping, user decision 2026-11-19). |
 | T02 | VERIFIED (local) | Single-thread Web export, tested in Chrome and Edge. The local launcher and current build identity are listed in [the playtest kit](../qa/Playtest_Chapter1.md). |
-| T03 | VERIFIED (local) | Gateway endpoints and contract tests (`gateway/` `npm test` 54/54). Not deployed. |
+| T03 | VERIFIED (local and private Studio) | Gateway endpoints and contract tests (`gateway/` `npm test` 59/59). The Node adapter serves the endpoints in ModelScope Docker. |
 | T04 | VERIFIED | Versioned saves, integrity, backup recovery, export/import, IndexedDB in the browser (Rounds 6, 13); `world.explored` added in Round 21 with older saves upgrading. |
-| T05 | PARTIAL — deferred | Durable Object global budget NOT IMPLEMENTED; the user deferred all deployment and Cloudflare work (2026-11-20). |
+| T05 | VERIFIED (private Docker) | ModelScope reserves each dialogue request on its persistent workspace before calling SenseNova. Local multi-process tests checked exclusive reservations. A Studio redeploy retained the provisioned budget and online dialogue. Public abuse and capacity acceptance remain open. |
 | T06–T08 | VERIFIED (automated) | Platforming, warrior/mage combat, 18 skills with library loadout, equipment, affixes, smith, loot, death drop. Balance not human-tested. |
 | T09–T11 | VERIFIED (automated and local Chrome) | Six NPCs support free talk. The archived full-playthrough Web build used the pinned `sensenova-6.8-flash` through the local gateway. Ling carried out a visible Chinese request and recalled it in English after reload. AI off leaves the mainline playable. |
 | T12 | VERIFIED (automated) | All areas (dream, town, forest, mine, archive, tower forecourt, inner tower, core) with final art (Round 19, Final Art Integration). Explored-area map (Round 21). |
@@ -21,9 +21,39 @@ Supersedes the task rows of Rounds 1–4 below, which stay as the historical rec
 | T16 | VERIFIED (automated and local Chrome) | C20–C32, E01–E03, fixed-node travel after the Boss, and N01–N06 have automated coverage. In Chrome, a new warrior completed Stabilize and one branch of each optional event. The bilingual `-X-` lines still await writer approval. |
 | T17 | VERIFIED (art in game) | All chapter-one art delivered and wired; Round 21 map frame and HUD icons accepted. |
 | T18 | VERIFIED (automated and local Chrome signal) | Code-generated music, ambience and SFX. Chrome detected audio during exploration and all three Warden phases. Human listening NOT TESTED. |
-| T19 | NOT STARTED — deferred | ModelScope Static, production Worker, and public URL are deferred by the user. |
-| T20 | PARTIAL | Current native suite 357 run / 336 passed / 0 failed / 21 skipped. Mock gateway end-to-end 12/12. Chrome and Edge each passed the 12-check Web smoke test. A separate complete Chrome warrior run covered the real model, IndexedDB reload, export, map input and foreground frame sampling. Both timed human runs and the target-device/browser matrix are pending. |
+| T19 | VERIFIED (private Docker) | The [ModelScope space](https://www.modelscope.cn/studios/RaidenSilver/echoes-of-rain) serves the game and calls SenseNova from the container using a Studio secret. Real dialogue and restart recovery were verified. Public host acceptance and embedded save persistence remain pending. |
+| T20 | PARTIAL | Current Round 23 native suite 367 run / 346 passed / 0 failed / 21 skipped; scripted playthrough 10/10; mock gateway E2E 12/12 (QA follow-up); Chrome/Edge 12-check smoke each (QA follow-up). A separate complete Chrome warrior run on an archived earlier build covered the real model, IndexedDB reload, export, map input and foreground frame sampling. Round 23 Web export was checked only for load/menu/Continue. Both timed human runs and the target-device/browser matrix are pending. |
 | T21 | NOT STARTED | Video, screenshots, creator's notes, WeChat article; organiser questions in `Contest_QA.md` mostly open. |
+
+## Project map and completion snapshot (2026-11-20)
+
+The Chapter 1 preview runs in a private ModelScope Docker space with live SenseNova dialogue and pre-call budgeting. Automated coverage and a documented local Chrome warrior clear on an earlier build support the current milestone. The mainline time target, human acceptance for both classes, narrative and presentation approval and public release evidence remain open.
+
+| Area | Current contents | Completion evidence / boundary |
+|---|---|---|
+| `game/` | Godot 4.7.2 client, scenes, combat, saves, dialogue, world data, art/audio and native tests | Broad automated and local browser evidence; human feel/balance and full acceptance matrix incomplete. |
+| `gateway/` | Game-specific router, ModelScope Node adapter, provider, sessions, prompts, tests and model evaluations | Private Docker deployment and persistent call budget verified. Public load testing remains pending. |
+| `contracts/`, `fixtures/` | NPC request/response and local-save schemas; fixtures | Implemented locally; retain schema/version alignment when changing callers. |
+| `docs/` | Story/GDD, implementation and verification plans, progress ledger, round reports, QA, art/license and contest records | Planning and reports exist; script additions and remaining branches still need writer/acceptance review. A register template is not proof that every shipped asset has cleared rights review. |
+| `tools/`, `build/` | Local test/export/launch tooling and generated builds/evidence | `build/modelscope-1d1879b/web` contains the public preview export. Other build and QA evidence remains tied to its own version. |
+
+Current evidence baseline: commit `1d1879b` on `main`, working tree clean when reviewed. Round 23's 367-test result and 55 gateway tests belong to that round's reported run; the distinct 357/54 counts in older archived QA are historical evidence, not current totals. The real-model/browser playthrough used its archived PCK and must not be attributed to the Round 23 export.
+
+## ModelScope public preview (2026-11-20)
+
+The public [ModelScope Studio](https://www.modelscope.cn/studios/RaidenSilver/echoes-of-rain) serves a Static build exported from `1d1879b` with the localhost AI endpoint removed in the export copy. Studio repository commit `ebef03ec86400d05a0a9bbbce93c2407ea55440c` and PCK SHA-256 `f3ffce59340e7ebbbb5a1ba9cd6da52c66ed7d5319b93de03bc627e3dc7c5ddd` identify the package. Scripted dialogue and the main story are available in offline mode. The preview uses no SenseNova secret. The four online entry and binary files matched the local export by SHA-256. In an unauthenticated Chrome session, the ModelScope embedded game reached the title screen and opened a fresh prologue. First load was slow on the test connection (about 63 MB of core assets). Production QA in T20 remains open.
+
+The user selected a same-origin ModelScope Docker service for online dialogue on 2026-11-20. The service will read `SENSENOVAAI_API_KEY` as a Studio runtime secret and call SenseNova directly. Cloudflare is out of scope for this deployment. The transition requires runtime storage for the shared call budget and real browser verification.
+
+The Studio cover was updated and verified in the owner settings page and via the Studio API. Studio repository commit `9132187` contains the original promotional image. The space was private and running as Static at verification.
+
+The Studio was redeployed at 23:49 Mountain time from `master` at `9132187`. The Studio API returned `Running`, and the runtime log confirmed that the Static launcher was serving `index.html` on port `7860`. The Docker service and live AI remain pending.
+
+## ModelScope Docker and real SenseNova (2026-11-21)
+
+Studio `master` commit `bf692aadbfc31b0ce63aa41b8fa01d0eb6e391e7` serves the Godot Web export and the game API together. The container uses `SENSENOVAAI_API_KEY` and `EOR_SESSION_SECRET` injected by ModelScope. The first live dialogue returned HTTP 200 in 20.5 seconds. After removing the temporary budget setup secret and redeploying, the initialization endpoint returned 404 and AI still reported available. The first post-restart request returned 503 after upstream reasoning exhausted its output allowance. A second post-restart request returned an in-character answer from `sensenova-6.8-flash` in 12.6 seconds (`req-studio-1795245099`). The private inference URL also served the HTML, WASM, and PCK with the expected formats.
+
+The gateway suite passed 59/59. An isolated local Chrome run of the same Godot export opened a fresh prologue and reached its same-origin gateway in mock mode. The live Studio checks exercised the actual NPC API through ModelScope's authenticated endpoint. Full play in the deployed browser frame and save persistence were not exercised in this round.
 
 ## Round 23 (2026-11-20)
 
@@ -44,7 +74,7 @@ Opening scenes rewritten for background and motive; world relinked (east gate �
 - [ ] **T16–T18 · Narrative and presentation review.** Approve the bilingual `-X-` connecting lines, check the remaining branches in play and rate pacing, combat warnings, music and rain by ear. Confirm the remaining prop-state and tile/weather scope. See [final art integration](../progress/Final_Art_Integration.md#known-gaps).
 - [ ] **T20 · Browser and performance acceptance.** Extend the Chrome measurements to the target devices and browser matrix. Check native Chinese IME, restricted/private storage, and Firefox Alt behavior and embedding if included in the supported matrix. Review the observed E-target competition when NPCs and props cluster.
 - [ ] **T11 · Real-model failure and latency acceptance.** The local Chrome success path is verified in both languages. Exercise the Chinese wait and timeout experience, cancellation and recovery with the fixed model or controlled failure conditions.
-- [ ] **T05/T19 · Deferred hosting and cost controls.** Implement atomic across-instance budgeting, validate the production Worker and configured access controls, then verify the public ModelScope build, HTTPS requests, IndexedDB and offline fallback on the real host once deployment is authorised.
+- [ ] **T05/T19 · Public AI and host acceptance.** Check rate limits and budget sharing under the intended public load. Exercise online dialogue, failure fallback and IndexedDB save persistence in the actual embedded page before public release.
 - [ ] **T21 · Release evidence and rights.** Reconcile the shipped assets against the licence register, include required notices, record applicable organiser answers, and prepare the final gameplay screenshots, video, creator's notes and WeChat article from the accepted build.
 
 ## Environment (audited 2026-11-14)
