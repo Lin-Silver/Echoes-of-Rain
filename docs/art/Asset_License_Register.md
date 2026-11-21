@@ -1039,7 +1039,7 @@ P、T 条件沿用本台账第 0 批定义；不授予第三方独立素材包�
 | `game/assets/art/backgrounds/forest_near.png` | 1920×360 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `ae6f5d92f939c272f0c7f2e0a7e0b68833056832e9dca70bcb30951b575141ea` | T |
 | `game/assets/art/backgrounds/mine_far.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `de0090669c683f02aab4cf5071fec47dc6e6fd692b263a27366f242ad0091365` | T |
 | `game/assets/art/backgrounds/mine_mid.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `d6d3aa482ca566f113b380ffdbbc835f2ffe288e95efe51e92115f81b4dd07a9` | T |
-| `game/assets/art/backgrounds/mine_near.png` | 1920×360 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `72c4f83c78681766ed7dc15e8a87e96db9095c22ddd58b5c5c75a5fb0ca46a9c` | T |
+| `game/assets/art/backgrounds/mine_near.png` | 1920×360 | Codex 原创网格制图 / Pillow | R22（2026-11-20）：参照项目矿坑色调，自绘斜撑、绳灯、碎石；循环移位与 2× 最近邻，无第三方图像。 | `54192ac5f4a2aa0ba43455be22d8b1bc76aaf792aa53cdb27b5ab8a133332cea` | P |
 | `game/assets/art/backgrounds/tower_core_far.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `e493d2159a104a8c176ef851bc23cd7211043a78c54f24e20919c1102b916d88` | T |
 | `game/assets/art/backgrounds/tower_core_mid.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `907b06a70cfbe5fa6074ce8c019af1b3c6a4869163f33660e9e1536cd8032168` | T |
 | `game/assets/art/backgrounds/tower_far.png` | 1920×1080 | OpenAI 内置图像生成 / Pillow | 区域、道具占位尺寸与清单 §3；图集裁切、局部状态及像素材质。 | `3461747e6acdc4e0906586e26829327f5316d252a5a6fa490a7e9b0196b12ed7` | T |

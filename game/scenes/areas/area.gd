@@ -405,10 +405,7 @@ func _build_near_and_fog() -> void:
 	if qa_isolated("background"):
 		return
 	var near := ArtSprites.ROOT + "/backgrounds/%s_near.png" % def["id"]
-	# "near_layer": false switches a near layer off (the mine's, R22: its tunnel
-	# mouths end in hard vertical cuts, so the repeated strip showed a cut-off
-	# block over the floor; redraw ordered from art).
-	if ResourceLoader.exists(near) and def.get("near_layer", true):
+	if ResourceLoader.exists(near):
 		var p := Parallax2D.new()
 		p.name = "Near"
 		p.scroll_scale = Vector2(1.2, 1.0)

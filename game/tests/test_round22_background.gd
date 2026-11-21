@@ -40,7 +40,7 @@ func test_mine_lower_level_has_a_background() -> void:
 				if s2 is Sprite2D:
 					tops.append(s2.position.y)
 	eq(tops, [260.0, 260.0, -220.0, -220.0], "lower copy first, upper copy drawn over it")
-	check(a.find_child("Near", false, false) == null, "the mine's hard-cut near strip is off")
+	check(a.find_child("Near", false, false) != null, "the redrawn near strip is on (R22 art)")
 	a.queue_free()
 	await get_tree().process_frame
 
