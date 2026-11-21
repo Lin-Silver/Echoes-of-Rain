@@ -70,11 +70,18 @@ func _ready() -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(area.size_px.x)
-	camera.limit_bottom = int(area.size_px.y)
+	camera.limit_bottom = _camera_bottom()
+	camera.limit_smoothed = true
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
 	camera.offset = Vector2(0, -60)
 	player.add_child(camera)
+
+	guide = GuideTrail.new()
+	guide.name = "GuideTrail"
+	guide.area = area
+	guide.player = player
+	area.add_child(guide)
 
 	hud = Hud.new()
 	hud.area_name_key = area.def["name_key"]
@@ -142,10 +149,86 @@ func _exit_tree() -> void:
 		SaveManager.persist_changed.disconnect(_on_persist_changed)
 
 
-func _physics_process(_delta: float) -> void:
+## --- R23 guidance: the trail and the objective marker ---------------------------
+
+var guide: GuideTrail
+## Doors that lead on but are neither exits nor NpcRoutes links.
+const GUIDE_DOORS := {"tower_inner": {"tower_core": "core_door"}}
+
+
+## Where the guide points in this area: the objective itself when it is here,
+## else the door or road of the first step toward its area.
+func guide_point() -> Dictionary:
+	var o := GuideRules.objective(GameState.data)
+	if o.is_empty():
+		return {}
+	var here := String(area.def["id"])
+	if o["area"] == here:
+		var at := _objective_point(o)
+		return {} if at == Vector2.INF else {"at": at, "via_exit": false, "npc": String(o.get("npc", ""))}
+	var door: String = GUIDE_DOORS.get(here, {}).get(String(o["area"]), "")
+	if door != "" and area.interactables.has(door):
+		return {"at": (area.interactables[door] as Node2D).position, "via_exit": true, "npc": ""}
+	var path := NpcRoutes.path(here, String(o["area"]))
+	if path.is_empty():
+		return {}
+	var l := NpcRoutes.direct(here, String(path[0]))
+	for it in area.interactables.values():
+		var d: Dictionary = it.get_meta("def", {})
+		if int(d.get("tile_x", -1)) == int(l["tile_x"]) and String(d.get("handler", "")) in ["exit", "tower_road", "tower_hatch"]:
+			return {"at": (it as Node2D).position, "via_exit": true, "npc": ""}
+	var x := area.tile_x_pos(float(l["tile_x"]))
+	return {"at": Vector2(x, area.ground_y_at(x)), "via_exit": true, "npc": ""}
+
+
+func _objective_point(o: Dictionary) -> Vector2:
+	if o.has("npc"):
+		var n: Npc = area.npcs.get(String(o["npc"]))
+		return n.position if n != null else Vector2.INF
+	if o.has("id"):
+		var it: Node2D = area.interactables.get(String(o["id"]))
+		return it.position if it != null else Vector2.INF
+	if o.has("anchor"):
+		var x := area.anchor_x(String(o["anchor"]))
+		return Vector2(x, area.ground_y_at(x))
+	if o.has("tile"):
+		var x := area.tile_x_pos(float(o["tile"]))
+		return Vector2(x, area.ground_y_at(x))
+	return Vector2.INF
+
+
+var _guide_npc := ""
+
+
+func _update_guide() -> void:
+	if guide == null:
+		return
+	var g := guide_point()
+	guide.target = g.get("at", Vector2.INF)
+	guide.via_exit = bool(g.get("via_exit", false))
+	var npc := String(g.get("npc", ""))
+	if npc != _guide_npc or Engine.get_physics_frames() % 30 == 0:  # bodies walk in later too
+		for id in area.npcs.keys():
+			(area.npcs[id] as Npc).set_objective(id == npc)
+		_guide_npc = npc
+
+
+## The town shows its street down to camera_floor_row; walking down into the
+## mine head lets the view follow her to the bottom of the dig.
+func _camera_bottom() -> int:
+	if not area.def.has("camera_floor_row"):
+		return int(area.size_px.y)
+	var floor_px := float(area.def["camera_floor_row"]) * area.tile
+	return int(area.size_px.y) if player.position.y > floor_px - 3.0 * area.tile else int(floor_px)
+
+
+func _physics_process(delta: float) -> void:
+	area.update_banners(player.position, delta)
+	_update_guide()
 	GameState.data["player"]["position"] = [roundi(player.position.x), roundi(player.position.y)]
 	GameState.data["player"]["location_id"] = _nearest_location(player.position.x)
 	camera.offset.x = move_toward(camera.offset.x, LOOK_AHEAD * player.facing, 4.0)
+	camera.limit_bottom = _camera_bottom()
 	area.follow_camera(camera.get_screen_center_position())
 	_companion_follow()
 	if Engine.get_physics_frames() % 10 == 0:
@@ -293,6 +376,10 @@ func open_map() -> void:
 	_map = MapScreen.new()
 	_map.current_area = String(area.def["id"])
 	_map.player_pos = player.position
+	_map.player_facing = player.facing
+	var g := guide_point()
+	_map.objective_pos = g.get("at", Vector2.INF)
+	_map.objective_area = String(GuideRules.objective(GameState.data).get("area", ""))
 	for npc_id in area.npcs.keys():
 		_map.npc_pos[npc_id] = (area.npcs[npc_id] as Node2D).position
 	_map.closed.connect(close_map)
@@ -608,7 +695,9 @@ func _h_exit(def: Dictionary) -> void:
 	if def.has("before_sequence") and not GameState.has_flag(def.get("before_unless", "")):
 		await play_sequence(def["before_sequence"])
 	if def.has("call"):
-		await call("_x_" + String(def["call"]))
+		var go: Variant = await call("_x_" + String(def["call"]))
+		if typeof(go) == TYPE_BOOL and not go:
+			return  # the hook kept Lian here (e.g. she stayed for the library night)
 	change_area(def["target_area"], def["target_spawn"])
 
 
@@ -1453,8 +1542,8 @@ func _c20() -> void:
 	_end_scene()
 
 
-## Town east end: the tower road. Two verified evidence classes and the C20
-## linkage are required; the S04 fallback is offered once before the tower.
+## The tower road at the far end of the Sunken Forest. Two verified evidence
+## classes and the C20 linkage are required (the fence is the town's seal).
 func _h_tower_road(_def: Dictionary) -> void:
 	if not GameState.has_flag("GATHER_3"):
 		_show(["C20-X-NEED"])
@@ -1463,16 +1552,24 @@ func _h_tower_road(_def: Dictionary) -> void:
 		await _c20()
 		if not GameState.has_flag("C20_LINKED"):
 			return
-	if not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") and _ling_in_town():
+	change_area("tower", "from_forest")
+
+
+## East village gate. Once the tower is open to her, Ling's library night is
+## offered once here, before Lian sets out for the tower (S04 fallback): she is
+## still in town, and so is Ling. Returns false when Lian stays.
+func _x_east_gate() -> bool:
+	if not GameState.has_flag("C20_LINKED") or GameState.has_flag("LING_LIBRARY_NIGHT") or GameState.has_flag("S04_FALLBACK_OFFERED"):
+		return true
+	if _ling_in_town():
 		GameState.commit("S04:FALLBACK_OFFERED", [{"op": "set_flag", "key": "S04_FALLBACK_OFFERED"}], "story")
 		await _s04_offer("S04-X-FALLBACK", "S04:FALLBACK_DECLINED")
-		if GameState.has_flag("LING_LIBRARY_NIGHT"):
-			return  # Lian is at the library now; she walks back when ready
-	elif not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") and not GameState.has_flag("S04_FALLBACK_AWAY") 			and GameState.has_flag("MEET_LING"):
+		return not GameState.has_flag("LING_LIBRARY_NIGHT")
+	if not GameState.has_flag("S04_FALLBACK_AWAY") and GameState.has_flag("MEET_LING"):
 		# Ling is away: no offer (nobody to offer it); say so once and go on.
 		GameState.commit("S04:FALLBACK_AWAY", [{"op": "set_flag", "key": "S04_FALLBACK_AWAY"}], "story")
 		await _show(["S04-X-AWAY-FALLBACK"])
-	change_area("tower", "from_town")
+	return true
 
 
 func _h_c21_enter(_t: Dictionary) -> void:
@@ -2981,6 +3078,7 @@ func _companion_place() -> void:
 	_companion = area.npcs.get("NPC_LING")
 	if _companion != null:
 		_companion.speed_mult = 3.5
+		_companion.follows_player = true
 	if _companion == null:
 		_companion = area.spawn_npc_at("NPC_LING", player.position.x - 48.0)
 		_companion.speed_mult = 3.5

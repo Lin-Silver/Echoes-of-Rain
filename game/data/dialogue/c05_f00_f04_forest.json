@@ -260,6 +260,11 @@
    "speaker": "",
    "zh_CN": "不处理，留下警示",
    "en": "Leave it, but post a warning"
+  },
+  "F02-X-LIAN": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "（梦里那间屋子，也像是被谁留下的一段动作，一遍一遍地重来。）",
+   "en": "(The room in the dream is like that too — a movement someone left behind, repeating over and over.)"
   }
  },
  "sequences": {
@@ -444,6 +449,9 @@
     },
     {
      "say": "F02-05"
+    },
+    {
+     "say": "F02-X-LIAN"
     },
     {
      "commit": {

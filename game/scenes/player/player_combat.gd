@@ -331,7 +331,7 @@ func _cast(s: Dictionary, charged: bool) -> void:
 			player.get_parent().add_child(p)
 		"area_ahead":
 			_skill_busy = 0.2
-			var c := origin + Vector2(f * float(s["distance"]), 0)
+			var c := _ahead(origin, f * float(s["distance"]))
 			_flash_area(c, Vector2(float(s["radius"]), float(s["radius"])), _element_color(elem))
 			await _wait(float(s["delay"]))
 			for e in _enemies_in(c, Vector2(float(s["radius"]), float(s["radius"]))):
@@ -344,7 +344,7 @@ func _cast(s: Dictionary, charged: bool) -> void:
 				e.apply_slow(float(s["slow"]), float(s["slow_sec"]))
 		"area_ticks":
 			_skill_busy = 0.2
-			var c := origin + Vector2(f * float(s["distance"]), 0)
+			var c := _ahead(origin, f * float(s["distance"]))
 			for i in int(s["ticks"]):
 				_flash_area(c, Vector2(float(s["width"]) / 2.0, 30), _element_color(elem))
 				for e in _enemies_in(c, Vector2(float(s["width"]) / 2.0, 40)):
@@ -373,12 +373,25 @@ func _cast(s: Dictionary, charged: bool) -> void:
 		"starfall":
 			_skill_busy = 0.6
 			resonance = 0
-			var c := origin + Vector2(f * float(s["distance"]), 0)
+			var c := _ahead(origin, f * float(s["distance"]))
 			for el in s["elements"]:
 				_flash_area(c, Vector2(float(s["width"]) / 2.0, 40), _element_color(el))
 				for e in _enemies_in(c, Vector2(float(s["width"]) / 2.0, 50)):
 					_deliver(e, Hit.make(spell_damage(float(s["damage"])), player, Vector2.ZERO, el))
 				await _wait(0.2)
+
+
+## Where a spell cast `dx` ahead lands: it bursts at the first wall in the
+## way instead of appearing on the far side of it.
+func _ahead(origin: Vector2, dx: float) -> Vector2:
+	var to := origin + Vector2(dx, 0)
+	var a := player.get_parent()
+	if a is GameArea:
+		var lo: Vector2 = a.to_local(origin)
+		var p: Vector2 = a.clear_point(lo, lo + Vector2(dx, 0))
+		if p != lo + Vector2(dx, 0):
+			return a.to_global(p - Vector2(signf(dx) * 12.0, 0))
+	return to
 
 
 func _element_color(e: String) -> Color:

@@ -340,6 +340,11 @@
    "speaker": "NPC_LING",
    "zh_CN": "……谢谢你告诉我。我在这里等他；他会想自己走回来的。",
    "en": "…Thank you for telling me. I'll wait for him here; he'll want to walk home on his own feet."
+  },
+  "C22-X-LIAN": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "钟声可以被人借来说话。那梦里的那一声……又是谁在说？",
+   "en": "A bell can be borrowed to speak. Then the bell in the dream... who was speaking through it?"
   }
  },
  "sequences": {
@@ -392,6 +397,9 @@
     },
     {
      "say": "C22-04"
+    },
+    {
+     "say": "C22-X-LIAN"
     },
     {
      "commit": {

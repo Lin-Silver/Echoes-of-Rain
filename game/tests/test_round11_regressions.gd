@@ -442,9 +442,10 @@ func test_r11_05_cancel_after_leaving_turns_back() -> void:
 ## No route between areas -> refused (bodies never teleport).
 func test_r11_05_routes_are_real_links() -> void:
 	eq(NpcRoutes.path("town", "archive"), ["archive"], "town -> archive")
-	eq(NpcRoutes.path("tower_inner", "town"), ["tower", "town"], "through the tower")
+	eq(NpcRoutes.path("tower_inner", "town"), ["tower", "forest", "town"], "through the tower and the forest (R23)")
 	eq(NpcRoutes.entry_from("town", "ARCHIVE_READING_ROOM")["spawn"], "from_archive", "entry from the archive")
-	eq(NpcRoutes.entry_from("town", "TOWER_WATCH_ROOM")["spawn"], "from_tower", "entry from the tower side")
+	eq(NpcRoutes.entry_from("town", "TOWER_WATCH_ROOM")["spawn"], "from_forest", "from the tower: in through the east gate")
+	eq(NpcRoutes.entry_from("tower", "TOWN_SQUARE")["spawn"], "from_forest", "to the tower: up the tower road out of the forest")
 	eq(NpcRoutes.exit_toward("town", "ARCHIVE_READING_ROOM")["tile_x"], 58, "the archive door")
 	eq(NpcRoutes.path("town", "dream"), [], "no link into the dream")
 

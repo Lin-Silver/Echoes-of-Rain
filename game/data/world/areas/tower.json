@@ -1,5 +1,5 @@
 {
- "_note": "Bell Tower forecourt (development layout, placeholder art). Ground surface row 14. The outer gate (x34) stays sealed; the physical way in is the collapsed scaffold (x45-63) up to the maintenance hatch (x60, row 5). The hatch leads into the tower interior (tower_inner.json, C22-C24); coming back out, Lian climbs down the scaffold (spawn x58).",
+ "_note": "Bell Tower forecourt (development layout, placeholder art). Ground surface row 14. The outer gate (x34) stays sealed; the physical way in is the collapsed scaffold (x45-63) up to the maintenance hatch (x60, row 5). The hatch leads into the tower interior (tower_inner.json, C22-C24); coming back out, Lian climbs down the scaffold (spawn x58). R23: the forecourt stands at the far end of the Sunken Forest; its west exit leads back into the forest (to_forest).",
  "id": "tower",
  "name_key": "AREA_TOWER",
  "tile_size": 32,
@@ -32,6 +32,7 @@
   13
  ],
  "spawns": {
+  "from_forest": 3,
   "from_town": 3,
   "from_inner": 58
  },
@@ -73,11 +74,11 @@
  ],
  "exits": [
   {
-   "id": "to_town",
+   "id": "to_forest",
    "tile_x": 1,
-   "target_area": "town",
+   "target_area": "forest",
    "target_spawn": "from_tower",
-   "label": "EXIT_TO_TOWN"
+   "label": "EXIT_TO_FOREST"
   }
  ],
  "interactables": [

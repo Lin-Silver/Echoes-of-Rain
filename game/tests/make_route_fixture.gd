@@ -70,9 +70,8 @@ func _ready() -> void:
 
 
 func _tower(bot: PlaythroughBot) -> bool:
-	await bot.walk_to(bot.tile_x(104))
 	bot.choices = []
-	var ok: bool = await bot.use_id("tower_road") and await bot.wait_area("tower")
+	var ok: bool = await bot.town_to_tower()
 	ok = ok and await bot.walk_to(bot.tile_x(7))
 	await bot.wait_idle()
 	ok = ok and await bot.use_id("travel_anchor") and await bot.tower_climb_scaffold()

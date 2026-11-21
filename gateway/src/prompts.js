@@ -6,8 +6,8 @@
 // (shapeResponse / validateDialogueResponse), and Godot's ProposalValidator
 // decides what may change the game.
 
-import { PERSONAS, CLAIMS, NPC_LOCATIONS, LOCATION_NAMES, TEMPLATE_ACTIONS, STYLE, EVENT_TEXT } from "./knowledge.js";
-import { STATIC_EN_V7, npcCardEn, turnContextEn } from "./prompts_en.js";
+import { PERSONAS, CLAIMS, NPC_LOCATIONS, LOCATION_NAMES, TEMPLATE_ACTIONS, STYLE, EVENT_TEXT, WORLD_ZH, LIFE } from "./knowledge.js";
+import { STATIC_EN_V7, STATIC_EN_V8, npcCardEn, npcCardEnV8, turnContextEn } from "./prompts_en.js";
 
 /** Default prompt version: zh-v3 was chosen in Round 14; zh-v4 = zh-v3 plus
  * the Round 15 contract; zh-v5 = zh-v4 plus the Round 17 decision field. */
@@ -355,6 +355,27 @@ V6["zh-v7"] = (req) => [STATIC_V7 + "\n\n" + npcCard(req.npc_id, false), turnCon
 // R20b: the same prompt in English, used for requests with context.locale "en".
 V6["en-v7"] = (req) => [STATIC_EN_V7 + "\n\n" + npcCardEn(req.npc_id), turnContextEn(req)];
 
+// zh-v8 / en-v8 (Round 23): v7 plus the world. The static prefix gains the
+// shared world brief (what every resident knows, no secrets) and one rule to
+// stay inside it; the NPC card gains the character's own life. What an NPC
+// KNOWS still comes only from the per-turn blocks, so the persona is the same
+// in every reply while the knowledge differs. Same output and normalisation.
+const STATIC_V8 = [
+  STATIC_V7.replace("1 你只知道【你知道的】【你的记忆】【已经发生的事】里写的。",
+    "1 你知道【世界】里人人都知道的常识和【身世】里你自己的事；具体的事情你只知道【你知道的】【你的记忆】【已经发生的事】里写的。【世界】写的是璃安刚到镇上时的情形，之后的变化以【已经发生的事】和【你的记忆】为准。"),
+  "9 你是雨眠镇的人，说话贴合这个世界：不用现代词（手机、网络、电脑、游戏、玩家、AI这类），不提现实里的地名、国家和年代；时间说“时辰、天、半个月”，钱说“铃币”。不管知道多少，你的性格、口气和看重的东西都不变。",
+  "【世界（镇上人人都知道的常识）】",
+  WORLD_ZH,
+].join("\n");
+
+function npcCardV8(npc) {
+  const life = (LIFE[npc] || {}).zh_CN;
+  return npcCard(npc, false) + (life ? `\n【身世】${life}` : "");
+}
+
+V6["zh-v8"] = (req) => [STATIC_V8 + "\n\n" + npcCardV8(req.npc_id), turnContextV7(req)];
+V6["en-v8"] = (req) => [STATIC_EN_V8 + "\n\n" + npcCardEnV8(req.npc_id), turnContextEn(req)];
+
 /** zh-v7: the first allowed template whose actions cover every step (the
  * gateway decides the container; the Godot Validator still checks it). */
 export function pickTemplate(steps, allowed) {
@@ -410,7 +431,7 @@ const ACTION_SHORT = { MOVE: "MOVE_TO_KNOWN_LOCATION", ASK: "ASK_KNOWN_NPC", SHA
  * the result as for any other prompt. */
 export function normalizeOutput(parsed, version, req) {
   if (!parsed || typeof parsed !== "object") return null;
-  if (version === "zh-v7" || version === "en-v7") return normalizeV7(parsed, req);
+  if (["zh-v7", "en-v7", "zh-v8", "en-v8"].includes(version)) return normalizeV7(parsed, req);
   if (version !== "zh-v6-json" || typeof parsed.speech === "string") return parsed;
   const out = { speech: typeof parsed.s === "string" ? parsed.s : "", decision: null, proposals: [] };
   if (typeof parsed.d === "string") out.decision = { kind: parsed.d };

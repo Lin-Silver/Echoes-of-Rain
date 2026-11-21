@@ -80,6 +80,16 @@
    "speaker": "SPK_NARRATOR",
    "zh_CN": "远处有人敲钟，声音来自地图所指的雨眠镇。",
    "en": "Somewhere far off a bell is struck — from Rainsleep, where the map points."
+  },
+  "C00-X-MAP": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "她摊开那张被雨泡软的旧地图。雨眠镇的位置上，有人用墨画了一个小小的钟——她不记得是谁画的。",
+   "en": "She unfolds the old map, soft with rain. Over Rainsleep, someone has inked a small bell. She does not remember who."
+  },
+  "C00-X-WHY": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "梦里每一次都有钟声。要是哪里真有这样一座钟……也许它还记得我忘掉的事。",
+   "en": "There is always a bell in that dream. If such a bell really exists somewhere... maybe it still remembers what I forgot."
   }
  },
  "sequences": {
@@ -133,6 +143,12 @@
     },
     {
      "say": "C00-09"
+    },
+    {
+     "say": "C00-X-MAP"
+    },
+    {
+     "say": "C00-X-WHY"
     },
     {
      "say": "C00-10"

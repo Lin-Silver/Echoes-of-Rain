@@ -38,13 +38,13 @@
   },
   "C20-05": {
    "speaker": "NPC_QI",
-   "zh_CN": "我把公开的旧塔门图标在你的调查簿上。没人有权把它藏起来。",
-   "en": "I'll mark the public map of the old tower gate in your journal. No one has the right to hide it."
+   "zh_CN": "封塔令我签掉了。钟塔路的栅门在森林尽头——这张放行条你带着。旧塔门的公开图，我也标进你的调查簿了。",
+   "en": "I've lifted the seal. The tower road fence is at the far end of the forest — take this pass. I've marked the public plan of the old tower gate in your journal too."
   },
   "C20-X-PUBLIC-MAP": {
    "speaker": "SPK_CAPTION",
-   "zh_CN": "档案馆公共台上贴着一张“钟塔前庭线路图”。你把路线抄进了调查簿。",
-   "en": "A \"Bell Tower forecourt route\" map is posted on the archive's public desk. You copy the route into your journal."
+   "zh_CN": "你在调查簿上把两类物证并排写好、标明来源。照封塔告示，这已足够通过钟塔路的栅门。",
+   "en": "You set the two kinds of evidence side by side in your journal, each with its source. By the sealing notice, that is enough to pass the tower road fence."
   },
   "C20-X-THIRD-OPTIONAL": {
    "speaker": "SPK_CAPTION",
@@ -53,8 +53,8 @@
   },
   "C20-X-NEED": {
    "speaker": "SPK_CAPTION",
-   "zh_CN": "通往钟塔的路被镇上封着。至少需要两类互相独立的已核实物证，才有正当理由进去检查。",
-   "en": "The road to the tower is closed off by the town. You need at least two independent, verified pieces of evidence to have good reason to go in and inspect."
+   "zh_CN": "钟塔路的栅门上贴着封塔告示。照告示，要有两类互相独立、经核实的物证，才有正当理由进去检查。",
+   "en": "The tower road fence carries the sealing notice. By its terms you need two independent, verified kinds of evidence before you have grounds to go in and inspect."
   },
   "C21-01": {
    "speaker": "SPK_CAPTION",

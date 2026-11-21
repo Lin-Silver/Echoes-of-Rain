@@ -368,8 +368,8 @@
   },
   "S04-X-INVITE": {
    "speaker": "NPC_LING",
-   "zh_CN": "你回来了……今晚我在图书馆。要是你有空的话。",
-   "en": "You're back... I'll be at the library tonight. If you have time."
+   "zh_CN": "你回来了……刚才钟又响了半声，我又丢了早上的一段。今晚我想在图书馆把阿澈留下的笔记理一遍——你有空的话，能陪我一会儿吗？",
+   "en": "You're back... The bell struck half a toll again just now, and I lost another piece of this morning. Tonight I want to go through A-Che's notes at the library. If you have time... would you sit with me for a while?"
   },
   "S04-X-OFFER": {
    "speaker": "SPK_CAPTION",
@@ -378,8 +378,8 @@
   },
   "S04-X-FALLBACK": {
    "speaker": "SPK_CAPTION",
-   "zh_CN": "去钟塔之前，你想起铃还在图书馆等着。现在过去吗？",
-   "en": "Before the tower, you remember Ling is still waiting at the library. Go to her now?"
+   "zh_CN": "出村之前，你想起铃还在图书馆等着，桌上摊着阿澈的笔记。现在过去吗？",
+   "en": "Before you leave the village, you remember Ling is still waiting at the library with A-Che's notes spread on the desk. Go to her now?"
   },
   "S04-X-OPT-STAY": {
    "speaker": "",

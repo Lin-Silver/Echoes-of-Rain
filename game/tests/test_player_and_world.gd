@@ -66,10 +66,10 @@ func test_full_and_short_jump() -> void:
 
 
 func test_coyote_time_allows_late_jump() -> void:
-	# Tower-road step: solid at row 13 from tile 92; ground row 14 left of it.
-	await _spawn(93)
+	# Mine-head edge (R23): street (row 14) to tile 85, first step down (row 15) at 86.
+	await _spawn(85)
 	check(player.is_on_floor(), "on step")
-	player.input_override = {"dir": -1.0}
+	player.input_override = {"dir": 1.0}
 	var left_floor := false
 	for i in 120:
 		await _frames(1)
@@ -78,7 +78,7 @@ func test_coyote_time_allows_late_jump() -> void:
 			break
 	check(left_floor, "walked off the step")
 	await _frames(2)  # ~0.033s after leaving the ledge, within 0.10s coyote time
-	player.input_override = {"dir": -1.0, "jump": true, "jump_held": true}
+	player.input_override = {"dir": 1.0, "jump": true, "jump_held": true}
 	await _frames(1)
 	check(player.velocity.y < -400.0, "coyote jump accepted (vy=%.1f)" % player.velocity.y)
 	await _cleanup()

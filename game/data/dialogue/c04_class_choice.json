@@ -3,8 +3,8 @@
  "lines": {
   "C04-01": {
    "speaker": "NPC_YAN",
-   "zh_CN": "老库存。护卫剑和初学魔法书都能用，不收你钱。别指望它们替你做决定。",
-   "en": "Old stock. A guard's sword and a beginner's spellbook — both work, and they're free. Don't expect them to make your decisions for you."
+   "zh_CN": "老库存。护卫剑和初学魔法书都能用，不收钱。镇外这阵子不太平——别指望它们替你做决定。",
+   "en": "Old stock. A guard's sword and a beginner's spellbook — both work, no charge. It's not safe outside town these days. Don't expect them to make your choices for you."
   },
   "C04-02": {
    "speaker": "PC_LIAN",
@@ -65,6 +65,16 @@
    "speaker": "SPK_CAPTION",
    "zh_CN": "J：法术弹  按住 J 蓄力后松开：穿透蓄力弹（消耗魔力）。元素技能将在图书馆学习。旁边的训练假人可以试招。",
    "en": "J: spell bolt   Hold J, then release: piercing charged bolt (costs mana). Elemental skills are learned at the library. Try it on the training dummy."
+  },
+  "C04-X-YAN-WHY": {
+   "speaker": "NPC_YAN",
+   "zh_CN": "阿澈给我打了三年下手。你要去找他，我总不能让你空着手。",
+   "en": "A-Che worked under me for three years. If you're going after him, I can't send you empty-handed."
+  },
+  "C04-X-WAY": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "出东村口是沉没森林；镇东头的矿井口一路向下通到旧矿坑；档案馆在图书馆的台阶下面。钟塔在森林的尽头。",
+   "en": "The east gate leads to the Sunken Forest; the mine head at the east end of town goes down to the Old Mine; the archive is down the library steps. The bell tower lies at the far end of the forest."
   }
  },
  "sequences": {
@@ -83,6 +93,9 @@
      }
     },
     {
+     "say": "C04-X-YAN-WHY"
+    },
+    {
      "say": "C04-01"
     },
     {
@@ -93,6 +106,9 @@
     },
     {
      "say": "C04-05"
+    },
+    {
+     "say": "C04-X-WAY"
     },
     {
      "commit": {

@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Links that are not plain "exits" in the area files (handlers of their own).
 const EXTRA_LINKS := [
-	{"from": "town", "tile_x": 106, "to": "tower", "spawn": "from_town"},     # tower road
+	{"from": "forest", "tile_x": 148, "to": "tower", "spawn": "from_forest"},  # tower road, past the forest
 	{"from": "tower", "tile_x": 60, "to": "tower_inner", "spawn": "from_forecourt"},  # maintenance hatch
 ]
 

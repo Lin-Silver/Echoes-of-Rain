@@ -52,8 +52,7 @@ func _collect(cls: String) -> void:
 	check(await bot.walk_to(bot.tile_x(2), 6.0), label + ": archive exit")
 	check(await _exit("to_town", "town"), label + ": back in town")
 	# 3. Forest far bank: passive 1 (past the repaired bridge).
-	check(await bot.walk_to(bot.tile_x(2), 6.0), label + ": forest road")
-	check(await _exit("to_forest", "forest"), label + ": in the forest")
+	check(await _exit("to_forest", "forest"), label + ": in the forest (east gate)")
 	check(not GameState.commit("T:FIELD_LOADOUT", [{"op": "set_loadout", "actives": _p()["loadout"], "location": "FOREST_ENTRANCE"}], "system", false),
 		label + ": no loadout changes in the field")
 	check(await bot.walk_to(bot.tile_x(76), 6.0, 4800), label + ": to the far bank")
@@ -61,8 +60,7 @@ func _collect(cls: String) -> void:
 	check(await bot.walk_to(bot.tile_x(2), 6.0, 4800), label + ": forest exit")
 	check(await _exit("to_town", "town"), label + ": back in town")
 	# 4. Tower scaffold (before the Boss): the ultimate, then walk home.
-	check(await bot.walk_to(bot.tile_x(105), 6.0, 4800), label + ": tower road")
-	check(await _exit("tower_road", "tower"), label + ": at the tower")
+	check(await bot.town_to_tower(), label + ": east gate, forest, tower road")
 	await bot.wait_idle()
 	for step in [[45.5, 352.0], [49.5, 256.0]]:
 		check(await bot.walk_to(bot.tile_x(step[0]), 4.0), label + ": scaffold step")
@@ -70,8 +68,7 @@ func _collect(cls: String) -> void:
 		check(absf(bot.y() - step[1]) < 4.0, label + ": up (y=%.0f)" % bot.y())
 	await _open_chest("chest_scaffold", "REC_W_U01" if w else "REC_M_U01", label)
 	check(not GameState.has_flag("BOSS_DEFEATED"), label + ": picked up before the Boss")
-	check(await bot.walk_to(bot.tile_x(2), 6.0, 4800), label + ": tower exit")
-	check(await _exit("to_town", "town"), label + ": back in town (the way home is open)")
+	check(await bot.tower_to_town(), label + ": back in town through the forest (the way home is open)")
 
 
 ## At the library desk: learn every record of the class held, put

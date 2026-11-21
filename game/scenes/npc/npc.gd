@@ -12,6 +12,9 @@ var interactable: Interactable
 var _target_x := NAN
 ## A companion keeps pace with Lian (her run speed), other NPCs walk.
 var speed_mult := 1.0
+## A companion walks where Lian walks (down into the mine head too); other
+## NPCs keep to the town's back trestle over it (area npc_walkways).
+var follows_player := false
 var _target_location := ""
 var _sprite: AnimatedSprite2D
 
@@ -39,7 +42,69 @@ func _is_speaking() -> bool:
 	return box != null and box.active and String(box.current_speaker) == npc_id
 
 
-func _process(_delta: float) -> void:
+## R23 markers over the head: the story's next person gets a bobbing gold
+## marker; anyone gets a small nameplate when Lian is close.
+var _objective := false
+var _mark_t := 0.0
+var _plate: Label
+const PLATE_RANGE := 110.0
+## Each main character's colour (map badges and nameplates share it).
+const COLORS := {"NPC_LING": Color("e8a3b4"), "NPC_QI": Color("9fc3e8"), "NPC_YAN": Color("e0a060"),
+	"NPC_LI": Color("8fd0a0"), "NPC_GU": Color("c9b48a"), "NPC_CHE": Color("f0d070")}
+
+
+static func color_of(id: String) -> Color:
+	return COLORS.get(id, Color("e8e4d8"))
+
+
+func set_objective(on: bool) -> void:
+	if _objective != on:
+		_objective = on
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not _objective:
+		return
+	var y := -86.0 + sin(_mark_t * 3.2) * 3.0
+	var c := Color("f2c66b")
+	draw_circle(Vector2(0, y), 11.0, Color(c, 0.18))
+	var d := PackedVector2Array([Vector2(0, y - 9), Vector2(7, y), Vector2(0, y + 9), Vector2(-7, y)])
+	draw_colored_polygon(d, Color("2a2216"))
+	var inner := PackedVector2Array([Vector2(0, y - 7), Vector2(5, y), Vector2(0, y + 7), Vector2(-5, y)])
+	draw_colored_polygon(inner, c)
+	draw_rect(Rect2(Vector2(-1, y - 4), Vector2(2, 5)), Color("2a2216"))
+	draw_rect(Rect2(Vector2(-1, y + 2.5), Vector2(2, 2)), Color("2a2216"))
+
+
+func _update_plate(delta: float) -> void:
+	if _plate == null:
+		_plate = Label.new()
+		_plate.name = "Nameplate"
+		_plate.text = WorldRegistry.npc(npc_id).get("name_key", npc_id)
+		_plate.theme = UiTheme.theme
+		_plate.add_theme_font_size_override("font_size", 11)
+		_plate.add_theme_color_override("font_color", color_of(npc_id).lightened(0.25))
+		_plate.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		_plate.add_theme_constant_override("outline_size", 4)
+		_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_plate.modulate.a = 0.0
+		_plate.z_index = 10
+		add_child(_plate)
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	var near := p != null and p.global_position.distance_to(global_position) < PLATE_RANGE and not _is_speaking()
+	_plate.modulate.a = move_toward(_plate.modulate.a, 1.0 if near else 0.0, delta * 5.0)
+	_plate.visible = _plate.modulate.a > 0.01
+	if _plate.visible:
+		_plate.reset_size()
+		_plate.position = Vector2(-_plate.size.x / 2.0, -(104.0 if _objective else 82.0))
+
+
+func _process(delta: float) -> void:
+	_mark_t += delta
+	if _objective:
+		queue_redraw()
+	_update_plate(delta)
 	if _sprite != null and _sprite.has_meta("art_dir"):
 		var a := art_anim()
 		if _sprite.animation != a:
@@ -107,4 +172,4 @@ func _physics_process(delta: float) -> void:
 		position.x += signf(dx) * speed * delta
 		_sprite.flip_h = dx < 0
 	if area != null and area.has_method("ground_y_at"):
-		position.y = area.ground_y_at(position.x)
+		position.y = area.ground_y_at(position.x) if follows_player else area.npc_ground_y_at(position.x)

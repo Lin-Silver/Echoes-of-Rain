@@ -402,6 +402,59 @@ func take_high_route() -> bool:
 	return player().position.x > tile_x(42)
 
 
+## --- The road to the tower (R23: it runs on past the forest) --------------------
+
+## From town: out of the east gate (`pick` answers the S04 fallback offered
+## there; staying for the night keeps Lian in town, and she sets out again),
+## across the forest and up the tower road at its far end.
+func town_to_tower(pick: Array = []) -> bool:
+	if String(GameState.data["player"]["area"]) == "town":
+		if not await use_id("to_forest", pick):
+			return false
+		if String(GameState.data["player"]["area"]) == "town":  # stayed for the night
+			await wait_idle()
+			if not await use_id("to_forest"):
+				return false
+	if not await wait_area("forest"):
+		return false
+	return await forest_to_tower()
+
+
+## Across the forest pit (repaired bridge, or the canopy high route) to the
+## tower road; true once at the tower forecourt.
+func forest_to_tower() -> bool:
+	for attempt in 3:
+		if player().position.x >= tile_x(42) and player().position.y < 470.0:
+			break
+		await walk_to(tile_x(24))
+		await fight()
+		if GameState.has_flag("F_BRIDGE_FIXED"):
+			await walk_to(tile_x(45))
+		else:
+			await take_high_route()
+		if player().position.y >= 470.0:  # fell into the pit: out by its escape steps
+			await walk_to(tile_x(28), 6.0)
+	if player().position.x < tile_x(42):
+		say("could not cross the forest pit")
+		return false
+	if not await use_id("tower_road"):
+		return false
+	return String(GameState.data["player"]["area"]) == "tower" and await wait_area("tower")
+
+
+## Back from the forecourt on foot: into the forest, through it (east to west
+## the pit has escape steps on the town side), out to town.
+func tower_to_town(pick: Array = []) -> bool:
+	if world.area.def["id"] == "tower":
+		if not await walk_to(tile_x(2), 6.0, 4800):
+			return false
+		if not await use_id("to_forest") or not await wait_area("forest"):
+			return false
+	if not await walk_to(tile_x(2), 6.0, 7200):
+		return false
+	return await use_id("to_town", pick) and await wait_area("town")
+
+
 ## --- Archive and tower traversal ---------------------------------------------------
 
 ## Archive: from the ground onto the rolling ladder (row 11), then through the

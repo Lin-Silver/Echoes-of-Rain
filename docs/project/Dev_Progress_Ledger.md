@@ -25,6 +25,10 @@ Supersedes the task rows of Rounds 1–4 below, which stay as the historical rec
 | T20 | PARTIAL | Current native suite 357 run / 336 passed / 0 failed / 21 skipped. Mock gateway end-to-end 12/12. Chrome and Edge each passed the 12-check Web smoke test. A separate complete Chrome warrior run covered the real model, IndexedDB reload, export, map input and foreground frame sampling. Both timed human runs and the target-device/browser matrix are pending. |
 | T21 | NOT STARTED | Video, screenshots, creator's notes, WeChat article; organiser questions in `Contest_QA.md` mostly open. |
 
+## Round 23 (2026-11-20)
+
+Opening scenes rewritten for background and motive; world relinked (east gate → forest → tower road at the forest's end; mine head dug into the town); AI prompts `zh-v8`/`en-v8` with shared world lore and per-NPC life; spells burst on walls; guide trail, NPC markers and a reworked map. Native suite 367 run / 346 passed / 0 failed / 21 skipped; playthrough 10/10; gateway 55/55. New lines await writer review; zh-v8/en-v8 not yet run against the real model; Web build checked only for load and Continue. Details: [Round 23 report](../progress/Round_23_World_Story_Guide.md).
+
 ## QA follow-up verification (2026-11-20)
 
 - The first-evidence guidance and bundled Chinese toast font each reproduced a failure before the fix and passed in the full run after it. In town, the HUD now asks the player to find a second evidence category. The outdoor return option and two-evidence convergence guidance have regression coverage.

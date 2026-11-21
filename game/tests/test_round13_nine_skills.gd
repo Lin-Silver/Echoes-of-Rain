@@ -11,8 +11,7 @@ extends "res://tests/t07_route_case.gd"
 func _mine_record(cls: String) -> void:
 	var w := cls == "WARRIOR"
 	var label := cls.to_lower() + " mine"
-	check(await bot.walk_to(bot.tile_x(100), 6.0, 4800), label + ": mine road")
-	check(await _exit("to_mine", "mine"), label + ": in the mine")
+	check(await _exit("to_mine", "mine"), label + ": in the mine (down the mine head)")
 	if not GameState.has_flag("M_TOOL_ACCESS"):
 		check(await bot.use_id("tool_cabinet"), label + ": public tool cabinet")
 	check(await bot.cross_lift_gap(true), label + ": over the open lift shaft")

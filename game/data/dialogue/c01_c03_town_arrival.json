@@ -43,8 +43,8 @@
   },
   "C01-X-COMFORT.b": {
    "speaker": "SPK_TOWNSFOLK",
-   "zh_CN": "……你说得对。图书馆的祈也这么说，她在记录这些事。",
-   "en": "…You're right. Qi at the library says the same. She's been writing these things down."
+   "zh_CN": "……你说得对。图书馆的祈也这么说。她把这些事都记在册子上，说纸比人记得牢。",
+   "en": "...You're right. Qi at the library says the same. She writes all of it down — says paper remembers better than people."
   },
   "C01-X-BELL.a": {
    "speaker": "PC_LIAN",
@@ -53,8 +53,8 @@
   },
   "C01-X-BELL.b": {
    "speaker": "SPK_TOWNSFOLK_2",
-   "zh_CN": "老钟塔。最近总在不该响的时候响。图书馆那边在记这些怪事。",
-   "en": "The old bell tower. Lately it rings when it shouldn't. They're keeping a record of the odd things over at the library."
+   "zh_CN": "老钟塔。打我祖父那辈起就按时辰响，这半个月却总在不该响的时候敲半声。敲完，就有人想不起前一天的事。",
+   "en": "The old tower. It has rung the hours since my grandfather's day. These two weeks it keeps striking half a toll at the wrong time — and after it, someone can't remember the day before."
   },
   "C02-01": {
    "speaker": "NPC_LING",
@@ -173,8 +173,8 @@
   },
   "C03-09": {
    "speaker": "NPC_QI",
-   "zh_CN": "森林集流器、矿坑分流设备、镇里的旧钟塔档案。你先去哪儿都可以。带回能核查的东西。",
-   "en": "The forest collector, the mine's diversion equipment, the town's old bell-tower archive. Go wherever you like first. Bring back something that can be checked."
+   "zh_CN": "出东村口是森林，镇东头的矿井口通到矿坑，档案馆就在这座楼的台阶下面。先去哪儿都可以，带回能核查的东西。",
+   "en": "The east gate leads to the forest, the mine head at the east end of town goes down to the mine, and the archive is down the steps of this building. Go wherever you like first. Bring back something that can be checked."
   },
   "LING_IDLE_01": {
    "speaker": "NPC_LING",
@@ -188,18 +188,117 @@
   },
   "LING_ASK_CHE.a": {
    "speaker": "NPC_LING",
-   "zh_CN": "他只说要检查旧钟塔，还说会带回一份维修记录。其他的……我不知道。",
-   "en": "He only said he was going to check the old bell tower, and that he'd bring back a maintenance record. Beyond that… I don't know."
+   "zh_CN": "他只说要检查旧钟塔，还说会带回一份维修记录。他走的时候连伞都没拿……其他的，我不知道。",
+   "en": "He only said he was going to check the old bell tower, and that he'd bring back a maintenance record. He didn't even take an umbrella... beyond that, I don't know."
   },
   "QI_IDLE_01": {
    "speaker": "NPC_QI",
-   "zh_CN": "森林、矿坑、档案——带回能核查的东西。",
-   "en": "Forest, mine, archive — bring back something that can be checked."
+   "zh_CN": "森林、矿坑、档案——带回能核查的东西。两类对得上，我就签掉封塔令。",
+   "en": "Forest, mine, archive — bring back something that can be checked. Two kinds that agree, and I'll lift the seal."
+  },
+  "C01-X-ARRIVE-1": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "雨眠镇。长雨带里少见的定居地：一年大半时间都在下雨，镇子却从没被雨赶走。",
+   "en": "Rainsleep Town. One of the few settlements in the long rain belt: it rains most of the year, and the town has never been driven off."
+  },
+  "C01-X-ARRIVE-2": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "镇东，沉没森林尽头的高地上立着一座古代留下的钟塔，比镇上任何一栋房子都老。镇民常说：钟声压得住雨里的回声。",
+   "en": "East of town, on the high ground past the Sunken Forest, stands a bell tower left by the ancients, older than any house here. People say the bell keeps down the echoes in the rain."
+  },
+  "C01-X-ARRIVE-3": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "……和梦里的钟声，有一点像。",
+   "en": "...It sounds a little like the bell in the dream."
+  },
+  "C01-X-NOTICE-SEAL": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "旁边贴着镇议会的封塔告示：“钟声异常期间，钟塔路封闭。”落款签着档案馆的祈。",
+   "en": "Beside it hangs the council's sealing notice: \"While the bell rings wrong, the tower road is closed.\" It is signed by Qi of the archive."
+  },
+  "C01-X-NOTICE-MEMO": {
+   "speaker": "SPK_CAPTION",
+   "zh_CN": "最底下钉着一张手写的提醒：“记不清的事，先写下来，带去图书馆对一对。”",
+   "en": "Pinned at the bottom, a handwritten reminder: \"If you can't remember it clearly, write it down and bring it to the library to check.\""
+  },
+  "C02-X-WHO-1": {
+   "speaker": "NPC_LING",
+   "zh_CN": "我是钟塔的见习值守。塔路封了以后，我就只能在镇里等。",
+   "en": "I'm an apprentice watcher at the bell tower. Since the road was sealed, all I can do is wait in town."
+  },
+  "C02-X-WHO-2": {
+   "speaker": "NPC_LING",
+   "zh_CN": "阿澈是修理师学徒。钟塔、森林里的集流器、矿底下的老机器，都归他们那一行照看。他有检修许可，封路拦不住他。",
+   "en": "A-Che is an apprentice repairer. The tower, the collector in the forest, the old machines under the mine — his trade looks after all of them. He has a repair permit; the seal couldn't stop him."
+  },
+  "C02-X-BELL-LING": {
+   "speaker": "NPC_LING",
+   "zh_CN": "……刚才那一下，我好像把早上的事丢了一截。可纸上还写着。（她把本子攥紧）",
+   "en": "...Just now — I think I lost a piece of this morning. But it's still written here. (She grips the notebook.)"
+  },
+  "C02-X-BELL-LIAN": {
+   "speaker": "SPK_LIAN_INNER",
+   "zh_CN": "梦里的钟响完，也总会少掉点什么。",
+   "en": "In the dream, too, something is always missing after the bell."
+  },
+  "C02-X-TO-QI": {
+   "speaker": "NPC_LING",
+   "zh_CN": "跟我去一趟图书馆好吗？祈在记这些事。她会知道该从哪里查起。",
+   "en": "Will you come to the library with me? Qi is keeping a record of all this. She'll know where to start."
+  },
+  "C03-X-LORE-1": {
+   "speaker": "NPC_QI",
+   "zh_CN": "钟声出错快半个月了。每响一次，总有人少掉近几天里的一段：收据、信、自己写的字条都还在，人却不记得。",
+   "en": "The bell has been wrong for nearly two weeks. Every time, someone loses a stretch of the last few days: the receipts, letters, their own notes are all still there — they just don't remember."
+  },
+  "C03-X-LORE-2": {
+   "speaker": "NPC_QI",
+   "zh_CN": "镇上的人说是雨在偷记忆。可雨偷不走纸。所以我只信能放回桌上、反复核对的东西。",
+   "en": "People say the rain steals memories. But rain can't steal paper. So I only trust what can be laid on this desk and checked again and again."
+  },
+  "C03-X-WHY-YOU": {
+   "speaker": "NPC_QI",
+   "zh_CN": "（看向璃安）你今天才到。钟声还没来得及拿走你在这里的任何一天——你的记录，是这镇上眼下最干净的。",
+   "en": "(She looks at Lian.) You only arrived today. The bell hasn't had the chance to take a single day of yours here — right now, your record is the cleanest in town."
+  },
+  "C03-X-LIAN-ASK": {
+   "speaker": "PC_LIAN",
+   "zh_CN": "所以你想让我替你们去看。",
+   "en": "So you want me to go and look for you."
+  },
+  "C03-X-QI-ASK": {
+   "speaker": "NPC_QI",
+   "zh_CN": "是请你帮忙，不是替谁。你也可以拒绝。",
+   "en": "I'm asking for your help — not for you to stand in for anyone. You can say no."
+  },
+  "C03-X-NET": {
+   "speaker": "NPC_QI",
+   "zh_CN": "老修理师管它们叫“钟网”：钟塔、东边森林里的集流器、镇子底下矿坑里的分流棱镜，是古代留下的同一套装置。阿澈这阵子一直在查它们。",
+   "en": "The old repairers call it the \"bell net\": the tower, the collector in the eastern forest, the diversion prism down in the mine under the town — one set of devices the ancients left. A-Che had been checking all of them."
+  },
+  "C03-X-SEAL": {
+   "speaker": "NPC_QI",
+   "zh_CN": "钟塔路是我签字封的。照镇规，要有两类互不相干、能核实的记录都指向钟塔，我才能放人进去——你也一样。",
+   "en": "I signed the seal on the tower road. By town rule, I can only let someone through once two unrelated kinds of verifiable record point at the tower — you included."
+  },
+  "C03-X-YAN": {
+   "speaker": "NPC_LING",
+   "zh_CN": "林子里的雨狼最近见人就扑，矿里的旧机械也乱认人。岩在广场的物资箱那边，他那里有能防身的东西。",
+   "en": "The rain wolves in the forest go for anyone lately, and the old machines in the mine don't know friend from foe. Yan is over by the supply crate in the square — he has things you can defend yourself with."
   }
  },
  "sequences": {
   "C01_STALL": {
    "steps": [
+    {
+     "say": "C01-X-ARRIVE-1"
+    },
+    {
+     "say": "C01-X-ARRIVE-2"
+    },
+    {
+     "say": "C01-X-ARRIVE-3"
+    },
     {
      "say": "C01-01"
     },
@@ -258,6 +357,12 @@
      "say": "C01-04"
     },
     {
+     "say": "C01-X-NOTICE-SEAL"
+    },
+    {
+     "say": "C01-X-NOTICE-MEMO"
+    },
+    {
      "commit": {
       "event": "C01:ARRIVAL_NOTICE_SEEN",
       "ops": [
@@ -288,6 +393,12 @@
     },
     {
      "say": "C02-03"
+    },
+    {
+     "say": "C02-X-WHO-1"
+    },
+    {
+     "say": "C02-X-WHO-2"
     },
     {
      "say": "C02-04"
@@ -354,6 +465,61 @@
      ]
     },
     {
+     "say": "C05-01"
+    },
+    {
+     "say": "C05-02"
+    },
+    {
+     "say": "C05-03"
+    },
+    {
+     "say": "C05-04"
+    },
+    {
+     "say": "C02-X-BELL-LING"
+    },
+    {
+     "say": "C02-X-BELL-LIAN"
+    },
+    {
+     "commit": {
+      "event": "C05:FIRST_BELL_ANOMALY",
+      "ops": [
+       {
+        "op": "milestone",
+        "id": "FIRST_BELL_ANOMALY"
+       },
+       {
+        "op": "journal_hint",
+        "id": "FACT:CLAIM_BELL_MEMORY_LINK"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_LING",
+        "claim": "CLAIM_BELL_MEMORY_LINK",
+        "claim_type": "fact"
+       },
+       {
+        "op": "learn_claim",
+        "npc": "NPC_QI",
+        "claim": "CLAIM_BELL_MEMORY_LINK",
+        "claim_type": "fact"
+       },
+       {
+        "op": "remember",
+        "npc": "NPC_LING",
+        "event_id": "C05:BELL",
+        "summary": "The bell rang out of turn; Ling briefly lost track of today's date while Lian was there.",
+        "kind": "event"
+       }
+      ]
+     }
+    },
+    {
+     "say": "C02-X-TO-QI"
+    },
+    {
      "commit": {
       "event": "C02:MEET_LING",
       "ops": [
@@ -398,6 +564,12 @@
      "say": "C03-03"
     },
     {
+     "say": "C03-X-LORE-1"
+    },
+    {
+     "say": "C03-X-LORE-2"
+    },
+    {
      "say": "C03-04"
     },
     {
@@ -426,10 +598,28 @@
      "say": "C03-07"
     },
     {
+     "say": "C03-X-WHY-YOU"
+    },
+    {
+     "say": "C03-X-LIAN-ASK"
+    },
+    {
+     "say": "C03-X-QI-ASK"
+    },
+    {
      "say": "C03-08"
     },
     {
+     "say": "C03-X-NET"
+    },
+    {
      "say": "C03-09"
+    },
+    {
+     "say": "C03-X-SEAL"
+    },
+    {
+     "say": "C03-X-YAN"
     },
     {
      "commit": {

@@ -37,9 +37,16 @@ func test_markers_hide_until_seen() -> void:
 	for m in MapScreen.markers("town"):
 		if MapScreen.is_seen(seen, def, m["tile"]):
 			shown.append(m["kind"] + ":" + str(m["tile"].x))
-	check(shown.has("exit:1"), "the forest road at the west gate is seen")
-	check(not shown.has("exit:101") and not shown.has("exit:58"), "the mine road and the archive are not shown before they are seen")
+	check(not shown.has("exit:119") and not shown.has("exit:98") and not shown.has("exit:58"),
+		"the east gate, the mine portal and the archive are not shown before they are seen")
 	check(shown.has("checkpoint:4") and shown.has("travel:6"), "gate checkpoint and travel node")
+	MapScreen.record_view("town", Rect2(3040, 0, 960, 736))  # the mine head and the east gate (R23)
+	seen = MapScreen.explored_set("town")
+	shown.clear()
+	for m in MapScreen.markers("town"):
+		if MapScreen.is_seen(seen, def, m["tile"]):
+			shown.append(m["kind"] + ":" + str(m["tile"].x))
+	check(shown.has("exit:119") and shown.has("exit:98"), "the east gate to the forest and the mine portal at the bottom of the dig")
 
 
 ## The map's walkable row equals what the game area uses (so markers sit on the ground).

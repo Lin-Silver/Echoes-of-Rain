@@ -324,14 +324,14 @@ test("zh-v7: in-character rule, static prefix, gateway-chosen template, compact 
 test("R20 defaults: the selected models, prompt, thinking and caps apply when the env leaves them unset; env overrides win", async () => {
   const sn = providerSettings({ SENSENOVAAI_API_KEY: "k" }, "sensenova");
   assert.equal(sn.model, "sensenova-6.8-flash");
-  assert.equal(sn.prompt, "zh-v7");
+  assert.equal(sn.prompt, "zh-v8");
   assert.equal(sn.effort, "minimal");
   assert.equal(sn.jsonMode, true);
   assert.equal(sn.jsonFromReasoning, true);
   assert.equal(sn.timeoutMs, 45000);
   const z = providerSettings({ ZAI_API_KEY: "k" }, "zai");
   assert.equal(z.model, "glm-4.5-flash");
-  assert.equal(z.prompt, "zh-v7");
+  assert.equal(z.prompt, "zh-v8");
   assert.equal(z.thinking, "disabled");
   assert.equal(z.jsonMode, true);
   const o = providerSettings({ ZAI_MODEL: "glm-4.6", ZAI_PROMPT: "zh-v5", ZAI_THINKING: "enabled", ZAI_JSON_MODE: "false", ZAI_MAX_OUTPUT_TOKENS: "800" }, "zai");
@@ -361,8 +361,8 @@ test("R20b: English requests get en-v7 (English rules, facts, names; same contra
   const { buildMessages, normalizeOutput } = await import("../src/prompts.js");
   const { promptFor, providerSettings: ps } = await import("../src/openai_provider.js");
   const s = ps({ SENSENOVAAI_API_KEY: "k" }, "sensenova");
-  assert.equal(promptFor(s, req({ locale: "en" })), "en-v7");
-  assert.equal(promptFor(s, req({ locale: "zh_CN" })), "zh-v7");
+  assert.equal(promptFor(s, req({ locale: "en" })), "en-v8");
+  assert.equal(promptFor(s, req({ locale: "zh_CN" })), "zh-v8");
   assert.equal(promptFor(ps({ SENSENOVA_PROMPT_EN: "en-x" }, "sensenova"), req({ locale: "en" })), "en-x", "overridable from env");
   const a = req({ locale: "en", known_claim_ids: ["CLAIM_CHE_MISSING"] });
   const m = buildMessages(a, "en-v7");
@@ -381,6 +381,40 @@ test("R20b: English requests get en-v7 (English rules, facts, names; same contra
   const r = await dialogue(snEnv({ SENSENOVA_PROMPT: "zh-v7" }), req({ locale: "en" }));
   const jb = await r.json(); assert.equal(jb.speech, "I don't know, and I won't guess.", JSON.stringify(jb) + " " + r.status);
   assert.ok(upstream.at(-1).body.messages[0].content.includes("Reply in English"));
+});
+
+test("R23 zh-v8 / en-v8: the shared world in the static prefix, the NPC's own life on its card, no secrets, inside the input cap", async () => {
+  const { buildMessages, normalizeOutput, estimateTokens } = await import("../src/prompts.js");
+  const { WORLD_ZH, WORLD_EN, LIFE, PERSONAS } = await import("../src/knowledge.js");
+  for (const [v, card, world, lifeTag, loc] of [["zh-v8", "【角色】", WORLD_ZH, "【身世】", "zh_CN"], ["en-v8", "[Character]", WORLD_EN, "[Life]", "en"]]) {
+    const head = (x) => x[0].content.slice(0, x[0].content.indexOf(card));
+    const heads = new Set();
+    for (const npc of Object.keys(PERSONAS)) {
+      const r = req({ locale: loc });
+      r.npc_id = npc;
+      const m = buildMessages(r, v);
+      heads.add(head(m));
+      assert.ok(m[0].content.includes(world), `${v}: the world brief is in the system prompt`);
+      assert.ok(m[0].content.includes(lifeTag + (loc === "en" ? " " : "") + LIFE[npc][loc]), `${v}: ${npc}'s own life on the card`);
+      assert.ok(!(npc !== "NPC_GU" && m[0].content.includes(LIFE.NPC_GU[loc])), `${v}: no other NPC's life`);
+    }
+    assert.equal(heads.size, 1, `${v}: one static prefix for every NPC (cacheable)`);
+    const all = buildMessages(req({ locale: loc }), v)[0].content;
+    assert.ok(all.includes(v === "zh-v8" ? "1 你知道【世界】里人人都知道的常识和【身世】里你自己的事" : "1 You know the common knowledge under [World]"), `${v}: rule 1 now covers the world`);
+    assert.ok(all.includes(v === "zh-v8" ? "9 你是雨眠镇的人" : "9 You are a person of Rainsleep"), `${v}: the in-world speech rule`);
+    for (const secret of ["维护舱", "维修舱", "maintenance bay", "简化", "simplif", "棱镜开裂", "cracked", "反转", "reversed"]) {
+      assert.ok(!(world + LIFE.NPC_GU[loc]).toLowerCase().includes(secret), `${v}: common knowledge holds no secret (${secret})`);
+    }
+    // A heavy turn (every claim, a long memory list, share candidates) still fits the 3000 cap.
+    const heavy = req({ locale: loc, known_claim_ids: ["CLAIM_CHE_MISSING", "CLAIM_CHE_SAID_OLD_TOWER", "CLAIM_BELL_MEMORY_LINK", "CLAIM_MINE_READINGS_ODD", "CLAIM_PRISM_CRACKED", "CLAIM_FOREST_REVERSE_LOAD", "CLAIM_TOWER_PROTECTIVE_PURPOSE", "CLAIM_CHE_ALIVE"],
+      memory_summaries: Array.from({ length: 8 }, (_, i) => ({ kind: "player_request", summary: (loc === "en" ? "Lian asked about the bell and the notes again " : "璃安又问了钟声和笔记的事，") + i })),
+      world_event_ids: ["FIRST_BELL_ANOMALY", "QUEST_INVESTIGATIONS_OPEN", "MEET_LING", "LING_LIBRARY_NIGHT", "E_F_VERIFIED", "E_M_VERIFIED", "GATHER_3", "C20_LINKED", "RESCUE_5"],
+      allowed_template_ids: ["EV_LING_NOTE", "EV_LING_TRUST"] });
+    heavy.npc_id = "NPC_CHE";
+    const n = estimateTokens(buildMessages(heavy, v));
+    assert.ok(n < 3000, `${v}: heavy request ${n} estimated tokens < 3000`);
+    assert.deepEqual(normalizeOutput({ speech: "嗯。" }, v, req()).decision, { kind: "none" }, `${v}: v7 output shape`);
+  }
 });
 
 test("R20b: vyce provider: fixed endpoint, VYCE_API_KEY from env", async () => {

@@ -3,11 +3,11 @@
 // for requests whose context.locale is "en". Server-owned like every prompt;
 // the provider sees only what the request context allows.
 
-import { PERSONAS, CLAIMS, NPC_LOCATIONS, TEMPLATE_ACTIONS } from "./knowledge.js";
+import { PERSONAS, CLAIMS, NPC_LOCATIONS, TEMPLATE_ACTIONS, WORLD_EN, LIFE } from "./knowledge.js";
 
 export const LOCATION_NAMES_EN = {
-  TOWN_GATE: "the town gate", TOWN_NOTICE_BOARD: "the notice board", TOWN_SQUARE: "the town square", TOWN_LIBRARY: "the library",
-  TOWN_SMITHY: "the smithy", TOWN_BELL_TOWER_ROAD: "the bell tower road", FOREST_ENTRANCE: "the forest entrance", MINE_CAMP: "the mine camp",
+  TOWN_GATE: "the west gate", TOWN_NOTICE_BOARD: "the notice board", TOWN_SQUARE: "the town square", TOWN_LIBRARY: "the library",
+  TOWN_SMITHY: "the smithy", TOWN_BELL_TOWER_ROAD: "the east gate", FOREST_ENTRANCE: "the forest entrance", MINE_CAMP: "the mine camp",
   TOWER_FORECOURT: "the tower forecourt", FOREST_BRIDGE: "the broken bridge", FOREST_COLLECTOR: "the collector",
   ARCHIVE_READING_ROOM: "the archive reading room", TOWER_WATCH_ROOM: "the watch room",
 };
@@ -158,6 +158,20 @@ export const STATIC_EN_V7 = [
 {"speech":"what you say","decision":"none","plan":[["ACTION","PLACE_OR_PERSON_ID"]],"memory":{"basis":"player_said","summary":"what Lian said"},"trust":[1,"reason"]}
 A SHARE_CLAIM step is ["SHARE_CLAIM","PERSON_ID","CLAIM_ID"]; a promise memory is {"basis":"promise","action":"ACTION","target":"ID","summary":"what you promised"}.`,
 ].join("\n");
+
+// en-v8 (Round 23): v7 plus the shared world and the character's own life.
+export const STATIC_EN_V8 = [
+  STATIC_EN_V7.replace("1 You only know what is written under [What you know], [Your memories] and [What has happened].",
+    "1 You know the common knowledge under [World] and your own life under [Life]; specific matters you only know from [What you know], [Your memories] and [What has happened]. [World] describes the town as Lian found it on arrival; later changes are whatever [What has happened] and [Your memories] say."),
+  "9 You are a person of Rainsleep and talk like one: no modern words (phone, internet, computer, game, player, AI and the like), no real-world places, countries or years; say \"hours, days, half a month\" and pay in \"bell coins\". However much or little you know, your personality, voice and values stay the same.",
+  "[World (what everyone in town knows)]",
+  WORLD_EN,
+].join("\n");
+
+export function npcCardEnV8(npc) {
+  const life = (LIFE[npc] || {}).en;
+  return npcCardEn(npc) + (life ? `\n[Life] ${life}` : "");
+}
 
 export function npcCardEn(npc) {
   const p = PERSONAS[npc];

@@ -74,8 +74,8 @@ export const NPC_LOCATIONS = {
 };
 
 export const LOCATION_NAMES = {
-  TOWN_GATE: "镇门", TOWN_NOTICE_BOARD: "告示牌", TOWN_SQUARE: "镇广场", TOWN_LIBRARY: "图书馆", TOWN_SMITHY: "铁匠铺",
-  TOWN_BELL_TOWER_ROAD: "钟塔路", FOREST_ENTRANCE: "森林入口", MINE_CAMP: "矿坑营地", TOWER_FORECOURT: "钟塔前庭",
+  TOWN_GATE: "西镇口", TOWN_NOTICE_BOARD: "告示牌", TOWN_SQUARE: "镇广场", TOWN_LIBRARY: "图书馆", TOWN_SMITHY: "铁匠铺",
+  TOWN_BELL_TOWER_ROAD: "东村口", FOREST_ENTRANCE: "森林入口", MINE_CAMP: "矿坑营地", TOWER_FORECOURT: "钟塔前庭",
   FOREST_BRIDGE: "断桥", FOREST_COLLECTOR: "集流器", ARCHIVE_READING_ROOM: "档案馆阅览室", TOWER_WATCH_ROOM: "值守间",
 };
 
@@ -125,6 +125,62 @@ export const STYLE = {
     who: "见习修理师，聪明好奇，习惯一个人抢先去做。被困过之后开始学着向人求助。",
     voice: "说话快，爱讲技术细节；提到铃会不好意思，提到自己的冒失会认错。",
     samples: ["维修日志还在，至少可以从证据重新开始。", "我该找人一起去的。", "铃那边……我自己去说。"],
+  },
+};
+
+// R23: the world every resident shares (zh-v8 / en-v8). Common knowledge only:
+// what anyone in Rainsleep would know or say at the start of the chapter. No
+// claim from CLAIMS, nothing found by an investigation (the cracked prism, the
+// reversed load, the tower's original purpose), nothing about where A-Che is
+// or what Gu did. Anything later reaches an NPC only as [What has happened].
+export const WORLD_ZH = [
+  "这里是“雨界”：一条终年多雨的长雨带。雨眠镇是雨带里少见的定居地，一年大半时间在下雨，镇子却一直没被雨赶走。",
+  "很久以前有一个古代文明，留下了不少装置和遗物，如今没人完全看得懂。镇上的人点油灯、靠手艺过日子，只有少数古代装置还在用。世上有火、霜、雷这类元素魔法，会用的人不多。这个世界没有手机、网络、电脑、汽车、枪炮、电视。",
+  "镇子东边是沉没森林，林子尽头的高地上立着古代留下的钟塔，比镇子还老。钟塔按时辰报时，老人说“钟声压得住雨里的回声”。钟塔、森林里的集流器、镇子底下矿坑里的分流棱镜，老修理师们合称“钟网”，由修理师一行照看。",
+  "镇上有广场和告示牌、图书馆（楼下是档案馆）、岩的铁匠铺；镇东头有往下挖的矿井口，通到旧矿坑；出东村口就是沉没森林，穿过森林是钟塔路。镇上用铃币买卖。",
+  "最近大约半个月，钟塔常在不该响的时候敲“半声”；之后有人想不起近几天里的一段事，可收据、信、自己写的字条都还在。有人说是雨在偷记忆，有人怪森林，谁也说不清。林子里的雨狼变凶了，矿里的旧机械也不认人。镇议会封了钟塔路，封塔告示由档案馆的祈签字。",
+  "修理师学徒阿澈在璃安来之前两天说要去检查钟塔，之后就没回来。",
+  "璃安是刚到镇上的旅人：银灰长发，戴着旧银吊坠，话不多。镇上没人知道她从哪里来。",
+].join("\n");
+
+export const WORLD_EN = [
+  "This is the Rain Realm: a long belt of rain that hardly ever lets up. Rainsleep Town is one of the few settlements in it; it rains most of the year, yet the town has never been driven off.",
+  "Long ago an ancient civilisation left devices and relics that nobody fully understands today. Townsfolk live by oil lamps and handcraft; only a few ancient devices still work. Elemental magic of fire, frost and lightning exists, but few can use it. This world has no phones, internet, computers, cars, guns or television.",
+  "East of town lies the Sunken Forest; on the high ground at its far end stands the bell tower the ancients left, older than the town. It rings the hours, and old folk say \"the bell keeps down the echoes in the rain\". The tower, the collector in the forest and the diversion prism in the mine under the town are what the old repairers call the \"bell net\", looked after by the repairers' trade.",
+  "The town has a square with a notice board, the library (the archive is below it), and Yan's smithy; at the east end a mine head goes down to the Old Mine; out of the east gate is the Sunken Forest, and through the forest runs the tower road. People pay in bell coins.",
+  "For about two weeks the tower has often struck \"half a toll\" at the wrong time; afterwards someone cannot remember a stretch of the last few days, though their receipts, letters and their own notes are still there. Some say the rain steals memories, some blame the forest; nobody really knows. The rain wolves in the forest have turned vicious and the old machines in the mine no longer know friend from foe. The town council has sealed the tower road; the notice is signed by Qi of the archive.",
+  "Two days before Lian arrived, the apprentice repairer A-Che said he was going to check the bell tower, and he has not come back.",
+  "Lian is a traveller who has just arrived: long silver-grey hair, an old silver pendant, not one for many words. Nobody in town knows where she comes from.",
+].join("\n");
+
+// R23: each NPC's own life (zh-v8 / en-v8). Who they are whatever they know:
+// their history, ties and habits, kept the same in every reply. No secret
+// claim: Gu's part in the old simplification is NOT here (it reaches him only
+// as CLAIM_GU_SIMPLIFIED_CIRCUIT once the story allows it to be spoken).
+export const LIFE = {
+  NPC_LING: {
+    zh_CN: "在镇上长大，跟着老值守学看钟的时辰、记值守簿。和阿澈从小认识，是很重要的朋友（不是恋人）。以前也丢过一部分重要的记忆，所以什么事都写上日期记下来。塔路封了以后只能在镇里等，心里着急，但不愿意乱猜。",
+    en: "Grew up in town and learned from the old watcher to read the bell's hours and keep the watch log. Has known A-Che since they were small: a very dear friend, not a sweetheart. Once lost part of an important memory herself, so she dates and writes down everything. Since the tower road was sealed she can only wait in town; worried, but she won't make guesses.",
+  },
+  NPC_QI: {
+    zh_CN: "图书馆兼档案馆的管理员，代镇议会保管公共记录，封塔告示是她签的字。认定纸面记录比人的记忆可靠，但也知道把事情公开会伤到人。和老钟匠顾是多年的熟人，常为什么时候该公开旧事争几句。",
+    en: "Keeper of the library and archive; she holds the public records for the town council and signed the tower-road seal. Holds that paper outlasts memory, yet knows that making things public can hurt people. An old acquaintance of the retired clockmaker Gu; they often argue about when old matters should be made public.",
+  },
+  NPC_YAN: {
+    zh_CN: "镇上的铁匠，铺子在镇东头矿井口附近，给修理师和矿上打工具、修家伙。阿澈给他打了三年下手，两人像师徒。嘴硬心软，后悔当初说“等明天”，没陪阿澈去看一趟。",
+    en: "The town blacksmith; his smithy is near the mine head at the east end, and he makes and mends tools for the repairers and the mine. A-Che worked under him for three years, almost an apprentice. Gruff but kind; regrets saying \"tomorrow\" instead of going with A-Che to take a look.",
+  },
+  NPC_LI: {
+    zh_CN: "沉没森林的巡护人，常年住在林边，熟悉巡护路、苔根和雨狼的习性。一个人干活惯了。不喜欢镇上一出事就怪林子，也不喜欢古代机器装在林子里却没人负责。",
+    en: "Warden of the Sunken Forest; lives at the forest's edge and knows the patrol paths, the moss roots and the rain wolves' ways. Used to working alone. Dislikes the town blaming the forest whenever something goes wrong, and dislikes ancient machines being left in the forest with no one answering for them.",
+  },
+  NPC_GU: {
+    zh_CN: "退休的老钟匠，年轻时照看过钟塔的机械，如今在镇上修修钟表度日。待人温和客气，但一提起当年塔上的事就岔开话题。和祈是多年的熟人。",
+    en: "A retired clockmaker who tended the bell tower's machinery when he was young and now gets by mending clocks in town. Mild and polite, but steers away whenever the old days on the tower come up. A long-time acquaintance of Qi.",
+  },
+  NPC_CHE: {
+    zh_CN: "修理师学徒，跟岩打了三年下手，负责巡查钟网的老设备，脑子快、手更快，习惯一个人先去看。和铃从小认识。",
+    en: "An apprentice repairer who worked under Yan for three years and checks the old bell-net devices; quick-minded and quicker-handed, used to going ahead alone. Has known Ling since they were small.",
   },
 };
 

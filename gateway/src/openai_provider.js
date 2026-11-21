@@ -25,16 +25,16 @@ export const PROVIDERS = {
   zai: {
     base: "https://api.z.ai/api/paas/v4", keyVar: "ZAI_API_KEY", prefix: "ZAI",
     reasoningField: "reasoning_content", thinkingParam: true,
-    // R20 candidate: free glm-4.5-flash, thinking off, zh-v7, json mode.
-    defaults: { model: "glm-4.5-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 600, timeoutMs: 30000, temperature: 0.6, jsonMode: true, thinking: "disabled" },
+    // R20 candidate: free glm-4.5-flash, thinking off, json mode (R23: zh-v8).
+    defaults: { model: "glm-4.5-flash", prompt: "zh-v8", maxIn: 3000, maxOut: 600, timeoutMs: 30000, temperature: 0.6, jsonMode: true, thinking: "disabled" },
   },
   sensenova: {
     base: "https://token.sensenova.ai/v1", keyVar: "SENSENOVAAI_API_KEY", prefix: "SENSENOVA",
     reasoningField: "reasoning", thinkingParam: false,
-    // R20 selection (the single fixed model, no fallback; Chinese zh-v7, English en-v7):
+    // R20 selection (the single fixed model, no fallback; R23: Chinese zh-v8, English en-v8):
     // 6.8-flash, minimal reasoning (cannot be turned off; reasoning shares max_tokens), json
     // mode, the answer recovered from the reasoning field when it lands there.
-    defaults: { model: "sensenova-6.8-flash", prompt: "zh-v7", maxIn: 3000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
+    defaults: { model: "sensenova-6.8-flash", prompt: "zh-v8", maxIn: 3000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
   },
   // R20b: VyceAI (OpenAI-compatible aggregator). Reasoning field read as either name.
   vyce: {
@@ -74,7 +74,7 @@ export function providerSettings(env, id) {
     model: id === "sensenova" ? d.model : e("MODEL") || d.model || "",
     prompt: e("PROMPT") || d.prompt,
     // English requests (context.locale "en") use their own prompt version.
-    promptEn: e("PROMPT_EN") || d.promptEn || "en-v7",
+    promptEn: e("PROMPT_EN") || d.promptEn || "en-v8",
     maxIn: num(e("MAX_INPUT_TOKENS"), d.maxIn),
     maxOut: num(e("MAX_OUTPUT_TOKENS"), d.maxOut),
     timeoutMs: num(e("TIMEOUT_MS"), d.timeoutMs),

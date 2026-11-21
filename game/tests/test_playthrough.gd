@@ -325,16 +325,12 @@ func _s04_library(pick: Array) -> void:
 ## Tower forecourt (C21). fallback: picks if the S04 fallback is offered.
 func _tower(fallback: Array, wrong_tune: bool = false, wrong_gate: bool = false) -> void:
 	check(GameState.has_flag("C20_LINKED") and GameState.has_flag("TOWER_ACCESS_READY"), "C20 linkage done on return to town")
-	await bot.walk_to(bot.tile_x(104))
-	var offered: bool = not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") \
-		and WorldRegistry.location(String(GameState.npc("NPC_LING")["location_id"])).get("area", "") == "town"
+	var offered: bool = not GameState.has_flag("LING_LIBRARY_NIGHT") and not GameState.has_flag("S04_FALLBACK_OFFERED") 		and WorldRegistry.location(String(GameState.npc("NPC_LING")["location_id"])).get("area", "") == "town"
 	bot.choices = []
-	check(await bot.use_id("tower_road", fallback if offered else []), "tower road")
+	check(await bot.use_id("to_forest", fallback if offered else []), "east gate")
 	if offered:
-		check(GameState.has_flag("S04_FALLBACK_OFFERED"), "S04 offered once before the tower")
-	if not _reloading_to_tower() and GameState.has_flag("LING_LIBRARY_NIGHT"):
-		await bot.walk_to(bot.tile_x(104))
-		check(await bot.use_id("tower_road"), "tower road after the night")
+		check(GameState.has_flag("S04_FALLBACK_OFFERED"), "S04 offered once at the east gate, before the tower")
+	check(await bot.town_to_tower(), "east gate, forest, tower road (R23)")
 	check(await bot.wait_area("tower"), "arrived at the tower forecourt")
 	check(await bot.walk_to(bot.tile_x(7)), "into the forecourt")
 	await bot.wait_idle()
@@ -360,9 +356,7 @@ func _tower(fallback: Array, wrong_tune: bool = false, wrong_gate: bool = false)
 		check(absf(bot.world.player.position.x - bot.world.area.tile_x_pos(6.0)) < 8.0, "arrived at the town gate node")
 	else:
 		check(false, "the town gate node was registered on the way (checkpoint at x4)")
-		check(await bot.walk_to(bot.tile_x(3)), "back across the forecourt")
-		check(await bot.use_id("to_town"), "forecourt exit")
-		check(await bot.wait_area("town"), "back in town from the tower")
+		check(await bot.tower_to_town(), "back through the forest to town")
 	check(not bot.world.area.npcs.has("NPC_CHE") or _npc_loc("NPC_CHE") == "TOWN_BELL_TOWER_ROAD", "A-Che is not teleported to town")
 	await _epilogue()
 
@@ -573,10 +567,6 @@ func _tower_interior(wrong_tune: bool, wrong_gate: bool) -> void:
 
 
 ## True if the tower road already switched the area (world is reloading).
-func _reloading_to_tower() -> bool:
-	return bot._reloading or String(GameState.data["player"]["area"]) == "tower"
-
-
 # --- Finish: save, wipe, reload -----------------------------------------------
 
 func _save_reload(expect_evidence: Array) -> void:

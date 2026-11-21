@@ -40,6 +40,7 @@ func load_area(area_id: String) -> void:
 	_build_background()
 	_build_tiles(rows)
 	_build_tile_art()
+	_build_structures()
 	_build_decor()
 	_build_checkpoint_art()
 	_build_triggers()
@@ -93,6 +94,28 @@ func location_x(npc_id: String, location_id: String) -> float:
 	return anchor_x(String(loc.get("anchor", ""))) + float(def["npc_offsets"].get(npc_id, 0))
 
 
+## True when the point is inside a solid ('#') tile. Planks do not count.
+func solid_at(p: Vector2) -> bool:
+	var r := int(floor(p.y / tile))
+	var c := int(floor(p.x / tile))
+	if r < 0 or r >= rows.size() or c < 0 or c >= String(rows[0]).length():
+		return false
+	return String(rows[r])[c] == "#"
+
+
+## The last point before a wall on the straight line from `from` to `to`
+## (`to` itself when nothing solid is in between). Area spells stop there.
+func clear_point(from: Vector2, to: Vector2) -> Vector2:
+	var steps := maxi(1, int(ceil(from.distance_to(to) / 8.0)))
+	var last := from
+	for i in range(1, steps + 1):
+		var p := from.lerp(to, float(i) / steps)
+		if solid_at(p):
+			return last
+		last = p
+	return to
+
+
 func has_location(location_id: String) -> bool:
 	var loc := WorldRegistry.location(location_id)
 	return not loc.is_empty() and loc["area"] == def["id"] and def["anchors"].has(loc["anchor"])
@@ -119,6 +142,16 @@ func ground_y_at(x: float) -> float:
 	return y
 
 
+## Ground for NPCs walking their errands: like ground_y_at, but over a
+## walkway (the town's trestle across the mine head) they stay on its deck.
+func npc_ground_y_at(x: float) -> float:
+	var col := int(x / tile)
+	for w in def.get("npc_walkways", []):
+		if col >= int(w["from"]) and col <= int(w["to"]):
+			return float(w["row"]) * tile
+	return ground_y_at(x)
+
+
 func spawn_point(spawn_tag: String = "") -> Vector2:
 	var tx: float = float(def.get("spawns", {}).get(spawn_tag, def["player_spawn_tile"][0]))
 	return Vector2(tile_x_pos(tx), ground_y_at(tile_x_pos(tx)))
@@ -137,7 +170,7 @@ func spawn_npc_at(npc_id: String, x: float) -> Npc:
 	n.name = npc_id
 	add_child(n)
 	n.setup(npc_id, PLACEHOLDER_DIR + NPC_SHEETS.get(npc_id, "placeholder_npc_townsfolk.png"), self)
-	n.position = Vector2(x, ground_y_at(x))
+	n.position = Vector2(x, npc_ground_y_at(x))
 	npcs[npc_id] = n
 	return n
 
@@ -156,7 +189,7 @@ func spawn_npc(npc_id: String) -> Npc:
 	add_child(n)
 	n.setup(npc_id, PLACEHOLDER_DIR + NPC_SHEETS.get(npc_id, "placeholder_npc_townsfolk.png"), self)
 	var x := location_x(npc_id, st["location_id"])
-	n.position = Vector2(x, ground_y_at(x))
+	n.position = Vector2(x, npc_ground_y_at(x))
 	npcs[npc_id] = n
 	return n
 
@@ -417,7 +450,10 @@ func _build_near_and_fog() -> void:
 		s.centered = false
 		s.scale = Vector2(0.5, 0.5)
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.position = Vector2(0, size_px.y - 180.0)
+		# A deeper area (the town with its mine head) keeps the strip at the
+		# street, not at the bottom of the dig.
+		var bottom := float(def["near_bottom_row"]) * tile if def.has("near_bottom_row") else size_px.y
+		s.position = Vector2(0, bottom - 180.0)
 		s.modulate.a = NEAR_ALPHA
 		p.add_child(s)
 		add_child(p)
@@ -559,7 +595,56 @@ func _spawn_interactable(i: Dictionary) -> Interactable:
 			it.add_child(s)
 	add_child(it)
 	interactables[i["id"]] = it
+	if it.action_key.ends_with("_ASK"):
+		_add_ask_banner(it)
 	return it
+
+
+## A way on to another place asks first: walking up to it shows a floating
+## "Go to ...?" banner over it (the E prompt below still does the going).
+const BANNER_RANGE := 3.5  # tiles
+
+
+func _add_ask_banner(it: Interactable) -> void:
+	var b := Label.new()
+	b.name = "AskBanner"
+	b.text = it.action_key
+	b.theme = UiTheme.theme
+	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_color_override("font_color", Color("f3e7c9"))
+	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	b.add_theme_constant_override("outline_size", 4)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.1, 0.14, 0.78)
+	sb.border_color = Color("c9a45c")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	b.add_theme_stylebox_override("normal", sb)
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.z_index = 20
+	b.modulate.a = 0.0
+	b.visible = false
+	b.reset_size()
+	b.position = Vector2(-b.size.x / 2.0, -150)
+	it.add_child(b)
+
+
+## Fades the ask banners in near Lian and out when she walks away.
+func update_banners(player_pos: Vector2, delta: float) -> void:
+	for it in interactables.values():
+		if not is_instance_valid(it) or not it.has_node("AskBanner"):
+			continue
+		var b: Label = it.get_node("AskBanner")
+		var near: bool = absf(it.position.x - player_pos.x) < BANNER_RANGE * tile and absf(it.position.y - player_pos.y) < 3.0 * tile
+		b.modulate.a = move_toward(b.modulate.a, 1.0 if near else 0.0, delta * 4.0)
+		b.visible = b.modulate.a > 0.01
+		if b.visible:
+			b.position.x = -b.size.x / 2.0
+			b.position.y = -150.0 + sin(Time.get_ticks_msec() / 400.0) * 2.0
 
 
 ## Spawns interactables whose flag condition became true since the load.
@@ -572,6 +657,15 @@ func refresh_interactables(live_only: bool = false) -> Array:
 		if not interactables.has(i["id"]) and flags_allow(i):
 			out.append(_spawn_interactable(i))
 	return out
+
+
+## Built pieces drawn from the area data (the mine head's trestle and portal,
+## the village gate, the sealed tower fence). See area_structure.gd.
+func _build_structures() -> void:
+	for st in def.get("structures", []):
+		var n := AreaStructure.new()
+		n.setup(st, tile)
+		add_child(n)
 
 
 func _build_decor() -> void:

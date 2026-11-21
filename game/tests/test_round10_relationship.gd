@@ -104,9 +104,7 @@ func test_s04_fallback_when_ling_is_away() -> void:
 	GameState.commit("TEST:E_M", [{"op": "add_evidence", "id": "E_M", "source": "test setup"}], "story", false)
 	_seen.clear()
 	bot.shot_lines = {"S04-X-AWAY-FALLBACK": "away"}
-	check(await bot.walk_to(bot.tile_x(104)), "to the tower road")
-	check(await bot.use_id("tower_road"), "tower road")
-	check(await bot.wait_area("tower"), "on to the tower without her")
+	check(await bot.town_to_tower(), "east gate, forest, tower road: on to the tower without her")
 	check(_seen.has("away") and GameState.has_flag("S04_FALLBACK_AWAY"), "told truthfully that Ling is away")
 	check(not GameState.has_flag("LING_LIBRARY_NIGHT"), "no night invented")
 	await _stop()

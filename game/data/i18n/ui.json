@@ -76,8 +76,8 @@
   "zh_CN": "语言"
  },
  "SETTINGS_QUEST_TRACKER": {
-  "en": "Quest tracker",
-  "zh_CN": "任务追踪"
+  "en": "Quest tracker & guide trail",
+  "zh_CN": "任务追踪与指引光点"
  },
  "SETTINGS_MAP_MARKERS": {
   "en": "Map objective markers",
@@ -464,8 +464,8 @@
   "zh_CN": "钟塔"
  },
  "LOC_TOWN_GATE": {
-  "en": "the town gate",
-  "zh_CN": "镇门"
+  "en": "the west gate",
+  "zh_CN": "西镇口"
  },
  "LOC_TOWN_NOTICE_BOARD": {
   "en": "the notice board",
@@ -484,8 +484,8 @@
   "zh_CN": "铁匠铺"
  },
  "LOC_TOWN_BELL_TOWER_ROAD": {
-  "en": "the bell tower road",
-  "zh_CN": "钟塔路"
+  "en": "the east gate",
+  "zh_CN": "东村口"
  },
  "LOC_FOREST_ENTRANCE": {
   "en": "the forest entrance",
@@ -576,12 +576,12 @@
   "zh_CN": "和告示牌前的女孩谈谈"
  },
  "QUEST_GO_LIBRARY": {
-  "en": "Visit the library",
-  "zh_CN": "前往图书馆"
+  "en": "Go to the library with Ling",
+  "zh_CN": "和铃一起去图书馆找祈"
  },
  "QUEST_INVESTIGATE": {
-  "en": "Investigate: forest, mine or archive (any order)",
-  "zh_CN": "调查：森林、矿坑或档案（顺序不限）"
+  "en": "Investigate (any order): the forest past the east gate, the Old Mine below the mine head, or the archive under the library",
+  "zh_CN": "调查（顺序不限）：东村口外的森林、矿井口下的旧矿坑、图书馆下的档案馆"
  },
  "QUEST_EXPLORE": {
   "en": "Explore Rainsleep Town",
@@ -652,8 +652,8 @@
   "zh_CN": "回林道营地的路。（此开发版本中其他区域尚未制作。）"
  },
  "QUEST_CHOOSE_WEAPON": {
-  "en": "Pick a weapon from the supply crate in the square",
-  "zh_CN": "到广场公共物资箱选择武器"
+  "en": "See Yan at the supply crate in the square",
+  "zh_CN": "到广场物资箱找岩，拿防身的武器"
  },
  "EXAMINE_CRATE_EMPTY": {
   "en": "The public supply crate. Yan's old stock is mostly gone now.",
@@ -1224,8 +1224,8 @@
   "zh_CN": "前往旧矿坑深处的分流棱镜"
  },
  "QUEST_TOWER_READY": {
-  "en": "Two independent lines of evidence point to the bell tower. Take the tower road east.",
-  "zh_CN": "两类独立物证都指向钟塔。沿钟塔路向东。"
+  "en": "The seal is lifted. Leave by the east gate and follow the forest to the tower road at its far end",
+  "zh_CN": "封塔令已解除。出东村口，穿过森林，到尽头的钟塔路"
  },
  "TOAST_LIFT_REPAIRED": {
   "en": "Lift repaired.",
@@ -1304,8 +1304,8 @@
   "zh_CN": "寻找进入钟塔的路"
  },
  "QUEST_LINK_EVIDENCE": {
-  "en": "Link two pieces of evidence (return to town)",
-  "zh_CN": "回镇，把两类物证互相印证"
+  "en": "Link two kinds of evidence (in town with Qi, or at the tower road fence)",
+  "zh_CN": "把两类物证互相印证（回镇找祈，或到钟塔路栅门前）"
  },
  "NOTE_S00_MISSING_PAGE": {
   "en": "Archive: leaf 17 of the Bell Tower file was taken out for copying decades ago (loan register). Not last night's bell.",
@@ -1324,8 +1324,8 @@
   "zh_CN": "和铃在图书馆度过的雨夜。"
  },
  "NOTE_C20_ROUTE_MAP": {
-  "en": "Public route to the Bell Tower forecourt: east along the tower road.",
-  "zh_CN": "钟塔前庭公共线路：沿钟塔路向东。"
+  "en": "Tower road: out of the east gate, through the Sunken Forest; the fence at its far end is open to you.",
+  "zh_CN": "钟塔路：出东村口，穿过沉没森林；尽头的栅门已为你放行。"
  },
  "NOTE_C21_FORECOURT": {
   "en": "Bell Tower forecourt reached. The outer gate is sealed; look for another way in.",
@@ -1648,8 +1648,8 @@
   "zh_CN": "祈在图书馆写最后一份公用记录"
  },
  "QUEST_C31": {
-  "en": "Say goodbye at the town gate bridge",
-  "zh_CN": "到镇口石桥道别"
+  "en": "Say goodbye at the west gate",
+  "zh_CN": "到西镇口道别"
  },
  "QUEST_C32": {
   "en": "Chapter 1 complete — explore freely (Chapter 2 is not in this Demo)",
@@ -1776,8 +1776,8 @@
   "zh_CN": "暂停菜单"
  },
  "MAP_LEGEND": {
-  "en": "▲ You   □ Way out   ● Checkpoint   ◆ Travel node   · People (only places you have seen)",
-  "zh_CN": "▲ 你   □ 出入口   ● 检查点   ◆ 传送节点   · 人物（只显示亲眼见过的地方）"
+  "en": "▲ You   Gold star: objective   □ Way out   ● Checkpoint   ◆ Travel node   Coloured disc: people (only places you have seen)",
+  "zh_CN": "▲ 你   金星：当前目标   □ 出入口   ● 检查点   ◆ 传送节点   彩色圆标：人物（只显示亲眼见过的地方）"
  },
  "MAP_HINT": {
   "en": "←/→ or A/D: switch area · M / Esc: close",
@@ -1790,5 +1790,41 @@
  "MAP_NOTHING_YET": {
   "en": "Nowhere explored yet",
   "zh_CN": "还没有探索过的地方"
+ },
+ "EXIT_TO_FOREST_ASK": {
+  "en": "Go to the Sunken Forest?",
+  "zh_CN": "前往沉没森林？"
+ },
+ "EXIT_TO_MINE_ASK": {
+  "en": "Go down into the Old Mine?",
+  "zh_CN": "进入旧矿坑？"
+ },
+ "EXIT_TO_TOWER_ASK": {
+  "en": "Take the tower road to the Bell Tower?",
+  "zh_CN": "沿钟塔路前往钟塔？"
+ },
+ "STRUCT_MINE_PORTAL": {
+  "en": "Old Mine",
+  "zh_CN": "旧矿坑"
+ },
+ "STRUCT_EAST_GATE": {
+  "en": "East Gate · Forest",
+  "zh_CN": "东村口 · 沉没森林"
+ },
+ "STRUCT_TOWER_ROAD": {
+  "en": "Tower Road",
+  "zh_CN": "钟塔路"
+ },
+ "EXAMINE_MINE_HEAD": {
+  "en": "Notice at the mine head: The Old Mine goes down from here. While the bell is wrong, only repair work is allowed below. Borrow tools at Yan's smithy or from the public cabinet inside.",
+  "zh_CN": "矿井口告示：旧矿坑由此下行。钟声异常期间只准检修作业。工具可向岩的铺子借，或用井下的公共检修柜。"
+ },
+ "EXAMINE_EAST_GATE": {
+  "en": "Signpost at the east gate: east of the village lies the Sunken Forest. The old patrol road runs through it to the high ground where the bell tower stands — the tower road, closed by the town for now.",
+  "zh_CN": "东村口路牌：出村往东是沉没森林。林中的旧巡护路一直通到钟塔所在的高地——那段叫钟塔路，眼下被镇上封着。"
+ },
+ "EXAMINE_TOWER_FENCE": {
+  "en": "Rainsleep Town sealing notice: while the bell rings wrong, the tower road is closed. Anyone holding records of two independent kinds, verified by the archive, may enter to inspect the tower. — Qi, archive, for the town council",
+  "zh_CN": "雨眠镇封塔告示：钟声异常期间，钟塔路封闭。持有两类互不相干、经档案馆核实之记录者，可入塔检查。——档案馆 祈 代镇议会"
  }
 }

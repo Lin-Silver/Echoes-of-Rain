@@ -122,9 +122,7 @@ func _run() -> void:
 	bot.shot_lines = {"C20-05": "25_c20_qi_route_map_zh"}
 	await bot.start_world()  # back into town: C20 linkage
 	await bot.wait_idle()
-	await bot.walk_to(bot.tile_x(104))
-	await bot.use_id("tower_road")
-	await bot.wait_area("tower")
+	await bot.town_to_tower()
 	bot.shot_lines = {"C21-01": "26_c21_forecourt_zh"}
 	await bot.walk_to(bot.tile_x(7))
 	await bot.wait_idle()
