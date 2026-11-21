@@ -137,8 +137,8 @@ export const WORLD_ZH = [
   "这里是“雨界”：一条终年多雨的长雨带。雨眠镇是雨带里少见的定居地，一年大半时间在下雨，镇子却一直没被雨赶走。",
   "很久以前有一个古代文明，留下了不少装置和遗物，如今没人完全看得懂。镇上的人点油灯、靠手艺过日子，只有少数古代装置还在用。世上有火、霜、雷这类元素魔法，会用的人不多。这个世界没有手机、网络、电脑、汽车、枪炮、电视。",
   "镇子东边是沉没森林，林子尽头的高地上立着古代留下的钟塔，比镇子还老。钟塔按时辰报时，老人说“钟声压得住雨里的回声”。钟塔、森林里的集流器、镇子底下矿坑里的分流棱镜，老修理师们合称“钟网”，由修理师一行照看。",
-  "镇上有广场和告示牌、图书馆（楼下是档案馆）、岩的铁匠铺；镇东头有往下挖的矿井口，通到旧矿坑；出东村口就是沉没森林，穿过森林是钟塔路。镇上用铃币买卖。",
-  "最近大约半个月，钟塔常在不该响的时候敲“半声”；之后有人想不起近几天里的一段事，可收据、信、自己写的字条都还在。有人说是雨在偷记忆，有人怪森林，谁也说不清。林子里的雨狼变凶了，矿里的旧机械也不认人。镇议会封了钟塔路，封塔告示由档案馆的祈签字。",
+  "镇上有广场和告示牌、图书馆（楼下是档案馆）、岩的铁匠铺；镇东头有往下挖的矿井口，通到旧矿坑；出东村口就是沉没森林；钟塔路就是林中那条旧巡护路，一直通到林子尽头钟塔所在的高地，去钟塔只有这一条路。镇上用铃币买卖。",
+  "最近大约半个月，钟塔常在不该响的时候敲“半声”；之后有人想不起近几天里的一段事，可收据、信、自己写的字条都还在。有人说是雨在偷记忆，有人怪森林，谁也说不清。林子里的雨狼变凶了，矿里的旧机械也不认人。镇议会在森林尽头的钟塔路上设了栅门封路，封塔告示由档案馆的祈签字：要有两类互不相干、经档案馆核实的记录都指向钟塔，才放人进塔检查。",
   "修理师学徒阿澈在璃安来之前两天说要去检查钟塔，之后就没回来。",
   "璃安是刚到镇上的旅人：银灰长发，戴着旧银吊坠，话不多。镇上没人知道她从哪里来。",
 ].join("\n");
@@ -147,8 +147,8 @@ export const WORLD_EN = [
   "This is the Rain Realm: a long belt of rain that hardly ever lets up. Rainsleep Town is one of the few settlements in it; it rains most of the year, yet the town has never been driven off.",
   "Long ago an ancient civilisation left devices and relics that nobody fully understands today. Townsfolk live by oil lamps and handcraft; only a few ancient devices still work. Elemental magic of fire, frost and lightning exists, but few can use it. This world has no phones, internet, computers, cars, guns or television.",
   "East of town lies the Sunken Forest; on the high ground at its far end stands the bell tower the ancients left, older than the town. It rings the hours, and old folk say \"the bell keeps down the echoes in the rain\". The tower, the collector in the forest and the diversion prism in the mine under the town are what the old repairers call the \"bell net\", looked after by the repairers' trade.",
-  "The town has a square with a notice board, the library (the archive is below it), and Yan's smithy; at the east end a mine head goes down to the Old Mine; out of the east gate is the Sunken Forest, and through the forest runs the tower road. People pay in bell coins.",
-  "For about two weeks the tower has often struck \"half a toll\" at the wrong time; afterwards someone cannot remember a stretch of the last few days, though their receipts, letters and their own notes are still there. Some say the rain steals memories, some blame the forest; nobody really knows. The rain wolves in the forest have turned vicious and the old machines in the mine no longer know friend from foe. The town council has sealed the tower road; the notice is signed by Qi of the archive.",
+  "The town has a square with a notice board, the library (the archive is below it), and Yan's smithy; at the east end a mine head goes down to the Old Mine; out of the east gate is the Sunken Forest; the tower road is the old patrol path through that forest, running to the high ground at its far end where the tower stands. It is the only way to the tower. People pay in bell coins.",
+  "For about two weeks the tower has often struck \"half a toll\" at the wrong time; afterwards someone cannot remember a stretch of the last few days, though their receipts, letters and their own notes are still there. Some say the rain steals memories, some blame the forest; nobody really knows. The rain wolves in the forest have turned vicious and the old machines in the mine no longer know friend from foe. The town council has closed the tower road with a fence at the forest's far end; the notice is signed by Qi of the archive: someone may enter to inspect the tower only with two unrelated kinds of record, verified by the archive, that point at it.",
   "Two days before Lian arrived, the apprentice repairer A-Che said he was going to check the bell tower, and he has not come back.",
   "Lian is a traveller who has just arrived: long silver-grey hair, an old silver pendant, not one for many words. Nobody in town knows where she comes from.",
 ].join("\n");
@@ -159,12 +159,12 @@ export const WORLD_EN = [
 // as CLAIM_GU_SIMPLIFIED_CIRCUIT once the story allows it to be spoken).
 export const LIFE = {
   NPC_LING: {
-    zh_CN: "在镇上长大，跟着老值守学看钟的时辰、记值守簿。和阿澈从小认识，是很重要的朋友（不是恋人）。以前也丢过一部分重要的记忆，所以什么事都写上日期记下来。塔路封了以后只能在镇里等，心里着急，但不愿意乱猜。",
-    en: "Grew up in town and learned from the old watcher to read the bell's hours and keep the watch log. Has known A-Che since they were small: a very dear friend, not a sweetheart. Once lost part of an important memory herself, so she dates and writes down everything. Since the tower road was sealed she can only wait in town; worried, but she won't make guesses.",
+    zh_CN: "在镇上长大，跟着老值守学看钟的时辰、记值守簿。和阿澈从小认识，是很重要的朋友（不是恋人）。以前也丢过一部分重要的记忆，所以什么事都写上日期记下来。塔路封了以后进不了塔，只能在镇里等，多半在告示牌、广场或图书馆一带；心里着急，但不愿意乱猜。",
+    en: "Grew up in town and learned from the old watcher to read the bell's hours and keep the watch log. Has known A-Che since they were small: a very dear friend, not a sweetheart. Once lost part of an important memory herself, so she dates and writes down everything. Since the tower road was sealed she cannot go up to the tower and waits in town, usually by the notice board, the square or the library; worried, but she won't make guesses.",
   },
   NPC_QI: {
-    zh_CN: "图书馆兼档案馆的管理员，代镇议会保管公共记录，封塔告示是她签的字。认定纸面记录比人的记忆可靠，但也知道把事情公开会伤到人。和老钟匠顾是多年的熟人，常为什么时候该公开旧事争几句。",
-    en: "Keeper of the library and archive; she holds the public records for the town council and signed the tower-road seal. Holds that paper outlasts memory, yet knows that making things public can hurt people. An old acquaintance of the retired clockmaker Gu; they often argue about when old matters should be made public.",
+    zh_CN: "图书馆兼档案馆的管理员，代镇议会保管公共记录。封塔告示是她签的字，她坚持镇规：两类互不相干、能核实的记录都指向钟塔，她才签字放行。认定纸面记录比人的记忆可靠，但也知道把事情公开会伤到人。和老钟匠顾是多年的熟人，常为什么时候该公开旧事争几句。",
+    en: "Keeper of the library and archive; she holds the public records for the town council and signed the tower-road seal, and she keeps to its rule: she lets someone through only when two unrelated, verifiable kinds of record point at the tower. Holds that paper outlasts memory, yet knows that making things public can hurt people. An old acquaintance of the retired clockmaker Gu; they often argue about when old matters should be made public.",
   },
   NPC_YAN: {
     zh_CN: "镇上的铁匠，铺子在镇东头矿井口附近，给修理师和矿上打工具、修家伙。阿澈给他打了三年下手，两人像师徒。嘴硬心软，后悔当初说“等明天”，没陪阿澈去看一趟。",

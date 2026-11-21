@@ -1,13 +1,14 @@
 class_name GuideTrail
 extends Node2D
-## R23 quest guidance in the world: a trail of glowing motes laid on the
-## ground from Lian toward the current objective (GuideRules), flowing in its
-## direction, and a soft beacon over the target once it is close. Follows the
+## R23 quest guidance in the world: a line of glowing motes laid on the ground
+## from Lian all the way to the current objective (GuideRules), like a rope:
+## the motes stay where they are in the world, the line shortens as she
+## approaches and lengthens as she walks away; a pulse flows toward the
+## target, and a soft beacon stands over it once it is close. Follows the
 ## quest tracker setting (off: nothing is drawn). Purely visual.
 
-const STEP := 26.0         ## px between motes
-const MAX_MOTES := 16
-const START := 34.0        ## first mote this far ahead of Lian
+const STEP := 26.0         ## px between motes (fixed world places)
+const START := 20.0        ## a small gap at Lian's feet
 const BEACON_RANGE := 520.0
 const COL := Color(1.0, 0.86, 0.52)
 const COL_SOFT := Color(0.62, 0.86, 1.0)
@@ -35,53 +36,65 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## Mote positions on the ground from Lian toward the target (area coords).
+## The rope: motes on the ground at fixed world places (every STEP px of the
+## area, never relative to Lian), on every such place between her and the
+## target. Walking toward the target reels it in, walking away pays it out;
+## the motes themselves never slide with her.
 func motes() -> Array:
 	var out: Array = []
 	if target == Vector2.INF or player == null or area == null:
 		return out
-	var dx := target.x - player.position.x
-	var dist := absf(dx)
-	if dist < START + 8.0:
+	var x0 := player.position.x
+	var x1 := target.x
+	var dir := signf(x1 - x0)
+	if absf(x1 - x0) < START:
 		return out
-	var dir := signf(dx)
-	var n := mini(MAX_MOTES, int((dist - START) / STEP) + 1)
-	var last_y := player.position.y
-	for i in n:
-		var x := player.position.x + dir * (START + i * STEP)
-		var gy := area.ground_y_at(x)
-		# It follows steps up and down; at a cliff or a wall it stops.
-		if absf(gy - last_y) > 2.5 * area.tile:
-			break
-		last_y = gy
-		out.append(Vector2(x, gy - 6.0))
+	# first world slot past a small gap at Lian's feet, last slot before the target
+	var a := x0 + dir * START
+	var k0 := int(ceil(a / STEP)) if dir > 0 else int(floor(a / STEP))
+	var k1 := int(floor(x1 / STEP)) if dir > 0 else int(ceil(x1 / STEP))
+	var k := k0
+	while (dir > 0 and k <= k1) or (dir < 0 and k >= k1):
+		var x := k * STEP
+		out.append(Vector2(x, area.ground_y_at(x) - 6.0))
+		k += int(dir)
 	return out
+
+
+## Only the part of the rope near the screen is drawn (it can cross a whole area).
+const DRAW_RANGE := 640.0
 
 
 func _draw() -> void:
 	var pts := motes()
 	var n := pts.size()
 	var c := COL.lerp(COL_SOFT, 0.35 if via_exit else 0.0)
-	# a faint ribbon on the ground joins the motes
+	var dir := signf(target.x - player.position.x)
+	var px := player.position.x
+	# a faint line on the ground joins the motes (not across a cliff)
 	for i in range(1, n):
-		var edge0 := clampf(minf(i, n - i) / 3.0, 0.0, 1.0)
-		draw_line(pts[i - 1] + Vector2(0, 3), pts[i] + Vector2(0, 3), Color(c, 0.16 * edge0), 3.0)
+		if absf(pts[i].x - px) > DRAW_RANGE or absf(pts[i].y - pts[i - 1].y) > 2.5 * area.tile:
+			continue
+		var f0 := clampf(i / 2.0, 0.0, 1.0)
+		draw_line(pts[i - 1] + Vector2(0, 3), pts[i] + Vector2(0, 3), Color(c, 0.18 * f0), 3.0)
 	for i in n:
 		var p: Vector2 = pts[i]
-		# A pulse runs along the trail toward the target; both ends fade.
-		var wave := pow(maxf(0.0, sin(_t * 4.2 - i * 0.55)), 3.0)
-		var edge := clampf(minf(i + 1, n - i) / 3.0, 0.0, 1.0)
-		var a := (0.45 + 0.55 * wave) * edge
-		var bob := sin(_t * 3.0 + i) * 1.5
-		var q := p + Vector2(0, bob)
+		if absf(p.x - px) > DRAW_RANGE:
+			continue
+		# A pulse flows along the rope toward the target, anchored to the world
+		# (it does not shift as Lian walks); only the end at her feet fades in.
+		var wave := pow(maxf(0.0, sin(_t * 4.2 - dir * p.x / STEP * 0.55)), 3.0)
+		var a := (0.45 + 0.55 * wave) * clampf((i + 1) / 2.0, 0.0, 1.0)
+		var slot := int(round(p.x / STEP))
+		var q := p + Vector2(0, sin(_t * 3.0 + slot) * 1.5)
 		draw_circle(q, 11.0, Color(c, a * 0.16))
 		draw_circle(q, 6.0, Color(c, a * 0.35))
 		draw_circle(q, 3.6, Color(c, a))
 		draw_circle(q + Vector2(0, -1), 1.6, Color(1, 1, 1, a))
 		# a spark drifting up from every third mote
-		if i % 3 == (int(_t * 2.0) % 3):
-			var k := fmod(_t * 0.9 + i * 0.37, 1.0)
-			draw_circle(q + Vector2(sin(i * 1.7) * 4.0, -k * 26.0), 1.6, Color(c, (1.0 - k) * a))
+		if posmod(slot, 3) == (int(_t * 2.0) % 3):
+			var s := fmod(_t * 0.9 + slot * 0.37, 1.0)
+			draw_circle(q + Vector2(sin(slot * 1.7) * 4.0, -s * 26.0), 1.6, Color(c, (1.0 - s) * a))
 	if target != Vector2.INF and player != null and player.position.distance_to(target) < BEACON_RANGE:
 		_beacon(target)
 

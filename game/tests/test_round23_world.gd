@@ -135,6 +135,17 @@ func test_trail_points_to_the_next_step() -> void:
 	check(signf(motes[1].x - motes[0].x) == dir, "it runs toward her")
 	for m in motes:
 		check(absf(m.y - (w.area.ground_y_at(m.x) - 6.0)) < 0.5, "on the ground")
+		check(absf(fmod(m.x, GuideTrail.STEP)) < 0.01, "at a fixed world place (x %.1f)" % m.x)
+	check(absf(motes[-1].x - ling.position.x) <= GuideTrail.STEP, "the line runs all the way to her")
+	# Like a rope: walking toward her reels it in, the motes stay where they are.
+	var n0 := motes.size()
+	var kept: Vector2 = motes[-1]
+	check(await bot.walk_to(w.player.position.x + dir * 200.0, 6.0), "walk toward her")
+	var after: Array = w.guide.motes()
+	check(after.size() < n0, "shorter after walking toward her (%d -> %d)" % [n0, after.size()])
+	check(after.has(kept), "the far motes did not move")
+	check(await bot.walk_to(w.player.position.x - dir * 150.0, 6.0), "walk away")
+	check(w.guide.motes().size() > after.size(), "longer after walking away")
 	Settings.values["quest_tracker"] = false
 	await bot._frames(2)
 	check(not w.guide.visible, "tracker off: no trail")

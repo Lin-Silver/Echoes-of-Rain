@@ -27,7 +27,7 @@ Supersedes the task rows of Rounds 1–4 below, which stay as the historical rec
 
 ## Round 23 (2026-11-20)
 
-Opening scenes rewritten for background and motive; world relinked (east gate → forest → tower road at the forest's end; mine head dug into the town); AI prompts `zh-v8`/`en-v8` with shared world lore and per-NPC life; spells burst on walls; guide trail, NPC markers and a reworked map. Native suite 367 run / 346 passed / 0 failed / 21 skipped; playthrough 10/10; gateway 55/55. New lines await writer review; zh-v8/en-v8 not yet run against the real model; Web build checked only for load and Continue. Details: [Round 23 report](../progress/Round_23_World_Story_Guide.md).
+Opening scenes rewritten for background and motive; world relinked (east gate → forest → tower road at the forest's end; mine head dug into the town); AI prompts `zh-v8`/`en-v8` with shared world lore and per-NPC life; spells burst on walls; guide trail, NPC markers and a reworked map. Native suite 367 run / 346 passed / 0 failed / 21 skipped; playthrough 10/10; gateway 55/55. Real SenseNova probe of zh-v8/en-v8: 18/18 replies in-world and inside knowledge limits after one lore fix (v7 baseline failed three world questions). The guide trail is a world-anchored line from Lian to the objective. New lines await writer review; Web build checked only for load and Continue. Details: [Round 23 report](../progress/Round_23_World_Story_Guide.md).
 
 ## QA follow-up verification (2026-11-20)
 

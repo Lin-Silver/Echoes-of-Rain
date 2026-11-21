@@ -23,6 +23,9 @@ func _ready() -> void:
 	# 1. A new arrival: the trail toward the girl at the notice board.
 	await _start("town", 600, ["C01_STALL_SEEN", "ARRIVAL_NOTICE_SEEN"])
 	await _shot("01_trail_to_ling")
+	await bot.walk_to(bot.world.player.position.x + 260.0)
+	await bot._frames(20)
+	await _shot("01b_trail_reeled_in")
 	# 2. The mine head from the street, the dig and the portal.
 	var open := ["C01_STALL_SEEN", "ARRIVAL_NOTICE_SEEN", "MEET_LING", "QUEST_INVESTIGATIONS_OPEN", "CLASS_2", "FIRST_BELL_ANOMALY", "E_S_VERIFIED", "S_ARCHIVE_MISSING_PAGE_FOUND"]
 	await _start("town", 84 * 32, open)
