@@ -165,7 +165,10 @@ func test_ui_refusal_ask_tell_followup_appointment() -> void:
 					at["kind"] = AiClient.memory_kind(GameState.data, "NPC_LING", m)
 	GameState.state_changed.connect(on_commit)
 	ex = await _talk("tell qi what he said")
-	var pr: Dictionary = GameState.npc("NPC_LING")["memories"].filter(func(m: Dictionary) -> bool: return m["kind"] == "promise")[0]
+	# R24: the earlier ask errand is remembered too; this is the tell plan's promise.
+	var tell_id := String(GameState.npc("NPC_LING")["action_plan"]["event_id"])
+	var pr: Dictionary = GameState.npc("NPC_LING")["memories"].filter(func(m: Dictionary) -> bool:
+		return m["kind"] == "promise" and String(m["promise"].get("plan_event_id", "")) == tell_id)[0]
 	eq(pr["promise"]["steps"].size(), 2, "the promise covers the whole plan (move AND tell)")
 	check(await _until(func() -> bool: return _status() == "completed", 60 * 60), "she told Qi")
 	GameState.state_changed.disconnect(on_commit)

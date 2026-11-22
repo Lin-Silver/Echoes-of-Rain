@@ -30,7 +30,7 @@ FS="${EOR_FLOW_SCRIPT:-zh_flow_script_v1.json}"
 printf '{"label":"%s","provider":"%s","model":"%s","prompt":"%s","effort":"%s","thinking":"%s","json_mode":%s,"max_out":%s,"timeout_ms":%s,"script":"%s","started":"%s"}\n' \
   "$(basename "$D")" "$P" "$M" "$PR" "$EFF" "$TH" "$J" "$MO" "$TO" "$FS" "$(date -Iseconds)" > "$D/meta.json"
 env EOR_AI_PROVIDER=$P EOR_${PF}_MODEL=$M EOR_${PF}_PROMPT=$PR EOR_${PF}_PROMPT_EN=$PR EOR_${PF}_REASONING_EFFORT=$EFF EOR_${PF}_THINKING=$TH \
-  EOR_${PF}_JSON_MODE=$J EOR_${PF}_MAX_OUTPUT_TOKENS=$MO EOR_${PF}_TIMEOUT_MS=$TO EOR_${PF}_MAX_INPUT_TOKENS=4000 \
+  EOR_${PF}_JSON_MODE=$J EOR_${PF}_MAX_OUTPUT_TOKENS=$MO EOR_${PF}_TIMEOUT_MS=$TO EOR_${PF}_MAX_INPUT_TOKENS=16000 \
   EOR_${PF}_BUDGET_FILE=build/r20-evidence/$P/budget${EOR_LANE:-}.json EOR_EVAL_LOG="$D/eval_log.jsonl" \
   ALLOWED_ORIGINS="http://127.0.0.1:8060" node gateway/src/dev_server.mjs $PORT > "$D/gateway.txt" 2>&1 &
 GW=$!

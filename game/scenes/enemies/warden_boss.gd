@@ -190,6 +190,8 @@ func _timing(key: String) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if held():  # Enemy.held(): a scene is open
+		return
 	_clock += delta
 	_age_effects(delta)
 	if is_instance_valid(target):

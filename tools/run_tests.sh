@@ -26,7 +26,7 @@ if [ $E2E = 1 ]; then
   M2=$!
   trap 'kill $M1 $M2 2>/dev/null' INT TERM HUP EXIT
   sleep 2
-  set -- ${F:-test_ai_integration test_round11_visible_loop round15_wait round16_ui_loop round17_ui}
+  set -- ${F:-test_ai_integration test_round11_visible_loop round15_wait round16_ui_loop round17_ui round24_ai_turns}
   RC=0
   for f in "$@"; do
     LOG=build/test-logs/$TS-e2e-$f.txt

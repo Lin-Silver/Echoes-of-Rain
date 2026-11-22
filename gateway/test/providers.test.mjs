@@ -7,7 +7,7 @@ import { readFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import worker, { resetLimits } from "../src/worker.js";
-import { providerSettings, upstreamParams, PROVIDERS } from "../src/openai_provider.js";
+import { providerSettings, upstreamParams, PROVIDERS, fitMessages } from "../src/openai_provider.js";
 import { FileBudget } from "../src/budget_file.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("../../fixtures/ai_npc_cases.json", import.meta.url), "utf8"));
@@ -197,7 +197,9 @@ test("an overload refusal (Z.ai 1305) is retried once; a second one fails withou
   fakeUpstream(() => over());
   const e2 = zaiEnv({ ZAI_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("over.json", { max_attempts: 10 }) });
   for (let i = 0; i < 3; i++) assert.equal((await dialogue(e2, req())).status, 503);
-  assert.equal(upstream.length, 6, "each request tried twice");
+  // R24: a failed call is asked again (up to MAX_ATTEMPTS calls per reply), each call retrying its overload once.
+  assert.equal(upstream.length, 3 * 3 * 2, "each request: three calls, each tried twice");
+  assert.equal(e2.TOKEN_BUDGET.s.attempts, 9, "each call is its own budget attempt");
   assert.equal(e2.TOKEN_BUDGET.s.stopped, null, "overload is not this client's rate: no sticky stop");
   assert.equal(e2.TOKEN_BUDGET.s.log[0].code, "upstream_overloaded");
 });
@@ -338,7 +340,7 @@ test("R20 defaults: the selected models, prompt, thinking and caps apply when th
   assert.deepEqual([o.model, o.prompt, o.thinking, o.jsonMode, o.maxOut], ["glm-4.6", "zh-v5", "enabled", false, 800]);
 });
 
-test("reasoning overrun (limit reached, no answer): counted with its tokens, reported as unavailable (no fallback)", async () => {
+test("reasoning overrun (limit reached, no answer): asked again, every call counted with its tokens; unavailable only if all overrun", async () => {
   const overrun = () => {
     const ev = [{ choices: [{ delta: { reasoning: "想了很久很久……" } }] }, { choices: [{ delta: {}, finish_reason: "length" }] },
       { choices: [], usage: { prompt_tokens: 1000, completion_tokens: 3000, completion_tokens_details: { reasoning_tokens: 3000 } } }];
@@ -348,7 +350,8 @@ test("reasoning overrun (limit reached, no answer): counted with its tokens, rep
   const e = snEnv({ TOKEN_BUDGET: budget("o2.json") });
   assert.equal((await dialogue(e, req())).status, 503, "the player gets the usual unavailable line");
   assert.equal(e.TOKEN_BUDGET.s.log[0].code, "reasoning_overrun");
-  assert.equal(e.TOKEN_BUDGET.s.completion_tokens, 3000, "the spent tokens are counted");
+  assert.equal(e.TOKEN_BUDGET.s.attempts, 3, "R24: asked again up to three times");
+  assert.equal(e.TOKEN_BUDGET.s.completion_tokens, 3 * 3000, "the spent tokens of every call are counted");
 });
 
 test("zh-v7: a reply without decision and plan is plain talk (none); with a plan it stays undecided", async () => {
@@ -405,14 +408,21 @@ test("R23 zh-v8 / en-v8: the shared world in the static prefix, the NPC's own li
     for (const secret of ["维护舱", "维修舱", "maintenance bay", "简化", "simplif", "棱镜开裂", "cracked", "反转", "reversed"]) {
       assert.ok(!(world + LIFE.NPC_GU[loc]).toLowerCase().includes(secret), `${v}: common knowledge holds no secret (${secret})`);
     }
-    // A heavy turn (every claim, a long memory list, share candidates) still fits the 3000 cap.
+    // A heavy turn (every claim, a long memory list, share candidates) still fits the input cap
+    // (R24: SenseNova's maxIn is 16000, the user's call: tokens are not a constraint).
     const heavy = req({ locale: loc, known_claim_ids: ["CLAIM_CHE_MISSING", "CLAIM_CHE_SAID_OLD_TOWER", "CLAIM_BELL_MEMORY_LINK", "CLAIM_MINE_READINGS_ODD", "CLAIM_PRISM_CRACKED", "CLAIM_FOREST_REVERSE_LOAD", "CLAIM_TOWER_PROTECTIVE_PURPOSE", "CLAIM_CHE_ALIVE"],
       memory_summaries: Array.from({ length: 8 }, (_, i) => ({ kind: "player_request", summary: (loc === "en" ? "Lian asked about the bell and the notes again " : "璃安又问了钟声和笔记的事，") + i })),
       world_event_ids: ["FIRST_BELL_ANOMALY", "QUEST_INVESTIGATIONS_OPEN", "MEET_LING", "LING_LIBRARY_NIGHT", "E_F_VERIFIED", "E_M_VERIFIED", "GATHER_3", "C20_LINKED", "RESCUE_5"],
       allowed_template_ids: ["EV_LING_NOTE", "EV_LING_TRUST"] });
     heavy.npc_id = "NPC_CHE";
+    // R24: recent_turns are trimmed to fit (fitMessages); the cap is about the rest.
+    const turns = heavy.context.recent_turns;
+    delete heavy.context.recent_turns;
+    const cap = PROVIDERS.sensenova.defaults.maxIn;
     const n = estimateTokens(buildMessages(heavy, v));
-    assert.ok(n < 3000, `${v}: heavy request ${n} estimated tokens < 3000`);
+    assert.ok(n < cap, `${v}: heavy request ${n} estimated tokens < ${cap}`);
+    const withTurns = { ...heavy, context: { ...heavy.context, recent_turns: turns } };
+    assert.equal(estimateTokens(fitMessages(withTurns, v, cap)), estimateTokens(buildMessages(withTurns, v)), `${v}: with its recent turns it fits whole`);
     assert.deepEqual(normalizeOutput({ speech: "嗯。" }, v, req()).decision, { kind: "none" }, `${v}: v7 output shape`);
   }
 });
@@ -431,4 +441,86 @@ test("R20b: the size estimate counts English text at ~1 token per 3 characters, 
   const { estimateTokens } = await import("../src/prompts.js");
   assert.equal(estimateTokens([{ content: "阿澈".repeat(100) }]), 232);
   assert.equal(estimateTokens([{ content: "a".repeat(300) }]), 132);
+});
+
+// --- R24: hedged and retried replies (user: tokens are no constraint, quality is) ---
+
+const LEAK = '{"speech":"阿澈就在钟塔的维护舱里。","decision":{"kind":"none"}}';
+const CLEAN = '{"speech":"我不知道他现在在哪。","decision":{"kind":"none"}}';
+const USAGE = { prompt_tokens: 10, completion_tokens: 10 };
+// An SSE answer that arrives after `ms` (or is cut off when its call is aborted).
+function slow(content, ms, opts) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => resolve(sse(content, "reasoning", USAGE)), ms);
+    opts.signal.addEventListener("abort", () => { clearTimeout(t); reject(Object.assign(new Error("aborted"), { name: "AbortError" })); });
+  });
+}
+
+test("R24 hedge: a call still running after HEDGE_AFTER_MS gets a twin; the first good answer wins, the other is cancelled", async () => {
+  fakeUpstream((n, opts) => (n === 1 ? slow(CLEAN.replace("我不知道", "第一个"), 5000, opts) : slow(CLEAN, 30, opts)));
+  const logs = [];
+  const e = snEnv({ HEDGE_AFTER_MS: "60", SENSENOVA_TIMEOUT_MS: "20000", EVAL_LOG: (x) => logs.push(x), TOKEN_BUDGET: budget("h1.json", { timeout_ms: 20000 }) });
+  const t0 = Date.now();
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).speech, "我不知道他现在在哪。", "the twin's answer");
+  assert.ok(Date.now() - t0 < 2000, "not the slow call's 5 s");
+  assert.equal(upstream.length, 2);
+  assert.ok(upstream[0].signal.aborted, "the slow call is cancelled");
+  await new Promise((res) => setTimeout(res, 20));
+  assert.equal(e.TOKEN_BUDGET.s.attempts, 2, "two budget attempts");
+  assert.deepEqual(e.TOKEN_BUDGET.s.log.map((l) => l.code).sort(), ["", "hedge_cancelled"]);
+  assert.equal(e.TOKEN_BUDGET.s.reserved_tokens, 0, "every reservation released");
+  assert.deepEqual(logs[0].attempts.map((a) => a.outcome).sort(), ["hedge_cancelled", "ok"]);
+});
+
+test("R24 hedge: a quick answer starts no twin", async () => {
+  fakeUpstream((n, opts) => slow(CLEAN, 10, opts));
+  const e = snEnv({ HEDGE_AFTER_MS: "200", TOKEN_BUDGET: budget("h2.json") });
+  assert.equal((await dialogue(e, req())).status, 200);
+  assert.equal(upstream.length, 1);
+  assert.equal(e.TOKEN_BUDGET.s.attempts, 1);
+});
+
+test("R24 retry: a network failure, an unparsable answer, a leaked secret and a line cut mid-sentence are each asked again", async () => {
+  const CUT = '{"speech":"（沉默片刻，叹了口气）我认我的错，也签了名。可"   }';  // a real R24 sample
+  for (const [first, why] of [[null, "network"], ['{"oops"', "unusable"], [LEAK, "secret"], [CUT, "unfinished"]]) {
+    upstream = [];
+    fakeUpstream((n, opts) => {
+      if (n > 1) return slow(CLEAN, 5, opts);
+      if (first === null) throw new TypeError("fetch failed");
+      return slow(first, 5, opts);
+    });
+    const e = snEnv({ HEDGE_AFTER_MS: "5000", TOKEN_BUDGET: budget(`r-${why}.json`) });
+    const r = await dialogue(e, req());
+    assert.equal(r.status, 200, why);
+    assert.equal((await r.json()).speech, "我不知道他现在在哪。", `${why}: the second call's answer is shown`);
+    assert.equal(upstream.length, 2, `${why}: asked again once`);
+  }
+});
+
+test("R24 retry: if every call leaks, the player still gets the withheld line, never the secret", async () => {
+  fakeUpstream((n, opts) => slow(LEAK, 5, opts));
+  const e = snEnv({ HEDGE_AFTER_MS: "5000", TOKEN_BUDGET: budget("r-all.json") });
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200);
+  const speech = (await r.json()).speech;
+  assert.ok(!speech.includes("维护舱"), speech);
+  assert.equal(upstream.length, 3, "three calls, then give up");
+});
+
+test("R24 retry: a rate limit (rpm exhausted) is asked again after a pause; steady limiting still ends in 429", async () => {
+  const rpm = () => new Response('{"error":{"message":"rpm exhausted","type":"quota_exceeded_error","code":"8"}}', { status: 429 });
+  fakeUpstream((n, opts) => (n === 1 ? rpm() : slow(CLEAN, 5, opts)));
+  const e = snEnv({ HEDGE_AFTER_MS: "5000", RATE_RETRY_MS: "50", SENSENOVA_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("r-429.json", { timeout_ms: 20000 }) });
+  const t0 = Date.now();
+  const r = await dialogue(e, req());
+  assert.equal(r.status, 200, "answered after the pause");
+  assert.ok(Date.now() - t0 >= 50, "it waited first");
+  assert.equal(upstream.length, 2);
+  upstream = [];
+  fakeUpstream(() => rpm());
+  const e2 = snEnv({ HEDGE_AFTER_MS: "5000", RATE_RETRY_MS: "20", SENSENOVA_TIMEOUT_MS: "20000", TOKEN_BUDGET: budget("r-429b.json", { timeout_ms: 20000 }) });
+  assert.equal((await dialogue(e2, req())).status, 429, "limited every time: the player hears it is unavailable");
+  assert.equal(upstream.length, 3, "three calls at most");
 });

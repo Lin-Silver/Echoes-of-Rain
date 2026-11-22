@@ -46,7 +46,13 @@
             "status": "planned"
           }
         ]
-      }
+      },
+      "recent_turns": [
+        {
+          "player": "阿澈平时会在哪儿值守？",
+          "npc": "他爱待在钟室和塔顶的守望台。"
+        }
+      ]
     }
   },
   "model_response_proposal": {

@@ -5,7 +5,10 @@ extends RefCounted
 ## input (move, jump, dodge, attack, skill 1). It times its answers exactly,
 ## so it is a best case for a human player, not a difficulty measurement.
 
-static func fight(player: Player, e: Enemy, seconds: float) -> bool:
+## `tick` (optional) runs after every frame: the playthrough bot passes its
+## dialogue autopilot, so a scene that opens mid-fight is read and closed like a
+## player would (R24: enemies hold while a dialogue box is open).
+static func fight(player: Player, e: Enemy, seconds: float, tick: Callable = Callable()) -> bool:
 	var c := player.combat
 	var mage := c.class_id == "MAGE"
 	for i in int(seconds * 60.0):
@@ -83,6 +86,8 @@ static func fight(player: Player, e: Enemy, seconds: float) -> bool:
 			inp["skill_1"] = true
 		c.input_override = inp
 		await player.get_tree().physics_frame
+		if tick.is_valid():
+			await tick.call()
 	return false
 
 

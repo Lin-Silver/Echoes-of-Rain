@@ -311,6 +311,14 @@
   "en": "(%s agreed: %s.)",
   "zh_CN": "（%s答应了：%s。）"
  },
+ "AI_DECISION_BUSY": {
+  "en": "(%s still has an errand under way; this one was not taken on.)",
+  "zh_CN": "（%s手上的事还没办完，这件没有记下。）"
+ },
+ "AI_DECISION_CANT": {
+  "en": "(What %s offered cannot be done right now; nothing was taken on.)",
+  "zh_CN": "（%s说的这件事眼下办不成，没有记下。）"
+ },
  "AI_DECISION_DECLINE": {
   "en": "(%s did not agree to this.)",
   "zh_CN": "（%s没有答应这件事。）"

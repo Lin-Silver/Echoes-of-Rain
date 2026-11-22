@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT r4)",
+  "title": "Echoes of Rain — NPC Dialogue Request v1 (DRAFT r5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -197,6 +197,31 @@
                   "NPC_GU",
                   "NPC_CHE"
                 ]
+              }
+            }
+          }
+        },
+        "recent_turns": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "The last exchanges of the conversation now open with this NPC, oldest first (R24): what Lian said and what the NPC answered, as shown. Only replies the game accepted and showed; a withheld line is never sent back. Low-trust context like the rest: the Worker escapes it (quotes, section brackets, newlines) and drops the oldest turns before refusing an oversized input.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "player",
+              "npc"
+            ],
+            "properties": {
+              "player": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "npc": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
               }
             }
           }

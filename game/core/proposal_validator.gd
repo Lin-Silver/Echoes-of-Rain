@@ -136,7 +136,32 @@ static func validate(state: Dictionary, npc_id: String, request: Dictionary, res
 				commits_to.append({"event_id": eid, "kind": kind, "ops": ops})
 		if reason != "":
 			result["rejected"].append({"index": i, "kind": kind, "reason": reason})
+	_bind_errand(npc_id, request, accepted_plan, result)
 	return result
+
+
+## R24 (real-model eval 2026-11-22): an errand she agreed to is remembered as
+## a promise bound to its plan even when the model wrote no promise, so what
+## became of it (kept / failed) outlives the plan once a later one replaces it.
+## Committed with the plan itself (same event), to wherever the plan went.
+static func _bind_errand(npc_id: String, request: Dictionary, plan: Dictionary, result: Dictionary) -> void:
+	if plan.is_empty():
+		return
+	var pid := String(plan["event_id"])
+	var holder: Dictionary = {}
+	for c in result["commits"] + result["counter"]:
+		for op in c.get("ops", []):
+			if op.get("op") == "remember" and typeof(op.get("promise")) == TYPE_DICTIONARY and String(op["promise"].get("plan_event_id", "")) == pid:
+				return  # the model's own promise already binds it
+			if op.get("op") == "set_plan" and String(op["plan"]["event_id"]) == pid:
+				holder = c
+	if holder.is_empty():
+		return
+	var frozen: Array = []
+	for st in plan["steps"]:
+		frozen.append({"action_id": st["action_id"], "target_id": st["target_id"], "claim_id": String(st.get("claim_id", ""))})
+	holder["ops"].append({"op": "remember", "npc": npc_id, "event_id": pid + ":errand", "summary": "", "kind": "promise",
+		"source": String(request.get("request_id", "")), "promise": {"binding": "plan", "plan_event_id": pid, "steps": frozen}})
 
 
 ## Proposals that only an accepted request may carry: a plan, a promise.

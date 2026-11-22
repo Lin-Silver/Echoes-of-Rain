@@ -61,7 +61,12 @@ func check_status() -> String:
 
 
 ## Builds the whitelisted request body (contracts/npc_dialogue_request v1).
-func build_request(npc_id: String, player_text: String) -> Dictionary:
+## `recent_turns`: the conversation now open with this NPC, oldest first, as
+## [{player, npc}] (R24, request DRAFT r5); the last MAX_TURNS are sent.
+const MAX_TURNS := 8
+
+
+func build_request(npc_id: String, player_text: String, recent_turns: Array = []) -> Dictionary:
 	var s: Dictionary = GameState.data
 	var npc_state: Dictionary = s["npcs"][npc_id]
 	var memories: Array = []
@@ -124,6 +129,14 @@ func build_request(npc_id: String, player_text: String) -> Dictionary:
 	var plan: Variant = current_plan(s, npc_id)
 	if plan != null:
 		out["context"]["current_plan"] = plan
+	var turns: Array = []
+	for t in recent_turns.slice(-MAX_TURNS):
+		var said := String(t.get("player", "")).strip_edges().left(MAX_TEXT)
+		var answer := String(t.get("npc", "")).strip_edges().left(800)
+		if said != "" and answer != "":
+			turns.append({"player": said, "npc": answer})
+	if not turns.is_empty():
+		out["context"]["recent_turns"] = turns
 	return out
 
 
@@ -241,20 +254,20 @@ var _ticket := 0
 
 ## Starts a dialogue request and returns its ticket; the result arrives with
 ## reply_ready(ticket, result). Never mutates game state.
-func begin_dialogue(npc_id: String, player_text: String) -> int:
+func begin_dialogue(npc_id: String, player_text: String, recent_turns: Array = []) -> int:
 	_ticket += 1
-	_deliver(_ticket, npc_id, player_text)
+	_deliver(_ticket, npc_id, player_text, recent_turns)
 	return _ticket
 
 
-func _deliver(ticket: int, npc_id: String, player_text: String) -> void:
-	var r := await request_dialogue(npc_id, player_text)
+func _deliver(ticket: int, npc_id: String, player_text: String, recent_turns: Array) -> void:
+	var r := await request_dialogue(npc_id, player_text, recent_turns)
 	reply_ready.emit(ticket, r)
 
 
 ## Returns { ok, error, request, response }. Never mutates game state.
-func request_dialogue(npc_id: String, player_text: String) -> Dictionary:
-	var request := build_request(npc_id, player_text)
+func request_dialogue(npc_id: String, player_text: String, recent_turns: Array = []) -> Dictionary:
+	var request := build_request(npc_id, player_text, recent_turns)
 	if not enabled():
 		return {"ok": false, "error": "disabled", "request": request, "response": null}
 	if request["player_text"] == "":

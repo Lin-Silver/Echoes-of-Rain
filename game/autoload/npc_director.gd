@@ -60,6 +60,11 @@ func _tick_npc(npc_id: String) -> void:
 		return
 	var step: Dictionary = plan["steps"][idx]
 	if not _running.has(npc_id) or _running[npc_id]["index"] != idx:
+		# R24 (browser play, real model): Ling agreed, walked to the library and
+		# asked Qi while the talk box was still open, then answered from there.
+		# No next step starts while Lian is talking with her.
+		if Enemy.held() and String(Enemy.talk_box.get("talking_to")) == npc_id:
+			return
 		_start_step(npc_id, plan, idx, step)
 		return
 	_continue_step(npc_id, plan, idx, step)

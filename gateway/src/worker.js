@@ -136,33 +136,165 @@ async function handleDialogue(request, env) {
     }
   } else {
     // One fixed model (R20b, user decision): no fallback provider.
-    const tb = env.TOKEN_BUDGET.reserve();
-    if (!tb.ok) {
-      lim.settle(0, true);
-      return json(request, env, 429, { error: tb.reason });
-    }
     const meta = { provider, model: ps.model, prompt: promptFor(ps, body), npc: body.npc_id, request_id: body.request_id };
+    let best;
     try {
-      out = await openaiGenerate(body, env, provider);
-      env.TOKEN_BUDGET.settle({ ...meta, ok: true, prompt_tokens: out.usage.prompt_tokens, completion_tokens: out.usage.completion_tokens,
-        reasoning_tokens: out.usage.reasoning_tokens, cached_tokens: out.usage.cached_tokens, ms: out.ms });
-      lim.settle(1);
+      best = await generateBest(body, env, provider, ps, meta);
     } catch (e) {
       const code = e instanceof ProviderError ? e.code : "provider_error";
-      // A reasoning overrun spent its tokens: they are counted.
-      env.TOKEN_BUDGET.settle({ ...meta, ok: false, code, ms: e?.detail?.timing?.total_ms || 0,
-        prompt_tokens: e?.detail?.usage?.prompt_tokens || 0, completion_tokens: e?.detail?.usage?.completion_tokens || 0 });
       lim.settle(0, true);
-      log({ route: "upstream", provider, model: ps.model, error: code, timing: e?.detail?.timing || null });
-      evalLog(env, ps, body, { error: code, detail: e?.detail || null });
+      log({ route: "upstream", provider, model: ps.model, error: code, timing: e?.detail?.timing || null, attempts: e?.attempts || null });
+      evalLog(env, ps, body, { error: code, detail: { ...(e?.detail || {}), attempts: e?.attempts || null } });
       return json(request, env, code === "rate_limited" ? 429 : 503, { error: "provider_unavailable" });
     }
+    if (best.refused) {
+      lim.settle(0, true);
+      return json(request, env, 429, { error: best.refused });
+    }
+    out = best.out;
+    lim.settle(1);
   }
   const response = shapeResponse(body, out);
   if (ps) evalLog(env, ps, body, { out, response });
   const bad = validateDialogueResponse(response);
   if (bad) return json(request, env, 503, { error: "invalid_model_output" });
   return json(request, env, 200, response);
+}
+
+// R24 (user decision: tokens are no constraint, reply quality is): a reply is
+// the first ACCEPTABLE answer of up to MAX_ATTEMPTS calls to the one model.
+// - A call still running after HEDGE_AFTER_MS gets an identical twin: the
+//   median SenseNova answer takes ~5.7 s and 90% finish within ~8 s (R24
+//   evaluation, 281 calls), but some reason for 30 s or more (Round 20: 42 of
+//   662), and a fresh call is usually quick.
+// - A call that fails (network, reasoning overrun, timeout) or whose answer is
+//   unusable (nothing parsable, a line that stops mid-sentence, or a line that
+//   would give away a secret the NPC may not tell) is asked again instead of
+//   showing a non-answer or half a sentence.
+// - A call refused for the provider's rate (SenseNova "rpm exhausted") is
+//   asked again after a pause (RATE_RETRY_MS, then twice that), while the
+//   reply's time allows: the limit is per minute and soon free again.
+// Each call reserves and settles its own budget attempt; a call cancelled
+// because its twin answered first is settled as "hedge_cancelled".
+export const HEDGE_AFTER_MS = 8000;
+export const MAX_ATTEMPTS = 3;
+const MIN_LEFT_MS = 3000;
+// A finished line ends like a sentence. Of 1171 logged real replies (R20-R24)
+// exactly one did not: "…也签了名。可" (the model stopped mid-sentence).
+const FINISHED = /[。！？…!?.~～」』”"'）)—]\s*$/;
+export const RATE_RETRY_MS = 3000;
+const NO_RETRY = ["auth_rejected", "quota_exhausted", "insufficient_balance", "no_key", "unknown_provider", "input_too_large"];
+
+async function generateBest(body, env, provider, ps, meta) {
+  const deadline = Date.now() + ps.timeoutMs;
+  const hedgeMs = Number(env.HEDGE_AFTER_MS ?? HEDGE_AFTER_MS);  // server env only (tests, tuning)
+  const known = body.context.known_claim_ids || [];
+  const running = new Map();  // n -> { ctrl, promise }
+  const attempts = [];
+  let started = 0;
+  let lastLaunch = 0;
+  let lastErr = null;
+  let fallback = null;
+  let best = null;
+  let refused = null;
+  let noTwin = false;  // no further call possible (attempts, time or budget)
+  let pauseMs = 0;  // set after a rate limit: wait this long before the next call
+  let rateHits = 0;
+  const settleBudget = (n, r, outcome) => {
+    const u = r.out ? r.out.usage : r.err?.detail?.usage || {};
+    const code = r.out ? (outcome === "ok" ? "" : outcome) : outcome;
+    env.TOKEN_BUDGET.settle({ ...meta, ok: Boolean(r.out), code, prompt_tokens: u.prompt_tokens || 0, completion_tokens: u.completion_tokens || 0,
+      reasoning_tokens: u.reasoning_tokens || 0, cached_tokens: u.cached_tokens || 0, ms: Date.now() - r.t0 });
+    attempts.push({ n, ms: Date.now() - r.t0, outcome });
+  };
+  const launch = () => {
+    const left = deadline - Date.now();
+    if (started >= MAX_ATTEMPTS || (started > 0 && left < MIN_LEFT_MS)) {  // the first call always runs
+      noTwin = true;
+      return false;
+    }
+    const tb = env.TOKEN_BUDGET.reserve();
+    if (!tb.ok) {
+      refused = refused || tb.reason;
+      noTwin = true;
+      return false;
+    }
+    const n = ++started;
+    const ctrl = new AbortController();
+    const t0 = Date.now();
+    lastLaunch = t0;
+    const promise = openaiGenerate(body, env, provider, { signal: ctrl.signal, timeoutMs: left })
+      .then((out) => ({ n, out, t0 }), (err) => ({ n, err, t0 }));
+    running.set(n, { ctrl, promise });
+    return true;
+  };
+  if (!launch()) return { refused };
+  while (running.size) {
+    const waitMs = noTwin ? null : Math.max(0, lastLaunch + hedgeMs - Date.now());
+    let timer = null;
+    const tick = waitMs === null ? null : new Promise((res) => { timer = setTimeout(() => res(null), waitMs); });
+    const r = await Promise.race([...[...running.values()].map((x) => x.promise), ...(tick ? [tick] : [])]);
+    clearTimeout(timer);
+    if (r === null) {  // still nothing after HEDGE_AFTER_MS: start a twin
+      launch();
+      continue;
+    }
+    if (handle(r)) return finish();
+    if (pauseMs && !running.size) {
+      const wait = Math.min(pauseMs, deadline - Date.now() - MIN_LEFT_MS);
+      pauseMs = 0;
+      if (wait > 0) {
+        await new Promise((res) => setTimeout(res, wait));
+        launch();
+      }
+    }
+  }
+  if (fallback) return finish(fallback);
+  const e = lastErr instanceof ProviderError ? lastErr : new ProviderError("provider_error", 503);
+  e.attempts = attempts;
+  throw e;
+
+  // true when r is the answer to keep
+  function handle(r) {
+    running.delete(r.n);
+    if (r.err) {
+      const code = r.err instanceof ProviderError ? r.err.code : "provider_error";
+      settleBudget(r.n, r, code);
+      lastErr = r.err;
+      if (code === "rate_limited") {
+        rateHits += 1;
+        pauseMs = Number(env.RATE_RETRY_MS ?? RATE_RETRY_MS) * rateHits;
+        return false;
+      }
+      if (NO_RETRY.includes(code)) {
+        for (const [, x] of running) x.ctrl.abort();
+        return false;
+      }
+      if (!running.size) launch();
+      return false;
+    }
+    const speech = typeof r.out.speech === "string" ? r.out.speech : "";
+    const why = !r.out.parse_ok || !speech ? "retry_unusable" : leaksSecret(speech, known) ? "retry_secret"
+      : !FINISHED.test(speech) ? "retry_unfinished" : "ok";
+    settleBudget(r.n, r, why);
+    if (why === "ok") {
+      best = r.out;
+      return true;
+    }
+    fallback = fallback || r.out;
+    if (!running.size) launch();
+    return false;
+  }
+
+  function finish(out = best) {
+    // The twins still running are cancelled; their budget attempts settle when they stop.
+    for (const [n, x] of running) {
+      x.ctrl.abort();
+      x.promise.then((r) => settleBudget(n, r, "hedge_cancelled"));
+    }
+    running.clear();
+    return { out: { ...out, attempts } };
+  }
 }
 
 /** Local evaluation log (dev server only; never in the deployed Worker): the
@@ -176,7 +308,7 @@ function evalLog(env, ps, req, { out, response, error, detail }) {
     raw_proposals: out ? out.proposals : [], usage: out ? out.usage : null, ms: out ? out.ms : 0,
     timing: out ? out.timing : detail?.timing || null, upstream_detail: detail || null,
     upstream_params: out ? out.upstream_params : detail?.upstream_params || null,
-    shaped: response || null,
+    shaped: response || null, attempts: out ? out.attempts || null : detail?.attempts || null,
   });
 }
 

@@ -436,3 +436,31 @@ func test_short_choices_share_rows_and_keep_the_speakers_visible() -> void:
 	check(tops[2] >= feet, "two short options: the box stays below the speakers' feet (top %d, feet %d)" % [tops[2], feet])
 	check(tops[5] >= 280.0, "five options: the box stays in the lower half (top %d)" % tops[5])
 	await _stop(w)
+
+
+func test_enemies_hold_while_a_conversation_is_open() -> void:
+	# R24 browser play: a wolf killed Lian while she typed to Ling (an AI reply
+	# can take half a minute). While the box is open nothing attacks or lands.
+	var w := await _world("town", 20 * 32)
+	var wolf := EnemyTypes.create("RAIN_WOLF")
+	w.area.add_child(wolf)
+	wolf.global_position = w.player.global_position + Vector2(40, 0)
+	w._hook_enemy(wolf)
+	var full: int = w.player.combat.hp
+	w.dialogue.show_lines(["C02-06"], "NPC_LING")
+	await get_tree().physics_frame
+	var at := wolf.global_position
+	for i in 180:
+		await get_tree().physics_frame
+	eq(w.player.combat.hp, full, "three seconds beside a wolf with the box open: no damage")
+	eq(wolf.global_position, at, "the wolf stands still")
+	eq(w.player.combat.receive_hit(Hit.make(30.0, wolf, Vector2.ZERO)), 0, "a hit already on its way does not land either")
+	w.dialogue._advance.emit()
+	var hurt := false
+	for i in 300:
+		await get_tree().physics_frame
+		if w.player.combat.hp < full:
+			hurt = true
+			break
+	check(hurt, "the box closed: the wolf fights again")
+	await _stop(w)

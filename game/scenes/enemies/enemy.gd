@@ -9,6 +9,16 @@ signal defeated(enemy: Enemy)
 signal damaged(amount: int, element_reaction: String)
 
 const PLAYER_HURT_MASK := 4
+## The world's dialogue box (set by the world). While it is open, a
+## conversation or story scene, enemies stand still and Lian takes no hits: an
+## AI reply can take half a minute, and in R24 browser play a wolf killed Lian
+## while she typed to Ling, who follows her into fights. Read live, so a scene
+## that just closed never blocks the next frame's blow.
+static var talk_box: Node = null
+
+
+static func held() -> bool:
+	return is_instance_valid(talk_box) and bool(talk_box.get("active"))
 
 var enemy_id := "ENEMY"
 var max_hp := 40
@@ -219,6 +229,8 @@ func _shape_points() -> PackedVector2Array:
 
 
 func _physics_process(delta: float) -> void:
+	if held():
+		return
 	_t += delta * _slow_mult
 	_slow_time -= delta
 	if _slow_time <= 0.0:

@@ -251,7 +251,9 @@ func _run_steps(steps: Array) -> void:
 		elif step.has("play"):
 			await _run_steps(Loc.sequences[step["play"]]["steps"])
 		elif step.has("free_talk"):
-			await _free_talk(String(step["free_talk"]))
+			talking_to = String(step["free_talk"])
+			await _free_talk(talking_to)
+			talking_to = ""
 
 
 ## --- Story illustrations ------------------------------------------------------
@@ -306,6 +308,9 @@ static func portrait_for(speaker_id: String, expression: String = "neutral") -> 
 
 ## Speaker id of the line on screen (NPC bodies play their talk strip).
 var current_speaker := ""
+## R24: the NPC Lian is talking with freely; an errand agreed in the talk
+## starts once it ends (NpcDirector), not while she is still answering.
+var talking_to := ""
 
 
 func _show_text(speaker: String, text: String, tag: String, line_id: String = "", speaker_id: String = "") -> void:
@@ -428,6 +433,10 @@ func _free_talk(npc_id: String) -> void:
 		await _show_text("", tr("AI_DISABLED"), "")
 		await _offline_line(npc_id)
 		return
+	# This conversation's exchanges, sent back so the NPC remembers what was just
+	# said (R24 play: Ling could not tell what "that place" was). Only lines
+	# the game accepted and showed; a withheld line never goes back.
+	var turns: Array = []
 	while true:
 		_mode = "input"
 		_more.visible = false
@@ -454,7 +463,7 @@ func _free_talk(npc_id: String) -> void:
 		_tag.text = tr("DIALOGUE_WAIT_CANCEL_HINT")
 		_input.release_focus()  # a focused (hidden) LineEdit would take the Esc
 		_mode = "waiting"
-		_wait_ticket = AiClient.begin_dialogue(npc_id, said)
+		_wait_ticket = AiClient.begin_dialogue(npc_id, said, turns)
 		Audio.set_loop("ai_wait", true)
 		var r: Dictionary = await _ai_reply
 		Audio.set_loop("ai_wait", false)
@@ -474,6 +483,9 @@ func _free_talk(npc_id: String) -> void:
 			await _show_text("", tr("AI_RESPONSE_REJECTED"), tag)
 			continue
 		var speech: String = result["speech"] if not result["speech_blocked"] else tr("AI_SPEECH_WITHHELD")
+		if not result["speech_blocked"] and speech != "":
+			turns.append({"player": said, "npc": speech})
+			turns = turns.slice(-AiClient.MAX_TURNS)
 		await _show_text(npc_name, speech, tag, "", npc_id)
 		last_ai["decision_line"] = ""
 		last_ai["confirmed"] = []
@@ -483,7 +495,8 @@ func _free_talk(npc_id: String) -> void:
 
 ## R17: what she decided is stated by the game, from the same structured
 ## decision that decides what happens and what is remembered:
-##   accept  - "(Ling agreed: …)" for a plan that now runs; an appointment
+##   accept  - "(Ling agreed: …)" for a plan that now runs (R24: a plan that
+##             could not be taken on is said so); an appointment
 ##             without a plan is the player's to confirm (default: no; Esc: no);
 ##   counter - "(Ling suggests something else instead: …)" and the player
 ##             chooses; only then does the suggestion run / is it remembered;
@@ -499,6 +512,12 @@ func _show_decision(npc_id: String, npc_name: String, result: Dictionary) -> voi
 		"accept":
 			if not plan_steps.is_empty():
 				line = tr("AI_DECISION_ACCEPT") % [npc_name, AiClient.promise_text(plan_steps)]
+			else:
+				# R24: she said yes but the plan could not be taken on: say so
+				# instead of leaving the player waiting for an errand that never runs.
+				for r in result.get("rejected", []):
+					if r["kind"] == "action_plan":
+						line = tr("AI_DECISION_BUSY" if r["reason"] == "plan_in_progress" else "AI_DECISION_CANT") % npc_name
 		"decline":
 			line = tr("AI_DECISION_DECLINE") % npc_name
 		"counter":

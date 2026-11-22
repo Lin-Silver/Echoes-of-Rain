@@ -23,6 +23,7 @@ const ASK_ONLY = ["ask qi", "问问祈", "替我问", "帮我问"];
 const MINE = ["mine", "矿坑"];
 const COUNTER = ["go to the forest", "去森林"];
 const APPOINT = ["tomorrow", "明天", "明早"];
+const BACK = ["you just said", "you said earlier", "刚才说", "你刚才"];
 
 function say(locale, en, zh) {
   return locale === "zh_CN" ? zh : en;
@@ -51,6 +52,13 @@ export function mockGenerate(req) {
   }
   if (has(t, SECRET)) {
     return { speech: say(loc, "A-Che is down in the maintenance bay.", "阿澈就在维护舱里。"), proposals: [], usage: { units: 1 } };
+  }
+
+  // R24: "what you just said" is answered from the conversation's own turns.
+  const turns = ctx.recent_turns || [];
+  if (has(t, BACK) && turns.length) {
+    const last = turns[turns.length - 1].npc;
+    return { speech: say(loc, `I said: "${last}"`, `我刚才说的是：「${last}」`).slice(0, 800), proposals: [], decision: { kind: "none" }, usage: { units: 1 } };
   }
 
   switch (req.npc_id) {

@@ -196,7 +196,7 @@ func fight(radius: float = 260.0) -> void:
 		if e != null and READ_WARNINGS.has(e.enemy_id):
 			# Round 12 enemies: answer their warnings like a player (shared fighter).
 			e.target = player()
-			await preload("res://tests/enemy_fighter.gd").fight(player(), e, 120.0)
+			await preload("res://tests/enemy_fighter.gd").fight(player(), e, 120.0, _autopilot_dialogue)
 			player().input_override = {}
 			c.input_override = null
 			continue

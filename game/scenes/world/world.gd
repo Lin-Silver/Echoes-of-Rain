@@ -111,6 +111,7 @@ func _ready() -> void:
 	dialogue = DialogueBox.new()
 	dialogue.host = self
 	add_child(dialogue)
+	Enemy.talk_box = dialogue  # enemies hold while it is open
 	dialogue.finished.connect(func() -> void: player.control_enabled = true)
 	_build_pause_menu()
 	var pause_input := preload("res://scenes/world/pause_input.gd").new()
@@ -156,6 +157,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # menus outside the world use the pointer
+	Enemy.talk_box = null
 	NpcDirector.active = false
 	if NpcDirector.npc_move_requested.is_connected(_on_npc_move_requested):
 		NpcDirector.npc_move_requested.disconnect(_on_npc_move_requested)

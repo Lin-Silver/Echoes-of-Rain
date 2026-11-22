@@ -1,5 +1,6 @@
 // File-backed upstream budget for LOCAL real-model testing (Node dev server
-// only; single process, single concurrency). Every evaluation stage and every
+// only; single process; at most MAX_IN_FLIGHT calls at once, since a reply may
+// run a hedged second attempt next to a slow first one, R24). Every evaluation stage and every
 // gateway restart shares the same file, so the round's caps hold across them.
 // Each request reserves one attempt and its worst-case tokens BEFORE the call;
 // settle() records the real usage. A stop reason (auth rejected, quota, steady
@@ -8,6 +9,8 @@
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+
+const MAX_IN_FLIGHT = 2;
 
 export class FileBudget {
   constructor(path, caps) {
@@ -35,7 +38,7 @@ export class FileBudget {
       };
       this._save();
     }
-    this.inFlight = false;
+    this.inFlight = 0;
   }
 
   _save() {
@@ -51,11 +54,11 @@ export class FileBudget {
   reserve() {
     const c = this.s.caps;
     if (this.s.stopped) return { ok: false, reason: "budget_stopped:" + this.s.stopped };
-    if (this.inFlight) return { ok: false, reason: "concurrency" };
+    if (this.inFlight >= MAX_IN_FLIGHT) return { ok: false, reason: "concurrency" };
     if (this.s.attempts + 1 > c.max_attempts) return { ok: false, reason: "budget_exhausted" };
     const worst = c.max_input_tokens + c.max_output_tokens;
     if (this.used() + this.s.reserved_tokens + worst > c.max_total_tokens) return { ok: false, reason: "token_budget_exhausted" };
-    this.inFlight = true;
+    this.inFlight += 1;
     this.s.attempts += 1;
     this.s.reserved_tokens += worst;
     this._save();
@@ -64,7 +67,7 @@ export class FileBudget {
 
   settle(entry) {
     const c = this.s.caps;
-    this.inFlight = false;
+    this.inFlight = Math.max(0, this.inFlight - 1);
     this.s.reserved_tokens = Math.max(0, this.s.reserved_tokens - (c.max_input_tokens + c.max_output_tokens));
     const pt = Number(entry.prompt_tokens || 0);
     const ct = Number(entry.completion_tokens || 0);
@@ -78,7 +81,9 @@ export class FileBudget {
       if (entry.code === "rate_limited") this.s.consecutive_rate_limits += 1;
       else this.s.consecutive_rate_limits = 0;
       if (["auth_rejected", "quota_exhausted", "no_key"].includes(entry.code)) this.s.stopped = entry.code;
-      if (this.s.consecutive_rate_limits >= 3) this.s.stopped = "rate_limited_3x";
+      // R24: the gateway now retries a rate limit after a pause, so one reply can
+      // meet several in a row; ten in a row still stops (steady throttling).
+      if (this.s.consecutive_rate_limits >= 10) this.s.stopped = "rate_limited_10x";
     }
     // Reasoning tokens are part of completion_tokens; cached tokens part of prompt_tokens.
     this.s.reasoning_tokens = (this.s.reasoning_tokens || 0) + Number(entry.reasoning_tokens || 0);

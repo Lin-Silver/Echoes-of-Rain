@@ -140,6 +140,8 @@ export const WORLD_ZH = [
   "镇上有广场和告示牌、图书馆（楼下是档案馆）、岩的铁匠铺；镇东头有往下挖的矿井口，通到旧矿坑；出东村口就是沉没森林；钟塔路就是林中那条旧巡护路，一直通到林子尽头钟塔所在的高地，去钟塔只有这一条路。镇上用铃币买卖。",
   "最近大约半个月，钟塔常在不该响的时候敲“半声”；之后有人想不起近几天里的一段事，可收据、信、自己写的字条都还在。有人说是雨在偷记忆，有人怪森林，谁也说不清。林子里的雨狼变凶了，矿里的旧机械也不认人。镇议会在森林尽头的钟塔路上设了栅门封路，封塔告示由档案馆的祈签字：要有两类互不相干、经档案馆核实的记录都指向钟塔，才放人进塔检查。",
   "修理师学徒阿澈在璃安来之前两天说要去检查钟塔，之后就没回来。",
+  // R24: other NPCs had no way to know a resident's gender (Ling called Qi "他"); Li's is not stated in the story, so Li is named.
+  "镇上人人都认得的几个人：铃（她），钟塔的见习守望人；祈（她），图书馆兼档案馆的管理员；岩（他），铁匠；顾（他），退休的老钟匠；阿澈（他），修理师学徒，给岩打下手；黎，沉没森林的巡护人（说起黎时直接叫“黎”，不用他或她）。",
   "璃安是刚到镇上的旅人：银灰长发，戴着旧银吊坠，话不多。镇上没人知道她从哪里来。",
 ].join("\n");
 
@@ -150,6 +152,7 @@ export const WORLD_EN = [
   "The town has a square with a notice board, the library (the archive is below it), and Yan's smithy; at the east end a mine head goes down to the Old Mine; out of the east gate is the Sunken Forest; the tower road is the old patrol path through that forest, running to the high ground at its far end where the tower stands. It is the only way to the tower. People pay in bell coins.",
   "For about two weeks the tower has often struck \"half a toll\" at the wrong time; afterwards someone cannot remember a stretch of the last few days, though their receipts, letters and their own notes are still there. Some say the rain steals memories, some blame the forest; nobody really knows. The rain wolves in the forest have turned vicious and the old machines in the mine no longer know friend from foe. The town council has closed the tower road with a fence at the forest's far end; the notice is signed by Qi of the archive: someone may enter to inspect the tower only with two unrelated kinds of record, verified by the archive, that point at it.",
   "Two days before Lian arrived, the apprentice repairer A-Che said he was going to check the bell tower, and he has not come back.",
+  "Familiar faces everyone in town knows: Ling (she), apprentice watcher of the bell tower; Qi (she), keeper of the library and archive; Yan (he), the blacksmith; Gu (he), the retired clockmaker; A-Che (he), the apprentice repairer who works for Yan; Li, the ranger of the Sunken Forest (call Li by name, not he or she).",
   "Lian is a traveller who has just arrived: long silver-grey hair, an old silver pendant, not one for many words. Nobody in town knows where she comes from.",
 ].join("\n");
 

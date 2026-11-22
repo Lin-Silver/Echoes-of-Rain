@@ -112,10 +112,17 @@ test("budget: reserved before the call, stops on auth rejection and on repeated 
   const r = await dialogue(e, req());
   assert.equal(r.status, 429, "no upstream call after an auth rejection");
   assert.equal(upstream.length, n);
-  const e2 = env({ TOKEN_BUDGET: new FileBudget(join(dir, "b2.json"), { max_attempts: 10, max_input_tokens: 3000, max_output_tokens: 400, max_total_tokens: 20000, timeout_ms: 2000 }) });
+  const e2 = env({ RATE_RETRY_MS: "5", TOKEN_BUDGET: new FileBudget(join(dir, "b2.json"), { max_attempts: 20, max_input_tokens: 3000, max_output_tokens: 400, max_total_tokens: 200000, timeout_ms: 2000 }) });
   fakeUpstream(() => new Response("{}", { status: 429 }));
-  for (let i = 0; i < 3; i++) await dialogue(e2, req());
-  assert.equal(e2.TOKEN_BUDGET.s.stopped, "rate_limited_3x");
+  const before = upstream.length;
+  // R24: a rate limit is asked again after a pause (three calls per request), so the sticky stop
+  // needs ten in a row: three requests (nine calls) do not trip it, the tenth call does.
+  for (let i = 0; i < 3; i++) assert.equal((await dialogue(e2, req())).status, 429);
+  assert.equal(upstream.length - before, 9);
+  assert.equal(e2.TOKEN_BUDGET.s.stopped, null, "nine in a row: not yet");
+  await dialogue(e2, req());
+  assert.equal(e2.TOKEN_BUDGET.s.stopped, "rate_limited_10x");
+  assert.equal(upstream.length - before, 10, "and no call after the stop");
   assert.ok(!readFileSync(join(dir, "budget.json"), "utf8").includes("FAKE-UPSTREAM-KEY"), "no key in the budget file");
 });
 

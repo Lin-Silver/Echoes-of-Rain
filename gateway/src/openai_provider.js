@@ -34,7 +34,8 @@ export const PROVIDERS = {
     // R20 selection (the single fixed model, no fallback; R23: Chinese zh-v8, English en-v8):
     // 6.8-flash, minimal reasoning (cannot be turned off; reasoning shares max_tokens), json
     // mode, the answer recovered from the reasoning field when it lands there.
-    defaults: { model: "sensenova-6.8-flash", prompt: "zh-v8", maxIn: 3000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
+    // R24: maxIn 16000 (user: tokens are no constraint), so a long conversation's turns are not dropped.
+    defaults: { model: "sensenova-6.8-flash", prompt: "zh-v8", maxIn: 16000, maxOut: 3000, timeoutMs: 45000, temperature: 0.6, jsonMode: true, effort: "minimal", jsonFromReasoning: true },
   },
   // R20b: VyceAI (OpenAI-compatible aggregator). Reasoning field read as either name.
   vyce: {
@@ -90,6 +91,18 @@ export function providerSettings(env, id) {
 /** The prompt version for this request: English requests use promptEn. */
 export function promptFor(s, req) {
   return req && req.context && req.context.locale === "en" ? s.promptEn : s.prompt;
+}
+
+/** The messages within maxIn: the oldest recent_turns go first (R24); only
+ * when the request is too large without any of them is it refused (null). */
+export function fitMessages(req, version, maxIn) {
+  const turns = (req.context && req.context.recent_turns) || [];
+  for (let keep = turns.length; keep >= 0; keep--) {
+    const r = keep === turns.length ? req : { ...req, context: { ...req.context, recent_turns: turns.slice(turns.length - keep) } };
+    const messages = buildMessages(r, version);
+    if (estimateTokens(messages) <= maxIn) return messages;
+  }
+  return null;
 }
 
 /** What may be shown in /v1/status and logs (never the key). */
@@ -148,16 +161,23 @@ const KEEP_HEADER = /ratelimit|credit|quota|remaining|request-id/i;
  * answer text. Returns {speech, decision, proposals, parse_ok, usage, raw,
  * ms, timing, upstream_params}.
  */
-export async function openaiGenerate(req, env, id) {
+export async function openaiGenerate(req, env, id, opts = {}) {
   const s = providerSettings(env, id);
   if (!s) throw new ProviderError("unknown_provider", 503);
   if (!s.key) throw new ProviderError("no_key", 503);
   const version = promptFor(s, req);
-  const messages = buildMessages(req, version);
-  if (estimateTokens(messages) > s.maxIn) throw new ProviderError("input_too_large", 413);
+  const messages = fitMessages(req, version, s.maxIn);
+  if (!messages) throw new ProviderError("input_too_large", 413);
   const params = upstreamParams(s);
+  // opts.signal: the caller cancels this attempt (a hedged twin answered first);
+  // opts.timeoutMs: what is left of the reply's overall time.
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), s.timeoutMs);
+  const limitMs = Math.min(s.timeoutMs, opts.timeoutMs ?? s.timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), limitMs);
+  if (opts.signal) {
+    if (opts.signal.aborted) ctrl.abort();
+    else opts.signal.addEventListener("abort", () => ctrl.abort(), { once: true });
+  }
   const started = Date.now();
   const timing = { headers_ms: null, first_delta_ms: null, first_content_ms: null, reasoning_chars: 0, content_chars: 0 };
   const headers = {};
@@ -186,7 +206,7 @@ export async function openaiGenerate(req, env, id) {
       // overloaded") or a 502/503. One retry after a short pause, only if
       // the remaining time still allows a typical answer; nothing was spent.
       const overloaded = /"code"\s*:\s*"1305"/.test(body) || res.status === 502 || res.status === 503;
-      if (overloaded && timing.retries < 1 && Date.now() - started + RETRY_PAUSE_MS < s.timeoutMs / 2) {
+      if (overloaded && timing.retries < 1 && Date.now() - started + RETRY_PAUSE_MS < limitMs / 2) {
         timing.retries += 1;
         await new Promise((r) => setTimeout(r, RETRY_PAUSE_MS));
         continue;

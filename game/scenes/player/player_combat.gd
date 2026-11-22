@@ -554,7 +554,7 @@ func _fire(charged: bool) -> void:
 
 ## Returns the damage actually taken (0 when avoided/parried).
 func receive_hit(hit: Hit) -> int:
-	if player.invulnerable or _hurt_iframes > 0.0 or hp <= 0:
+	if player.invulnerable or _hurt_iframes > 0.0 or hp <= 0 or Enemy.held():
 		return 0
 	var guard := 0.0
 	if class_id == "WARRIOR" and blocking and _facing_source(hit):

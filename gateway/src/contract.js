@@ -1,5 +1,5 @@
 // Hand-written validators mirroring contracts/npc_dialogue_request.schema.json
-// and contracts/npc_dialogue_response.schema.json (request v1 DRAFT r4, response v1 DRAFT r4).
+// and contracts/npc_dialogue_response.schema.json (request v1 DRAFT r5, response v1 DRAFT r4).
 // Kept dependency-free so the Worker bundle stays tiny.
 
 export const NPC_IDS = ["NPC_LING", "NPC_QI", "NPC_YAN", "NPC_LI", "NPC_GU", "NPC_CHE"];
@@ -44,7 +44,8 @@ export function validateDialogueRequest(b) {
   const c = b.context;
   if (!isObj(c)) return "bad_context";
   const ctxAllowed = ["story_revision", "location_id", "evidence_ids", "memory_summaries", "allowed_template_ids",
-    "relationship_band", "world_event_ids", "known_claim_ids", "heard_claims", "share_candidates", "current_plan", "locale"];
+    "relationship_band", "world_event_ids", "known_claim_ids", "heard_claims", "share_candidates", "current_plan", "locale",
+    "recent_turns"];
   for (const k of Object.keys(c)) if (!ctxAllowed.includes(k)) return "unexpected_context_field:" + k;
   if (!isInt(c.story_revision) || c.story_revision < 0) return "bad_story_revision";
   if (!str(c.location_id, 1, 64) || !/^[A-Z0-9_]+$/.test(c.location_id)) return "bad_location_id";
@@ -85,6 +86,13 @@ export function validateDialogueRequest(b) {
     }
   }
   if (c.locale !== undefined && !["en", "zh_CN"].includes(c.locale)) return "bad_locale";
+  if (c.recent_turns !== undefined) {
+    if (!Array.isArray(c.recent_turns) || c.recent_turns.length > 8) return "bad_recent_turns";
+    for (const t of c.recent_turns) {
+      if (!isObj(t) || Object.keys(t).some((k) => k !== "player" && k !== "npc")) return "bad_recent_turn";
+      if (!str(t.player, 1, 1200) || !str(t.npc, 1, 800)) return "bad_recent_turn";
+    }
+  }
   return null;
 }
 
