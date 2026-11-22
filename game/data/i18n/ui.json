@@ -87,6 +87,10 @@
   "en": "Rain density",
   "zh_CN": "雨滴密度"
  },
+ "SETTINGS_SHAKE": {
+  "en": "Screen shake",
+  "zh_CN": "镜头震动"
+ },
  "SETTINGS_VOLUME": {
   "en": "Master volume",
   "zh_CN": "主音量"
@@ -614,10 +618,6 @@
  "JOURNAL_CLOSE_HINT": {
   "en": "[L] Close",
   "zh_CN": "[L] 关闭"
- },
- "HUD_CLASS_UNCHOSEN": {
-  "en": "No class yet",
-  "zh_CN": "尚未选择职业"
  },
  "HUD_CLASS_WARRIOR": {
   "en": "Warrior",

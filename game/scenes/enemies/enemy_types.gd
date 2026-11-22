@@ -44,6 +44,7 @@ class RainWolf extends Enemy:
 		recover_time = 0.7
 		move_speed = 55.0
 		lunge_speed = 380.0
+		poise = 20.0  # two blows during the crouch call the pounce off
 		body_size = Vector2(40, 26)
 		color = Color(0.42, 0.5, 0.58)
 		loot_table = "RAIN_WOLF"
@@ -61,10 +62,10 @@ class TrainingDummy extends Enemy:
 		move_speed = 0.0
 		patrol_half_width = 0.0
 		body_size = Vector2(24, 52)
+		color = Color(0.62, 0.48, 0.32)
 
 	func art_name(want: String) -> String:
 		return "hit" if want == "hurt" else "idle"
-		color = Color(0.62, 0.48, 0.32)
 
 
 ## 游离残影 (common #6): a recorded motion replaying on a fixed rhythm.
@@ -81,6 +82,7 @@ class EchoRemnant extends Enemy:
 		move_speed = 18.0
 		lunge_speed = 0.0
 		patrol_half_width = 24.0
+		poise = 18.0
 		body_size = Vector2(26, 50)
 		color = Color(0.7, 0.78, 0.95, 0.55)
 		loot_table = "ECHO_REMNANT"
@@ -105,6 +107,7 @@ class MiningConstruct extends Enemy:
 		recover_time = 0.9
 		move_speed = 35.0
 		lunge_speed = 60.0
+		flinch_time = 0.0  # a heavy machine: blows never stop the slam
 		body_size = Vector2(44, 44)
 		color = Color(0.55, 0.42, 0.3)
 		loot_table = "MINING_CONSTRUCT"
@@ -124,6 +127,7 @@ class CrystalSentinel extends Enemy:
 		move_speed = 0.0
 		lunge_speed = 0.0
 		patrol_half_width = 0.0
+		poise = 16.0  # hitting the charging crystal stops the shot
 		body_size = Vector2(26, 40)
 		color = Color(0.45, 0.75, 0.85)
 		loot_table = "CRYSTAL_SENTINEL"
@@ -160,6 +164,7 @@ class HeavyGuard extends Enemy:
 		move_speed = 30.0
 		lunge_speed = 90.0
 		patrol_half_width = 40.0
+		flinch_time = 0.0  # elite: only a parry or broken armour opens it
 		body_size = Vector2(52, 60)
 		color = Color(0.5, 0.5, 0.56)
 		loot_table = "MINE_HEAVY_GUARD"
@@ -198,6 +203,7 @@ class BreakableRock extends Enemy:
 		body_size = Vector2(_w, _h)
 		color = Color(0.42, 0.36, 0.32)
 		enemy_id = "BREAKABLE_ROCK"
+		flinch_time = 0.0
 
 	func _ready() -> void:
 		super._ready()
@@ -308,6 +314,10 @@ class MossShell extends Enemy:
 		h.damage *= FRONT_MULT if hit_from_front(hit) else BACK_MULT
 		return super.receive_hit(h)
 
+	## The shell takes blows without flinching; the soft back does not.
+	func can_flinch(hit: Hit) -> bool:
+		return not hit_from_front(hit)
+
 
 ## 荆棘藤怪 (forest common 3): rooted. It marks thorn zones on the ground for
 ## a full second, one always under Lian, with safe gaps between them; then the
@@ -416,6 +426,7 @@ class ForestRootbinder extends Enemy:
 		lunge_speed = 0.0
 		patrol_half_width = 30.0
 		body_size = Vector2(70, 72)
+		flinch_time = 0.0  # elite: rooted, it does not flinch
 		color = Color(0.32, 0.36, 0.22)
 		loot_table = "FOREST_ROOTBINDER"
 

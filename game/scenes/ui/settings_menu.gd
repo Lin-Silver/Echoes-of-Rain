@@ -53,6 +53,7 @@ func _ready() -> void:
 	_row(v, "SETTINGS_QUEST_TRACKER", _toggle("quest_tracker"))
 	_row(v, "SETTINGS_MAP_MARKERS", _toggle("map_markers"))
 	_row(v, "SETTINGS_RAIN", _slider("rain_density", 0.0, 1.0))
+	_row(v, "SETTINGS_SHAKE", _toggle("screen_shake"))
 	_row(v, "SETTINGS_VOLUME", _slider("master_volume", 0.0, 1.0))
 	_row(v, "SETTINGS_MUSIC", _slider("music_volume", 0.0, 1.0))
 	_row(v, "SETTINGS_AMBIENCE", _slider("ambience_volume", 0.0, 1.0))

@@ -10,6 +10,8 @@ signal hp_changed(hp: int, max_hp: int)
 signal resource_changed(value: float, max_value: float)
 signal died
 signal parried(attacker: Node)
+## Damage actually taken (after guard); `guarded` when a block absorbed part.
+signal hurt(amount: int, guarded: bool)
 signal skill_used(skill_id: String)
 signal skill_refused(skill_id: String, reason: String)
 
@@ -571,6 +573,7 @@ func receive_hit(hit: Hit) -> int:
 	_hurt_iframes = HURT_IFRAMES
 	player.velocity += hit.knockback * (0.3 if guard > 0.0 else 1.0)
 	hp_changed.emit(hp, max_hp)
+	hurt.emit(dmg, guard > 0.0)
 	Audio.play("death" if hp == 0 else ("block" if guard > 0.0 else "hurt"))
 	if hp == 0:
 		_fx("defeat", "fall_light", Vector2(0, -24))

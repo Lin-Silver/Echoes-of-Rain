@@ -90,7 +90,9 @@ func test_r8_03_captions_queue_and_stay_readable() -> void:
 	await bot._frames(2)
 	var seen: Array = []
 	b.receive_hit(Hit.make(5000.0, null))  # into the P2 transition: three fixed lines
-	for i in 60 * 14:
+	# Four 3.2 s captions queue behind NEW; the heavy blow's hitstop (R24,
+	# 5 frames at near-zero speed) moves the last one to the edge of 14 s.
+	for i in 60 * 15:
 		var t := hud.caption_text()
 		if t != "" and not seen.has(t):
 			seen.append(t)

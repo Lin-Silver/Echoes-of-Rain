@@ -340,6 +340,11 @@ var _tile_art: TileMapLayer
 ## surface reads first and the repeating fill pattern recedes.
 var _tile_fill: TileMapLayer
 const FILL_SHADE := Color(0.6, 0.6, 0.66)
+## Open cells below the lowest walking line (pits, the gap under a bridge)
+## have no background art behind them (it ends at the walking line); a dim
+## earth wall stands there instead of the bare clear colour.
+var _tile_back: TileMapLayer
+const BACK_SHADE := Color(0.27, 0.27, 0.31)
 var _tile_roles := {}
 
 
@@ -373,9 +378,42 @@ func _build_tile_art() -> void:
 	_tile_fill = _tile_art.duplicate()
 	_tile_fill.name = "GroundFillArt"
 	_tile_fill.modulate = FILL_SHADE
+	_tile_fill.material = fill_fade_material()
 	add_child(_tile_fill)
+	_tile_back = _tile_fill.duplicate()
+	_tile_back.name = "PitBackArt"
+	_tile_back.modulate = BACK_SHADE
+	_tile_back.z_index = -6  # behind decor and the fog band
+	add_child(_tile_back)
 	_tiles.visible = false
 	paint_tile_art()
+
+
+## The ground fill fades darker toward the top and bottom edges of the
+## screen, so the band below the walking line (a third of the view since the
+## R24 framing) recedes instead of repeating one pattern edge to edge.
+const FILL_FADE_SHADER := """
+shader_type canvas_item;
+uniform float bottom_from = 0.72;
+uniform float top_to = 0.22;
+uniform float strength = 0.6;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	float k = max(smoothstep(bottom_from, 1.0, SCREEN_UV.y), 1.0 - smoothstep(0.0, top_to, SCREEN_UV.y));
+	c.rgb *= 1.0 - strength * k;
+	COLOR = c;
+}
+"""
+static var _fill_fade: ShaderMaterial
+
+
+static func fill_fade_material() -> ShaderMaterial:
+	if _fill_fade == null:
+		var sh := Shader.new()
+		sh.code = FILL_FADE_SHADER
+		_fill_fade = ShaderMaterial.new()
+		_fill_fade.shader = sh
+	return _fill_fade
 
 
 func _solid_at(r: int, c: int) -> bool:
@@ -421,17 +459,48 @@ func paint_tile_art() -> void:
 		return
 	_tile_art.clear()
 	_tile_fill.clear()
+	_tile_back.clear()
+	var art_bottom: float = background_grounds().max()
 	for r in rows.size():
 		for c in String(rows[r]).length():
 			var role := tile_role(r, c)
 			if role != "" and _tile_roles.has(role):
 				var surface := role.begins_with("ground_top") or role.begins_with("plank")
 				(_tile_art if surface else _tile_fill).set_cell(Vector2i(c, r), 0, _tile_roles[role])
+			if String(rows[r])[c] != "#" and r * tile >= art_bottom:
+				var back := "fill_a" if (r * 7 + c * 3) % 5 != 0 else "fill_b"
+				if _tile_roles.has(back):
+					_tile_back.set_cell(Vector2i(c, r), 0, _tile_roles[back])
+	# Ground below the map's last (solid) row, for the view's lower margin.
+	var width := String(rows[rows.size() - 1]).length()
+	for r in range(rows.size(), rows.size() + VIEW_PAD_ROWS):
+		for c in width:
+			var fill := "fill_a" if (r * 7 + c * 3) % 5 != 0 else "fill_b"
+			if _tile_roles.has(fill):
+				_tile_fill.set_cell(Vector2i(c, r), 0, _tile_roles[fill])
 
 
-## Foreground (town, forest, mine) in front of the action, kept see-through,
-## and a slow fog band in the rainy outdoor areas.
-const NEAR_ALPHA := 0.5
+## The view may run this many rows below the map, so the ground line sits
+## about two thirds down the screen even in one-screen-high areas; those rows
+## are painted as more ground (paint_tile_art) and are never walkable.
+const VIEW_PAD_ROWS := 6
+
+
+## Lowest y the camera may show.
+func view_bottom() -> float:
+	return size_px.y + VIEW_PAD_ROWS * tile
+
+
+## Foreground (town, forest, mine) in front of the action, and a slow fog
+## band in the rainy outdoor areas. The strip stands in the ground band below
+## the walking line (its top just reaches it), solid rather than see-through:
+## at half opacity across the action it read as ghosted props.
+const NEAR_ALPHA := 1.0
+## Nearest to the eye, so a little darker than the lit walking line.
+const NEAR_SHADE := 0.72
+const NEAR_HEIGHT := 180.0
+## How far below the lowest walking line the strip's bottom edge sits.
+const NEAR_BELOW := 172.0
 
 
 func _build_near_and_fog() -> void:
@@ -450,11 +519,9 @@ func _build_near_and_fog() -> void:
 		s.centered = false
 		s.scale = Vector2(0.5, 0.5)
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		# A deeper area (the town with its mine head) keeps the strip at the
-		# street, not at the bottom of the dig.
-		var bottom := float(def["near_bottom_row"]) * tile if def.has("near_bottom_row") else size_px.y
-		s.position = Vector2(0, bottom - 180.0)
-		s.modulate.a = NEAR_ALPHA
+		var bottom := float(background_grounds().max()) + NEAR_BELOW
+		s.position = Vector2(0, bottom - NEAR_HEIGHT)
+		s.modulate = Color(NEAR_SHADE, NEAR_SHADE, NEAR_SHADE * 1.05, NEAR_ALPHA)
 		p.add_child(s)
 		add_child(p)
 	var fog := ArtSprites.ROOT + "/weather/fog.png"

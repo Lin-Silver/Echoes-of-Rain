@@ -81,6 +81,7 @@ func configure() -> void:
 	color = Color(0.42, 0.33, 0.24)
 	move_speed = 0.0
 	patrol_half_width = 0.0
+	flinch_time = 0.0  # its own stagger rules (parry) only
 	loot_table = ""
 
 

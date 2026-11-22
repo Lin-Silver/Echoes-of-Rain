@@ -393,8 +393,6 @@
    "row": 14
   }
  ],
- "camera_floor_row": 17,
- "near_bottom_row": 17,
  "structures": [
   {
    "kind": "trestle",

@@ -25,6 +25,12 @@ var stagger_time := 0.9
 var move_speed := 60.0
 var lunge_speed := 360.0
 var patrol_half_width := 64.0
+## Hit reaction (R24): a blow that lands while it walks or chases stops it
+## for flinch_time (0 = super armour: never flinches). During a wind-up it
+## only breaks once `poise` damage has landed in that wind-up (0 = never).
+var flinch_time := 0.2
+var poise := 0.0
+var _poise_taken := 0.0
 var immortal := false
 var aura := ""
 var aura_time := 0.0
@@ -133,11 +139,13 @@ func art_anim() -> String:
 			want = "recover"
 		"stagger":
 			want = "stagger"
+		"hurt":
+			want = art_hurt
 		"chase":
 			want = "run"
 		_:
 			want = "walk" if absf(velocity.x) > 5.0 else "idle"
-	if _hurt_t > 0.0 and state in ["idle", "chase", "recover", "stagger"]:
+	if _hurt_t > 0.0 and state in ["idle", "chase", "recover", "stagger", "hurt"]:
 		want = art_hurt
 	return _art_pick(art_name(want))
 
@@ -257,6 +265,10 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1600.0 * delta)
 			if _t >= recover_time:
 				_set_state("chase")
+		"hurt":
+			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
+			if _t >= flinch_time:
+				_set_state("chase")
 		"stagger":
 			_hitbox.deactivate()
 			_warn.visible = false
@@ -297,6 +309,8 @@ func _target_in(r: float) -> bool:
 func _set_state(s: String) -> void:
 	state = s
 	_t = 0.0
+	if s == "telegraph":
+		_poise_taken = 0.0
 	Audio.enemy_state(self, s)
 
 
@@ -329,7 +343,26 @@ func receive_hit(hit: Hit) -> int:
 		var tw := create_tween()
 		tw.tween_property(self, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(queue_free)
+	elif dmg > 0 and can_flinch(hit):
+		if state in ["idle", "chase"]:
+			_flinch()
+		elif state == "telegraph" and poise > 0.0:
+			_poise_taken += dmg
+			if _poise_taken >= poise:
+				_flinch()
 	return dmg
+
+
+## Whether this blow can make it flinch (armoured fronts refuse it).
+func can_flinch(_hit: Hit) -> bool:
+	return flinch_time > 0.0
+
+
+func _flinch() -> void:
+	_hitbox.deactivate()
+	_warn.visible = false
+	_body.position.y = 0.0
+	_set_state("hurt")
 
 
 func apply_slow(amount: float, seconds: float) -> void:

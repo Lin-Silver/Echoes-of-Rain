@@ -40,7 +40,8 @@ func _ready() -> void:
 	_prompt.anchor_bottom = 1.0
 	_prompt.offset_left = -300
 	_prompt.offset_right = 300
-	_prompt.offset_top = -64
+	# Just under Lian's feet (the walking line is ~356 px down since R24).
+	_prompt.offset_top = -166
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_controls = _label(Vector2(16, 0), 12)
 	_controls.anchor_top = 1.0
@@ -111,7 +112,8 @@ func _label(pos: Vector2, size: int) -> Label:
 func refresh() -> void:
 	var cls := String(GameState.data["player"]["class_id"])
 	_area.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_area.text = "%s · %s" % [tr(area_name_key), tr("HUD_CLASS_" + cls)]
+	# Before the class is chosen the line shows only where she is.
+	_area.text = tr(area_name_key) if cls == "UNCHOSEN" else "%s · %s" % [tr(area_name_key), tr("HUD_CLASS_" + cls)]
 	var st := AiClient.status
 	if st == "online" and AiClient.provider == "mock":
 		st = "mock"
@@ -175,7 +177,27 @@ var _skills_label: Label
 
 func _process(_delta: float) -> void:
 	_update_boss()
-	_skill_bar.visible = _combat != null and _combat.can_fight()
+	# A scene in the dialogue box owns the bottom of the screen: the bars and
+	# the controls line step aside, and system notices wait for the scene's end.
+	var talking := talking()
+	_controls.visible = not talking
+	_prompt.visible = not talking
+	_menu_bar.visible = not talking
+	_skill_bar.visible = _combat != null and _combat.can_fight() and not talking
+	if talking and not _was_talking:
+		# Notices raised just before the scene (arriving at a lamp, say) step
+		# out of the way too and come back with the held ones afterwards.
+		var on_screen: Array = []
+		for l in _toasts.get_children():
+			if not l.is_queued_for_deletion() and l.modulate.a > 0.5:
+				on_screen.append(l.text)
+			l.queue_free()
+		_held_toasts = on_screen + _held_toasts
+	_was_talking = talking
+	if not talking and not _held_toasts.is_empty():
+		for i in _held_toasts.size():
+			_toast_now(_held_toasts[i], i == 0)  # one chime for the batch
+		_held_toasts.clear()
 	if _combat == null or _skills_label == null or not _combat.can_fight():
 		return
 	_update_skill_slots()
@@ -361,8 +383,30 @@ func set_prompt(text: String) -> void:
 	_prompt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 
+var _held_toasts: Array = []
+var _was_talking := false
+var _dialogue: DialogueBox
+
+
+## True while the dialogue box is open (a scene, a line or a free talk).
+func talking() -> bool:
+	if not is_instance_valid(_dialogue):
+		_dialogue = get_tree().get_first_node_in_group("dialogue_box") as DialogueBox
+	return _dialogue != null and _dialogue.active
+
+
+## Notices raised during a scene (checkpoint, node, pickup, save) are held
+## and shown when it ends, so they never sit over the story text.
 func show_toast(text: String) -> void:
-	Audio.play("ui_toast")
+	if talking():
+		_held_toasts.append(text)
+		return
+	_toast_now(text)
+
+
+func _toast_now(text: String, chime: bool = true) -> void:
+	if chime:
+		Audio.play("ui_toast")
 	var l := Label.new()
 	l.text = text
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -371,7 +415,7 @@ func show_toast(text: String) -> void:
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 4)
 	_toasts.add_child(l)
-	var tw := create_tween()
+	var tw := l.create_tween()  # freed with the label if a scene clears it
 	tw.tween_interval(3.5)
 	tw.tween_property(l, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(l.queue_free)

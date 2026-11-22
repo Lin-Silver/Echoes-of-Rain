@@ -8,6 +8,11 @@ signal area_change_requested(area_id: String)
 
 const TITLE := "res://scenes/main/boot.tscn"
 const LOOK_AHEAD := 56.0
+## The view centre sits this far above Lian's feet, putting the walking line
+## about two thirds down the 540 px screen: the characters stand above the
+## action bar and above the dialogue box (top at 370 px), and the painted
+## background keeps the upper part of the frame.
+const CAMERA_LIFT := -88.0
 
 var area: GameArea
 var _travelled := false
@@ -23,6 +28,9 @@ var _busy := false
 var _menu: GameMenus
 var _coins_marker: Area2D
 var _map: MapScreen = null
+var feel: CombatFeel
+var _shake_applied := Vector2.ZERO
+var _boss_stage_seen := ""
 
 
 func _ready() -> void:
@@ -62,6 +70,11 @@ func _ready() -> void:
 	player.interact_target_changed.connect(_on_target_changed)
 	player.combat.died.connect(_on_player_died)
 	player.combat.parried.connect(func(_a: Node) -> void: hud.show_toast(tr("TOAST_PARRY")))
+	feel = CombatFeel.new()
+	feel.name = "CombatFeel"
+	add_child(feel)
+	player.combat.parried.connect(func(_a: Node) -> void: feel.parried())
+	player.combat.hurt.connect(feel.player_hurt)
 	area.spawn_enemies()
 	for en in area.enemies:
 		_hook_enemy(en)
@@ -70,11 +83,11 @@ func _ready() -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(area.size_px.x)
-	camera.limit_bottom = _camera_bottom()
+	camera.limit_bottom = int(area.view_bottom())
 	camera.limit_smoothed = true
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
-	camera.offset = Vector2(0, -60)
+	camera.offset = Vector2(0, CAMERA_LIFT)
 	player.add_child(camera)
 
 	guide = GuideTrail.new()
@@ -213,22 +226,24 @@ func _update_guide() -> void:
 		_guide_npc = npc
 
 
-## The town shows its street down to camera_floor_row; walking down into the
-## mine head lets the view follow her to the bottom of the dig.
-func _camera_bottom() -> int:
-	if not area.def.has("camera_floor_row"):
-		return int(area.size_px.y)
-	var floor_px := float(area.def["camera_floor_row"]) * area.tile
-	return int(area.size_px.y) if player.position.y > floor_px - 3.0 * area.tile else int(floor_px)
-
-
 func _physics_process(delta: float) -> void:
 	area.update_banners(player.position, delta)
 	_update_guide()
 	GameState.data["player"]["position"] = [roundi(player.position.x), roundi(player.position.y)]
 	GameState.data["player"]["location_id"] = _nearest_location(player.position.x)
-	camera.offset.x = move_toward(camera.offset.x, LOOK_AHEAD * player.facing, 4.0)
-	camera.limit_bottom = _camera_bottom()
+	# Shake rides on top of the offset; whatever else set it (look-ahead,
+	# staging) stays underneath.
+	var base := camera.offset - _shake_applied
+	base.x = move_toward(base.x, LOOK_AHEAD * player.facing, 4.0)
+	# The offset is not held by the camera limits: keep the look-ahead from
+	# carrying the view past the map's ends (a one-screen arena gets none).
+	var half := get_viewport_rect().size.x * 0.5
+	var right := maxf(half, area.size_px.x - half)
+	var cx := clampf(player.global_position.x, half, right)
+	base.x = clampf(base.x, half - cx, right - cx)
+	_boss_feel()
+	_shake_applied = feel.shake_offset
+	camera.offset = base + _shake_applied
 	area.follow_camera(camera.get_screen_center_position())
 	_companion_follow()
 	if Engine.get_physics_frames() % 10 == 0:
@@ -625,7 +640,25 @@ func _hook_enemy(en: Enemy) -> void:
 	en.target = player
 	en.defeated.connect(_on_enemy_defeated)
 	en.damaged.connect(func(amount: int, reaction: String) -> void:
+		feel.enemy_hit(amount, en.hp == 0 and not en.immortal)
 		_float_text(en.global_position + Vector2(0, -en.body_size.y - 12), str(amount) if reaction == "" else "%s %d" % [tr("REACTION_" + reaction), amount]))
+
+
+## The Warden's heavy strikes and its phase changes shake the view once each.
+const BOSS_SHAKE := {"SLAM": 4.0, "ECHO": 3.0, "CRYSTALS": 2.5}
+
+
+func _boss_feel() -> void:
+	if not is_instance_valid(boss):
+		return
+	var seen := "%s:%s:%d" % [boss.stage, boss.attack, boss.phase]
+	if seen == _boss_stage_seen:
+		return
+	_boss_stage_seen = seen
+	if boss.stage == "act" and BOSS_SHAKE.has(boss.attack):
+		feel.shake(float(BOSS_SHAKE[boss.attack]), 0.25)
+	elif boss.stage == "transition":
+		feel.shake(6.0, 0.6)
 
 
 func _float_text(pos: Vector2, text: String) -> void:

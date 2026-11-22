@@ -11,6 +11,7 @@ var values := {
 	"quest_tracker": true,
 	"map_markers": true,
 	"rain_density": 1.0,
+	"screen_shake": true,
 	"master_volume": 0.8,
 	"music_volume": 0.8,
 	"ambience_volume": 0.8,

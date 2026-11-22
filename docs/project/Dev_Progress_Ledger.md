@@ -55,6 +55,10 @@ Studio `master` commit `bf692aadbfc31b0ce63aa41b8fa01d0eb6e391e7` serves the God
 
 The gateway suite passed 59/59. An isolated local Chrome run of the same Godot export opened a fresh prologue and reached its same-origin gateway in mock mode. The live Studio checks exercised the actual NPC API through ModelScope's authenticated endpoint. Full play in the deployed browser frame and save persistence were not exercised in this round.
 
+## Round 24 (2026-11-21, uncommitted on `dbd6289`)
+
+First P0 group from the [2026-11-21 review](../qa/Game_Review_20261121_zh.md): framing and hit feel. The camera is lifted and may show six painted ground rows below the map, so feet sit 60–70% down the screen in every main area (above the action bar and the dialogue box); look-ahead stays inside the map; opaque, darker near strip; open pits get a dim back wall. During scenes the bottom HUD hides and system notices wait, including ones already on screen. Hitstop (2–6 physics frames), deterministic camera shake (Settings toggle), enemy hurt state with poise; armoured enemies and the Warden keep super armour. Native suite 379 run / 358 passed / 0 failed / 21 skipped; playthrough 10/10; Web export loads to the prologue (real-time Web play NOT TESTED). How the feel lands in human hands is not tested. Details: [Round 24 report](../progress/Round_24_Framing_Feel.md).
+
 ## Round 23 (2026-11-20)
 
 Opening scenes rewritten for background and motive; world relinked (east gate → forest → tower road at the forest's end; mine head dug into the town); AI prompts `zh-v8`/`en-v8` with shared world lore and per-NPC life; spells burst on walls; guide trail, NPC markers and a reworked map. Native suite 367 run / 346 passed / 0 failed / 21 skipped; playthrough 10/10; gateway 55/55. Real SenseNova probe of zh-v8/en-v8: 18/18 replies in-world and inside knowledge limits after one lore fix (v7 baseline failed three world questions). The guide trail is a world-anchored line from Lian to the objective. New lines await writer review; Web build checked only for load and Continue. Details: [Round 23 report](../progress/Round_23_World_Story_Guide.md).
