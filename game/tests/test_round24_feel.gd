@@ -274,3 +274,165 @@ func test_armoured_enemies_keep_going() -> void:
 	eq(m.state, "hurt", "a blow on the soft back: it flinches")
 	m.queue_free()
 	src.queue_free()
+
+
+## --- Found in the R24 browser playthrough ---------------------------------------
+
+func test_near_strip_fades_while_lian_walks_behind_it() -> void:
+	GameState.new_game()
+	var a := GameArea.new()
+	add_child(a)
+	a.load_area("town")
+	var s: Sprite2D = a._near
+	var street: float = a.background_grounds().max()
+	for i in 60:
+		a.update_near_fade(street, 1.0 / 60.0)
+	eq(s.modulate.a, GameArea.NEAR_ALPHA, "on the street: solid")
+	# The mine head steps go well below the strip's top (feet about y 545).
+	for i in 60:
+		a.update_near_fade(s.position.y + GameArea.NEAR_COVER + 60.0, 1.0 / 60.0)
+	check(s.modulate.a <= GameArea.NEAR_FADED + 0.01, "below the strip's top: faded to %.2f" % s.modulate.a)
+	for i in 60:
+		a.update_near_fade(street, 1.0 / 60.0)
+	eq(s.modulate.a, GameArea.NEAR_ALPHA, "back on the street: solid again")
+	a.queue_free()
+	await get_tree().process_frame
+
+
+func test_an_emptied_chest_is_examined_not_opened() -> void:
+	GameState.new_game()
+	var a := GameArea.new()
+	add_child(a)
+	a.load_area("archive")
+	var it: Interactable = a.interactables["chest_gallery"]
+	eq(it.action_key, "ACT_OPEN", "a closed chest opens")
+	GameState.commit("CHEST:archive:chest_gallery", [{"op": "currency", "amount": 1}], "system")
+	eq(it.action_key, "ACT_EXAMINE", "once looted the prompt changes at once")
+	a.queue_free()
+	await get_tree().process_frame
+	var b := GameArea.new()
+	add_child(b)
+	b.load_area("archive")
+	eq((b.interactables["chest_gallery"] as Interactable).action_key, "ACT_EXAMINE", "and stays changed on the next visit")
+	b.queue_free()
+	await get_tree().process_frame
+
+
+func test_young_lian_stands_out_from_the_dream_tint() -> void:
+	var w := await _world("dream", 6 * 32)
+	if w.player.art_dir == Player.DREAM_ART:
+		eq(w.player.modulate, w.DREAM_SILHOUETTE, "the silhouette is lifted to a pale glow")
+	else:
+		check(w.player.modulate != Color.WHITE, "placeholder tinted")
+	await _stop(w)
+
+
+func test_free_text_input_shows_lians_face() -> void:
+	var w := await _world()
+	var box = w.dialogue
+	box.show_lines(["C02-06"], "NPC_LING")
+	await get_tree().process_frame
+	box._advance.emit()
+	await get_tree().process_frame
+	box._ask_text("…")
+	await get_tree().process_frame
+	eq(box._speaker.text, tr("PC_LIAN"), "Lian is the speaker")
+	check(box._portrait.texture != null and box._portrait.visible, "a portrait shows")
+	eq(box._portrait.texture, box.portrait_for("PC_LIAN"), "with her own portrait, not Ling's")
+	box._free_text.emit("")
+	await get_tree().process_frame
+	await _stop(w)
+
+
+func test_an_emptied_supply_crate_yields_to_yan_beside_it() -> void:
+	var w := await _world("town", 44 * 32, "UNCHOSEN")
+	var crate: Interactable = w.area.interactables["supply_crate"]
+	eq(crate.priority(), 0, "before the class: the crate offers the choice")
+	GameState.commit("T:CLASS", [{"op": "set_flag", "key": "CLASS_2"}, {"op": "set_player", "key": "class_id", "value": "WARRIOR"}], "story", false)
+	check(crate.priority() < 0, "emptied: below anyone standing beside it")
+	await _stop(w)
+
+
+func test_camera_catches_up_on_a_long_drop() -> void:
+	var w := await _world()
+	eq(w.camera.position_smoothing_speed, w.CAMERA_SMOOTHING, "standing: the usual easing")
+	for i in 20:
+		w.player.velocity.y = 850.0
+		w._physics_process(1.0 / 60.0)
+	eq(w.camera.position_smoothing_speed, w.CAMERA_FALL_SMOOTHING, "a long drop: the view follows faster")
+	for i in 20:
+		w.player.velocity.y = 0.0
+		w._physics_process(1.0 / 60.0)
+	eq(w.camera.position_smoothing_speed, w.CAMERA_SMOOTHING, "landed: back to the usual easing")
+	await _stop(w)
+
+
+func test_the_prompt_on_screen_changes_once_the_chest_is_looted() -> void:
+	var w := await _world("archive", 61 * 32 + 16)
+	w.player.global_position = (w.area.interactables["chest_gallery"] as Node2D).global_position
+	for i in 6:
+		await get_tree().physics_frame
+	eq(w.player.interact_target, w.area.interactables["chest_gallery"], "standing at the chest")
+	check(w.hud._prompt.text.contains(tr("ACT_OPEN")), "before: %s" % w.hud._prompt.text)
+	w._on_interactable(w.player.interact_target, w.player)
+	await get_tree().process_frame
+	check(GameState.has_event("CHEST:archive:chest_gallery"), "looted")
+	check(w.hud._prompt.text.contains(tr("ACT_EXAMINE")), "after: %s" % w.hud._prompt.text)
+	await _stop(w)
+
+
+func test_boss_bar_name_uses_the_bundled_cjk_font() -> void:
+	# Without the theme the label fell back to the OS font: Chinese showed as
+	# boxes in the browser, where there is no system CJK font (R24 play).
+	var w := await _world("tower_core", 6 * 32)
+	w.hud.show_boss(w.boss)
+	await get_tree().process_frame
+	eq(w.hud._boss_label.get_theme_font("font"), UiTheme.font, "the bundled pixel font")
+	check(UiTheme.font.has_char("守".unicode_at(0)), "which has the glyphs")
+	await _stop(w)
+
+
+func test_tower_anchor_first_touched_after_the_warden_offers_travel() -> void:
+	var w := await _world("tower", 8 * 32)
+	GameState.data["world"]["boss_defeated"] = true
+	GameState.data["world"]["fast_travel_unlocked"] = true
+	GameState.commit("T:TOWN_NODE", [{"op": "activate_node", "id": "FT_TOWN_GATE", "kind": "travel"}], "story", false)
+	w._h_tower_anchor({})
+	for i in 4:
+		await get_tree().process_frame
+	check(GameState.has_flag("TOWER_ANCHOR_ACTIVATED"), "registered")
+	eq(w.dialogue.current_line, "TRAVEL-X-ASK", "travel offered, not the 'sealed until the Warden' line")
+	w.dialogue._advance.emit()
+	for i in 3:
+		await get_tree().process_frame
+	w.dialogue._choice_made.emit(1)  # stay
+	for i in 3:
+		await get_tree().process_frame
+	await _stop(w)
+
+
+func test_short_choices_share_rows_and_keep_the_speakers_visible() -> void:
+	var w := await _world()
+	var box = w.dialogue
+	box.show_lines(["C02-06"], "NPC_LING")
+	await get_tree().process_frame
+	box._advance.emit()
+	await get_tree().process_frame
+	var tops := {}
+	for labels in [["留下来", "今晚不行"], ["坦诚：会害怕", "安静陪伴", "务实：从今天起一起记录", "冷淡：不愿多谈", "用自己的话回答……"]]:
+		box._open()
+		box._text.text = "你会害怕吗？"
+		box._ask_choice(labels)
+		for i in 4:
+			await get_tree().process_frame
+		tops[labels.size()] = box._panel.get_global_rect().position.y
+		print("  choice box top with %d options: %d" % [labels.size(), tops[labels.size()]])
+		# Keyboard order is the list order across rows.
+		var b0: Button = box._choices.get_child(0)
+		eq(b0.get_node(b0.focus_neighbor_bottom), box._choices.get_child(1), "Down from the first goes to the second")
+		box._choice_made.emit(0)
+		await get_tree().process_frame
+	var feet := _feet_on_screen(w)
+	check(tops[2] >= feet, "two short options: the box stays below the speakers' feet (top %d, feet %d)" % [tops[2], feet])
+	check(tops[5] >= 280.0, "five options: the box stays in the lower half (top %d)" % tops[5])
+	await _stop(w)

@@ -55,7 +55,12 @@ func test_objective_follows_the_story() -> void:
 	s["player"]["position"] = [50 * 32, 448]
 	eq(GuideRules.objective(s), {"area": "archive"}, "by the library: the archive")
 	s["player"]["area"] = "forest"
-	eq(GuideRules.objective(s), {"area": "forest", "id": "collector_panel"}, "in the forest: its collector")
+	eq(GuideRules.objective(s), {"area": "forest", "id": "contact_1"}, "in the forest: the first contact (R24 play)")
+	s["world"]["flags"]["F03_CONTACT_1"] = true
+	s["world"]["flags"]["F03_CONTACT_3"] = true
+	eq(GuideRules.objective(s), {"area": "forest", "id": "contact_2"}, "then the one still unread")
+	s["world"]["flags"]["F03_CONTACT_2"] = true
+	eq(GuideRules.objective(s), {"area": "forest", "id": "collector_panel"}, "all three read: the collector panel")
 	s["world"]["flags"]["E_F_VERIFIED"] = true
 	eq(GuideRules.objective(s), {"area": "town"}, "forest done: back to town")
 	s["world"]["flags"]["GATHER_3"] = true

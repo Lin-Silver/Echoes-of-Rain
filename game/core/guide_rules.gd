@@ -67,6 +67,9 @@ static func _site_step(area: String, f: Callable) -> Dictionary:
 				return {"area": area, "id": "tool_cabinet"}
 			return {"area": area, "id": "prism_view"}
 		"forest":
+			for n in ["1", "2", "3"]:  # the panel only compares once all three contacts are read
+				if not f.call("F03_CONTACT_" + n):
+					return {"area": area, "id": "contact_" + n}
 			return {"area": area, "id": "collector_panel"}
 	return {"area": area}
 

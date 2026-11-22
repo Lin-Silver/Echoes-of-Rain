@@ -274,6 +274,7 @@ func show_boss(boss: Node) -> void:
 		_boss_box.offset_left = -BOSS_W / 2.0
 		_boss_box.offset_right = BOSS_W / 2.0
 		_boss_box.offset_top = 52
+		_boss_box.theme = UiTheme.theme  # the default font has no CJK glyphs: the name showed as boxes (R24 play)
 		add_child(_boss_box)
 		_boss_label = Label.new()
 		_boss_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

@@ -501,6 +501,18 @@ const NEAR_SHADE := 0.72
 const NEAR_HEIGHT := 180.0
 ## How far below the lowest walking line the strip's bottom edge sits.
 const NEAR_BELOW := 172.0
+## Where Lian walks below the street (the mine head steps, the forest dip) the
+## strip would stand in front of her: it fades while she is behind it.
+const NEAR_FADED := 0.3
+const NEAR_COVER := 24.0  # feet this far below the strip's top count as behind it
+var _near: Sprite2D
+
+
+func update_near_fade(feet_y: float, delta: float) -> void:
+	if _near == null:
+		return
+	var behind := feet_y > _near.position.y + NEAR_COVER
+	_near.modulate.a = move_toward(_near.modulate.a, NEAR_FADED if behind else NEAR_ALPHA, delta * 4.0)
 
 
 func _build_near_and_fog() -> void:
@@ -524,6 +536,7 @@ func _build_near_and_fog() -> void:
 		s.modulate = Color(NEAR_SHADE, NEAR_SHADE, NEAR_SHADE * 1.05, NEAR_ALPHA)
 		p.add_child(s)
 		add_child(p)
+		_near = s
 	var fog := ArtSprites.ROOT + "/weather/fog.png"
 	if not def.get("no_rain", false) and ResourceLoader.exists(fog):
 		var f := Parallax2D.new()
@@ -598,8 +611,12 @@ func prop_state(i: Dictionary) -> String:
 func refresh_prop_states(_event_id: String = "") -> void:
 	for id in interactables.keys():
 		var it: Node = interactables[id]
-		if is_instance_valid(it) and it.has_meta("art"):
+		if not is_instance_valid(it):
+			continue
+		if it.has_meta("art"):
 			ArtSprites.set_prop_state(it.get_meta("art"), prop_state(it.get_meta("def")))
+		if String(it.get_meta("def").get("handler", "")) == "chest":  # an emptied chest is looked at, not opened
+			it.action_key = "ACT_EXAMINE" if prop_state(it.get_meta("def")) == "open" else "ACT_OPEN"
 	for cp in _checkpoint_art.keys():
 		ArtSprites.set_prop_state(_checkpoint_art[cp], "active" if GameState.data["world"]["activated_respawn"].has(cp) else "inactive")
 
@@ -745,6 +762,8 @@ func _build_decor() -> void:
 		if art != null:
 			art.position = Vector2(x, gy)
 			art.z_index = int(d.get("z", -1))
+			if d.has("modulate"):  # e.g. the forest collector's bright brass, dimmed into the rain
+				art.modulate = Color(String(d["modulate"]))
 			add_child(art)
 			if d.get("light", false) and not art.has_node("Glow"):
 				_add_lamp_light(Vector2(x, gy - 80.0))

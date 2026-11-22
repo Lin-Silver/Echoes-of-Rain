@@ -22,7 +22,7 @@ var _speaker: Label
 var _text: Label
 var _tag: Label
 var _more: Label
-var _choices: VBoxContainer
+var _choices: HFlowContainer
 var _input: LineEdit
 ## True only while a text answer is really awaited (tests and QA wait for it).
 var awaiting_text := false
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_panel.anchor_bottom = 1.0
 	_panel.offset_left = 40
 	_panel.offset_right = -40
-	_panel.offset_top = -170
+	_panel.offset_top = BOX_TOP
 	_panel.offset_bottom = -16
 	# Grow upward when choices/input make the content taller.
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -106,10 +106,14 @@ func _ready() -> void:
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_font_size_override("font_size", 24)
-	_text.custom_minimum_size = Vector2(0, 60)
+	_text.custom_minimum_size = Vector2(0, TEXT_MIN_H)
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	v.add_child(_text)
-	_choices = VBoxContainer.new()
+	# Options sit side by side and wrap: a column of them stood over the
+	# speakers, even for two (R24 play, C31 goodbye).
+	_choices = HFlowContainer.new()
+	_choices.add_theme_constant_override("h_separation", 8)
+	_choices.add_theme_constant_override("v_separation", 4)
 	v.add_child(_choices)
 	_input = LineEdit.new()
 	_input.add_theme_font_size_override("font_size", 24)
@@ -309,6 +313,7 @@ func _show_text(speaker: String, text: String, tag: String, line_id: String = ""
 	current_speaker = speaker_id
 	_portrait.texture = portrait_for(speaker_id)
 	_portrait.visible = _portrait.texture != null
+	_refit()
 	_mode = "line"
 	_choices.visible = false
 	_input.visible = false
@@ -323,6 +328,20 @@ func _show_text(speaker: String, text: String, tag: String, line_id: String = ""
 	_typing_tween.tween_property(_text, "visible_ratio", 1.0, maxf(text.length() / CHARS_PER_SEC, 0.05))
 	await _advance
 	_mode = ""
+
+
+## Choice buttons are a step smaller than the lines: four of them at 24 px
+## pushed the box up to half the screen, over the speakers (R24 play).
+const CHOICE_FONT := 20
+const CHOICE_MIN_W := 120.0
+const TEXT_MIN_H := 60.0
+const BOX_TOP := -170
+
+
+## The box grows upward for choices or input, but a Control never shrinks back
+## by itself: each new line starts again from the normal height.
+func _refit() -> void:
+	_panel.offset_top = BOX_TOP
 
 
 func _ask_choice(labels: Array) -> int:
@@ -340,17 +359,32 @@ func _ask_choice(labels: Array) -> int:
 		_choices.remove_child(c)
 		c.queue_free()
 	_choices.visible = true
+	# A menu without a question (the NPC menu) leaves no empty text block, and
+	# a one-line question does not hold the second line open.
+	_text.visible = _text.text != ""
+	_text.custom_minimum_size.y = 0
+	_refit()
 	var first: Button = null
 	for i in labels.size():
 		var b := Button.new()
 		b.text = labels[i]
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_size_override("font_size", CHOICE_FONT)
 		b.pressed.connect(func() -> void: _choice_made.emit(i))
+		b.custom_minimum_size.x = CHOICE_MIN_W
 		_choices.add_child(b)
 		if first == null:
 			first = b
+	# Keyboard order follows the list, whatever the rows: Down/Right = next.
+	var bs := _choices.get_children()
+	for i in bs.size():
+		if i > 0:
+			bs[i].focus_neighbor_top = bs[i].get_path_to(bs[i - 1])
+			bs[i].focus_neighbor_left = bs[i].focus_neighbor_top
+		if i < bs.size() - 1:
+			bs[i].focus_neighbor_bottom = bs[i].get_path_to(bs[i + 1])
+			bs[i].focus_neighbor_right = bs[i].focus_neighbor_bottom
 	await get_tree().process_frame
 	if is_instance_valid(first):
 		first.grab_focus()
@@ -358,6 +392,8 @@ func _ask_choice(labels: Array) -> int:
 	var idx: int = await _choice_made
 	awaiting_choice = false
 	_choices.visible = false
+	_text.visible = true
+	_text.custom_minimum_size.y = TEXT_MIN_H
 	_mode = ""
 	return idx
 
@@ -368,6 +404,8 @@ func _ask_text(placeholder: String) -> String:
 	_more.visible = false
 	_choices.visible = false
 	_speaker.text = tr("PC_LIAN")
+	_portrait.texture = portrait_for("PC_LIAN")  # Lian speaks: not the last NPC's face
+	_portrait.visible = _portrait.texture != null
 	_tag.text = ""
 	_text.text = ""
 	_input.placeholder_text = placeholder
@@ -395,6 +433,8 @@ func _free_talk(npc_id: String) -> void:
 		_more.visible = false
 		_choices.visible = false
 		_speaker.text = tr("PC_LIAN")
+		_portrait.texture = portrait_for("PC_LIAN")  # Lian speaks: not the last NPC's face
+		_portrait.visible = _portrait.texture != null
 		_tag.text = ""
 		_text.text = ""
 		_input.placeholder_text = tr("DIALOGUE_FREE_TALK_PLACEHOLDER")

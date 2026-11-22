@@ -13,6 +13,13 @@ const LOOK_AHEAD := 56.0
 ## action bar and above the dialogue box (top at 370 px), and the painted
 ## background keeps the upper part of the frame.
 const CAMERA_LIFT := -88.0
+## Smoothing 6 let a long drop carry Lian's feet to about 80% of the screen
+## before the view caught up (R24 play): the camera follows faster while she
+## falls faster than an ordinary jump ever does.
+const CAMERA_SMOOTHING := 6.0
+const CAMERA_FALL_SMOOTHING := 14.0
+const FAST_FALL := 700.0
+const DREAM_SILHOUETTE := Color(2.6, 2.3, 1.8)
 
 var area: GameArea
 var _travelled := false
@@ -86,7 +93,7 @@ func _ready() -> void:
 	camera.limit_bottom = int(area.view_bottom())
 	camera.limit_smoothed = true
 	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
+	camera.position_smoothing_speed = CAMERA_SMOOTHING
 	camera.offset = Vector2(0, CAMERA_LIFT)
 	player.add_child(camera)
 
@@ -134,6 +141,10 @@ func _ready() -> void:
 		if player.art_dir != Player.DREAM_ART:
 			player.scale = Vector2(0.75, 0.75)
 			player.modulate = Color(0.72, 0.8, 1.0)
+		else:
+			# The grey-blue silhouette times the dream's dark blue tint came out
+			# the colour of the background (R24 browser play): lift it to a pale glow.
+			player.modulate = DREAM_SILHOUETTE
 	AiClient.check_status()
 	SaveManager.request_autosave("enter_area")
 	if area.def["id"] == "town":
@@ -228,6 +239,7 @@ func _update_guide() -> void:
 
 func _physics_process(delta: float) -> void:
 	area.update_banners(player.position, delta)
+	area.update_near_fade(player.position.y, delta)
 	_update_guide()
 	GameState.data["player"]["position"] = [roundi(player.position.x), roundi(player.position.y)]
 	GameState.data["player"]["location_id"] = _nearest_location(player.position.x)
@@ -241,6 +253,8 @@ func _physics_process(delta: float) -> void:
 	var right := maxf(half, area.size_px.x - half)
 	var cx := clampf(player.global_position.x, half, right)
 	base.x = clampf(base.x, half - cx, right - cx)
+	var follow := CAMERA_FALL_SMOOTHING if player.velocity.y > FAST_FALL else CAMERA_SMOOTHING
+	camera.position_smoothing_speed = move_toward(camera.position_smoothing_speed, follow, delta * 40.0)
 	_boss_feel()
 	_shake_applied = feel.shake_offset
 	camera.offset = base + _shake_applied
@@ -625,11 +639,17 @@ func _class_cards() -> CanvasLayer:
 	layer.layer = 15
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
-	row.position = Vector2(480 - tex_w.get_width() - 12, 24)
+	# At 70% the cards end at y 240, above the box once it grows for the choice
+	# (at full size the box covered their lower part, R24 play).
+	var card := Vector2(tex_w.get_size()) * 0.7
+	row.position = Vector2(480 - card.x - 12, 16)
 	for t in [tex_w, tex_m]:
 		var r := TextureRect.new()
 		r.texture = t
-		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		r.custom_minimum_size = card
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		row.add_child(r)
 	layer.add_child(row)
 	add_child(layer)
@@ -778,6 +798,7 @@ func _h_chest(def: Dictionary) -> void:
 	if by.has("equipment"):
 		ops.append({"op": "grant_generated", "base": by["equipment"][0], "quality": by["equipment"][1], "seed": ev})
 	if GameState.commit(ev, ops, "system"):
+		_on_target_changed(player.interact_target)  # the prompt now says examine, not open
 		hud.show_toast(tr("TOAST_COINS") % int(c.get("coins", 0)))
 		if by.has("record"):
 			hud.show_toast(tr("TOAST_PICKUP") % [tr(by["record"]), 1])
@@ -1618,7 +1639,12 @@ func _h_tower_anchor(_def: Dictionary) -> void:
 			{"op": "set_flag", "key": "TOWER_ANCHOR_ACTIVATED"}], "story"):
 		player.combat.heal_full()
 		hud.show_toast(tr("TOAST_NODE_REGISTERED"))
-		_show(["C21-X-ANCHOR"])
+		if bool(GameState.data["world"]["fast_travel_unlocked"]):
+			# First touched after the Warden: C21-X-ANCHOR says travel is still
+			# sealed, which is no longer true (R24 play). Offer travel at once.
+			_use_travel_node("FT_TOWER_FORECOURT")
+		else:
+			_show(["C21-X-ANCHOR"])
 	elif bool(GameState.data["world"]["fast_travel_unlocked"]):
 		_use_travel_node("FT_TOWER_FORECOURT")
 	else:
@@ -2307,6 +2333,11 @@ func _wire(it: Interactable) -> void:
 		var node_id := String(def["arg"])
 		it.priority_fn = func() -> int:
 			return Interactable.PRIORITY_TRAVEL if travel_usable(node_id) else 0
+	elif String(def.get("handler", "")) == "supply_crate":
+		# Once the class is chosen the crate is empty: Yan standing beside it
+		# (the square, 3 tiles away) is the one E should reach (R24 play).
+		it.priority_fn = func() -> int:
+			return Interactable.PRIORITY_COMPANION if GameState.has_flag("CLASS_2") else 0
 
 
 ## Using this pillar now would offer a destination (travel open, another

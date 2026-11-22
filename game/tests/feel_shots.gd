@@ -43,6 +43,10 @@ func _ready() -> void:
 			["tower", 14, "06_tower_forecourt"], ["tower_core", 8, "07_core_arena"]]:
 		await _start(s[0], s[1] * 32, OPEN)
 		await _shot(s[2])
+	# 3. The Boss bar's name line (it rendered as boxes in R24 browser play).
+	bot.world.hud.show_boss(bot.world.boss)
+	await bot._frames(10)
+	await _shot("08_boss_bar")
 	print("FEEL_SHOTS done")
 	get_tree().quit(0)
 

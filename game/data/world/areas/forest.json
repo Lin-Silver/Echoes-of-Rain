@@ -74,7 +74,8 @@
   {
    "sprite": "placeholder_prop_collector.png",
    "tile_x": 113,
-   "z": -1
+   "z": -1,
+   "modulate": "#a9a69e"
   },
   {
    "sprite": "placeholder_prop_lamp.png",

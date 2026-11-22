@@ -33,3 +33,7 @@ Still open from the review's visual list: edge and corner tiles are still not pl
 ## Changed files
 
 `game/scenes/world/world.gd`, `game/scenes/areas/area.gd`, `game/scenes/ui/hud.gd`, `game/scenes/ui/settings_menu.gd`, `game/autoload/settings.gd`, `game/scenes/combat/combat_feel.gd` (new), `game/scenes/player/player_combat.gd`, `game/scenes/enemies/{enemy,enemy_types,warden_boss}.gd`, `game/data/world/areas/town.json`, `game/data/i18n/ui.json`, `game/tests/test_round24_feel.gd` (new), `game/tests/test_round8_regressions.gd` (caption window), `game/tests/feel_shots.gd/.tscn` (new), `docs/qa/Game_Review_20261121_zh.md` (new), this report.
+
+## Follow-up: browser playthrough (2026-11-22)
+
+The whole chapter was played in the browser against this build; the findings and the 12 fixes made from them are in [Browser_Playthrough_20261121_zh.md](../qa/Browser_Playthrough_20261121_zh.md). One regression from this round was found there and fixed: the opaque near strip stood in front of Lian on the town's mine-head steps; it now fades to 30% while her feet are below its top.
