@@ -56,6 +56,7 @@ static func fresh_state() -> Dictionary:
 			"kills": {},
 			"dropped_currency": null,
 			"explored": {},
+			"tracked_quest": "",
 		},
 		"npcs": npcs,
 		"event_ledger": {
@@ -348,6 +349,11 @@ static func _check_world(w: Dictionary) -> String:
 			return "bad_dropped_currency"
 	if not _is_count_dict(w.get("kills")):
 		return "bad_kills"
+	# R25: the quest the guide follows ("" = the main quest); any id is safe,
+	# an unknown or finished one simply falls back to the main quest.
+	var tq: Variant = w.get("tracked_quest", "")
+	if typeof(tq) != TYPE_STRING or String(tq).length() > 64:
+		return "bad_tracked_quest"
 	# Seen map chunks per area (MapScreen): {area_id: [non-negative int, ...]}.
 	var ex: Variant = w.get("explored")
 	if typeof(ex) != TYPE_DICTIONARY:

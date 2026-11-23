@@ -45,6 +45,8 @@ func _is_speaking() -> bool:
 ## R23 markers over the head: the story's next person gets a bobbing gold
 ## marker; anyone gets a small nameplate when Lian is close.
 var _objective := false
+## R25: the objective of a quest the player chose to track (not the main one).
+var chosen_objective := false
 var _mark_t := 0.0
 var _plate: Label
 const PLATE_RANGE := 110.0
@@ -142,6 +144,11 @@ func _add_interactable(id: String) -> void:
 	interactable.action_key = "ACT_TALK"
 	interactable.label_key = WorldRegistry.npc(id).get("name_key", "")
 	interactable.setup(40, 60)
+	# R25: the person a quest the player chose in the quest log leads to is one
+	# step ahead of a door or sign beside them, so E reaches them first. (The
+	# main story's people keep the authored order: the notice board before Ling.)
+	interactable.priority_fn = func() -> int:
+		return interactable.target_priority + (1 if chosen_objective else 0)
 	add_child(interactable)
 
 

@@ -1834,5 +1834,225 @@
  "EXAMINE_TOWER_FENCE": {
   "en": "Rainsleep Town sealing notice: while the bell rings wrong, the tower road is closed. Anyone holding records of two independent kinds, verified by the archive, may enter to inspect the tower. — Qi, archive, for the town council",
   "zh_CN": "雨眠镇封塔告示：钟声异常期间，钟塔路封闭。持有两类互不相干、经档案馆核实之记录者，可入塔检查。——档案馆 祈 代镇议会"
+ },
+ "QL_TITLE": {
+  "en": "Quests",
+  "zh_CN": "任务"
+ },
+ "QL_ACTIVE": {
+  "en": "In progress",
+  "zh_CN": "进行中"
+ },
+ "QL_DONE": {
+  "en": "Completed",
+  "zh_CN": "已完成"
+ },
+ "QL_KIND_MAIN": {
+  "en": "Main",
+  "zh_CN": "主线"
+ },
+ "QL_KIND_SITE": {
+  "en": "Investigation",
+  "zh_CN": "调查"
+ },
+ "QL_KIND_SIDE": {
+  "en": "Side",
+  "zh_CN": "支线"
+ },
+ "QL_OPTIONAL": {
+  "en": "optional",
+  "zh_CN": "可选"
+ },
+ "QL_NOW": {
+  "en": "Next step",
+  "zh_CN": "当前目标"
+ },
+ "QL_WHERE": {
+  "en": "Where",
+  "zh_CN": "去处"
+ },
+ "QL_WHERE_NONE": {
+  "en": "Nowhere in particular right now",
+  "zh_CN": "眼下没有明确的去处"
+ },
+ "QL_TRACK": {
+  "en": "Track this quest",
+  "zh_CN": "跟踪这个任务"
+ },
+ "QL_TRACKING": {
+  "en": "Tracking",
+  "zh_CN": "正在跟踪"
+ },
+ "QL_TRACKER_OFF": {
+  "en": "Quest guidance is off in Settings: the trail and the map star stay hidden.",
+  "zh_CN": "任务追踪已在设置里关闭：不会显示指引线和地图金星。"
+ },
+ "QL_HINT": {
+  "en": "↑/↓ select · Enter track · O / Esc close · hold Alt for the pointer",
+  "zh_CN": "↑/↓ 选择 · Enter 跟踪 · O / Esc 关闭 · 按住 Alt 显示鼠标"
+ },
+ "QL_STEP_DONE": {
+  "en": "Done",
+  "zh_CN": "已完成"
+ },
+ "QL_SITE_EXTRA": {
+  "en": "Two kinds of evidence are already enough; this one fills in the rest.",
+  "zh_CN": "两类证据已经够了；这一类可以补完调查。"
+ },
+ "TOAST_QL_TRACK": {
+  "en": "Tracking: %s",
+  "zh_CN": "正在跟踪：%s"
+ },
+ "TOAST_QL_DONE": {
+  "en": "“%s” is done. Tracking the main quest again.",
+  "zh_CN": "「%s」已完成，改为跟踪主线。"
+ },
+ "TOAST_QL_DONE_FREE": {
+  "en": "“%s” is done.",
+  "zh_CN": "「%s」已完成。"
+ },
+ "HUD_BTN_QUESTS": {
+  "en": "Quests",
+  "zh_CN": "任务"
+ },
+ "HUD_TIP_QUESTS": {
+  "en": "Quest list",
+  "zh_CN": "任务列表"
+ },
+ "QL_MAIN_ARRIVAL_T": {
+  "en": "Arriving in Rainsleep Town",
+  "zh_CN": "初到雨眠镇"
+ },
+ "QL_MAIN_ARRIVAL_D": {
+  "en": "Lian came to Rainsleep Town after the bell in her dreams: on her old map someone drew a small bell here, and she can't remember who. Lately the town's bell tower strikes half-chimes at the wrong hours. Look around town and find out what is going on.",
+  "zh_CN": "璃安追着梦里的钟声来到雨眠镇：旧地图上，这里被人画了一个小钟，她不记得是谁画的。镇上的钟塔近来总在错误的时辰敲响半声。先在镇上看看，弄清这里出了什么事。"
+ },
+ "QL_MAIN_CHE_D": {
+  "en": "A-Che, an apprentice repairer, said two days ago he was going to check the old bell tower, and he never came back. The tower road is sealed: only someone carrying two unrelated kinds of record, verified by the archive, may go in. The Sunken Forest, the Old Mine and the town archive can be investigated in any order; any two kinds of evidence are enough.",
+  "zh_CN": "修理师学徒阿澈两天前说要去检查旧钟塔，之后再也没回来。钟塔路已经封了：带着两类互不相干、经档案馆核实的记录，才能入塔。沉没森林、旧矿坑和镇内档案三处可以按任意顺序调查，任意两类证据就够了。"
+ },
+ "QL_MAIN_CORE_T": {
+  "en": "The tower core",
+  "zh_CN": "钟塔核心"
+ },
+ "QL_MAIN_CORE_D": {
+  "en": "A-Che is safe. The tower core is still out of balance; the crisis in Rainsleep is not over until it is dealt with.",
+  "zh_CN": "阿澈已经获救。钟塔核心仍然失衡，要把它处理好，雨眠镇的危机才算过去。"
+ },
+ "QL_MAIN_EPILOGUE_T": {
+  "en": "Epilogue",
+  "zh_CN": "尾声"
+ },
+ "QL_MAIN_EPILOGUE_D": {
+  "en": "The tower core is dealt with and the local crisis is over. Go back to town, see everyone, and say a proper goodbye.",
+  "zh_CN": "钟塔核心已经处理好，本地的危机过去了。回到镇上看看大家，也好好道个别。"
+ },
+ "QL_SITE_FOREST_T": {
+  "en": "The Sunken Forest",
+  "zh_CN": "沉没森林"
+ },
+ "QL_SITE_FOREST_D": {
+  "en": "The Sunken Forest lies past the east gate; the bell network's collector stands deep inside it. What its records show is one kind of evidence.",
+  "zh_CN": "出东村口就是沉没森林，钟网的集流器在林子深处。查清它的记录，就是一类证据。"
+ },
+ "QL_SITE_FOREST_GO": {
+  "en": "Leave by the east gate for the Sunken Forest",
+  "zh_CN": "出东村口，去沉没森林"
+ },
+ "QL_SITE_MINE_T": {
+  "en": "The Old Mine",
+  "zh_CN": "旧矿坑"
+ },
+ "QL_SITE_MINE_D": {
+  "en": "The mine head at the east end of town goes down to the Old Mine; the bell network's diversion prism is deep inside. What happened to it is one kind of evidence.",
+  "zh_CN": "镇东头的矿井口向下挖开，坑底就是旧矿坑，钟网的分流棱镜在矿坑深处。查清它出了什么事，就是一类证据。"
+ },
+ "QL_SITE_MINE_GO": {
+  "en": "Go down the mine head at the east end of town",
+  "zh_CN": "到镇东头的矿井口，下到旧矿坑"
+ },
+ "QL_SITE_ARCHIVE_T": {
+  "en": "The town archive",
+  "zh_CN": "镇内档案"
+ },
+ "QL_SITE_ARCHIVE_D": {
+  "en": "The archive is down the steps under the library. Where its public records disagree with each other is one kind of evidence.",
+  "zh_CN": "档案馆在图书馆的台阶下面。比对那里的公开记录，找出对不上的地方，就是一类证据。"
+ },
+ "QL_SITE_ARCHIVE_GO": {
+  "en": "Go down to the archive under the library",
+  "zh_CN": "去图书馆台阶下的档案馆"
+ },
+ "QL_S04_T": {
+  "en": "A rainy night at the library",
+  "zh_CN": "图书馆的雨夜"
+ },
+ "QL_S04_D": {
+  "en": "Ling said she'd be at the library tonight. It's up to you, and it won't hold up the investigation.",
+  "zh_CN": "铃说她今晚在图书馆。去不去由你，不会耽误调查。"
+ },
+ "QL_S04_S": {
+  "en": "Find Ling at the library",
+  "zh_CN": "去图书馆找铃"
+ },
+ "QL_N04_T": {
+  "en": "Li's letter",
+  "zh_CN": "黎的信"
+ },
+ "QL_N04_D": {
+  "en": "Li wrote Gu a letter and asked you to take it. You can give it straight to Gu, or ask Qi to check what it says first.",
+  "zh_CN": "黎给顾写了封信，托你带去。可以直接交给顾，也可以先请祈核对信里的说法。"
+ },
+ "QL_N04_S": {
+  "en": "Give the letter to Gu",
+  "zh_CN": "把信交给顾"
+ },
+ "QL_N03_T": {
+  "en": "A-Che's tool roll",
+  "zh_CN": "阿澈的工具卷"
+ },
+ "QL_N03_D": {
+  "en": "At the back of A-Che's old tool cabinet was a roll of repair tools. The cloth tag reads 'For Master Yan, for emergencies'.",
+  "zh_CN": "阿澈旧工具柜的最里面有一卷通用维修工具，布条上写着“给岩师傅，应急用”。"
+ },
+ "QL_N03_S": {
+  "en": "Give Yan the tool roll",
+  "zh_CN": "把工具卷交给岩"
+ },
+ "QL_N01_T": {
+  "en": "The public testimony book",
+  "zh_CN": "公共证言簿"
+ },
+ "QL_N01_D": {
+  "en": "An unused notebook from the public testimony table by the square. The cover reads 'Anyone may write here'. Ling should have it.",
+  "zh_CN": "广场边公共证言桌上的一本空白簿子，封面写着“谁都可以来记”。它该交给铃。"
+ },
+ "QL_N01_S": {
+  "en": "Give Ling the book",
+  "zh_CN": "把证言簿交给铃"
+ },
+ "QL_N05_T": {
+  "en": "Gu's repair form",
+  "zh_CN": "顾的修补单"
+ },
+ "QL_N05_D": {
+  "en": "Gu signed the repair form and asked you to take it to Qi, who will file it as it is.",
+  "zh_CN": "顾签好了修补单，托你交给祈，她会照原样收进记录。"
+ },
+ "QL_N05_S": {
+  "en": "Give Qi the repair form",
+  "zh_CN": "把修补单交给祈"
+ },
+ "QL_N06_T": {
+  "en": "A-Che's work plan",
+  "zh_CN": "阿澈的工作计划"
+ },
+ "QL_N06_D": {
+  "en": "A-Che is waiting at the smithy to show Yan his work plan with you.",
+  "zh_CN": "阿澈在铁匠铺等你，要一起给岩看他的工作计划。"
+ },
+ "QL_N06_S": {
+  "en": "Meet A-Che and Yan at the smithy",
+  "zh_CN": "到铁匠铺找阿澈和岩"
  }
 }

@@ -5,7 +5,7 @@ extends CanvasLayer
 ## bar (skill slots and menu buttons, each with its key underneath).
 
 ## A menu button on the action bar was clicked (pointer shown with Alt):
-## "inventory", "journal", "map" or "pause".
+## "inventory", "quests", "journal", "map" or "pause".
 signal action_requested(action: String)
 
 var _area: Label
@@ -119,57 +119,21 @@ func refresh() -> void:
 		st = "mock"
 	_ai.text = "AI_STATUS_" + st.to_upper()
 	_quest.visible = bool(Settings.get_value("quest_tracker", true))
-	_quest.text = _current_quest_key()
+	_quest.text = tracker_text(GameState.data)
 	if _journal.visible:
 		_journal_text.text = journal_text()
 
 
-func _current_quest_key() -> String:
-	var area_id := String(GameState.data["player"]["area"])
-	if area_id == "dream":
-		return "QUEST_DREAM"
-	if GameState.has_flag("RESOLUTION_7"):
-		if GameState.has_flag("FREE_EXPLORE_10"):
-			return "QUEST_C32"
-		if GameState.has_flag("C30_DONE"):
-			return "QUEST_C31"
-		if not GameState.has_flag("PENDANT_8"):
-			return "QUEST_C29"
-		if not GameState.has_flag("EV_CHE_REUNION"):
-			return "QUEST_C28"
-		return "QUEST_C30"
-	if GameState.has_flag("BOSS_DEFEATED"):
-		for plan in ["STABILIZE", "ISOLATE", "PRESERVE"]:
-			if GameState.has_flag("PLAN_" + plan):
-				return "QUEST_E_" + plan
-		return "QUEST_C27" if area_id == "tower_core" else "QUEST_AFTER_BOSS"
-	if area_id == "tower_core":
-		return "QUEST_C25"
-	if GameState.has_flag("RESCUE_5"):
-		return "QUEST_AFTER_RESCUE"
-	if area_id == "tower":
-		return "QUEST_TOWER_HATCH" if GameState.has_flag("TOWER_INNER_PATH_FOUND") else "QUEST_TOWER_FORECOURT"
-	if area_id == "tower_inner":
-		if not GameState.has_flag("E_T_VERIFIED"):
-			return "QUEST_C22"
-		return "QUEST_C24" if GameState.has_flag("RESCUE_DOOR_OPEN") else "QUEST_C23"
-	if not GameState.has_flag("MEET_LING"):
-		return "QUEST_TALK_LING"
-	if not GameState.has_flag("QUEST_INVESTIGATIONS_OPEN"):
-		return "QUEST_GO_LIBRARY"
-	if not GameState.has_flag("CLASS_2"):
-		return "QUEST_CHOOSE_WEAPON"
-	if GameState.has_flag("GATHER_3"):
-		return "QUEST_TOWER_READY" if GameState.has_flag("C20_LINKED") else "QUEST_LINK_EVIDENCE"
-	if area_id == "archive" and not GameState.has_flag("E_S_VERIFIED"):
-		return "QUEST_ARCHIVE"
-	if area_id == "forest" and not GameState.has_flag("E_F_VERIFIED"):
-		return "QUEST_COLLECTOR"
-	if area_id == "mine" and not GameState.has_flag("E_M_VERIFIED"):
-		return "QUEST_MINE"
-	if not GameState.data["world"]["evidence_ids"].is_empty():
-		return "QUEST_CONTINUE_INVESTIGATION" if area_id == "town" else "QUEST_RETURN_TOWN"
-	return "QUEST_INVESTIGATE"
+## The tracker line: the tracked quest's next step (QuestRules). The main
+## quest shows its step key as before; another quest is named by its kind,
+## "调查 · 去图书馆台阶下的档案馆".
+static func tracker_text(s: Dictionary) -> String:
+	var id := QuestRules.tracked(s)
+	var step := QuestRules.tracked_step_key(s)
+	if id == "" or id == "main":
+		return step
+	var q := QuestRules.find(s, id)
+	return "%s · %s" % [TranslationServer.translate("QL_KIND_" + String(q["kind"]).to_upper()), TranslationServer.translate(step)]
 
 
 var _skills_label: Label
@@ -405,6 +369,15 @@ func show_toast(text: String) -> void:
 	_toast_now(text)
 
 
+## Drops the notices that start with `prefix`, on screen or held for after a
+## scene: a newer one about the same thing replaces them (R25: "Tracking: X").
+func drop_toasts(prefix: String) -> void:
+	for l in _toasts.get_children():
+		if (l as Label).text.begins_with(prefix):
+			l.queue_free()
+	_held_toasts = _held_toasts.filter(func(t: String) -> bool: return not t.begins_with(prefix))
+
+
 func _toast_now(text: String, chime: bool = true) -> void:
 	if chime:
 		Audio.play("ui_toast")
@@ -523,7 +496,7 @@ const SLOT := 36.0
 const SLOT_STEP := 42.0
 const BAR_Y := 540.0 - 24.0 - 62.0  # slot 36 + key label (23 px tall) below, above the controls hint
 const SKILL_ACTIONS := ["skill_1", "skill_2", "skill_3", "ultimate"]
-const MENU_ACTIONS := ["inventory", "journal", "map", "pause"]
+const MENU_ACTIONS := ["inventory", "quests", "journal", "map", "pause"]
 
 var _skill_bar: Control
 var _slots: Array = []  # {panel, icon, shade, cd, key, action}

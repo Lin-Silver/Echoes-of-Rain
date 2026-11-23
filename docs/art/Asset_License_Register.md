@@ -1324,6 +1324,14 @@ Codex / Pillow 原创网格制图，以本项目菜单、技能槽和物品为�
 | `game/assets/art/ui/icons/hud/map.png` | `282c22cb50259f242d248a112299d4aef90a9e5d04ba6b766d551856cd94b8d9` | P |
 | `game/assets/art/ui/icons/hud/pause.png` | `91c6b6548975a2f29c9c63655b1a388a603a491386f604de6bf632ebc00581fb` | P |
 
+## R25 任务按钮图标 · 2026-11-22
+
+Claude Code 用 Pillow 逐像素画在 32×32 网格上，最近邻放大到 64×64，没有参考图。调色和描边取自上面四个 HUD 图标。图案是一张纸，上面有装订条和三行：金色菱形表示正在跟踪，打勾的方框表示已完成，空方框表示未完成。生成脚本是 `tools/art/draw_quest_icon.py`，重新运行会得到相同字节。沿用本台账 P 类的展示、修改、商用和再分发条件。
+
+| 文件 | SHA-256 | 条件 |
+|---|---|---|
+| `game/assets/art/ui/icons/hud/quests.png` | `fb8ba9dfadc392b623260539864406956f3b2d5ac9969ec22d5623e11d1d9758` | P |
+
 ## 魔搭创空间宣传封面 · 2026-11-20
 
 `art_source/promo/modelscope_cover.png` 为创空间宣传插画。使用 OpenAI 内置图像生成，参考项目既有 `art_source/promo/cover_16x9.png`。生成文件 ID 为 `exec-f437a143-271d-4ce6-b6dc-1f21faffd1c5`，SHA-256 为 `2e6f9aeba783acba197c3713bc3cd44718ec4ca21fbb16e4e603a610477e6b11`。按上文 T 类条件登记。生成说明见 [ModelScope Cover Prompt](../../art_source/promo/ModelScope_Cover_Prompt.md)。

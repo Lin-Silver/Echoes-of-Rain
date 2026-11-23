@@ -55,6 +55,19 @@ Studio `master` commit `bf692aadbfc31b0ce63aa41b8fa01d0eb6e391e7` serves the God
 
 The gateway suite passed 59/59. An isolated local Chrome run of the same Godot export opened a fresh prologue and reached its same-origin gateway in mock mode. The live Studio checks exercised the actual NPC API through ModelScope's authenticated endpoint. Full play in the deployed browser frame and save persistence were not exercised in this round.
 
+## Quest log and tracking (R25, 2026-11-22, on `072a258`)
+
+User request: a page listing the quests taken on; click one to read its brief; track one and the guidance follows it, updating as its destination changes. **VERIFIED** (scripted, not a human playtest).
+- **The page:** O, or the new action-bar button.
+- **What it lists:** the main story by part, the three investigations, and the six optional errands once they are taken on, in progress first, then completed.
+- **What follows the tracked quest:** `GuideRules.objective` now reads the tracked quest (`QuestRules`), so the trail, the NPC marker, the map star and the HUD line switch at once. They follow the quest's own next step and the NPC's current place.
+- **Fallback:** a finished or unknown choice falls back to the main quest, with a notice.
+- **Save:** `world.tracked_quest` (schema updated; older saves get "").
+- **Fix found in the browser:** E a step short of Yan opened the forge, because the smithy door was nearer and its handler skipped Yan's pending events. Now the door lets Yan speak first (errand, ending reaction, C30), as the library door already did for Qi. The person a quest chosen in the log leads to also outranks a door or sign beside them (main-story people keep the authored order: the notice board before Ling).
+- **Tests:** `test_round25_quest_log` 9/9; the two E-target tests fail without the fix.
+- **Browser:** `tools/web_r25_quest_check.py` against the Web export in Chrome, zh and en, 18/18 each. It takes A-Che's tool roll, tracks it with the keyboard, follows the trail to Yan, hands it over from the spot where E used to open the forge, sees the guide return to the main quest, then tracks the forest with the mouse.
+- **Details:** [quest log report](../qa/Quest_Log_20261122_zh.md).
+
 ## AI conversation memory and quality round (2026-11-22, on `4eb5796`)
 
 User choice after the playthrough: the NPC forgot its own previous line. Request v1 DRAFT r5 adds `context.recent_turns` (the conversation now open, only accepted and shown replies); the gateway shows them in zh/en v7/v8 just before the new line, swaps out quotes and section brackets, and drops the oldest turns before refusing an oversized input. Real SenseNova with Ling's real context: with the turns she named the place from her previous answer 3/3, without them 0/3. Found while checking it: enemies kept attacking during a conversation; now enemies hold and no hit lands while the dialogue box is open.

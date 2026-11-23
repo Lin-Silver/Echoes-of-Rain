@@ -35,6 +35,7 @@ var _busy := false
 var _menu: GameMenus
 var _coins_marker: Area2D
 var _map: MapScreen = null
+var _quests: QuestLog = null
 var feel: CombatFeel
 var _shake_applied := Vector2.ZERO
 var _boss_stage_seen := ""
@@ -224,6 +225,7 @@ func _objective_point(o: Dictionary) -> Vector2:
 
 
 var _guide_npc := ""
+var _guide_chosen := false
 
 
 func _update_guide() -> void:
@@ -233,10 +235,13 @@ func _update_guide() -> void:
 	guide.target = g.get("at", Vector2.INF)
 	guide.via_exit = bool(g.get("via_exit", false))
 	var npc := String(g.get("npc", ""))
-	if npc != _guide_npc or Engine.get_physics_frames() % 30 == 0:  # bodies walk in later too
+	var chosen := npc != "" and not QuestRules.tracked(GameState.data) in ["", "main"]
+	if npc != _guide_npc or chosen != _guide_chosen or Engine.get_physics_frames() % 30 == 0:  # bodies walk in later too
 		for id in area.npcs.keys():
 			(area.npcs[id] as Npc).set_objective(id == npc)
+			(area.npcs[id] as Npc).chosen_objective = chosen and id == npc
 		_guide_npc = npc
+		_guide_chosen = chosen
 
 
 func _physics_process(delta: float) -> void:
@@ -319,6 +324,10 @@ func _publish_qa() -> void:
 			"t": boss.stage_time, "len": boss.stage_len, "wave": boss._wave, "zones": boss.zones, "ripples": rip,
 			"left": boss.arena_left, "right": boss.arena_right, "idx": boss._idx}
 	o["audio"] = Audio.snapshot()
+	o["tracked"] = QuestRules.tracked(GameState.data)
+	o["guide"] = [guide.target.x, guide.target.y] if guide != null and guide.target != Vector2.INF else []
+	o["hud_quest"] = tr(hud._quest.text)
+	o["quest_log"] = is_instance_valid(_quests)
 	JavaScriptBridge.eval("window.__eor_qa = " + JSON.stringify(o) + ";", true)
 
 
@@ -328,7 +337,7 @@ func _publish_qa() -> void:
 func handle_global_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_echo():
 		return
-	if dialogue.active or is_instance_valid(_menu) or is_instance_valid(_map):
+	if dialogue.active or is_instance_valid(_menu) or _page_open():
 		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -347,6 +356,9 @@ func handle_global_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("map") and not get_tree().paused and not _busy:
 		get_viewport().set_input_as_handled()
 		open_map()
+	elif event.is_action_pressed("quests") and not get_tree().paused and not _busy:
+		get_viewport().set_input_as_handled()
+		open_quests()
 
 
 ## --- Pointer and action bar (R21) --------------------------------------------
@@ -367,7 +379,7 @@ func update_pointer() -> void:
 
 ## A menu, dialogue, scene or pause screen is up (the pointer is needed).
 func ui_modal() -> bool:
-	return get_tree().paused or _busy or dialogue.active or is_instance_valid(_menu) or is_instance_valid(_map) \
+	return get_tree().paused or _busy or dialogue.active or is_instance_valid(_menu) or _page_open() \
 		or hud.journal_open() or not player.control_enabled
 
 
@@ -377,11 +389,13 @@ func pointer_visible() -> bool:
 
 ## A menu button on the action bar (clickable only with the pointer shown).
 func _on_hud_action(action: String) -> void:
-	if dialogue.active or is_instance_valid(_menu) or is_instance_valid(_map) or get_tree().paused or _busy:
+	if dialogue.active or is_instance_valid(_menu) or _page_open() or get_tree().paused or _busy:
 		return
 	match action:
 		"inventory":
 			open_menu("inventory")
+		"quests":
+			open_quests()
 		"journal":
 			hud.toggle_journal()
 		"map":
@@ -399,7 +413,7 @@ func _record_view() -> void:
 
 
 func open_map() -> void:
-	if is_instance_valid(_map) or _busy or dialogue.active or is_instance_valid(_menu):
+	if _page_open() or _busy or dialogue.active or is_instance_valid(_menu):
 		return
 	if hud.journal_open():
 		hud.toggle_journal()
@@ -426,6 +440,65 @@ func close_map() -> void:
 	_map.queue_free()
 	_map = null
 	get_tree().paused = false
+
+
+## A full-screen page (map or quest log) is up; it pauses the game.
+func _page_open() -> bool:
+	return is_instance_valid(_map) or is_instance_valid(_quests)
+
+
+## --- Quest log (O, R25) ---------------------------------------------------------
+
+func open_quests() -> void:
+	if _page_open() or _busy or dialogue.active or is_instance_valid(_menu):
+		return
+	if hud.journal_open():
+		hud.toggle_journal()
+	_quests = QuestLog.new()
+	_quests.closed.connect(close_quests)
+	_quests.track_changed.connect(_on_track_changed)
+	Audio.play("ui_open")
+	get_tree().paused = true
+	add_child(_quests)
+
+
+func close_quests() -> void:
+	if not is_instance_valid(_quests):
+		return
+	Audio.play("ui_close")
+	_quests.queue_free()
+	_quests = null
+	get_tree().paused = false
+
+
+## The player tracks another quest: the trail, the NPC marker and the HUD
+## line switch at once (the map star reads the same objective when opened).
+func _on_track_changed(id: String) -> void:
+	_update_guide()
+	hud.refresh()
+	hud.drop_toasts(_tracking_prefix())  # only the latest choice is worth reading
+	hud.show_toast(tr("TOAST_QL_TRACK") % tr(QuestRules.find(GameState.data, id)["title"]))
+
+
+## "正在跟踪：" / "Tracking: " (the start of every tracking notice).
+func _tracking_prefix() -> String:
+	return tr("TOAST_QL_TRACK").split("%s")[0]
+
+
+## A tracked quest that is finished (or was given up in a scene) is no longer
+## followed: the guide goes back to the main quest, and the player is told.
+func _check_tracked() -> void:
+	var want := String(GameState.data["world"].get("tracked_quest", ""))
+	if want == "" or QuestRules.can_track(GameState.data, want):
+		return
+	GameState.data["world"]["tracked_quest"] = ""
+	SaveManager.request_autosave("track:done")
+	var q := QuestRules.find(GameState.data, want)
+	hud.drop_toasts(_tracking_prefix())
+	if not q.is_empty() and q["done"]:
+		var main := QuestRules.tracked(GameState.data) == "main"
+		hud.show_toast(tr("TOAST_QL_DONE" if main else "TOAST_QL_DONE_FREE") % tr(q["title"]))
+	hud.refresh()
 
 
 ## --- Story routing -------------------------------------------------------
@@ -1021,8 +1094,23 @@ func _h_yan(_def: Dictionary) -> void:
 		_choose_class()
 	elif String(GameState.npc("NPC_YAN")["location_id"]) != "TOWN_SMITHY":
 		play_sequence("YAN_OUT")
+	elif not _yan_story_pending() and npc_here("NPC_YAN") and _yan_has_word():
+		# R25: Yan stands a step from his door and E often picks the door; what
+		# he has to say (an errand handed over, his reaction to the ending, C30)
+		# comes first, as at the library door with Qi. The forge stays a talk away.
+		_on_npc_interact(null, player, "NPC_YAN")
 	else:
 		yan_talk()
+
+
+## Yan has something to say beyond the forge (talking to him plays it).
+func _yan_has_word() -> bool:
+	if optional_event("NPC_YAN") != "":
+		return true
+	var res := resolution()
+	if res != "" and Loc.sequences.has("END_NPC_YAN_" + res) and not GameState.has_flag("END_HEARD_NPC_YAN"):
+		return true
+	return GameState.has_flag("C30_DONE") and not GameState.has_flag("C30_HEARD_NPC_YAN")
 
 
 ## Yan's story steps (class, M00, M04) come before free talk with him.
@@ -1137,6 +1225,7 @@ func _on_lift_ride_used(_i: Interactable, _p: Node) -> void:
 
 func _on_state_changed(_event_id: String) -> void:
 	_event_fx(_event_id)
+	_check_tracked()
 	_sync_npcs()
 	if is_instance_valid(area):
 		for it in area.refresh_interactables(true):  # e.g. N01's book after the library night

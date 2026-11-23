@@ -12,7 +12,14 @@ extends RefCounted
 const SITES := {"archive": "E_S_VERIFIED", "mine": "E_M_VERIFIED", "forest": "E_F_VERIFIED"}
 
 
+## Where the guide points: the tracked quest's objective (QuestRules; the main
+## quest unless the player chose another in the quest log).
 static func objective(s: Dictionary) -> Dictionary:
+	return QuestRules.objective(s)
+
+
+## The main story's next objective.
+static func main_objective(s: Dictionary) -> Dictionary:
 	var fl: Dictionary = s["world"]["flags"]
 	var f := func(k: String) -> bool: return fl.has(k)
 	var here := String(s["player"]["area"])
@@ -43,7 +50,7 @@ static func objective(s: Dictionary) -> Dictionary:
 	if not f.call("CLASS_2"):
 		return {"area": "town", "id": "supply_crate"}
 	if SITES.has(here) and not f.call(SITES[here]):
-		return _site_step(here, f)
+		return site_step(here, f)
 	var open: Array = SITES.keys().filter(func(a: String) -> bool: return not f.call(SITES[a]))
 	if open.is_empty():
 		return {}
@@ -56,7 +63,7 @@ static func objective(s: Dictionary) -> Dictionary:
 	return {"area": open[0]}
 
 
-static func _site_step(area: String, f: Callable) -> Dictionary:
+static func site_step(area: String, f: Callable) -> Dictionary:
 	match area:
 		"archive":
 			if not f.call("S_ARCHIVE_MISSING_PAGE_FOUND"):

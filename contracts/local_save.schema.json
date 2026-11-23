@@ -81,6 +81,11 @@
             "maxLength": 64
           }
         },
+        "tracked_quest": {
+          "description": "Quest the guide follows, chosen in the quest log (empty = the main quest). Optional; older saves get an empty string. An unknown or finished id falls back to the main quest.",
+          "type": "string",
+          "maxLength": 64
+        },
         "explored": {
           "description": "Map terrain the player has seen: area id -> indices of 4x4-tile chunks (row-major). Optional; older saves get {}.",
           "type": "object",

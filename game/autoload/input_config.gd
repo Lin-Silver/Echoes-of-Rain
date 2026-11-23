@@ -20,6 +20,7 @@ const DEFAULTS := {
 	"inventory": [KEY_TAB],
 	"map": [KEY_M],
 	"journal": [KEY_L],
+	"quests": [KEY_O],
 	"pause": [KEY_ESCAPE],
 	"ui_advance": [KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE, "mouse_left"],
 }
