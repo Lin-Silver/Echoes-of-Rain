@@ -2,28 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>$GODOT_PROJECT_NAME</title>
 <style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { color: #e8e4d8; background-color: #0f141c; overflow: hidden; touch-action: none;
+/* Full-page game: block rubber-band/scroll chaining from the root element. */
+html { overscroll-behavior: none; }
+html, body { height: 100%; }
+body { color: #e8e4d8; background-color: #0f141c; overflow: hidden;
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-#canvas { display: block; width: 100vw; height: 100vh; }
+/* Touch handling is scoped to the game surface only, so the surrounding DOM
+   keeps native scrolling/zooming. */
+#canvas {
+  display: block;
+  position: fixed;
+  /* Keep the stage inside the real safe area on every screen: status bar /
+     Dynamic Island on top, and the landscape notch on the left/right sides.
+     Explicit width/height (not left+right + auto width) so the box has no
+     intrinsic-size coupling to the canvas backing dimensions. */
+  top: max(0px, env(safe-area-inset-top, 0px));
+  left: max(0px, env(safe-area-inset-left, 0px));
+  width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  touch-action: none;
+  overscroll-behavior: none;
+}
+/* Dynamic viewport height: on phones the URL bar otherwise hides 100vh and
+   the canvas (and the Godot UI letterboxed inside it) slips under it. The
+   engine leaves this box alone (canvas_resize_policy=0); the script below
+   mirrors it into the backing store (client size x DPR, capped at 2 on
+   touch-capable pointers only). */
+@supports (height: 100dvh) { #canvas { height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); } }
 #canvas:focus { outline: none; }
 #status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 14px; background: #0f141c; text-align: center; padding: 16px; }
+  justify-content: center; gap: 14px; background: #0f141c; text-align: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 #status h1 { margin: 0; font-size: 28px; color: #e0b05a; font-weight: 600; letter-spacing: 1px; }
 #status .sub { color: #9aa4b0; font-size: 14px; }
 #progress { width: min(360px, 80vw); height: 6px; background: #1f2835; border-radius: 3px; overflow: hidden; }
 #progress > div { height: 100%; width: 0; background: #e0b05a; transition: width .2s; }
 #notice { display: none; max-width: 560px; color: #f0c8a0; font-size: 14px; line-height: 1.6; white-space: pre-line; }
-#start { display: none; padding: 10px 26px; font-size: 16px; color: #0f141c; background: #e0b05a;
-  border: 0; border-radius: 4px; cursor: pointer; }
+#start { display: none; min-width: 44px; min-height: 44px; padding: 10px 26px; font-size: 16px; color: #0f141c;
+  background: #e0b05a; border: 0; border-radius: 4px; cursor: pointer; }
+/* Portrait hint for touch devices only (pointer: coarse = real capability,
+   not a UA sniff); desktop and landscape players never see it. Dismissible
+   so portrait play still works. */
+#rotate { display: none; position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  top: max(8px, env(safe-area-inset-top));
+  align-items: center; gap: 10px; background: rgba(15, 20, 28, 0.92); color: #e0b05a;
+  border: 1px solid #e0b05a; border-radius: 6px; padding: 10px 14px; font-size: 14px;
+  max-width: calc(100vw - 2 * max(16px, env(safe-area-inset-left)) - 2 * max(16px, env(safe-area-inset-right))); }
+#rotate button { background: none; border: 0; color: #e8e4d8; font-size: 13px; cursor: pointer;
+  min-width: 44px; min-height: 44px; }
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate { display: flex; }
+}
 </style>
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Your browser does not support the canvas element.</canvas>
+<div id="rotate" role="note">
+  <span>横屏游玩体验更佳 · Rotate your phone for landscape play</span>
+  <button id="rotate-dismiss" type="button" aria-label="Dismiss / 关闭">×</button>
+</div>
 <noscript>JavaScript is required to play Echoes of Rain. / 需要启用 JavaScript 才能游玩。</noscript>
 <div id="status">
   <h1>Echoes of Rain · 雨界回声</h1>
@@ -65,7 +108,33 @@ const engine = new Engine(GODOT_CONFIG);
     navigator.storage.persist().catch(() => {});
   }
 
-  // A click before starting satisfies browser audio/focus policies.
+  // Dismissible portrait hint; it does not block any tap underneath.
+  document.getElementById('rotate-dismiss').addEventListener('click', () => {
+    document.getElementById('rotate').style.display = 'none';
+  });
+
+  // Mirror the CSS stage box into the canvas backing store. canvas_resize_policy
+  // is 0, so the engine leaves these sizes alone; GodotInput.computePosition
+  // maps pointers through the actual backing size vs. the client rect, which
+  // stays aligned. DPR is capped at 2 on touch-capable pointers only (phone
+  // memory); desktop keeps its full devicePixelRatio.
+  const canvasEl = document.getElementById('canvas');
+  const touchCapable = matchMedia('(any-pointer: coarse)').matches;
+  function syncCanvasSize() {
+    const dpr = touchCapable
+      ? Math.max(1, Math.min(2, window.devicePixelRatio || 1))
+      : Math.max(1, window.devicePixelRatio || 1);
+    const w = Math.round((canvasEl.clientWidth || 0) * dpr);
+    const h = Math.round((canvasEl.clientHeight || 0) * dpr);
+    if (w > 0 && h > 0 && (canvasEl.width !== w || canvasEl.height !== h)) {
+      canvasEl.width = w;
+      canvasEl.height = h;
+    }
+  }
+  syncCanvasSize();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncCanvasSize).observe(canvasEl);
+  }
   textEl.textContent = 'Ready. / 准备就绪。';
   startEl.style.display = 'inline-block';
   startEl.focus();

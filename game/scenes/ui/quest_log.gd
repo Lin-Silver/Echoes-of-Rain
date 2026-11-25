@@ -87,12 +87,24 @@ func _ready() -> void:
 	_track.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_track.pressed.connect(func() -> void: track(selected))
 	detail.add_child(_track)
-	var hint := Label.new()
-	hint.text = "QL_HINT"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
-	hint.add_theme_font_size_override("font_size", 12)
-	v.add_child(hint)
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		# Web touch device: no keyboard — a visible Back button takes the
+		# place of the key hint.
+		var back := Button.new()
+		back.name = "Back"
+		back.text = tr("MENU_BACK")
+		back.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		back.focus_mode = Control.FOCUS_NONE
+		back.custom_minimum_size = Vector2(0, 42)
+		back.pressed.connect(close)
+		v.add_child(back)
+	else:
+		var hint := Label.new()
+		hint.text = "QL_HINT"
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
+		hint.add_theme_font_size_override("font_size", 12)
+		v.add_child(hint)
 	selected = QuestRules.tracked(GameState.data)
 	rebuild()
 

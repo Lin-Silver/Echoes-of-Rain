@@ -535,6 +535,15 @@ func charge_ratio() -> float:
 	return clampf(_charge_time / CombatRules.MAGE["charged_bolt"]["charge_time"], 0.0, 1.0)
 
 
+## A browser `touchcancel` is folded into a plain release by the compiled
+## engine, and a holding mage would fire on that release edge. Drop any
+## pending charge without firing it (called from the touch overlay).
+func cancel_touch_charge() -> void:
+	_charge_time = -1.0
+	_skill_charge.clear()
+	Audio.set_loop("cast_charge", false)
+
+
 func _fire(charged: bool) -> void:
 	var def: Dictionary = CombatRules.MAGE["charged_bolt" if charged else "bolt"]
 	_bolt_cooldown = CombatRules.MAGE["bolt"]["cooldown"]

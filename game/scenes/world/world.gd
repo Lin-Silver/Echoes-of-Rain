@@ -120,6 +120,13 @@ func _ready() -> void:
 	pause_input.world = self
 	add_child(pause_input)
 
+	var touch_controls: CanvasLayer = preload("res://scenes/ui/touch_controls.gd").new()
+	touch_controls.name = "TouchControls"
+	touch_controls.world = self
+	if OS.has_feature("web"):
+		touch_controls.touch_device_hint = DisplayServer.is_touchscreen_available()
+	add_child(touch_controls)
+
 	NpcDirector.reset()
 	NpcDirector.present_npcs = {}
 	for npc_id in area.npcs.keys():

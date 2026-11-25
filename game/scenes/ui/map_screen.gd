@@ -242,11 +242,23 @@ func _ready() -> void:
 	_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_legend.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
 	v.add_child(_legend)
-	var hint := Label.new()
-	hint.text = "MAP_HINT"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
-	v.add_child(hint)
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		# Web touch device: no keyboard — a visible Back button takes the
+		# place of the key hint.
+		var back := Button.new()
+		back.name = "Back"
+		back.text = tr("MENU_BACK")
+		back.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		back.focus_mode = Control.FOCUS_NONE
+		back.custom_minimum_size = Vector2(0, 42)
+		back.pressed.connect(close)
+		v.add_child(back)
+	else:
+		var hint := Label.new()
+		hint.text = "MAP_HINT"
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
+		v.add_child(hint)
 	show_area(area_id)
 
 

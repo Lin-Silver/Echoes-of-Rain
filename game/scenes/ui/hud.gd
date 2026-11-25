@@ -15,8 +15,12 @@ var _prompt: Label
 var _toasts: VBoxContainer
 var _journal: PanelContainer
 var _journal_text: Label
+var _journal_back: Button
 var _controls: Label
 var area_name_key := ""
+## Set by TouchControls while on a touch device: hides the key hint and the
+## menu row, and centers the skill bar for a thumb instead of a keyboard.
+var touch_mode := false
 var _hp_bar: ColorRect
 var _res_bar: ColorRect
 var _combat: PlayerCombat
@@ -76,15 +80,29 @@ func _ready() -> void:
 	var art_panel := ArtSprites.nine("menus/journal")
 	if art_panel != null:
 		_journal.add_theme_stylebox_override("panel", art_panel)
+	var box := VBoxContainer.new()
+	_journal.add_child(box)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_journal.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
 	_journal_text = Label.new()
 	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_journal_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_journal_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_journal_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	scroll.add_child(_journal_text)
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		# Web touch device: a visible Back button closes the journal (there is
+		# no L key on a phone).
+		_journal_back = Button.new()
+		_journal_back.name = "JournalBack"
+		_journal_back.text = tr("MENU_BACK")
+		_journal_back.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_journal_back.focus_mode = Control.FOCUS_NONE
+		_journal_back.custom_minimum_size = Vector2(0, 42)
+		_journal_back.pressed.connect(toggle_journal)
+		box.add_child(_journal_back)
 	add_child(_journal)
 	_links = [
 		[GameState.state_changed, _on_refresh_arg], [AiClient.status_changed, _on_refresh_arg],
@@ -137,16 +155,20 @@ static func tracker_text(s: Dictionary) -> String:
 
 
 var _skills_label: Label
+var _touch_mode_applied := false
 
 
 func _process(_delta: float) -> void:
 	_update_boss()
+	if _touch_mode_applied != touch_mode:
+		_touch_mode_applied = touch_mode
+		_apply_touch_layout()
 	# A scene in the dialogue box owns the bottom of the screen: the bars and
 	# the controls line step aside, and system notices wait for the scene's end.
 	var talking := talking()
-	_controls.visible = not talking
+	_controls.visible = not talking and not touch_mode
 	_prompt.visible = not talking
-	_menu_bar.visible = not talking
+	_menu_bar.visible = not talking and not touch_mode
 	_skill_bar.visible = _combat != null and _combat.can_fight() and not talking
 	if talking and not _was_talking:
 		# Notices raised just before the scene (arriving at a lamp, say) step
@@ -502,6 +524,7 @@ var _skill_bar: Control
 var _slots: Array = []  # {panel, icon, shade, cd, key, action}
 var _menu_bar: Control
 var _menu_buttons: Array = []
+var _menu_keys: Array = []  # key labels under the menu buttons
 var pointer_mode := false
 
 
@@ -564,8 +587,25 @@ func _build_action_bar() -> void:
 		var key := _bar_label(Vector2(i * SLOT_STEP, SLOT + 1), SLOT)
 		key.text = key_text(a)
 		_menu_bar.add_child(key)
+		_menu_keys.append(key)
 		_menu_buttons.append(b)
 	set_pointer_mode(false)
+
+
+## Touch layout: the keyboard hint and the menu row go away (the touch
+## overlay owns those actions), the key labels under the slots are hidden,
+## and the skill bar moves to center bottom. Desktop layout is restored.
+func _apply_touch_layout() -> void:
+	_skill_bar.position = Vector2((960.0 - (SKILL_ACTIONS.size() - 1) * SLOT_STEP - SLOT) / 2.0, BAR_Y) if touch_mode else Vector2(16, BAR_Y)
+	for s in _slots:
+		(s["key"] as Control).visible = not touch_mode
+	for k in _menu_keys:
+		(k as Control).visible = not touch_mode
+	if not touch_mode:
+		# _process re-asserts the talking check every frame; this only fixes
+		# the first frame before that check runs.
+		_controls.visible = true
+		_menu_bar.visible = true
 
 
 func _bar_label(pos: Vector2, w: float) -> Label:

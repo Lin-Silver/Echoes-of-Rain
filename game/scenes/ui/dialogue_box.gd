@@ -24,6 +24,11 @@ var _tag: Label
 var _more: Label
 var _choices: HFlowContainer
 var _input: LineEdit
+var _footer: HBoxContainer
+var _send_btn: Button
+var _cancel_btn: Button
+## True once a real on-screen touch has been seen: shows the Send/Cancel row.
+var _touch := false
 ## True only while a text answer is really awaited (tests and QA wait for it).
 var awaiting_text := false
 ## Id of the authored line on screen ("" for other text); read-only QA observation.
@@ -128,7 +133,66 @@ func _ready() -> void:
 	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_more.add_theme_color_override("font_color", UiTheme.COLOR_DIM)
 	v.add_child(_more)
+	# On real touch devices the on-screen keyboard has no Enter key, so the
+	# footer row below the LineEdit sends (or cancels) the text instead.
+	_footer = HBoxContainer.new()
+	_footer.add_theme_constant_override("separation", 8)
+	_send_btn = Button.new()
+	_send_btn.text = "发送" if TranslationServer.get_locale().begins_with("zh") else "Send"
+	_send_btn.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_send_btn.custom_minimum_size = Vector2(96, 48)
+	_send_btn.pressed.connect(func() -> void: _free_text.emit(_input.text))
+	_cancel_btn = Button.new()
+	_cancel_btn.text = "取消" if TranslationServer.get_locale().begins_with("zh") else "Cancel"
+	_cancel_btn.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_cancel_btn.custom_minimum_size = Vector2(96, 48)
+	_cancel_btn.pressed.connect(func() -> void:
+		if _mode == "waiting":
+			cancel_wait()
+		else:
+			_free_text.emit(""))
+	_footer.add_child(_send_btn)
+	_footer.add_child(_cancel_btn)
+	v.add_child(_footer)
+	_touch = OS.has_feature("web") and DisplayServer.is_touchscreen_available()
+	_set_footer()
+	_panel.gui_input.connect(_on_panel_gui)
 	_panel.visible = false
+
+
+## Touch footer: Send/Cancel are only useful where the on-screen keyboard
+## has no Enter key, so the row shows only after a real touch has been seen.
+## Send is off while the model reply is pending (the loop reads one line per
+## turn); Cancel is always usable in touch mode.
+func _set_footer() -> void:
+	_footer.visible = _touch and (_mode == "input" or _mode == "waiting")
+	_send_btn.disabled = _mode == "waiting"
+
+
+## Touch path (mobile Web): a tap inside the panel never reaches
+## _unhandled_input, so line advance is handled on the panel itself.
+## ScreenTouch ids are not always 0 in Chromium/WebKit, so any pressed
+## finger inside the panel counts; accept_event keeps one gesture from
+## advancing twice, and _accept_after keeps the closing tap from firing
+## on the next line.
+func _on_panel_gui(event: InputEvent) -> void:
+	if not active or Time.get_ticks_msec() < _accept_after or _mode != "line":
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		_touch = true
+		_advance_line()
+		_panel.accept_event()
+
+
+## First press: finish typing. Next press: advance. Shared by the keyboard
+## advance key and the panel tap above.
+func _advance_line() -> void:
+	if _typing_tween and _typing_tween.is_running():
+		_typing_tween.kill()
+		_text.visible_ratio = 1.0
+	else:
+		Audio.play("ui_tick")
+		_advance.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -136,21 +200,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _mode == "line" and event.is_action_pressed("ui_advance"):
 		get_viewport().set_input_as_handled()
-		if _typing_tween and _typing_tween.is_running():
-			_typing_tween.kill()
-			_text.visible_ratio = 1.0
-		else:
-			Audio.play("ui_tick")
-			_advance.emit()
+		_advance_line()
 	elif _mode == "input" and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_free_text.emit("")
-	elif _mode == "waiting" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
-		get_viewport().set_input_as_handled()
-		cancel_wait()
-	elif _mode == "choice" and awaiting_choice and _choice_escape >= 0 and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+	elif _mode == "choice" and awaiting_choice and _choice_escape >= 0 and \
+			(event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		# Keyboard cancel: Esc/pause answers the escape option. A tap here
+		# would be a button tap, consumed by the GUI, so no touch branch.
 		get_viewport().set_input_as_handled()
 		_choice_made.emit(_choice_escape)
+	elif _mode == "waiting" and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		# Keyboard cancel of the pending model answer (Esc/pause). A tap on the
+		# panel in waiting mode does nothing; the footer's Cancel covers touch.
+		get_viewport().set_input_as_handled()
+		cancel_wait()
 
 
 func _on_ai_reply(ticket: int, result: Dictionary) -> void:
@@ -209,6 +273,7 @@ func _open() -> void:
 	_more.visible = false
 	_choices.visible = false
 	_input.visible = false
+	_set_footer()
 	active = true
 	_panel.visible = true
 	_accept_after = Time.get_ticks_msec() + 180
@@ -322,6 +387,7 @@ func _show_text(speaker: String, text: String, tag: String, line_id: String = ""
 	_mode = "line"
 	_choices.visible = false
 	_input.visible = false
+	_set_footer()
 	_more.visible = true
 	_speaker.text = speaker
 	_tag.text = tag
@@ -351,6 +417,7 @@ func _refit() -> void:
 
 func _ask_choice(labels: Array) -> int:
 	_mode = "choice"
+	_set_footer()
 	# The question must be fully readable while choosing.
 	if _typing_tween:
 		_typing_tween.kill()
@@ -406,6 +473,7 @@ func _ask_choice(labels: Array) -> int:
 ## One line of player text (Esc/empty -> ""). No AI call.
 func _ask_text(placeholder: String) -> String:
 	_mode = "input"
+	_set_footer()
 	_more.visible = false
 	_choices.visible = false
 	_speaker.text = tr("PC_LIAN")
@@ -439,6 +507,7 @@ func _free_talk(npc_id: String) -> void:
 	var turns: Array = []
 	while true:
 		_mode = "input"
+		_set_footer()
 		_more.visible = false
 		_choices.visible = false
 		_speaker.text = tr("PC_LIAN")
@@ -463,6 +532,7 @@ func _free_talk(npc_id: String) -> void:
 		_tag.text = tr("DIALOGUE_WAIT_CANCEL_HINT")
 		_input.release_focus()  # a focused (hidden) LineEdit would take the Esc
 		_mode = "waiting"
+		_set_footer()
 		_wait_ticket = AiClient.begin_dialogue(npc_id, said, turns)
 		Audio.set_loop("ai_wait", true)
 		var r: Dictionary = await _ai_reply

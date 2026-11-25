@@ -58,13 +58,13 @@
   },
   "TUTORIAL_WARRIOR": {
    "speaker": "SPK_CAPTION",
-   "zh_CN": "J：剑击（连按三段连击）  Q：格挡——敌人攻击命中前一瞬按下为精准格挡，可使其硬直并积累怒势。旁边的训练假人可以试招。",
-   "en": "J: sword strike (press repeatedly for a 3-hit combo)   Q: block — pressing it just before an enemy hit lands is a perfect parry that staggers them and builds rage. Try it on the training dummy."
+   "zh_CN": "攻击（J）：连按可打出三段连击。格挡（Q）：在敌人命中前一瞬按下即为精准格挡，可使其硬直并积累怒势。旁边的训练假人可以试招。",
+   "en": "Attack (J): press repeatedly for a 3-hit combo. Block (Q): just before a hit, a perfect parry staggers the enemy and builds rage. Try it on the training dummy."
   },
   "TUTORIAL_MAGE": {
    "speaker": "SPK_CAPTION",
-   "zh_CN": "J：法术弹  按住 J 蓄力后松开：穿透蓄力弹（消耗魔力）。元素技能将在图书馆学习。旁边的训练假人可以试招。",
-   "en": "J: spell bolt   Hold J, then release: piercing charged bolt (costs mana). Elemental skills are learned at the library. Try it on the training dummy."
+   "zh_CN": "轻点攻击（J）施放法术弹。按住后松开：穿透蓄力弹（消耗魔力）。元素技能将在图书馆学习。旁边的训练假人可以试招。",
+   "en": "Tap Attack (J) for a spell bolt. Hold and release for a piercing charged bolt (costs mana). Learn elemental skills at the library. Try it on the training dummy."
   },
   "C04-X-YAN-WHY": {
    "speaker": "NPC_YAN",
