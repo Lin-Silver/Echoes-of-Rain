@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>$GODOT_PROJECT_NAME</title>
+<script>
+// ModelScope .ms.show embeds this shell in an iframe; the host page overlays a
+// permanent right-side pane that intercepts taps on the game's top-right
+// controls. Flag that from the iframe's own hostname (no parent access) so the
+// CSS below can reserve that space. Runs before first paint.
+if (window.self !== window.top && window.location.hostname.endsWith('.ms.show')) {
+  document.documentElement.setAttribute('data-eor-ms-pane', '');
+}
+</script>
 <style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
 /* Full-page game: block rubber-band/scroll chaining from the root element. */
@@ -26,6 +35,19 @@ body { color: #e8e4d8; background-color: #0f141c; overflow: hidden;
   height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   touch-action: none;
   overscroll-behavior: none;
+}
+/* ModelScope .ms.show embeds this shell in an iframe whose host page overlays a
+   permanent right-side pane, intercepting taps on the game's top-right
+   controls. The inline head script above sets data-eor-ms-pane from the
+   iframe's own hostname; this rule then reserves the rightmost ~20vw, so the
+   stage keeps its left safe-area position and only its width shrinks (the
+   ResizeObserver mirrors the client box into the backing store, keeping input
+   mapping aligned). The coarse-pointer guard means a desktop embed — which
+   can also carry the attribute — keeps the full width. */
+@media (pointer: coarse) {
+  html[data-eor-ms-pane] #canvas {
+    width: calc(80vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  }
 }
 /* Dynamic viewport height: on phones the URL bar otherwise hides 100vh and
    the canvas (and the Godot UI letterboxed inside it) slips under it. The
