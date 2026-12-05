@@ -78,3 +78,11 @@
 - Turnstile server-side：https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
 - Claude Code `CLAUDE.md`：https://docs.anthropic.com/zh-CN/docs/claude-code/memory
 - Codex `AGENTS.md`：https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex
+
+## 许可证 / License
+
+本项目**不可商用**（non-commercial only）。
+
+- 源代码（场景、脚本、游戏数据、工具、网关、契约、测试等）：[PolyForm Noncommercial 1.0.0](LICENSE)
+- 美术、音频、剧情与文档（`art_source/`、`game/assets/`、`docs/`）：[CC BY-NC 4.0](LICENSE-ASSETS.md)
+- 第三方字体 `game/assets/fonts/`：SIL OFL 1.1，许可文本见 `game/assets/fonts/licenses/`
